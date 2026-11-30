@@ -167,6 +167,10 @@ keyboard support, CDK focus handling). About 140 components and directives acros
   changes its column count: `(uiPinchIn)` at 0.8 times the baseline distance, `(uiPinchOut)` at 1.25 times, then the
   current distance is the new baseline. It cancels `touchmove` only while two fingers are on the host, so the page
   doesn't zoom and one finger still scrolls. `[uiPinchDisabled]` turns it off.
+- **0.115.0** (Angular and Flutter): `ui-contact-channels` can show the SMS row disabled, for a number the app can't
+  text: `[smsDisabled]` (default false) hides Send, Retry, the tick and the spinner whatever `smsStatus` is, mutes the
+  value, marks the row `aria-disabled` and stops `smsSend`/`smsRetry`; `smsDisabledReason` ("SMS: Maldives numbers
+  only") is a muted line under the row, in the error's place, and the row's description. The row keeps its columns.
 - **0.114.0** (Angular and Flutter): `ui-contact-channels` gets an optional SMS row for a text the server sends,
   like the email: `[sms]` (default false, only with a `phone`), `smsStatus` (`UiSendStatus`, the same values as
   `UiEmailStatus`, which is now its alias), `smsTickLabel`, `smsError`, `smsBusy`, `smsLabel`, `smsValue`;

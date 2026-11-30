@@ -22,6 +22,9 @@
  * 0.114.0 SMS row (demos data-demo="sms-*"): in columns it starts 8px under the buttons with its
  * label, value and status on the email's columns; in compact it is the line after the number's, its
  * state 0-12px after the text.
+ * 0.115.0 disabled SMS row (data-demo="sms-disabled", "sms-compact-disabled"): the same alignment, no
+ * Send/Retry/tick/spinner, the reason under the row starting at the value's x (compact: the text's x),
+ * and the value and reason in the muted text colour (the label's / icon's), not danger.
  *
  * Browser: playwright-core's Chromium (channel 'chromium'), or CHROME_PATH.
  * --css '<rules>' adds a stylesheet to every page first: plant a fault to check the audit catches it,
@@ -247,13 +250,40 @@ for (const theme of ['navy', 'navy-dark']) {
         stGap: smsV && smsSt ? smsSt.getBoundingClientRect().left - textEnd(smsV) : null,
         skew: kids.length ? Math.max(...kids.map((k) => Math.abs(k.top + k.height / 2 - (kids[0].top + kids[0].height / 2)))) : null,
         lines: lines.join(','),
+        disabled: !!cc.querySelector('.smsrow, .line.off'),
+        controls: cc.querySelectorAll('[data-row="sms"] ui-button, [data-row="sms"] .tick, [data-row="sms"] ui-spinner').length,
+        reason: (() => {
+          const e = cc.querySelector('.reason');
+          if (!e) return null;
+          const er = e.getBoundingClientRect();
+          const row = cc.querySelector('.status[data-row="sms"]') ?? cc.querySelector('.line[data-row="sms"]');
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          const v = cc.querySelector('.val[data-row="sms"]') ?? cc.querySelector('.line[data-row="sms"] .v');
+          return { textX: range.getClientRects()[0].left, valueX: v.getBoundingClientRect().left, gap: er.top - row.getBoundingClientRect().bottom,
+            colour: getComputedStyle(e).color, value: getComputedStyle(v).color,
+            muted: getComputedStyle(cc.querySelector('.lbl[data-row="sms"]') ?? cc.querySelector('.line[data-row="sms"] .ico')).color };
+        })(),
       };
     }));
     for (const c of sms) {
       const w = `${where} ${c.demo}`;
+      const isDisabled = c.demo.endsWith('disabled');
+      if (isDisabled !== c.disabled) problems.push(`${w}: disabled is ${c.disabled}`);
+      if (isDisabled) {
+        if (c.controls) problems.push(`${w}: ${c.controls} Send/Retry/tick/spinner in a disabled SMS row`);
+        const r = c.reason;
+        if (!r) problems.push(`${w}: no reason under the disabled row`);
+        else {
+          if (Math.abs(r.textX - r.valueX) > 0.5) problems.push(`${w}: reason starts at ${r.textX}, the value at ${r.valueX}`);
+          if (r.gap < 0 || r.gap > 8) problems.push(`${w}: reason ${r.gap}px under the row`);
+          if (r.colour !== r.muted || r.value !== r.muted) problems.push(`${w}: reason ${r.colour} / value ${r.value}, want muted ${r.muted}`);
+          report.push(`${w}: reason x ${r.textX.toFixed(1)} (value ${r.valueX.toFixed(1)}), ${r.gap.toFixed(1)}px under, colour ${r.colour}`);
+        }
+      }
       if (c.compact) {
         if (c.lines !== 'email,number,sms') problems.push(`${w}: compact lines ${c.lines}`);
-        if (c.stGap === null || c.stGap < 0 || c.stGap > 12) problems.push(`${w}: SMS state ${c.stGap}px from the text`);
+        if (!isDisabled && (c.stGap === null || c.stGap < 0 || c.stGap > 12)) problems.push(`${w}: SMS state ${c.stGap}px from the text`);
         if (c.skew === null || c.skew > 0.5) problems.push(`${w}: SMS line items not centred (${c.skew})`);
         if (c.scrollW > c.clientW + 4 + 1) problems.push(`${w}: content overflows (${c.scrollW} > ${c.clientW})`);
         report.push(`${w}: SMS state gap ${c.stGap?.toFixed(1)}, skew ${c.skew?.toFixed(2)}`);
@@ -265,7 +295,7 @@ for (const theme of ['navy', 'navy-dark']) {
         report.push(`${w}: SMS status right ${c.smsStatusRight?.toFixed(1)} (email ${c.emailStatusRight?.toFixed(1)}), ${(c.smsTop - c.boxBottom).toFixed(1)}px under the buttons`);
       }
     }
-    if (sms.length !== 8) problems.push(`${where}: found ${sms.length} SMS demos (want 8)`);
+    if (sms.length !== 10) problems.push(`${where}: found ${sms.length} SMS demos (want 10)`);
 
     // Every small button is a 44x44 target: points 21px from its centre in each direction still hit it.
     const hits = await page.evaluate(() => [...document.querySelectorAll('ui-messenger-button button[data-size="sm"]')].map((b) => {

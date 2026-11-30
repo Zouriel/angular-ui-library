@@ -119,7 +119,7 @@ crowdedCols: UiColumn<Row>[] = [
 type UiSendStatus = 'none' | 'skipped' | 'sent' | 'delivered' | 'failed' | 'bounced';
 type UiEmailStatus = UiSendStatus; // its older name
 interface UiMessengerChannel { app: UiMessengerApp; ticked?: boolean; tickLabel?: string; ariaLabel?: string; hidden?: boolean }"
-        summary="One person's ways to be reached, in columns that line up: an Email row (label, address, status), a Number row, and under the number a row of ui-messenger-buttons. Every row shares three columns: labels (at least 64px), values (the rest; long values end in an ellipsis with the full text as the title) and status (at least 44px, content at the end), so ticks line up from card to card. The email's status: a success tick when sent or delivered (emailTickLabel is its tooltip and name), Retry with the error under the row when it failed or bounced, Send when not sent, a spinner while emailBusy. The messenger buttons start at the value column's edge: small 28px squares like the library's small icon buttons (44px to tap), the official logos alone, 8px apart and never stretched, each ticked on its own with the time in its tooltip (long-press on touch) and its name. The component reports presses; the app sends and sets the ticks. Rows without a value are left out. layout='compact' (for a phone card) drops the label column: one line per contact with a small mail or phone icon, the value, and its state immediately after it (tick, Send/Retry), the messenger buttons at the end of the number line, wrapping under the number only when the width really doesn't fit (measured); 8px gaps, 28px lines, no padding of its own. sms (0.114.0, with a phone) adds an SMS row for a text the server sends: label 'SMS', value 'Text message' (smsLabel, smsValue), under the messenger buttons on the same three columns so its status lines up with the email's, and it works exactly like the email's status (smsStatus, smsTickLabel, smsError under the row, smsBusy; smsSend, smsRetry). In compact it is one more line after the number's, with a message icon. The Flutter twin is UiContactChannels.">
+        summary="One person's ways to be reached, in columns that line up: an Email row (label, address, status), a Number row, and under the number a row of ui-messenger-buttons. Every row shares three columns: labels (at least 64px), values (the rest; long values end in an ellipsis with the full text as the title) and status (at least 44px, content at the end), so ticks line up from card to card. The email's status: a success tick when sent or delivered (emailTickLabel is its tooltip and name), Retry with the error under the row when it failed or bounced, Send when not sent, a spinner while emailBusy. The messenger buttons start at the value column's edge: small 28px squares like the library's small icon buttons (44px to tap), the official logos alone, 8px apart and never stretched, each ticked on its own with the time in its tooltip (long-press on touch) and its name. The component reports presses; the app sends and sets the ticks. Rows without a value are left out. layout='compact' (for a phone card) drops the label column: one line per contact with a small mail or phone icon, the value, and its state immediately after it (tick, Send/Retry), the messenger buttons at the end of the number line, wrapping under the number only when the width really doesn't fit (measured); 8px gaps, 28px lines, no padding of its own. sms (0.114.0, with a phone) adds an SMS row for a text the server sends: label 'SMS', value 'Text message' (smsLabel, smsValue), under the messenger buttons on the same three columns so its status lines up with the email's, and it works exactly like the email's status (smsStatus, smsTickLabel, smsError under the row, smsBusy; smsSend, smsRetry). In compact it is one more line after the number's, with a message icon. smsDisabled (0.115.0) keeps the SMS row on screen but unusable, e.g. for a number the app can't text: no Send, Retry, tick or spinner whatever smsStatus is, the value in the muted text colour, and smsSend/smsRetry never emit; smsDisabledReason is a muted line under the row in the error's place and the row's description (the row is aria-disabled). The row keeps its columns, so nothing shifts. The Flutter twin is UiContactChannels.">
         <doc-demo lang="ts + html" code="import { UiContactChannels } from '@zouriel/ui/messenger';
 
 <ui-contact-channels [email]=&quot;guest.email&quot; emailStatus=&quot;sent&quot; emailTickLabel=&quot;Emailed 4 Nov, 7:02 pm&quot;
@@ -192,6 +192,13 @@ channels = computed<UiMessengerChannel[]>(() => [
               <ui-contact-channels email="ibrahim@example.com" emailStatus="delivered" phone="+960 788 0011" [messengers]="guestChannels()"
                 [sms]="true" smsStatus="none" [smsBusy]="true" />
             </ui-card>
+            <ui-text variant="label">smsDisabled: the row stays, muted, with the reason under it and no Send</ui-text>
+            <ui-card data-demo="sms-disabled">
+              <ui-text variant="label">Sarah Collins (a UK number: can't be texted)</ui-text>
+              <ui-contact-channels email="sarah@example.com" emailStatus="sent" emailTickLabel="Emailed 4 Nov, 7:02 pm"
+                phone="+44 7700 900456" [messengers]="hassanChannels"
+                [sms]="true" smsStatus="none" [smsDisabled]="true" smsDisabledReason="SMS: Maldives numbers only" />
+            </ui-card>
             <ui-text variant="label">sms in layout="compact"</ui-text>
             <div class="cc-phone">
               <ui-card class="cc-compact" padding="sm" data-demo="sms-compact-delivered">
@@ -213,6 +220,11 @@ channels = computed<UiMessengerChannel[]>(() => [
                 <ui-text variant="label">Ibrahim Naseem</ui-text>
                 <ui-contact-channels layout="compact" email="ibrahim@example.com" emailStatus="delivered" phone="+960 788 0011" [messengers]="guestChannels()"
                   [sms]="true" [smsBusy]="true" />
+              </ui-card>
+              <ui-card class="cc-compact" padding="sm" data-demo="sms-compact-disabled">
+                <ui-text variant="label">Sarah Collins</ui-text>
+                <ui-contact-channels layout="compact" email="sarah@example.com" emailStatus="sent" emailTickLabel="Emailed 4 Nov, 7:02 pm"
+                  phone="+44 7700 900456" [messengers]="hassanChannels" [sms]="true" [smsDisabled]="true" smsDisabledReason="SMS: Maldives numbers only" />
               </ui-card>
             </div>
             <div class="cc-narrow">
@@ -1021,14 +1033,16 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'smsTickLabel', type: 'string', default: "'Sent'", desc: "The SMS tick's tooltip and name ('Texted 4 Nov, 7:03 pm'); default the contactSmsSent string." },
     { name: 'smsError', type: 'string', default: '—', desc: 'Why the SMS failed, shown under its row in danger text; its Retry is described by it.' },
     { name: 'smsBusy', type: 'boolean', default: 'false', desc: 'A spinner in the SMS status cell.' },
+    { name: 'smsDisabled', type: 'boolean', default: 'false', desc: "The SMS row stays visible but unusable (0.115.0): no Send, Retry, tick or spinner whatever smsStatus is, the value muted, the row aria-disabled; smsSend and smsRetry never emit. Same columns, so nothing shifts." },
+    { name: 'smsDisabledReason', type: 'string', default: '—', desc: "Why it is disabled ('SMS: Maldives numbers only'): a muted line under the row, where the error goes, and the row's description (aria-describedby)." },
     { name: 'smsLabel · smsValue', type: 'string', default: "'SMS' · 'Text message'", desc: 'The SMS row label and value text (library strings contactSms, contactSmsValue). The number itself is on the Number row.' },
     { name: 'layout', type: "'columns' | 'compact'", default: "'columns'", desc: "'columns': label, value and status columns, buttons on their own row. 'compact' (for a phone card): one line per contact, a mail/phone icon instead of the label, the state right after the value, the messenger buttons at the end of the number line (under the number, from its text start, only when the line is too narrow)." },
   ];
   protected readonly contactOut: ApiRow[] = [
     { name: 'emailSend', type: 'void', default: '—', desc: 'Send pressed.' },
     { name: 'emailRetry', type: 'void', default: '—', desc: 'Retry pressed.' },
-    { name: 'smsSend', type: 'void', default: '—', desc: 'SMS Send pressed.' },
-    { name: 'smsRetry', type: 'void', default: '—', desc: 'SMS Retry pressed.' },
+    { name: 'smsSend', type: 'void', default: '—', desc: 'SMS Send pressed (never while smsDisabled).' },
+    { name: 'smsRetry', type: 'void', default: '—', desc: 'SMS Retry pressed (never while smsDisabled).' },
     { name: 'messengerPress', type: 'UiMessengerApp', default: '—', desc: 'A messenger button pressed.' },
   ];
   protected readonly tableOut: ApiRow[] = [
