@@ -26,7 +26,7 @@ import SquareIcon from '@hugeicons/core-free-icons/SquareIcon';
 import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import { UiText } from '@zouriel/ui/text';
 import { UiCell, UiTable, type UiColumn, type UiRowAction } from '@zouriel/ui/table';
-import { UiContactChannels, UiMessengerButton, type UiEmailStatus, type UiMessengerApp, type UiMessengerChannel } from '@zouriel/ui/messenger';
+import { UiContactChannels, UiMessengerButton, type UiEmailStatus, type UiMessengerApp, type UiMessengerChannel, type UiSendStatus } from '@zouriel/ui/messenger';
 import { UiList, UiListItem } from '@zouriel/ui/list';
 import { UiAccordion, UiAccordionItem } from '@zouriel/ui/accordion';
 import { UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge, type UiAvatarCrop } from '@zouriel/ui/badge';
@@ -116,14 +116,17 @@ crowdedCols: UiColumn<Row>[] = [
 
       <doc-section name="Contact channels" anchor="contact-channels" selector="ui-contact-channels" [api]="contactApi" [outputs]="contactOut"
         shapes="// from @zouriel/ui/messenger
-type UiEmailStatus = 'none' | 'skipped' | 'sent' | 'delivered' | 'failed' | 'bounced';
+type UiSendStatus = 'none' | 'skipped' | 'sent' | 'delivered' | 'failed' | 'bounced';
+type UiEmailStatus = UiSendStatus; // its older name
 interface UiMessengerChannel { app: UiMessengerApp; ticked?: boolean; tickLabel?: string; ariaLabel?: string; hidden?: boolean }"
-        summary="One person's ways to be reached, in columns that line up: an Email row (label, address, status), a Number row, and under the number a row of ui-messenger-buttons. Every row shares three columns: labels (at least 64px), values (the rest; long values end in an ellipsis with the full text as the title) and status (at least 44px, content at the end), so ticks line up from card to card. The email's status: a success tick when sent or delivered (emailTickLabel is its tooltip and name), Retry with the error under the row when it failed or bounced, Send when not sent, a spinner while emailBusy. The messenger buttons start at the value column's edge: small 28px squares like the library's small icon buttons (44px to tap), the official logos alone, 8px apart and never stretched, each ticked on its own with the time in its tooltip (long-press on touch) and its name. The component reports presses; the app sends and sets the ticks. Rows without a value are left out. layout='compact' (for a phone card) drops the label column: one line per contact with a small mail or phone icon, the value, and its state immediately after it (tick, Send/Retry), the messenger buttons at the end of the number line, wrapping under the number only when the width really doesn't fit (measured); 8px gaps, 28px lines, no padding of its own. The Flutter twin is UiContactChannels.">
+        summary="One person's ways to be reached, in columns that line up: an Email row (label, address, status), a Number row, and under the number a row of ui-messenger-buttons. Every row shares three columns: labels (at least 64px), values (the rest; long values end in an ellipsis with the full text as the title) and status (at least 44px, content at the end), so ticks line up from card to card. The email's status: a success tick when sent or delivered (emailTickLabel is its tooltip and name), Retry with the error under the row when it failed or bounced, Send when not sent, a spinner while emailBusy. The messenger buttons start at the value column's edge: small 28px squares like the library's small icon buttons (44px to tap), the official logos alone, 8px apart and never stretched, each ticked on its own with the time in its tooltip (long-press on touch) and its name. The component reports presses; the app sends and sets the ticks. Rows without a value are left out. layout='compact' (for a phone card) drops the label column: one line per contact with a small mail or phone icon, the value, and its state immediately after it (tick, Send/Retry), the messenger buttons at the end of the number line, wrapping under the number only when the width really doesn't fit (measured); 8px gaps, 28px lines, no padding of its own. sms (0.114.0, with a phone) adds an SMS row for a text the server sends: label 'SMS', value 'Text message' (smsLabel, smsValue), under the messenger buttons on the same three columns so its status lines up with the email's, and it works exactly like the email's status (smsStatus, smsTickLabel, smsError under the row, smsBusy; smsSend, smsRetry). In compact it is one more line after the number's, with a message icon. The Flutter twin is UiContactChannels.">
         <doc-demo lang="ts + html" code="import { UiContactChannels } from '@zouriel/ui/messenger';
 
 <ui-contact-channels [email]=&quot;guest.email&quot; emailStatus=&quot;sent&quot; emailTickLabel=&quot;Emailed 4 Nov, 7:02 pm&quot;
   [phone]=&quot;guest.phoneDisplay&quot; [messengers]=&quot;channels()&quot;
-  (emailRetry)=&quot;resend()&quot; (messengerPress)=&quot;open($event)&quot; />
+  (emailRetry)=&quot;resend()&quot; (messengerPress)=&quot;open($event)&quot;
+  [sms]=&quot;true&quot; [smsStatus]=&quot;guest.smsStatus&quot; [smsTickLabel]=&quot;guest.textedAt&quot; [smsError]=&quot;guest.smsError&quot;
+  (smsSend)=&quot;text()&quot; (smsRetry)=&quot;text()&quot; />
 
 channels = computed<UiMessengerChannel[]>(() => [
   { app: 'whatsapp', ticked: !!this.opened().whatsapp, tickLabel: this.opened().whatsapp, ariaLabel: 'Send to Aisha on WhatsApp' },
@@ -164,6 +167,53 @@ channels = computed<UiMessengerChannel[]>(() => [
                   <ui-contact-channels layout="compact" phone="+960 777 1234" [messengers]="guestChannels()" />
                 </ui-card>
               </div>
+            </div>
+            <ui-text variant="label">sms: an SMS row under the buttons, its status lined up with the email's</ui-text>
+            <ui-card data-demo="sms-delivered">
+              <ui-text variant="label">Aisha Ibrahim (SMS delivered)</ui-text>
+              <ui-contact-channels email="aisha@example.com" emailStatus="sent" emailTickLabel="Emailed 4 Nov, 7:02 pm"
+                phone="+960 777 1234" [messengers]="guestChannels()" (messengerPress)="openChannel($event)"
+                [sms]="true" smsStatus="delivered" smsTickLabel="Texted 4 Nov, 7:03 pm" />
+            </ui-card>
+            <ui-card data-demo="sms-failed">
+              <ui-text variant="label">Hassan Ali (SMS failed: Retry sends it)</ui-text>
+              <ui-contact-channels email="hassan@example.com" emailStatus="sent" emailTickLabel="Emailed 4 Nov, 7:02 pm"
+                phone="+44 7700 900123" [messengers]="hassanChannels"
+                [sms]="true" [smsStatus]="hassanSms()" [smsBusy]="hassanSmsBusy()" smsError="The number couldn't be reached." smsTickLabel="Texted just now"
+                (smsRetry)="retryHassanSms()" />
+            </ui-card>
+            <ui-card data-demo="sms-send">
+              <ui-text variant="label">Mariyam Saeed (not texted yet: Send)</ui-text>
+              <ui-contact-channels email="mariyam@example.com" emailStatus="none" phone="+960 999 4321" [messengers]="guestChannels()"
+                [sms]="true" smsStatus="none" />
+            </ui-card>
+            <ui-card data-demo="sms-busy">
+              <ui-text variant="label">Ibrahim Naseem (texting now)</ui-text>
+              <ui-contact-channels email="ibrahim@example.com" emailStatus="delivered" phone="+960 788 0011" [messengers]="guestChannels()"
+                [sms]="true" smsStatus="none" [smsBusy]="true" />
+            </ui-card>
+            <ui-text variant="label">sms in layout="compact"</ui-text>
+            <div class="cc-phone">
+              <ui-card class="cc-compact" padding="sm" data-demo="sms-compact-delivered">
+                <ui-text variant="label">Aisha Ibrahim</ui-text>
+                <ui-contact-channels layout="compact" email="aisha@example.com" emailStatus="sent" emailTickLabel="Emailed 4 Nov, 7:02 pm"
+                  phone="+960 777 1234" [messengers]="guestChannels()" [sms]="true" smsStatus="delivered" smsTickLabel="Texted 4 Nov, 7:03 pm" />
+              </ui-card>
+              <ui-card class="cc-compact" padding="sm" data-demo="sms-compact-failed">
+                <ui-text variant="label">Hassan Ali</ui-text>
+                <ui-contact-channels layout="compact" email="hassan@example.com" emailStatus="sent" emailTickLabel="Emailed 4 Nov, 7:02 pm"
+                  phone="+44 7700 900123" [messengers]="hassanChannels" [sms]="true" smsStatus="failed" smsError="The number couldn't be reached." />
+              </ui-card>
+              <ui-card class="cc-compact" padding="sm" data-demo="sms-compact-send">
+                <ui-text variant="label">Mariyam Saeed</ui-text>
+                <ui-contact-channels layout="compact" email="mariyam@example.com" emailStatus="none" phone="+960 999 4321" [messengers]="guestChannels()"
+                  [sms]="true" smsStatus="none" />
+              </ui-card>
+              <ui-card class="cc-compact" padding="sm" data-demo="sms-compact-busy">
+                <ui-text variant="label">Ibrahim Naseem</ui-text>
+                <ui-contact-channels layout="compact" email="ibrahim@example.com" emailStatus="delivered" phone="+960 788 0011" [messengers]="guestChannels()"
+                  [sms]="true" [smsBusy]="true" />
+              </ui-card>
             </div>
             <div class="cc-narrow">
               <ui-card>
@@ -941,6 +991,15 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   ];
   protected readonly hassanStatus = signal<UiEmailStatus>('bounced');
   protected readonly hassanBusy = signal(false);
+  protected readonly hassanSms = signal<UiSendStatus>('failed');
+  protected readonly hassanSmsBusy = signal(false);
+  protected retryHassanSms(): void {
+    this.hassanSmsBusy.set(true);
+    setTimeout(() => {
+      this.hassanSmsBusy.set(false);
+      this.hassanSms.set('sent');
+    }, 1200);
+  }
   protected retryHassan(): void {
     this.hassanBusy.set(true);
     setTimeout(() => {
@@ -957,11 +1016,19 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'phone', type: 'string | null', default: '—', desc: 'The number as the app formats it; no Number row or buttons without one.' },
     { name: 'messengers', type: 'UiMessengerChannel[]', default: '[]', desc: 'The buttons under the number, in order; hidden ones are left out.' },
     { name: 'emailLabel · numberLabel', type: 'string', default: "'Email' · 'Number'", desc: 'Row labels (library strings by default); in compact, read to screen readers before the value.' },
+    { name: 'sms', type: 'boolean', default: 'false', desc: 'Show the SMS row (0.114.0), only with a phone: under the messenger buttons in columns, a line after the number in compact.' },
+    { name: 'smsStatus', type: 'UiSendStatus', default: "'none'", desc: "As emailStatus: 'sent' / 'delivered': tick. 'failed' / 'bounced': Retry and the error. 'none' / 'skipped': Send." },
+    { name: 'smsTickLabel', type: 'string', default: "'Sent'", desc: "The SMS tick's tooltip and name ('Texted 4 Nov, 7:03 pm'); default the contactSmsSent string." },
+    { name: 'smsError', type: 'string', default: '—', desc: 'Why the SMS failed, shown under its row in danger text; its Retry is described by it.' },
+    { name: 'smsBusy', type: 'boolean', default: 'false', desc: 'A spinner in the SMS status cell.' },
+    { name: 'smsLabel · smsValue', type: 'string', default: "'SMS' · 'Text message'", desc: 'The SMS row label and value text (library strings contactSms, contactSmsValue). The number itself is on the Number row.' },
     { name: 'layout', type: "'columns' | 'compact'", default: "'columns'", desc: "'columns': label, value and status columns, buttons on their own row. 'compact' (for a phone card): one line per contact, a mail/phone icon instead of the label, the state right after the value, the messenger buttons at the end of the number line (under the number, from its text start, only when the line is too narrow)." },
   ];
   protected readonly contactOut: ApiRow[] = [
     { name: 'emailSend', type: 'void', default: '—', desc: 'Send pressed.' },
     { name: 'emailRetry', type: 'void', default: '—', desc: 'Retry pressed.' },
+    { name: 'smsSend', type: 'void', default: '—', desc: 'SMS Send pressed.' },
+    { name: 'smsRetry', type: 'void', default: '—', desc: 'SMS Retry pressed.' },
     { name: 'messengerPress', type: 'UiMessengerApp', default: '—', desc: 'A messenger button pressed.' },
   ];
   protected readonly tableOut: ApiRow[] = [

@@ -19,6 +19,9 @@
  * (checked with elementFromPoint), the tick badge >= 3:1 against its ring. The messenger switch is
  * centred, <= 360px, its logo centred on the pill, and a CDP touch swipe moves it to the next app
  * without pressing it. Also the centring checks above for all buttons.
+ * 0.114.0 SMS row (demos data-demo="sms-*"): in columns it starts 8px under the buttons with its
+ * label, value and status on the email's columns; in compact it is the line after the number's, its
+ * state 0-12px after the text.
  *
  * Browser: playwright-core's Chromium (channel 'chromium'), or CHROME_PATH.
  * --css '<rules>' adds a stylesheet to every page first: plant a fault to check the audit catches it,
@@ -117,6 +120,12 @@ for (const theme of ['navy', 'navy-dark']) {
     await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
     await page.waitForSelector('ui-contact-channels');
     await page.waitForTimeout(200);
+    // Hold spinners (the busy demos) at 0deg: mid-turn, a 14px spinner's square box pokes ~3px past
+    // the status cell's end, which scrollWidth counts though nothing visible overflows. (Angular scopes
+    // the keyframes' name, so match it by substring.)
+    await page.evaluate(() => {
+      for (const a of document.getAnimations()) if (String(a.animationName).includes('ui-spinner-rot')) { a.pause(); a.currentTime = 0; }
+    });
     const blocks = await page.evaluate(() =>
       [...document.querySelectorAll('ui-contact-channels')].map((cc) => {
         const r = cc.getBoundingClientRect();
@@ -211,6 +220,52 @@ for (const theme of ['navy', 'navy-dark']) {
       report.push(`${w}: height ${c.h.toFixed(1)}, email state gap ${c.stGap?.toFixed(1) ?? '-'}, buttons dy ${c.btnDy?.toFixed(2) ?? '-'} end ${c.btnEnd?.toFixed(2) ?? '-'}${c.wrapped ? `, wrapped at text start +${c.btnStart.toFixed(2)}` : ''}, boxes ${c.boxes}`);
     }
     if (compact.length !== 4) problems.push(`${where}: found ${compact.length} compact demos`);
+
+    // 0.114.0 SMS row. Columns: under the buttons, 8px below them (the row gap), its label/value/status
+    // on the email's columns (status right edges equal). Compact: a line after the number's, its state
+    // 0-12px after the text, every item centred on the line.
+    const sms = await page.evaluate(() => [...document.querySelectorAll('[data-demo^="sms"] ui-contact-channels')].map((cc) => {
+      const demo = cc.closest('[data-demo]').dataset.demo;
+      const r = (sel) => cc.querySelector(sel)?.getBoundingClientRect() ?? null;
+      const textEnd = (el) => {
+        const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return Math.max(...[...range.getClientRects()].map((x) => x.right));
+      };
+      const smsV = cc.querySelector('.line[data-row="sms"] .v');
+      const smsSt = cc.querySelector('.line[data-row="sms"] .st')?.firstElementChild;
+      const kids = [...cc.querySelectorAll('.line[data-row="sms"] .ico, .line[data-row="sms"] .v, .line[data-row="sms"] .st > *')].map((k) => k.getBoundingClientRect()).filter((k) => k.height);
+      const box = cc.querySelector('.apps ui-messenger-button button')?.getBoundingClientRect() ?? null;
+      const lines = [...cc.querySelectorAll('.line')].map((l) => l.dataset.row);
+      return {
+        demo, compact: cc.classList.contains('compact'), scrollW: cc.scrollWidth, clientW: cc.clientWidth,
+        emailStatusRight: r('.status[data-row="email"]')?.right ?? null, smsStatusRight: r('.status[data-row="sms"]')?.right ?? null,
+        smsTop: r('.status[data-row="sms"]')?.top ?? null, boxBottom: box?.bottom ?? null,
+        smsLabelX: r('.lbl[data-row="sms"]')?.left ?? null, emailLabelX: r('.lbl[data-row="email"]')?.left ?? null,
+        smsValueX: r('.val[data-row="sms"]')?.left ?? null, emailValueX: r('.val[data-row="email"]')?.left ?? null,
+        stGap: smsV && smsSt ? smsSt.getBoundingClientRect().left - textEnd(smsV) : null,
+        skew: kids.length ? Math.max(...kids.map((k) => Math.abs(k.top + k.height / 2 - (kids[0].top + kids[0].height / 2)))) : null,
+        lines: lines.join(','),
+      };
+    }));
+    for (const c of sms) {
+      const w = `${where} ${c.demo}`;
+      if (c.compact) {
+        if (c.lines !== 'email,number,sms') problems.push(`${w}: compact lines ${c.lines}`);
+        if (c.stGap === null || c.stGap < 0 || c.stGap > 12) problems.push(`${w}: SMS state ${c.stGap}px from the text`);
+        if (c.skew === null || c.skew > 0.5) problems.push(`${w}: SMS line items not centred (${c.skew})`);
+        if (c.scrollW > c.clientW + 4 + 1) problems.push(`${w}: content overflows (${c.scrollW} > ${c.clientW})`);
+        report.push(`${w}: SMS state gap ${c.stGap?.toFixed(1)}, skew ${c.skew?.toFixed(2)}`);
+      } else {
+        if (c.smsStatusRight === null || Math.abs(c.smsStatusRight - c.emailStatusRight) > 0.5) problems.push(`${w}: SMS status ends at ${c.smsStatusRight}, email's at ${c.emailStatusRight}`);
+        if (Math.abs(c.smsLabelX - c.emailLabelX) > 0.5 || Math.abs(c.smsValueX - c.emailValueX) > 0.5) problems.push(`${w}: SMS label/value x ${c.smsLabelX}/${c.smsValueX}, email's ${c.emailLabelX}/${c.emailValueX}`);
+        if (c.boxBottom === null || Math.abs(c.smsTop - c.boxBottom - 8) > 0.5) problems.push(`${w}: SMS row ${c.smsTop - c.boxBottom}px under the buttons (want 8)`);
+        if (c.scrollW > c.clientW + 1) problems.push(`${w}: content overflows (${c.scrollW} > ${c.clientW})`);
+        report.push(`${w}: SMS status right ${c.smsStatusRight?.toFixed(1)} (email ${c.emailStatusRight?.toFixed(1)}), ${(c.smsTop - c.boxBottom).toFixed(1)}px under the buttons`);
+      }
+    }
+    if (sms.length !== 8) problems.push(`${where}: found ${sms.length} SMS demos (want 8)`);
 
     // Every small button is a 44x44 target: points 21px from its centre in each direction still hit it.
     const hits = await page.evaluate(() => [...document.querySelectorAll('ui-messenger-button button[data-size="sm"]')].map((b) => {

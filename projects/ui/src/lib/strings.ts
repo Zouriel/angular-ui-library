@@ -79,6 +79,10 @@ export interface UiStrings {
   contactSend: string;
   contactRetry: string;
   contactEmailSent: string;
+  /** Contact channels, 0.114.0: the SMS row's label, its value text, and the SMS tick's name when no smsTickLabel is given. */
+  contactSms: string;
+  contactSmsValue: string;
+  contactSmsSent: string;
   /** Messenger button (ui-messenger-button): added to the name of a ticked button that has no tickLabel. */
   messengerOpened: string;
   /** Messenger switch (ui-messenger-switch): the default words ({app} is the app's name), the dots'
@@ -532,6 +536,9 @@ export const defaultUiStrings: UiStrings = {
   contactSend: 'Send',
   contactRetry: 'Retry',
   contactEmailSent: 'Sent',
+  contactSms: 'SMS',
+  contactSmsValue: 'Text message',
+  contactSmsSent: 'Sent',
   messengerOpened: 'Opened',
   messengerSendNext: 'Send next on {app}',
   messengerChannel: 'Channel',
@@ -817,6 +824,9 @@ export const uiStringsDv: UiStrings = {
   contactSend: 'ފޮނުވާ',
   contactRetry: 'އަލުން ފޮނުވާ',
   contactEmailSent: 'ފޮނުވިއްޖެ',
+  contactSms: 'އެސްއެމްއެސް',
+  contactSmsValue: 'ޓެކްސްޓް މެސެޖް',
+  contactSmsSent: 'ފޮނުވިއްޖެ',
   messengerOpened: 'ހުޅުވިއްޖެ',
   messengerSendNext: '{app} ގައި ދެން ފޮނުވާ',
   messengerChannel: 'ޗެނަލް',

@@ -167,6 +167,12 @@ keyboard support, CDK focus handling). About 140 components and directives acros
   changes its column count: `(uiPinchIn)` at 0.8 times the baseline distance, `(uiPinchOut)` at 1.25 times, then the
   current distance is the new baseline. It cancels `touchmove` only while two fingers are on the host, so the page
   doesn't zoom and one finger still scrolls. `[uiPinchDisabled]` turns it off.
+- **0.114.0** (Angular and Flutter): `ui-contact-channels` gets an optional SMS row for a text the server sends,
+  like the email: `[sms]` (default false, only with a `phone`), `smsStatus` (`UiSendStatus`, the same values as
+  `UiEmailStatus`, which is now its alias), `smsTickLabel`, `smsError`, `smsBusy`, `smsLabel`, `smsValue`;
+  outputs `smsSend`, `smsRetry`. In columns it sits 8px under the messenger buttons with its status lined up with
+  the email's; in compact it is a line after the number's with a message icon. New strings `contactSms` ("SMS"),
+  `contactSmsValue` ("Text message"), `contactSmsSent` ("Sent"), with Dhivehi.
 - **0.102.0** (Angular; the Flutter twin follows): `ui-card glassStrength="liquid"`, Apple-style liquid glass: at
   least 80% transparent (`--ui-glass-liquid-tint` 0.16), a 3px blur and saturate(1.5) with no squeeze, a specular rim,
   a luminous edge and a sheen, and in Chromium edges that bend the backdrop (an SVG displacement map in

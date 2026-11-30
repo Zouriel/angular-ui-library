@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { provideUiStrings } from '@zouriel/ui';
-import { UiContactChannels, type UiEmailStatus, type UiMessengerChannel } from './contact-channels';
+import { UiContactChannels, type UiEmailStatus, type UiMessengerChannel, type UiSendStatus } from './contact-channels';
 import type { UiMessengerApp } from './messenger-brand';
 
 /*
@@ -239,5 +239,171 @@ describe('ui-contact-channels layout="compact"', () => {
     expect(el.querySelector('.cc')).not.toBeNull();
     expect(el.querySelector('.cmp')).toBeNull();
     expect([...el.querySelectorAll('.lbl')].map((e) => e.textContent!.trim())).toEqual(['Email', 'Number']);
+  });
+});
+
+describe('ui-contact-channels SMS row (0.114.0)', () => {
+  @Component({
+    imports: [UiContactChannels],
+    template: `
+      <ui-contact-channels [layout]="layout()" email="aisha@example.com" emailStatus="none" [phone]="phone()" [messengers]="messengers"
+        [sms]="sms()" [smsStatus]="status()" [smsTickLabel]="tick()" [smsError]="error()" [smsBusy]="busy()"
+        [smsLabel]="label()" [smsValue]="value()"
+        (emailSend)="log.push('email-send')" (emailRetry)="log.push('email-retry')" (smsSend)="log.push('sms-send')" (smsRetry)="log.push('sms-retry')" />`,
+  })
+  class SmsHost {
+    layout = signal<'columns' | 'compact'>('columns');
+    phone = signal<string | null>('+960 777 1234');
+    sms = signal(true);
+    status = signal<UiSendStatus>('none');
+    tick = signal<string | undefined>(undefined);
+    error = signal<string | undefined>(undefined);
+    busy = signal(false);
+    label = signal<string | undefined>(undefined);
+    value = signal<string | undefined>(undefined);
+    messengers: UiMessengerChannel[] = [{ app: 'whatsapp', ariaLabel: 'Send to Aisha on WhatsApp' }];
+    log: string[] = [];
+  }
+
+  function make(layout: 'columns' | 'compact' = 'columns') {
+    const f = TestBed.createComponent(SmsHost);
+    f.componentInstance.layout.set(layout);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const q = (s: string) => el.querySelector(s) as HTMLElement | null;
+    const set = (fn: (h: SmsHost) => void) => {
+      fn(f.componentInstance);
+      f.detectChanges();
+    };
+    return { f, h: f.componentInstance, el, q, set };
+  }
+
+  it('is absent by default, so existing uses are unchanged', () => {
+    @Component({ imports: [UiContactChannels], template: `<ui-contact-channels email="a@b.c" phone="+1 202 555 0123" />` })
+    class Plain {}
+    const f = TestBed.createComponent(Plain);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-row="sms"]')).toBeNull();
+    expect([...el.querySelectorAll('.lbl')].map((e) => e.textContent!.trim())).toEqual(['Email', 'Number']);
+  });
+
+  it('needs a phone as well as sms, in both layouts', () => {
+    for (const layout of ['columns', 'compact'] as const) needsPhone(layout);
+  });
+
+  function needsPhone(layout: 'columns' | 'compact') {
+    const { q, set } = make(layout);
+    expect(q('[data-row="sms"]')).not.toBeNull();
+    set((h) => h.phone.set(''));
+    expect(q('[data-row="sms"]')).toBeNull();
+    set((h) => {
+      h.phone.set('+960 777 1234');
+      h.sms.set(false);
+    });
+    expect(q('[data-row="sms"]')).toBeNull();
+  }
+
+  it('columns: sits under the messenger buttons on the same three columns, with the library words', () => {
+    const { el, q } = make();
+    const cells = [...el.querySelector('.cc')!.children].map((c) => `${c.className.split(' ')[0]}:${(c as HTMLElement).dataset['row'] ?? ''}`);
+    expect(cells).toEqual(['lbl:email', 'val:email', 'status:email', 'lbl:number', 'val:number', 'apps:', 'lbl:sms', 'val:sms', 'status:sms']);
+    expect(q('.lbl[data-row="sms"]')!.textContent!.trim()).toBe('SMS');
+    expect(q('.val[data-row="sms"]')!.textContent!.trim()).toBe('Text message');
+    expect(q('.val[data-row="sms"]')!.classList.contains('wide')).toBe(false);
+  });
+
+  it('takes label and value overrides, and its default words from the library strings', () => {
+    const { q, set } = make();
+    set((h) => {
+      h.label.set('Text');
+      h.value.set('+960 777 1234');
+    });
+    expect(q('.lbl[data-row="sms"]')!.textContent!.trim()).toBe('Text');
+    expect(q('.val[data-row="sms"]')!.textContent!.trim()).toBe('+960 777 1234');
+  });
+
+  it('library strings: contactSms, contactSmsValue, contactSmsSent', () => {
+    TestBed.configureTestingModule({ providers: [provideUiStrings({ contactSms: 'S', contactSmsValue: 'V', contactSmsSent: 'Done' })] });
+    const { q, set } = make();
+    set((h) => h.status.set('sent'));
+    expect(q('.lbl[data-row="sms"]')!.textContent!.trim()).toBe('S');
+    expect(q('.val[data-row="sms"]')!.textContent!.trim()).toBe('V');
+    expect(q('.status[data-row="sms"] .tick')!.getAttribute('aria-label')).toBe('Done');
+  });
+
+  for (const layout of ['columns', 'compact'] as const) {
+    const st = layout === 'columns' ? '.status[data-row="sms"]' : '.line[data-row="sms"] .st';
+    const err = layout === 'columns' ? '.err' : '.cerr';
+
+    describe(layout, () => {
+      it('ticks when sent or delivered, the tick label being its name; the email keeps its own state', () => {
+        const { q, set } = make(layout);
+        for (const s of ['sent', 'delivered'] as const) {
+          set((h) => {
+            h.status.set(s);
+            h.tick.set('Texted 4 Nov, 7:02 pm');
+          });
+          const tick = q(`${st} .tick`)!;
+          expect(tick.getAttribute('role')).toBe('img');
+          expect(tick.getAttribute('aria-label')).toBe('Texted 4 Nov, 7:02 pm');
+          expect(q(`${st} ui-button`)).toBeNull();
+        }
+        set((h) => h.tick.set(undefined));
+        expect(q(`${st} .tick`)!.getAttribute('aria-label')).toBe('Sent');
+        // The email row is 'none': still Send, no tick.
+        const emailSt = layout === 'columns' ? '.status[data-row="email"]' : '.line[data-row="email"] .st';
+        expect(q(`${emailSt} .tick`)).toBeNull();
+        expect(q(`${emailSt} ui-button`)!.textContent!.trim()).toBe('Send');
+      });
+
+      it('offers Retry with the error under the row when failed or bounced, and emits smsRetry', () => {
+        const { h, q, set, el } = make(layout);
+        for (const s of ['failed', 'bounced'] as const) {
+          set((x) => {
+            x.status.set(s);
+            x.error.set('Number unreachable');
+          });
+          const e = el.querySelectorAll(err);
+          expect(e.length).toBe(1);
+          expect(e[0].textContent!.trim()).toBe('Number unreachable');
+          const retry = q(`${st} ui-button button`) as HTMLButtonElement;
+          expect(retry.textContent!.trim()).toBe('Retry');
+          expect(retry.getAttribute('aria-describedby')).toBe(e[0].id);
+          // Its own id, not the email's.
+          expect(e[0].id).toMatch(/^ui-cc-sms-err-/);
+          retry.click();
+        }
+        expect(h.log).toEqual(['sms-retry', 'sms-retry']);
+        // The error comes right after the SMS row.
+        const row = layout === 'columns' ? q('.status[data-row="sms"]')! : q('.line[data-row="sms"]')!;
+        expect(row.nextElementSibling).toBe(el.querySelector(err));
+        set((x) => x.status.set('sent'));
+        expect(el.querySelector(err)).toBeNull();
+      });
+
+      it('offers Send when not sent (emits smsSend, not emailSend), and a spinner while busy', () => {
+        const { h, q, set } = make(layout);
+        for (const s of ['none', 'skipped'] as const) {
+          set((x) => x.status.set(s));
+          const send = q(`${st} ui-button button`) as HTMLButtonElement;
+          expect(send.textContent!.trim()).toBe('Send');
+          send.click();
+        }
+        expect(h.log).toEqual(['sms-send', 'sms-send']);
+        set((x) => x.busy.set(true));
+        expect(q(`${st} ui-spinner`)).not.toBeNull();
+        expect(q(`${st} ui-button`)).toBeNull();
+      });
+    });
+  }
+
+  it('compact: one line after the number line, a message icon, the value named for screen readers, then the state', () => {
+    const { el, q } = make('compact');
+    expect([...el.querySelectorAll('.line')].map((l) => (l as HTMLElement).dataset['row'])).toEqual(['email', 'number', 'sms']);
+    const line = q('.line[data-row="sms"]')!;
+    expect([...line.children].map((c) => c.classList[0])).toEqual(['ico', 'v', 'st']);
+    expect(line.querySelector('.v')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('SMS: Text message');
+    expect(line.querySelector('.st ui-button')!.textContent!.trim()).toBe('Send');
   });
 });

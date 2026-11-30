@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import Mail01Icon from '@hugeicons/core-free-icons/Mail01Icon';
+import Message01Icon from '@hugeicons/core-free-icons/Message01Icon';
 import SmartPhone01Icon from '@hugeicons/core-free-icons/SmartPhone01Icon';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
@@ -13,8 +14,14 @@ import type { UiMessengerApp } from './messenger-brand';
 
 let nextId = 0;
 
-/** Where the guest's email stands. 'sent'/'delivered' tick; 'failed'/'bounced' offer Retry; 'none'/'skipped' offer Send. */
-export type UiEmailStatus = 'none' | 'skipped' | 'sent' | 'delivered' | 'failed' | 'bounced';
+/**
+ * Where a message the server sends (the email, the SMS) stands. 'sent'/'delivered' tick;
+ * 'failed'/'bounced' offer Retry; 'none'/'skipped' offer Send.
+ */
+export type UiSendStatus = 'none' | 'skipped' | 'sent' | 'delivered' | 'failed' | 'bounced';
+
+/** Where the guest's email stands (same values as {@link UiSendStatus}, its older name). */
+export type UiEmailStatus = UiSendStatus;
 
 /** How `ui-contact-channels` lays its contacts out. */
 export type UiContactLayout = 'columns' | 'compact';
@@ -47,6 +54,11 @@ export interface UiMessengerChannel {
  * logos alone, 8px apart, so the whole
  * block stays compact; each names itself ("Send to Aisha on WhatsApp") and keeps its own tick.
  * Each can be ticked on its own. The component only reports presses: the app sends and sets ticks.
+ *
+ * With `sms` (0.114.0) and a number, an SMS row (label "SMS", value "Text message") sits under the
+ * messenger buttons, on the same three columns, so its status lines up with the email's; it works
+ * like the email's status (`smsStatus`, `smsTickLabel`, `smsError`, `smsBusy`, `smsSend`,
+ * `smsRetry`). In compact it is a line after the number's, with a message icon.
  * Twin of Flutter's `UiContactChannels`.
  */
 @Component({
@@ -54,17 +66,19 @@ export interface UiMessengerChannel {
   imports: [HugeiconsIconComponent, NgTemplateOutlet, UiButton, UiTooltip, UiSpinner, UiMessengerButton],
   host: { class: 'ui-contact-channels', '[class.compact]': "layout() === 'compact'" },
   template: `
-    <ng-template #emailState>
-          @if (emailBusy()) {
+    <!-- The status of a message the server sends: the email's, or the SMS's (context: 'email' | 'sms'). -->
+    <ng-template #sendState let-k>
+          @let c = k === 'sms' ? smsState() : emailState();
+          @if (c.busy) {
             <ui-spinner size="sm" />
-          } @else if (emailSent()) {
-            <span class="tick" [class.small]="layout() === 'compact'" role="img" [attr.aria-label]="emailTickLabel() || strings.contactEmailSent" [uiTooltip]="emailTickLabel() ?? ''">
+          } @else if (c.sent) {
+            <span class="tick" [class.small]="layout() === 'compact'" role="img" [attr.aria-label]="c.tickLabel || c.sentName" [uiTooltip]="c.tickLabel ?? ''">
               <hugeicons-icon [icon]="tickIcon" [size]="layout() === 'compact' ? 16 : 20" [strokeWidth]="2" aria-hidden="true" />
             </span>
-          } @else if (emailFailed()) {
-            <ui-button size="sm" variant="outline" [ariaDescribedby]="emailError() ? errorId : undefined" (click)="emailRetry.emit()">{{ strings.contactRetry }}</ui-button>
+          } @else if (c.failed) {
+            <ui-button size="sm" variant="outline" [ariaDescribedby]="c.error ? c.errorId : undefined" (click)="k === 'sms' ? smsRetry.emit() : emailRetry.emit()">{{ strings.contactRetry }}</ui-button>
           } @else {
-            <ui-button size="sm" variant="outline" (click)="emailSend.emit()">{{ strings.contactSend }}</ui-button>
+            <ui-button size="sm" variant="outline" (click)="k === 'sms' ? smsSend.emit() : emailSend.emit()">{{ strings.contactSend }}</ui-button>
           }
     </ng-template>
     <ng-template #appButtons>
@@ -79,7 +93,7 @@ export interface UiMessengerChannel {
           <div class="line" data-row="email">
             <hugeicons-icon class="ico" [icon]="mailIcon" [size]="16" [strokeWidth]="1.8" aria-hidden="true" />
             <span class="v" [attr.title]="email()"><span class="vh">{{ emailLabel() ?? strings.contactEmail }}: </span>{{ email() }}</span>
-            <span class="st"><ng-container [ngTemplateOutlet]="emailState" /></span>
+            <span class="st"><ng-container [ngTemplateOutlet]="sendState" [ngTemplateOutletContext]="{ $implicit: 'email' }" /></span>
           </div>
           @if (emailFailed() && emailError()) {
             <span class="cerr" [id]="errorId">{{ emailError() }}</span>
@@ -96,13 +110,23 @@ export interface UiMessengerChannel {
             </div>
           </div>
         }
+        @if (showSms()) {
+          <div class="line" data-row="sms">
+            <hugeicons-icon class="ico" [icon]="smsIcon" [size]="16" [strokeWidth]="1.8" aria-hidden="true" />
+            <span class="v" [attr.title]="smsText()"><span class="vh">{{ smsLabel() ?? strings.contactSms }}: </span>{{ smsText() }}</span>
+            <span class="st"><ng-container [ngTemplateOutlet]="sendState" [ngTemplateOutletContext]="{ $implicit: 'sms' }" /></span>
+          </div>
+          @if (smsState().failed && smsError()) {
+            <span class="cerr" [id]="smsErrorId">{{ smsError() }}</span>
+          }
+        }
       </div>
     } @else {
     <div class="cc">
       @if (email()) {
         <span class="lbl" data-row="email">{{ emailLabel() ?? strings.contactEmail }}</span>
         <span class="val" data-row="email" [attr.title]="email()">{{ email() }}</span>
-        <span class="status" data-row="email"><ng-container [ngTemplateOutlet]="emailState" /></span>
+        <span class="status" data-row="email"><ng-container [ngTemplateOutlet]="sendState" [ngTemplateOutletContext]="{ $implicit: 'email' }" /></span>
         @if (emailFailed() && emailError()) {
           <span class="err" [id]="errorId">{{ emailError() }}</span>
         }
@@ -112,6 +136,14 @@ export interface UiMessengerChannel {
         <span class="val wide" data-row="number" [attr.title]="phone()">{{ phone() }}</span>
         @if (shown().length) {
           <div class="apps"><ng-container [ngTemplateOutlet]="appButtons" /></div>
+        }
+        @if (showSms()) {
+          <span class="lbl" data-row="sms">{{ smsLabel() ?? strings.contactSms }}</span>
+          <span class="val" data-row="sms" [attr.title]="smsText()">{{ smsText() }}</span>
+          <span class="status" data-row="sms"><ng-container [ngTemplateOutlet]="sendState" [ngTemplateOutletContext]="{ $implicit: 'sms' }" /></span>
+          @if (smsState().failed && smsError()) {
+            <span class="err" [id]="smsErrorId">{{ smsError() }}</span>
+          }
         }
       }
     </div>
@@ -192,17 +224,58 @@ export class UiContactChannels {
    * state right after the value, the messenger buttons at the end of the number line.
    */
   layout = input<UiContactLayout>('columns');
+  /**
+   * Show the SMS row (0.114.0): the server texts the person, like the email. Only with a `phone`;
+   * off by default, so existing uses are unchanged.
+   */
+  sms = input(false);
+  smsStatus = input<UiSendStatus>('none');
+  /** What the SMS tick means ("Texted 4 Nov, 7:02 pm"): its tooltip and name (default the library's "Sent"). */
+  smsTickLabel = input<string>();
+  /** Why the SMS failed; shown under the row with Retry, and describes Retry. */
+  smsError = input<string>();
+  /** Sending: a spinner in the SMS status cell. */
+  smsBusy = input(false);
+  /** The SMS row's label; default the library string ("SMS"). */
+  smsLabel = input<string>();
+  /** The SMS row's value text; default the library string ("Text message"). The number is on the Number row. */
+  smsValue = input<string>();
 
   readonly emailSend = output<void>();
   readonly emailRetry = output<void>();
+  readonly smsSend = output<void>();
+  readonly smsRetry = output<void>();
   readonly messengerPress = output<UiMessengerApp>();
 
   protected readonly strings = injectUiStrings();
   protected readonly tickIcon = Tick02Icon;
-  protected readonly errorId = `ui-cc-err-${nextId++}`;
+  private readonly uid = nextId++;
+  protected readonly errorId = `ui-cc-err-${this.uid}`;
+  protected readonly smsErrorId = `ui-cc-sms-err-${this.uid}`;
   protected readonly emailSent = computed(() => ['sent', 'delivered'].includes(this.emailStatus()));
   protected readonly emailFailed = computed(() => ['failed', 'bounced'].includes(this.emailStatus()));
+  protected readonly emailState = computed(() => ({
+    busy: this.emailBusy(),
+    sent: this.emailSent(),
+    failed: this.emailFailed(),
+    tickLabel: this.emailTickLabel(),
+    sentName: this.strings.contactEmailSent,
+    error: this.emailError(),
+    errorId: this.errorId,
+  }));
+  protected readonly smsState = computed(() => ({
+    busy: this.smsBusy(),
+    sent: ['sent', 'delivered'].includes(this.smsStatus()),
+    failed: ['failed', 'bounced'].includes(this.smsStatus()),
+    tickLabel: this.smsTickLabel(),
+    sentName: this.strings.contactSmsSent,
+    error: this.smsError(),
+    errorId: this.smsErrorId,
+  }));
+  protected readonly showSms = computed(() => this.sms() && !!this.phone());
+  protected readonly smsText = computed(() => this.smsValue() ?? this.strings.contactSmsValue);
   protected readonly shown = computed(() => this.messengers().filter((m) => !m.hidden));
+  protected readonly smsIcon = Message01Icon;
   protected readonly mailIcon = Mail01Icon;
   protected readonly phoneIcon = SmartPhone01Icon;
   /** compact: the number and its buttons don't fit on one line, so the buttons go under the number. */
