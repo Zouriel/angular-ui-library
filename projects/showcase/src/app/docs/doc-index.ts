@@ -222,6 +222,8 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
   ],
   'map': [
     { name: 'Map', anchor: 'map' },
+    { name: 'GeoJSON layers', anchor: 'geojson-layers' },
+    { name: 'Drawing and editing', anchor: 'drawing' },
     { name: 'Pin', anchor: 'pin' },
     { name: 'Styled tiles', anchor: 'styled-tiles' },
     { name: 'My location', anchor: 'my-location' },
