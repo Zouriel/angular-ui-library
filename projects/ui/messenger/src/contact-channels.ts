@@ -59,6 +59,8 @@ export interface UiMessengerChannel {
  * messenger buttons, on the same three columns, so its status lines up with the email's; it works
  * like the email's status (`smsStatus`, `smsTickLabel`, `smsError`, `smsBusy`, `smsSend`,
  * `smsRetry`). In compact it is a line after the number's, with a message icon.
+ * `smsDisabled` (0.115.0) keeps the row on screen but unusable: no status control, a muted value,
+ * and `smsDisabledReason` as a muted line under it (in the error's place) that describes the row.
  * Twin of Flutter's `UiContactChannels`.
  */
 @Component({
@@ -76,10 +78,16 @@ export interface UiMessengerChannel {
               <hugeicons-icon [icon]="tickIcon" [size]="layout() === 'compact' ? 16 : 20" [strokeWidth]="2" aria-hidden="true" />
             </span>
           } @else if (c.failed) {
-            <ui-button size="sm" variant="outline" [ariaDescribedby]="c.error ? c.errorId : undefined" (click)="k === 'sms' ? smsRetry.emit() : emailRetry.emit()">{{ strings.contactRetry }}</ui-button>
+            <ui-button size="sm" variant="outline" [ariaDescribedby]="c.error ? c.errorId : undefined" (click)="k === 'sms' ? smsOut('retry') : emailRetry.emit()">{{ strings.contactRetry }}</ui-button>
           } @else {
-            <ui-button size="sm" variant="outline" (click)="k === 'sms' ? smsSend.emit() : emailSend.emit()">{{ strings.contactSend }}</ui-button>
+            <ui-button size="sm" variant="outline" (click)="k === 'sms' ? smsOut('send') : emailSend.emit()">{{ strings.contactSend }}</ui-button>
           }
+    </ng-template>
+    <!-- The SMS row's three cells in columns (label, value, status); no Send/Retry/tick/spinner when disabled. -->
+    <ng-template #smsCells>
+          <span class="lbl" data-row="sms">{{ smsLabel() ?? strings.contactSms }}</span>
+          <span class="val" data-row="sms" [class.off]="smsDisabled()" [attr.title]="smsText()">{{ smsText() }}</span>
+          <span class="status" data-row="sms">@if (!smsDisabled()) {<ng-container [ngTemplateOutlet]="sendState" [ngTemplateOutletContext]="{ $implicit: 'sms' }" />}</span>
     </ng-template>
     <ng-template #appButtons>
       @for (m of shown(); track m.app) {
@@ -111,12 +119,18 @@ export interface UiMessengerChannel {
           </div>
         }
         @if (showSms()) {
-          <div class="line" data-row="sms">
+          <div class="line" data-row="sms" [class.off]="smsDisabled()" [attr.role]="smsDisabled() ? 'group' : null"
+            [attr.aria-label]="smsDisabled() ? (smsLabel() ?? strings.contactSms) : null" [attr.aria-disabled]="smsDisabled() ? 'true' : null"
+            [attr.aria-describedby]="smsDisabled() && smsDisabledReason() ? smsReasonId : null">
             <hugeicons-icon class="ico" [icon]="smsIcon" [size]="16" [strokeWidth]="1.8" aria-hidden="true" />
             <span class="v" [attr.title]="smsText()"><span class="vh">{{ smsLabel() ?? strings.contactSms }}: </span>{{ smsText() }}</span>
-            <span class="st"><ng-container [ngTemplateOutlet]="sendState" [ngTemplateOutletContext]="{ $implicit: 'sms' }" /></span>
+            <span class="st">@if (!smsDisabled()) {<ng-container [ngTemplateOutlet]="sendState" [ngTemplateOutletContext]="{ $implicit: 'sms' }" />}</span>
           </div>
-          @if (smsState().failed && smsError()) {
+          @if (smsDisabled()) {
+            @if (smsDisabledReason()) {
+              <span class="cerr reason" [id]="smsReasonId">{{ smsDisabledReason() }}</span>
+            }
+          } @else if (smsState().failed && smsError()) {
             <span class="cerr" [id]="smsErrorId">{{ smsError() }}</span>
           }
         }
@@ -138,11 +152,21 @@ export interface UiMessengerChannel {
           <div class="apps"><ng-container [ngTemplateOutlet]="appButtons" /></div>
         }
         @if (showSms()) {
-          <span class="lbl" data-row="sms">{{ smsLabel() ?? strings.contactSms }}</span>
-          <span class="val" data-row="sms" [attr.title]="smsText()">{{ smsText() }}</span>
-          <span class="status" data-row="sms"><ng-container [ngTemplateOutlet]="sendState" [ngTemplateOutletContext]="{ $implicit: 'sms' }" /></span>
-          @if (smsState().failed && smsError()) {
-            <span class="err" [id]="smsErrorId">{{ smsError() }}</span>
+          @if (smsDisabled()) {
+            <!-- Disabled (0.115.0): the same three cells in a group that names, disables and describes the row;
+                 display: contents keeps them on the grid's columns, so nothing shifts. -->
+            <div class="smsrow" role="group" [attr.aria-label]="smsLabel() ?? strings.contactSms" aria-disabled="true"
+              [attr.aria-describedby]="smsDisabledReason() ? smsReasonId : null">
+              <ng-container [ngTemplateOutlet]="smsCells" />
+            </div>
+            @if (smsDisabledReason()) {
+              <span class="err reason" [id]="smsReasonId">{{ smsDisabledReason() }}</span>
+            }
+          } @else {
+            <ng-container [ngTemplateOutlet]="smsCells" />
+            @if (smsState().failed && smsError()) {
+              <span class="err" [id]="smsErrorId">{{ smsError() }}</span>
+            }
           }
         }
       }
@@ -171,6 +195,10 @@ export interface UiMessengerChannel {
     /* The tick centres in a 44px box at the end, so ticks line up from row to row and card to card. */
     .tick { display: inline-flex; align-items: center; justify-content: center; width: var(--ui-size-touch); height: 32px; color: var(--ui-color-success); }
     .tick hugeicons-icon { display: block; line-height: 0; }
+    .smsrow { display: contents; }
+    /* A disabled SMS row (0.115.0): the value and the reason in the muted text colour. */
+    .val.off, .line.off .v { color: var(--ui-color-text-muted); }
+    .err.reason, .cerr.reason { color: var(--ui-color-text-muted); }
     .err { grid-column: 2 / -1; margin-top: calc(var(--ui-space-1) * -1); font-size: var(--ui-font-size-sm); line-height: 1.35; color: var(--ui-color-danger); overflow-wrap: anywhere; }
     /* Under the number, from the value column's edge: the logos alone on small 28px buttons, 8px
        apart, never stretched; 4px above for the tick badges. Each tap area is 44px tall and reaches
@@ -240,6 +268,14 @@ export class UiContactChannels {
   smsLabel = input<string>();
   /** The SMS row's value text; default the library string ("Text message"). The number is on the Number row. */
   smsValue = input<string>();
+  /**
+   * The SMS row stays visible but can't be used (0.115.0), e.g. a number the app can't text: no Send,
+   * Retry, tick or spinner whatever `smsStatus` is, the value in the muted colour, the row
+   * `aria-disabled`, and `smsSend`/`smsRetry` never emit. Default false.
+   */
+  smsDisabled = input(false);
+  /** Why the SMS row is disabled ("SMS: Maldives numbers only"): a muted line under the row, where the error goes, and the row's description. */
+  smsDisabledReason = input<string>();
 
   readonly emailSend = output<void>();
   readonly emailRetry = output<void>();
@@ -252,6 +288,13 @@ export class UiContactChannels {
   private readonly uid = nextId++;
   protected readonly errorId = `ui-cc-err-${this.uid}`;
   protected readonly smsErrorId = `ui-cc-sms-err-${this.uid}`;
+  protected readonly smsReasonId = `ui-cc-sms-why-${this.uid}`;
+  /** Emits smsSend/smsRetry, never while the SMS row is disabled. */
+  protected smsOut(kind: 'send' | 'retry') {
+    if (this.smsDisabled()) return;
+    if (kind === 'send') this.smsSend.emit();
+    else this.smsRetry.emit();
+  }
   protected readonly emailSent = computed(() => ['sent', 'delivered'].includes(this.emailStatus()));
   protected readonly emailFailed = computed(() => ['failed', 'bounced'].includes(this.emailStatus()));
   protected readonly emailState = computed(() => ({

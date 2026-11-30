@@ -407,3 +407,137 @@ describe('ui-contact-channels SMS row (0.114.0)', () => {
     expect(line.querySelector('.st ui-button')!.textContent!.trim()).toBe('Send');
   });
 });
+
+describe('ui-contact-channels disabled SMS row (0.115.0)', () => {
+  @Component({
+    imports: [UiContactChannels],
+    template: `
+      <ui-contact-channels [layout]="layout()" email="aisha@example.com" emailStatus="none" phone="+44 7700 900123" [messengers]="messengers"
+        [sms]="true" [smsStatus]="status()" [smsError]="error()" [smsBusy]="busy()" [smsValue]="value()"
+        [smsDisabled]="disabled()" [smsDisabledReason]="reason()"
+        (smsSend)="log.push('sms-send')" (smsRetry)="log.push('sms-retry')" />`,
+  })
+  class DisHost {
+    layout = signal<'columns' | 'compact'>('columns');
+    status = signal<UiSendStatus>('none');
+    error = signal<string | undefined>(undefined);
+    busy = signal(false);
+    value = signal<string | undefined>(undefined);
+    disabled = signal(true);
+    reason = signal<string | undefined>('SMS: Maldives numbers only');
+    messengers: UiMessengerChannel[] = [{ app: 'whatsapp', ariaLabel: 'Send to Aisha on WhatsApp' }];
+    log: string[] = [];
+  }
+
+  function make(layout: 'columns' | 'compact') {
+    const f = TestBed.createComponent(DisHost);
+    f.componentInstance.layout.set(layout);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const q = (s: string) => el.querySelector(s) as HTMLElement | null;
+    const set = (fn: (h: DisHost) => void) => {
+      fn(f.componentInstance);
+      f.detectChanges();
+    };
+    return { f, h: f.componentInstance, el, q, set };
+  }
+
+  it('styles the disabled value and the reason in the muted text colour, not danger', () => {
+    expect(rule('.val.off, .line.off .v')).toMatch(/color: var\(--ui-color-text-muted\)/);
+    expect(rule('.err.reason, .cerr.reason')).toMatch(/color: var\(--ui-color-text-muted\)/);
+    expect(rule('.smsrow')).toMatch(/display: contents/);
+  });
+
+  for (const layout of ['columns', 'compact'] as const) {
+    // The row element that carries the group semantics, and its status cell.
+    const rowSel = layout === 'columns' ? '.smsrow' : '.line[data-row="sms"]';
+    const st = layout === 'columns' ? '.status[data-row="sms"]' : '.line[data-row="sms"] .st';
+    const val = layout === 'columns' ? '.val[data-row="sms"]' : '.line[data-row="sms"] .v';
+    const err = layout === 'columns' ? '.err' : '.cerr';
+
+    describe(layout, () => {
+      it('has no Send, Retry, tick or spinner whatever the status, and the outputs never emit', () => {
+        const { h, q, set, el } = make(layout);
+        for (const s of ['none', 'skipped', 'sent', 'delivered', 'failed', 'bounced'] as const) {
+          for (const busy of [false, true]) {
+            set((x) => {
+              x.status.set(s);
+              x.busy.set(busy);
+              x.error.set('Number unreachable');
+            });
+            const cell = q(st)!;
+            expect(cell).not.toBeNull();
+            expect(cell.querySelector('ui-button, .tick, ui-spinner')).toBeNull();
+            // The error never shows while disabled; the reason does.
+            expect([...el.querySelectorAll(err)].map((e) => e.textContent!.trim())).toEqual(['SMS: Maldives numbers only']);
+          }
+        }
+        for (const b of el.querySelectorAll<HTMLButtonElement>(`${rowSel} button`)) b.click();
+        expect(h.log).toEqual([]);
+        // The email row is untouched: still its own Send.
+        const emailSt = layout === 'columns' ? '.status[data-row="email"]' : '.line[data-row="email"] .st';
+        expect(q(`${emailSt} ui-button`)!.textContent!.trim()).toBe('Send');
+      });
+
+      it('shows the reason under the row, in the error\'s place, as the row\'s description; the row is aria-disabled', () => {
+        const { q, el, set } = make(layout);
+        const row = q(rowSel)!;
+        expect(row.getAttribute('role')).toBe('group');
+        expect(row.getAttribute('aria-disabled')).toBe('true');
+        expect(row.getAttribute('aria-label')).toBe('SMS');
+        const reason = el.querySelector(`${err}.reason`) as HTMLElement;
+        expect(reason.textContent!.trim()).toBe('SMS: Maldives numbers only');
+        expect(row.getAttribute('aria-describedby')).toBe(reason.id);
+        expect(reason.id).toMatch(/^ui-cc-sms-why-/);
+        // Right after the row, as the error would be.
+        expect(row.nextElementSibling).toBe(reason);
+        expect(q(val)!.classList.contains('off') || q('.line[data-row="sms"]')!.classList.contains('off')).toBe(true);
+        expect(q(val)!.textContent!.replace(/\s+/g, ' ').trim()).toMatch(/Text message$/);
+        // No reason: no line and no description, still disabled.
+        set((x) => x.reason.set(undefined));
+        expect(el.querySelector(`${err}.reason`)).toBeNull();
+        expect(q(rowSel)!.hasAttribute('aria-describedby')).toBe(false);
+        expect(q(rowSel)!.getAttribute('aria-disabled')).toBe('true');
+        // smsValue still shows, muted.
+        set((x) => x.value.set('+44 7700 900123'));
+        expect(q(val)!.textContent!.replace(/\s+/g, ' ').trim()).toMatch(/\+44 7700 900123$/);
+      });
+
+      it('turning it off restores the normal row: Send emits, no group, no reason', () => {
+        const { h, q, el, set } = make(layout);
+        set((x) => x.disabled.set(false));
+        expect(el.querySelector('.smsrow')).toBeNull();
+        expect(el.querySelector('.reason')).toBeNull();
+        expect(el.querySelector('[aria-disabled]')).toBeNull();
+        expect(el.querySelector('.off')).toBeNull();
+        (q(`${st} ui-button button`) as HTMLButtonElement).click();
+        expect(h.log).toEqual(['sms-send']);
+      });
+    });
+  }
+
+  it('columns: the cells stay on the same three grid columns (inside a display: contents group)', () => {
+    const { el } = make('columns');
+    const cells = [...el.querySelector('.cc')!.children].map((c) => `${c.className.split(' ')[0]}:${(c as HTMLElement).dataset['row'] ?? ''}`);
+    expect(cells).toEqual(['lbl:email', 'val:email', 'status:email', 'lbl:number', 'val:number', 'apps:', 'smsrow:', 'err:']);
+    const group = el.querySelector('.smsrow')!;
+    expect([...group.children].map((c) => `${c.className.split(' ')[0]}:${(c as HTMLElement).dataset['row']}`)).toEqual(['lbl:sms', 'val:sms', 'status:sms']);
+  });
+
+  it('compact: still one line of icon, value and an (empty) state slot', () => {
+    const { el, q } = make('compact');
+    expect([...el.querySelectorAll('.line')].map((l) => (l as HTMLElement).dataset['row'])).toEqual(['email', 'number', 'sms']);
+    expect([...q('.line[data-row="sms"]')!.children].map((c) => c.classList[0])).toEqual(['ico', 'v', 'st']);
+  });
+
+  it('defaults to enabled: no smsDisabled input means the 0.114 row', () => {
+    @Component({ imports: [UiContactChannels], template: `<ui-contact-channels phone="+960 777 1234" [sms]="true" smsDisabledReason="ignored" />` })
+    class Plain {}
+    const f = TestBed.createComponent(Plain);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('[aria-disabled]')).toBeNull();
+    expect(el.querySelector('.reason')).toBeNull();
+    expect(el.querySelector('.status[data-row="sms"] ui-button')!.textContent!.trim()).toBe('Send');
+  });
+});
