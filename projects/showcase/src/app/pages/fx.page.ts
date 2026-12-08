@@ -177,12 +177,13 @@ html.ui-cursor-on, html.ui-cursor-on * { cursor: none; }"></doc-demo>
       </doc-section>
 
       <doc-section name="Liquid backdrop" selector="ui-liquid-backdrop" [api]="liquidApi"
-        summary="The liquid themes' backdrop: a slow, flowing satin surface for glass panels to float over. Blurred pools of the theme's second and accent colours drift and turn over its main colour, and a soft sheen of the glass highlight slides across. Decorative (aria-hidden, never takes the pointer); it fills its positioned container, or the window with fixed. Only transform and opacity animate, and it stands still under reduced motion, animations: false and .ui-no-anim. Painted from --ui-liquid-* tokens, which the liquid themes and Navy set; elsewhere it pools the secondary and primary colours.">
+        summary="The liquid themes' backdrop: a slow, flowing satin surface for glass panels to float over. Blurred pools of the theme's second and accent colours drift and turn over its main colour, and a soft sheen of the glass highlight slides across. Decorative (aria-hidden, never takes the pointer); it fills its positioned container, or the window with fixed. Only transform and opacity animate, and it stands still under reduced motion, animations: false, .ui-no-anim and still (an input, for phones: the at-rest picture, no animation and no layer hints, so glass cards over it sit on a calm backdrop-filter; the Flutter twin is UiLiquidBackdrop(still: true)). Painted from --ui-liquid-* tokens, which the liquid themes and Navy set; elsewhere it pools the secondary and primary colours.">
         <doc-demo code="<div style=&quot;position: relative&quot;>
   <ui-liquid-backdrop />
   <ui-card [glass]=&quot;true&quot;>…</ui-card>
 </div>
-<ui-liquid-backdrop fixed />   <!-- the whole window -->">
+<ui-liquid-backdrop fixed />   <!-- the whole window -->
+<ui-liquid-backdrop still />   <!-- no animation: for phones -->">
           <div class="liquid-row">
             @for (t of liquidDemo; track t) {
               <ui-theme-provider [theme]="t" class="ui-surface liquid-box">
@@ -486,6 +487,7 @@ type UiBackdropScrim = 'none' | 'soft' | 'strong';`;
   protected readonly liquidApi: ApiRow[] = [
     { name: 'fixed', type: 'boolean', default: 'false', desc: 'Cover the window (position: fixed) instead of the nearest positioned container.' },
     { name: 'opacity', type: 'number', default: '1', desc: 'Opacity of the whole backdrop, 0-1.' },
+    { name: 'still', type: 'boolean', default: 'false', desc: 'Draw the at-rest picture and never animate, whatever the motion settings. Use it on phones.' },
     { name: '--ui-liquid-main / -second / -accent', type: 'CSS colour', default: 'bg / secondary / primary', desc: 'The ground and the two pooled colours (set by the liquid themes and Navy).' },
     { name: '--ui-liquid-second-strength / -accent-strength', type: 'percentage', default: '18% / 14%', desc: 'How strongly each colour pools at its centre; themes keep text readable on the strongest pool.' },
   ];

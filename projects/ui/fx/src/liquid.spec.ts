@@ -10,7 +10,7 @@ import { UiLiquidBackdrop } from './liquid';
   imports: [UiLiquidBackdrop],
   template: `
     <div class="box" style="position: relative">
-      <ui-liquid-backdrop id="bd" [opacity]="opacity()" />
+      <ui-liquid-backdrop id="bd" [opacity]="opacity()" [still]="still()" />
       <p class="content">Hello</p>
     </div>
     <ui-liquid-backdrop id="fx" fixed />
@@ -18,6 +18,7 @@ import { UiLiquidBackdrop } from './liquid';
 })
 class Host {
   opacity = signal(1);
+  still = signal(false);
 }
 
 function setup(animations = true) {
@@ -62,6 +63,20 @@ describe('ui-liquid-backdrop', () => {
     const { q } = setup(false);
     expect(q('#bd').classList.contains('still')).toBe(true);
     expect(styles).toMatch(/\.still[^{]*\*[^{]*\{\s*animation:\s*none\s*!important/);
+  });
+
+  it('still draws the at-rest picture at full motion: the class is on, the rule stops every animation and layer hints go', () => {
+    const { fixture, q, host } = setup(true);
+    expect(q('#bd').classList.contains('still')).toBe(false);
+    host.still.set(true);
+    fixture.detectChanges();
+    expect(q('#bd').classList.contains('still')).toBe(true);
+    expect(q('#fx').classList.contains('still')).toBe(false);
+    expect(styles).toMatch(/\.still[^{]*\*[^{]*\{\s*animation:\s*none\s*!important/);
+    expect(styles).toMatch(/\.still[^{]*\.pool[^{]*\{\s*will-change:\s*auto/);
+    host.still.set(false);
+    fixture.detectChanges();
+    expect(q('#bd').classList.contains('still')).toBe(false);
   });
 
   it('stops under prefers-reduced-motion and inside .ui-no-anim', () => {

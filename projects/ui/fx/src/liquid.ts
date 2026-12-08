@@ -11,13 +11,15 @@ import { injectUiConfig } from '@zouriel/ui';
  * It paints from theme tokens (`--ui-liquid-main/second/accent` and their `-strength`), so in a theme
  * without them it pools the secondary and primary colours over the page background. Only transform
  * and opacity animate. The motion stops under prefers-reduced-motion, with
- * provideUiConfig({ animations: false }) and inside `.ui-no-anim`, leaving a still gradient.
+ * provideUiConfig({ animations: false }), inside `.ui-no-anim` and with `still`, leaving a still gradient.
+ * `still` is for phones: the drift keeps a blurred, composited layer per pool repainting under every
+ * glass card's backdrop-filter, and a still picture lets the browser cache them.
  */
 @Component({
   selector: 'ui-liquid-backdrop',
   host: {
     'aria-hidden': 'true',
-    '[class.still]': '!animate',
+    '[class.still]': '!animate || still()',
     '[class.fixed]': 'fixed()',
     '[style.opacity]': 'opacity()',
   },
@@ -105,6 +107,9 @@ import { injectUiConfig } from '@zouriel/ui';
       :host-context(.ui-no-anim) * {
         animation: none !important;
       }
+      :host(.still) .pool {
+        will-change: auto;
+      }
       @media (prefers-reduced-motion: reduce) {
         .moves {
           animation: none !important;
@@ -119,4 +124,6 @@ export class UiLiquidBackdrop {
   fixed = input(false, { transform: booleanAttribute });
   /** Opacity of the whole backdrop, 0-1. */
   opacity = input(1);
+  /** Draw the at-rest picture and never animate, whatever the motion settings. Use it on phones. */
+  still = input(false, { transform: booleanAttribute });
 }
