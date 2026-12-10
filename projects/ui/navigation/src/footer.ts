@@ -187,7 +187,9 @@ let footerSeq = 0;
     .inner[data-size="lg"] { max-width: 1100px; }
     .inner[data-size="xl"] { max-width: 1320px; }
     .inner[data-size="full"] { max-width: none; }
-    .inner[data-size="page"] { max-width: var(--ui-page-max-width); padding-inline: var(--ui-page-gutter); }
+    /* The page column, as ui-container size="page": the content is --ui-page-max-width wide, the gutters
+       outside it, so the footer lines up with the header and page sections. */
+    .inner[data-size="page"] { max-width: calc(var(--ui-page-max-width) + 2 * var(--ui-page-gutter)); padding-inline: var(--ui-page-gutter); }
 
     .main { display: flex; flex-direction: column; gap: var(--ui-space-6); }
 

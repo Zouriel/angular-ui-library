@@ -190,6 +190,16 @@ describe('UiFooter', () => {
     links[0].focus();
     expect(document.activeElement).toBe(links[0]);
   });
+
+  it('size page: the same column as ui-container size="page" (content at --ui-page-max-width, gutters outside), so it lines up with the header', () => {
+    const css = ((UiFooter as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? [])
+      .join('\n')
+      .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toMatch(/\.inner\[data-size="?page"?\] \{ max-width: calc\(var\(--ui-page-max-width\) \+ 2 \* var\(--ui-page-gutter\)\); padding-inline: var\(--ui-page-gutter\); \}/);
+    // The other sizes keep their fixed widths.
+    expect(css).toMatch(/\.inner\[data-size="?xl"?\] \{ max-width: 1320px; \}/);
+  });
 });
 
 @Component({
