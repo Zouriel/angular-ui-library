@@ -34,6 +34,7 @@ export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'l
         [class.glass]="glass()"
         [class.no-radius]="!radius()"
         [class.block]="block()"
+        [class.pill]="shape() === 'pill'"
         [attr.href]="disabled() ? null : href()"
         [attr.target]="target()"
         [attr.rel]="target() === '_blank' ? 'noopener noreferrer' : null"
@@ -54,6 +55,7 @@ export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'l
       [class.glass]="glass()"
       [class.no-radius]="!radius()"
       [class.block]="block()"
+        [class.pill]="shape() === 'pill'"
       [attr.type]="type()"
       [attr.data-variant]="tier() ? null : variant()"
       [attr.data-tier]="tier()"
@@ -106,6 +108,8 @@ export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'l
     /* Loading is disabled too, but keeps its full colour: the spinner says "busy", the dimming "off". */
     .ui-btn[aria-busy="true"] { opacity: 1; cursor: progress; }
     .ui-btn.no-radius { border-radius: 0; }
+    /* shape="pill" (0.118.0): fully rounded whatever the theme's button radius, e.g. a row of link pills. */
+    .ui-btn.pill, .ui-btn.pill.no-radius { border-radius: var(--ui-radius-pill); }
     /* Icons follow the label on filled and link buttons; on ghost and outline ones they take the
        theme's icon colour (--ui-color-icon, set by themes like maldives). */
     .ui-btn:not([data-variant="ghost"]):not([data-variant="outline"]) { --ui-color-icon: currentColor; }
@@ -258,6 +262,8 @@ export class UiButton {
   disabled = input(false);
   loading = input(false);
   block = input(false);
+  /** `pill`: fully rounded, whatever the theme's `--ui-button-radius` (0.118.0). */
+  shape = input<'default' | 'pill'>('default');
   /** Opt-in glass treatment. Buttons are solid by default (not driven by the
    *  global glass config, which targets surface components only). */
   glass = input(false);

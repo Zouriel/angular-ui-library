@@ -5,3 +5,6 @@ export * from './feature-card';
 export * from './feature-colors';
 export * from './liquid-glass';
 export * from './glass-backdrop';
+export * from './icon-tile';
+export * from './task-card';
+export * from './figure-row';

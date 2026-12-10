@@ -3,6 +3,7 @@ import { HugeiconsIconComponent } from '@hugeicons/angular';
 import PencilEdit02Icon from '@hugeicons/core-free-icons/PencilEdit02Icon';
 import Rocket01Icon from '@hugeicons/core-free-icons/Rocket01Icon';
 import Settings01Icon from '@hugeicons/core-free-icons/Settings01Icon';
+import Notification01Icon from '@hugeicons/core-free-icons/Notification01Icon';
 import Folder01Icon from '@hugeicons/core-free-icons/Folder01Icon';
 import File01Icon from '@hugeicons/core-free-icons/File01Icon';
 import FileScriptIcon from '@hugeicons/core-free-icons/FileScriptIcon';
@@ -30,7 +31,7 @@ import { UiContactChannels, UiMessengerButton, type UiEmailStatus, type UiMessen
 import { UiList, UiListItem } from '@zouriel/ui/list';
 import { UiAccordion, UiAccordionItem } from '@zouriel/ui/accordion';
 import { UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge, type UiAvatarCrop } from '@zouriel/ui/badge';
-import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
+import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
 import { UiInput } from '@zouriel/ui/form';
 import { UiButton, UiIconButton, UiSegmented } from '@zouriel/ui/button';
 import {
@@ -46,7 +47,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
 
 @Component({
   selector: 'page-data',
-  imports: [HugeiconsIconComponent, UiButton,
+  imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow,
     UiText, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiAccordion, UiAccordionItem, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
     UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
@@ -335,6 +336,49 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-accordion-item title="Can I open two at once?">Not here. Set [multiple]="true" on ui-accordion to allow it.</ui-accordion-item>
             <ui-accordion-item title="Is a closed panel reachable by keyboard?">No. Closed panels are inert until opened.</ui-accordion-item>
           </ui-accordion>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Task cards, icon tiles & figures" selector="ui-task-card · ui-task-grid · ui-icon-tile · ui-figure-row" [api]="taskApi"
+        summary="ui-task-card: one task as a single link (named by its title, described by its description) with an ui-icon-tile and an arrow that points the reading way. layout=row for a ruled list (ui-task-grid variant=ruled, 3 columns from 1100px with columns=3); layout=tile for small cards (variant=cards, 2/3/6 columns) that lift on hover unless motion is reduced. ui-icon-tile: a 30/38/44px square with one icon, outline, soft or plain, tone primary/success/warning/danger/info/neutral/portal (--ui-portal-color). ui-figure-row: key figures between two hairlines, 3 then 6 to a row; each number is isolated left-to-right so it never flips in Dhivehi. ui-button shape=pill: a fully rounded button whatever the theme's radius.">
+        <doc-demo code='<ui-task-grid variant="cards" label="Popular tasks">
+  <ui-task-card layout="tile" href="/pay" [icon]="payIcon" title="Pay a bill" />
+</ui-task-grid>
+<ui-task-grid label="More tasks">
+  <ui-task-card href="/report" [icon]="alertIcon" tone="danger" title="Report a problem" description="Street lights, roads, waste" />
+</ui-task-grid>
+<ui-figure-row label="At a glance">
+  <ui-figure [icon]="peopleIcon" value="1,200" label="Requests a month" />
+</ui-figure-row>
+<ui-button variant="outline" shape="pill" href="/about">About us</ui-button>'>
+          <div class="task-demo">
+            <ui-task-grid variant="cards" label="Popular tasks">
+              <ui-task-card layout="tile" href="/data" [icon]="bell" title="Pay a bill" />
+              <ui-task-card layout="tile" href="/data" [icon]="bell" title="Apply for a permit" />
+              <ui-task-card layout="tile" href="/data" [icon]="bell" tone="danger" title="Report a problem" />
+              <ui-task-card layout="tile" href="/data" [icon]="bell" tone="success" title="Book a hall" />
+              <ui-task-card layout="tile" href="/data" [icon]="bell" title="Track an application" />
+              <ui-task-card layout="tile" href="/data" [icon]="bell" title="Verify a document" />
+            </ui-task-grid>
+            <ui-task-grid label="More tasks" [columns]="3">
+              <ui-task-card href="/data" [icon]="bell" title="Pay a bill" description="Rent, fees and fines" />
+              <ui-task-card href="/data" [icon]="bell" tone="danger" title="Report a problem" description="Street lights, roads, waste" />
+              <ui-task-card href="/data" [icon]="bell" tone="success" title="Book a hall" description="Halls and grounds" />
+            </ui-task-grid>
+            <ui-figure-row label="At a glance">
+              <ui-figure [icon]="bell" value="1,200" label="Requests a month" />
+              <ui-figure [icon]="bell" value="86%" label="Answered in a week" />
+              <ui-figure [icon]="bell" tone="success" value="42" label="Services online" />
+              <ui-figure [icon]="bell" value="6" label="Offices" />
+              <ui-figure [icon]="bell" tone="danger" value="24/7" label="Emergency line" />
+              <ui-figure [icon]="bell" value="2" label="Languages" />
+            </ui-figure-row>
+            <div class="pill-row">
+              <ui-icon-tile [icon]="bell" /><ui-icon-tile [icon]="bell" appearance="soft" tone="danger" /><ui-icon-tile [icon]="bell" appearance="plain" tone="success" size="lg" />
+              <ui-button variant="outline" shape="pill" size="sm" href="/data">About us</ui-button>
+              <ui-button variant="outline" shape="pill" size="sm" href="/data">Meetings</ui-button>
+            </div>
+          </div>
         </doc-demo>
       </doc-section>
 
@@ -700,6 +744,8 @@ events: UiTimelineItem[] = [
     </doc-page>
   `,
   styles: `
+    .task-demo { display: grid; gap: var(--ui-space-5); }
+    .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
     .layers-demo { max-width: 320px; padding: var(--ui-space-2); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); margin-bottom: var(--ui-space-2); }
     .chat { display: flex; flex-direction: column; gap: var(--ui-space-2); max-width: 420px; margin-bottom: var(--ui-space-4); }
     .row { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); align-items: center; }
@@ -731,6 +777,7 @@ events: UiTimelineItem[] = [
   `,
 })
 export class DataPage {
+  protected readonly bell = Notification01Icon;
   protected readonly icons = { money: Money03Icon, users: UserGroupIcon, doctor: StethoscopeIcon, ambulance: AmbulanceIcon, medicine: Medicine01Icon, calendar: Calendar03Icon };
   protected readonly fcLayout = signal<UiFeatureLayout>('vertical');
   protected readonly fcSize = signal<UiFeatureSize>('md');
@@ -1089,6 +1136,20 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'item: open', type: 'WritableSignal<boolean>', default: 'false', desc: 'Read or set from a template reference (#item) to open an item in code.' },
   ];
   protected readonly cardHits = signal(0);
+  protected readonly taskApi: ApiRow[] = [
+    { name: 'ui-task-card title / href / icon', type: 'string / string / IconSvgObject (required)', default: '—', desc: 'The link: its name, where it goes, its icon.' },
+    { name: 'ui-task-card description', type: 'string', default: 'null', desc: 'Row layout only: a muted line, linked as the description.' },
+    { name: 'ui-task-card layout', type: "'row' | 'tile'", default: "'row'", desc: 'A ruled row, or a small card that lifts on hover.' },
+    { name: 'ui-task-card tone', type: 'UiIconTileTone', default: "'primary'", desc: 'The icon colour.' },
+    { name: 'ui-task-card target / current', type: 'string / boolean', default: 'null / false', desc: 'Link target; aria-current="page".' },
+    { name: 'ui-task-grid variant', type: "'ruled' | 'cards'", default: "'ruled'", desc: 'One ruled box, or separate cards (2/3/6 columns).' },
+    { name: 'ui-task-grid columns', type: '1 | 3', default: '1', desc: 'Ruled: three columns from 1100px.' },
+    { name: 'ui-task-grid label', type: 'string', default: '—', desc: 'Accessible name of the list.' },
+    { name: 'ui-icon-tile icon / size / tone / appearance', type: "IconSvgObject / 'sm'|'md'|'lg' / UiIconTileTone / 'outline'|'soft'|'plain'", default: "— / 'md' / 'primary' / 'outline'", desc: 'Decorative (aria-hidden).' },
+    { name: 'ui-figure value / label / icon / tone', type: 'string|number / string / IconSvgObject / UiIconTileTone', default: '—', desc: 'One figure; the value is isolated left-to-right.' },
+    { name: 'ui-figure-row label', type: 'string', default: '—', desc: 'Accessible name of the list of figures.' },
+    { name: 'ui-button shape', type: "'default' | 'pill'", default: "'default'", desc: 'pill: fully rounded whatever --ui-button-radius.' },
+  ];
   protected readonly cardApi: ApiRow[] = [
     { name: 'card: padding', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: 'Padding of the header, body and footer.' },
     { name: 'card: gap', type: '0 | 1 | 2 | 3 | 4 | 6 | 8 | null', default: 'null', desc: 'Vertical spacing step between body children (enables flex column).' },
