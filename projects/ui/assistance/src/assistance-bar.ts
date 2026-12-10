@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import HelpCircleIcon from '@hugeicons/core-free-icons/HelpCircleIcon';
 import TextFontIcon from '@hugeicons/core-free-icons/TextFontIcon';
@@ -18,9 +18,15 @@ export type UiAssistanceControl = 'textSize' | 'language' | 'readAloud' | 'help'
  * text size (cycles default/large/larger), language switch, read aloud (hidden when no voice exists
  * for the page language), and get help. Scrolls sideways under 600px with `uiScrollFade` while
  * keeping every control label visible.
+ *
+ * `position="bottom"`: a small bar pinned to the bottom of the screen (above the phone's home bar).
+ * It reserves its height as page padding and scroll padding, so it never hides the end of the page
+ * or the focused element (a field focused under it is scrolled into view), and under 600px the
+ * buttons show icons only, their words kept as accessible names.
  */
 @Component({
   selector: 'ui-assistance-bar',
+  host: { '[attr.data-position]': 'position()' },
   imports: [HugeiconsIconComponent, UiScrollFade, UiLanguageSwitch],
   template: `
     <div
@@ -40,7 +46,7 @@ export type UiAssistanceControl = 'textSize' | 'language' | 'readAloud' | 'help'
               [attr.aria-pressed]="assistance.textSize() !== 'default'"
               (click)="assistance.cycleTextSize()">
               <hugeicons-icon aria-hidden="true" [icon]="textIcon" [size]="16" [strokeWidth]="1.8" />
-              <span>{{ strings.textSize }}: {{ textSizeLabel() }}</span>
+              <span class="ctrl-label">{{ strings.textSize }}: {{ textSizeLabel() }}</span>
             </button>
           }
           @case ('language') {
@@ -62,7 +68,7 @@ export type UiAssistanceControl = 'textSize' | 'language' | 'readAloud' | 'help'
                 [attr.aria-pressed]="readAloud.speaking()"
                 (click)="toggleReadAloud()">
                 <hugeicons-icon aria-hidden="true" [icon]="readAloud.speaking() ? stopIcon : speakIcon" [size]="16" [strokeWidth]="1.8" />
-                <span>{{ readAloud.speaking() ? strings.stopReading : strings.readPageAloud }}</span>
+                <span class="ctrl-label">{{ readAloud.speaking() ? strings.stopReading : strings.readPageAloud }}</span>
               </button>
             }
           }
@@ -73,7 +79,7 @@ export type UiAssistanceControl = 'textSize' | 'language' | 'readAloud' | 'help'
               data-ctrl="help"
               (click)="help.emit()">
               <hugeicons-icon aria-hidden="true" [icon]="helpIcon" [size]="16" [strokeWidth]="1.8" />
-              <span>{{ strings.getHelp }}</span>
+              <span class="ctrl-label">{{ strings.getHelp }}</span>
             </button>
           }
         }
@@ -142,6 +148,31 @@ export type UiAssistanceControl = 'textSize' | 'language' | 'readAloud' | 'help'
     @media (prefers-reduced-motion: reduce) {
       .ctrl { transition: none; }
     }
+
+    :host([data-position="bottom"]) {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: var(--ui-z-docked);
+      border-bottom: 0;
+      border-top: 1px solid var(--ui-color-border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: var(--ui-shadow-1);
+    }
+    :host([data-position="bottom"]) .bar {
+      min-height: 40px;
+      justify-content: center;
+      gap: var(--ui-space-1);
+      padding-inline: max(var(--ui-space-2), env(safe-area-inset-left, 0px)) max(var(--ui-space-2), env(safe-area-inset-right, 0px));
+    }
+    @media (max-width: 599px) {
+      :host([data-position="bottom"]) .bar { justify-content: space-around; }
+      :host([data-position="bottom"]) .ctrl-label {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+      }
+      :host([data-position="bottom"]) .ctrl { padding: 0 var(--ui-space-3); min-width: var(--ui-size-touch); justify-content: center; }
+    }
+    @media print { :host([data-position="bottom"]) { display: none; } }
   `,
 })
 export class UiAssistanceBar {
@@ -155,6 +186,8 @@ export class UiAssistanceBar {
   languages = input<UiLanguage[]>([]);
   readTarget = input<HTMLElement | string>('main');
   label = input<string | undefined>(undefined);
+  /** `top` (default): a strip in the page flow. `bottom`: pinned to the bottom of the screen. */
+  position = input<'top' | 'bottom'>('top');
 
   help = output<void>();
   languageChange = output<string>();
@@ -165,6 +198,49 @@ export class UiAssistanceBar {
   protected readonly helpIcon = HelpCircleIcon;
 
   private readonly toolbarRef = viewChild.required<ElementRef<HTMLElement>>('toolbar');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // The effect's cleanup runs on a position change and when the bar is destroyed.
+    effect((onCleanup) => {
+      if (this.position() !== 'bottom') return;
+      onCleanup(this.reserveSpace());
+    });
+  }
+
+  /**
+   * While pinned: the page keeps the bar's height free at its end (body padding) and when scrolling to
+   * an element (scroll padding), and a focused element that ends up under the bar is scrolled clear.
+   */
+  private reserveSpace(): () => void {
+    const view = this.doc.defaultView;
+    const root = this.doc.documentElement;
+    const body = this.doc.body;
+    const hostEl = this.host.nativeElement;
+    const before = { padding: body.style.paddingBottom, scroll: root.style.scrollPaddingBottom };
+    const apply = () => {
+      const height = `${Math.ceil(hostEl.getBoundingClientRect().height)}px`;
+      body.style.paddingBottom = height;
+      root.style.scrollPaddingBottom = height;
+    };
+    apply();
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
+    resize?.observe(hostEl);
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target || !view || hostEl.contains(target) || typeof target.getBoundingClientRect !== 'function') return;
+      const barTop = hostEl.getBoundingClientRect().top;
+      const bottom = target.getBoundingClientRect().bottom;
+      if (bottom > barTop) view.scrollBy({ top: bottom - barTop + 8 });
+    };
+    this.doc.addEventListener('focusin', onFocus);
+    return () => {
+      resize?.disconnect();
+      this.doc.removeEventListener('focusin', onFocus);
+      body.style.paddingBottom = before.padding;
+      root.style.scrollPaddingBottom = before.scroll;
+    };
+  }
 
   protected readonly labelText = computed(() => this.label() ?? this.strings.assistance);
 

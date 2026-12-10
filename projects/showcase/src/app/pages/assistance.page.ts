@@ -50,6 +50,14 @@ import { uiStringsDv } from '@zouriel/ui';
             </div>
           </div>
         </doc-demo>
+        <doc-demo code='<ui-assistance-bar position="bottom" [languages]="langs" (help)="openHelp()" />'>
+          <ui-button variant="outline" [attr.aria-pressed]="pinned()" (click)="pinned.set(!pinned())">
+            {{ pinned() ? 'Unpin the bar' : 'Pin a bar to the bottom of the screen' }}
+          </ui-button>
+          @if (pinned()) {
+            <ui-assistance-bar position="bottom" [languages]="langs" (help)="helpCount.set(helpCount() + 1)" />
+          }
+        </doc-demo>
       </doc-section>
 
       <doc-section
@@ -113,7 +121,9 @@ export class AssistancePage {
     { name: 'languages', type: 'UiLanguage[]', default: '[]', desc: 'Language options passed to the embedded ui-language-switch.' },
     { name: 'readTarget', type: 'HTMLElement | string', default: "'main'", desc: 'Element or selector read by the Read this page aloud button.' },
     { name: 'label', type: 'string', default: 'strings.assistance', desc: 'Accessible name of the toolbar.' },
+    { name: 'position', type: "'top' | 'bottom'", default: "'top'", desc: 'bottom: a small bar pinned to the bottom of the screen, safe-area aware; reserves its height as body and scroll padding, scrolls a focused element out from under it; icons only under 600px (words kept as accessible names).' },
   ];
+  protected readonly pinned = signal(false);
 
   protected readonly barOut: ApiRow[] = [
     { name: 'help', type: 'void', default: '—', desc: 'Emitted when the Get help control is activated.' },
