@@ -154,6 +154,7 @@ describe('addu tokens and component updates', () => {
       const base = block('[data-theme="addu-hub"]');
       expect(base).toContain('--ui-button-radius: 8px;');
       expect(base).toContain('--ui-field-radius: 10px;');
+      expect(base).toContain('--ui-search-radius: 10px;');
       expect(base).toContain('--ui-radius-lg: 14px;');
       expect(base).toContain('--ui-field-size: 48px;');
       expect(base).toContain('--ui-color-bg: #ffffff;');
@@ -172,7 +173,7 @@ describe('addu tokens and component updates', () => {
 
     it('defines every new hub token in tokens.css, so other themes get a default', () => {
       const tokens = readFileSync(join(process.cwd(), 'projects/ui/styles/tokens.css'), 'utf8');
-      for (const t of ['--ui-page-max-width', '--ui-page-gutter', '--ui-section-pad-block', '--ui-navbar-height', '--ui-nav-letter-spacing', '--ui-nav-font-size', '--ui-brand-stripe', '--ui-brand-stripe-height', '--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom', '--ui-portal-color']) {
+      for (const t of ['--ui-page-max-width', '--ui-page-gutter', '--ui-section-pad-block', '--ui-navbar-height', '--ui-nav-letter-spacing', '--ui-nav-font-size', '--ui-brand-stripe', '--ui-brand-stripe-height', '--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom', '--ui-portal-color', '--ui-search-radius']) {
         expect(tokens, t).toContain(`${t}:`);
       }
     });

@@ -1,10 +1,11 @@
+import { UiSearchInput } from '@zouriel/ui/form';
 import { Component, computed, signal } from '@angular/core';
 import { UiAvatar, UiBadge } from '@zouriel/ui/badge';
 import { UiButton, UiIconButton } from '@zouriel/ui/button';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import ViewIcon from '@hugeicons/core-free-icons/ViewIcon';
-import { UiCarousel, UiCoverHero, UiGallery, UiImagePicker, UiPosterAction, UiPosterCorner, UiPosterDetails, UiPosterGrid, UiPosterView, UiScrim, UiSelectable, UiSelectionBar, UiMasonryGrid, UiMasonryTile, UiLikeCount, UiHeartBurst, UiLikeButton, type UiCarouselSlide, type UiGalleryImage, type UiImagePickerItem, type UiPoster, type UiPosterDrop, type UiSelectionAction } from '@zouriel/ui/media';
+import { UiCarousel, UiCoverHero, UiSiteHero, UiGallery, UiImagePicker, UiPosterAction, UiPosterCorner, UiPosterDetails, UiPosterGrid, UiPosterView, UiScrim, UiSelectable, UiSelectionBar, UiMasonryGrid, UiMasonryTile, UiLikeCount, UiHeartBurst, UiLikeButton, type UiCarouselSlide, type UiGalleryImage, type UiImagePickerItem, type UiPoster, type UiPosterDrop, type UiSelectionAction } from '@zouriel/ui/media';
 import { UiText } from '@zouriel/ui/text';
 import type { UiMenuItem } from '@zouriel/ui/overlay';
 import { UiTaskProgressDialog } from '@zouriel/ui/dialog';
@@ -23,8 +24,10 @@ function grad(a: string, b: string): string {
 
 @Component({
   selector: 'page-media',
-  imports: [UiAvatar, UiBadge, UiButton, UiIconButton, UiText, HugeiconsIconComponent, UiCarousel, UiCoverHero, UiReposition, UiGallery, UiImagePicker, UiPosterAction, UiPosterCorner, UiPosterDetails, UiPosterGrid, UiPosterView, UiScrim, UiSelectable, UiSelectionBar, UiMasonryGrid, UiMasonryTile, UiLikeCount, UiHeartBurst, UiLikeButton, UiAvatarTag, UiTaskProgressDialog, UiFilter, UiFilterChips, DocPage, DocSection, DocDemo],
-  styles: `.note { margin: var(--ui-space-2) 0 0; font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
+  imports: [UiAvatar, UiBadge, UiButton, UiIconButton, UiText, HugeiconsIconComponent, UiCarousel, UiCoverHero, UiSiteHero, UiSearchInput, UiReposition, UiGallery, UiImagePicker, UiPosterAction, UiPosterCorner, UiPosterDetails, UiPosterGrid, UiPosterView, UiScrim, UiSelectable, UiSelectionBar, UiMasonryGrid, UiMasonryTile, UiLikeCount, UiHeartBurst, UiLikeButton, UiAvatarTag, UiTaskProgressDialog, UiFilter, UiFilterChips, DocPage, DocSection, DocDemo],
+  styles: `.site-hero-demos { display: grid; gap: var(--ui-space-4); }
+    .site-hero-demos ui-site-hero { border-radius: var(--ui-radius); overflow: hidden; }
+    .note { margin: var(--ui-space-2) 0 0; font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
     .scrim-demo { position: relative; max-width: 360px; aspect-ratio: 3 / 4; border-radius: var(--ui-radius); overflow: hidden; }
     .scrim-demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .scrim-demo ui-scrim { position: absolute; inset-inline: 0; bottom: 0; }
@@ -153,6 +156,26 @@ function grad(a: string, b: string): string {
                      (positionSave)="avatarPosition.set($event); avatarEditing.set(false)" (repositionCancel)="avatarEditing.set(false)" />
           <ui-button size="sm" variant="secondary" id="avatar-reposition-go" (click)="avatarEditing.set(true)">Reposition avatar</ui-button>
           <p class="note">Saved focal point: {{ repositionPosition().x }}, {{ repositionPosition().y }}</p>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Site hero" selector="ui-site-hero" [api]="siteHeroApi"
+        summary="A website's photo hero: the picture under the --ui-scrim-hero scrim, the h1 (heading) with a lede and an eyebrow, all in white and held to the page width, with room at the top for an overlay navbar. size=home is tall with [hero-search] and a [hero-caption] at the inline end (64rem+); overlap leaves --ui-site-hero-overlap at the bottom for a panel that sits over the photo. size=section is shorter with [hero-breadcrumbs], centred from 64rem. The picture is decorative unless alt is set, and loads with high priority; give srcset for phones.">
+        <doc-demo code='<ui-site-hero src="/img/harbour.jpg" srcset="/img/harbour-800.jpg 800w, /img/harbour-1600.jpg 1600w"
+  heading="Services for residents" lede="Pay, apply and report online." [overlap]="true">
+  <ui-search-input hero-search label="Search services" [submit]="true" />
+  <span hero-caption>The harbour at dawn</span>
+</ui-site-hero>
+<ui-site-hero size="section" src="/img/hall.jpg" heading="Your council">
+  <ui-breadcrumbs hero-breadcrumbs [items]="crumbs" />
+</ui-site-hero>'>
+          <div class="site-hero-demos">
+            <ui-site-hero [src]="coverPicture" heading="Services for residents" lede="Pay, apply and report online." eyebrow="City council" [overlap]="true">
+              <ui-search-input hero-search label="Search services" [submit]="true" />
+              <span hero-caption>The harbour at dawn</span>
+            </ui-site-hero>
+            <ui-site-hero size="section" [src]="coverPicture" heading="Your council" lede="Members, meetings and decisions." />
+          </div>
         </doc-demo>
       </doc-section>
 
@@ -420,6 +443,18 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
   <ui-text variant="caption">Saturday 12 December · Malé</ui-text>
   <ui-button hero-actions>Share with client</ui-button>
 </ui-cover-hero>`;
+  protected readonly siteHeroApi: ApiRow[] = [
+    { name: 'heading', type: 'string (required)', default: '—', desc: 'The h1; it labels the section.' },
+    { name: 'lede', type: 'string', default: 'null', desc: 'A sentence under the heading.' },
+    { name: 'eyebrow', type: 'string', default: 'null', desc: 'Small upper-case line above the heading (48rem+; no upper case in Dhivehi).' },
+    { name: 'src / srcset / sizes', type: 'string', default: "null / null / '100vw'", desc: 'The picture; without one the theme hero gradient shows.' },
+    { name: 'alt', type: 'string', default: "''", desc: 'Alternative text; empty marks the picture decorative.' },
+    { name: 'focal', type: 'string', default: "'50% 50%'", desc: 'object-position of the picture.' },
+    { name: 'size', type: "'home' | 'section'", default: "'home'", desc: 'home: tall, bottom-aligned (400/520/620px); section: 250/430px, centred from 64rem.' },
+    { name: 'overlap', type: 'boolean', default: 'false', desc: 'Room at the bottom (--ui-site-hero-overlap 44/64px) for a panel over the photo.' },
+    { name: 'headingId', type: 'string', default: 'generated', desc: 'Id of the h1.' },
+    { name: '[hero-search] [hero-caption] [hero-breadcrumbs]', type: 'slots', default: '—', desc: 'Search under the text; caption at the inline end (64rem+); breadcrumbs above the heading.' },
+  ];
   protected readonly coverApi: ApiRow[] = [
     { name: 'src', type: 'string | null', default: 'null', desc: 'Decorative cover URL; missing or broken uses the page surface.' },
     { name: 'minHeight', type: 'number | null', default: '272 / 320 wide', desc: 'Minimum height in px; null uses the responsive default.' },

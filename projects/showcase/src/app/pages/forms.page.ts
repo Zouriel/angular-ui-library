@@ -186,9 +186,15 @@ phone = new FormControl<string | null>('+9607771234');
       </doc-section>
 
       <doc-section name="Search input" selector="ui-search-input" [api]="searchApi"
-        summary="Search field (type=search) with a search icon and a clear button that appears once there is text; clearing puts focus back in the field. Value type: string. Name it with ui-form-field, or with label when there is no visible label.">
+        summary="Search field (type=search) with a search icon and a clear button that appears once there is text; clearing puts focus back in the field. Value type: string. Name it with ui-form-field, or with label when there is no visible label. With suggestions it is an ARIA combobox: the list (in an overlay, so nothing clips it) opens while there is text, arrows move, Enter picks the active row or submits the text, Escape closes; a hint row (hint: true, e.g. a reference number spotted in the text) comes first with its own icon. submit adds a Search button inside the field.">
         <doc-demo code="<ui-search-input formControlName=&quot;search&quot; placeholder=&quot;Search…&quot; />">
           <ui-search-input formControlName="search" />
+        </doc-demo>
+        <doc-demo code='<ui-search-input label="Search services" [submit]="true" [suggestions]="matches()" [(ngModel)]="q"
+  (suggestionSelect)="open($event)" (search)="find($event)" />'>
+          <ui-search-input label="Search services" [submit]="true" [suggestions]="searchMatches()" [ngModelOptions]="{ standalone: true }"
+            [ngModel]="searchText()" (ngModelChange)="searchText.set($event)" (suggestionSelect)="searchPicked.set($event.label)" (search)="searchPicked.set('Search: ' + $event)" />
+          @if (searchPicked()) { <p class="hint">Chosen: {{ searchPicked() }}</p> }
         </doc-demo>
       </doc-section>
 
@@ -445,6 +451,16 @@ labelFor = (token: string) => ({ 'guest.name': 'Guest name', 'event.date': 'Date
   `,
 })
 export class FormsPage {
+  /* Search suggestions demo: a reference-looking text (two letters or more, a dash, digits) gets a hint row first. */
+  protected readonly searchText = signal('');
+  protected readonly searchPicked = signal('');
+  private readonly searchRows = ['Pay a bill', 'Apply for a permit', 'Register a birth', 'Book a hall', 'Report a broken street light'];
+  protected readonly searchMatches = computed(() => {
+    const q = this.searchText().trim().toLowerCase();
+    if (!q) return [];
+    const rows = this.searchRows.filter((r) => r.toLowerCase().includes(q)).map((r) => ({ id: r, label: r }));
+    return /^[a-z]{2,}-\d/i.test(q) ? [{ id: 'ref', label: `Track ${q.toUpperCase()}`, description: 'This looks like a reference number', hint: true }, ...rows] : rows;
+  });
   protected readonly HANDLE = HANDLE;
   protected readonly handle = signal('');
   protected readonly handleState = signal('idle');
@@ -669,6 +685,11 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'label', type: 'string', default: '—', desc: 'aria-label for the text field, when no ui-form-field label names it.' },
     { name: 'size', type: SIZE, default: "'md'", desc: 'Control height.' },
     { name: 'radius', type: 'boolean', default: 'UiConfig.radius', desc: 'Rounded corners.' },
+    { name: 'suggestions', type: 'UiSearchSuggestion[]', default: '[]', desc: 'Rows to list ({ id, label, description?, href?, hint? }); the app filters them as the text changes.' },
+    { name: 'submit', type: 'boolean', default: 'false', desc: 'A submit button inside the field.' },
+    { name: 'submitLabel', type: 'string', default: "strings.searchSubmit ('Search')", desc: 'The submit button text.' },
+    { name: '(suggestionSelect)', type: 'UiSearchSuggestion', default: '—', desc: 'A row was picked.' },
+    { name: '(search)', type: 'string', default: '—', desc: 'The text was submitted (Enter with no active row, or the button).' },
   ];
   protected readonly timeApi: ApiRow[] = [
     { name: 'size', type: SIZE, default: "'md'", desc: 'Control height.' },

@@ -232,6 +232,9 @@
   --ui-official-banner-strong: #ffffff;
   --ui-official-banner-link: #8fb0ff;
 
+  /* ui-search-input's corners (a pill unless the theme squares it). */
+  --ui-search-radius: var(--ui-radius-pill);
+
   /* A portal's colour for dots and labels; a theme sets it per [data-portal]. */
   --ui-portal-color: var(--ui-color-primary);
 }

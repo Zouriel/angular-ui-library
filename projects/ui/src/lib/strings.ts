@@ -200,6 +200,9 @@ export interface UiStrings {
   noResults: string;
   /** Search input and combobox default placeholder. */
   searchPlaceholder: string;
+  /** ui-search-input: the submit button, and how many suggestions are listed (`{count}`). */
+  searchSubmit: string;
+  searchSuggestionCount: string;
   /** Multi-select default placeholder. */
   selectPlaceholder: string;
   /** Date picker default placeholder. */
@@ -602,6 +605,8 @@ export const defaultUiStrings: UiStrings = {
   commandPlaceholder: 'Type a command or search…',
   noResults: 'No results',
   searchPlaceholder: 'Search…',
+  searchSubmit: 'Search',
+  searchSuggestionCount: '{count} suggestions',
   selectPlaceholder: 'Select…',
   datePlaceholder: 'Select a date',
   chooseTime: 'Choose a time',
@@ -891,6 +896,8 @@ export const uiStringsDv: UiStrings = {
   commandPlaceholder: 'ކޮމާންޑެއް ލިޔޭ ނުވަތަ ހޯދާ…',
   noResults: 'އެއްވެސް އެއްޗެއް ނުފެނުނު',
   searchPlaceholder: 'ހޯދާ…',
+  searchSubmit: 'ހޯދާ',
+  searchSuggestionCount: 'ހުށަހަޅުއްވުން {count}',
   selectPlaceholder: 'ހޮވާ…',
   datePlaceholder: 'ތާރީޚެއް ހޮވާ',
   chooseTime: 'ވަގުތެއް ހޮވާ',
