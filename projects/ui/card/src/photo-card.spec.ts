@@ -1,0 +1,150 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { UiPhotoCard, UiPhotoGrid } from './photo-card';
+import { UiHelpBand } from './help-band';
+import { UiLeaderBlock } from './leader-block';
+import { UiProjectCard } from './project-card';
+
+@Component({
+  imports: [UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard],
+  template: `
+    <ui-photo-grid [variant]="variant()" label="Explore">
+      <ui-photo-card href="/services" src="/a.jpg" title="Council services" description="Permits and payments" kicker="Services" size="xl" />
+      <ui-photo-card href="/explore" [src]="null" title="Explore" size="sm" />
+    </ui-photo-grid>
+    <ui-help-band heading="Need help?" text="Call or visit an office." src="/h.jpg" [bridge]="true">
+      <a help-actions id="help-action" href="/contact">Contact us</a>
+    </ui-help-band>
+    <ui-leader-block quote="A city that works for everyone." name="A. Name" role="Mayor" [src]="portrait()" portraitLabel="Photo to come">
+      <div leader-links><a id="leader-link" href="/council">The council</a></div>
+    </ui-leader-block>
+    <ui-photo-grid variant="columns" [columns]="4">
+      <ui-project-card title="Harbour works" [href]="projectHref()" src="/p.jpg" tag="Hithadhoo" stage="Building" [progress]="45" progressText="complete" />
+    </ui-photo-grid>
+  `,
+})
+class Host {
+  variant = signal<'row' | 'bento' | 'columns'>('bento');
+  portrait = signal<string | null>(null);
+  projectHref = signal<string | null>('/projects/harbour');
+}
+
+const css = (c: unknown) =>
+  ((c as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? [])
+    .join('\n')
+    .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/"/g, ''); // Angular drops the quotes in ::ng-deep selectors
+
+function setup(init?: (h: Host) => void) {
+  const f = TestBed.createComponent(Host);
+  init?.(f.componentInstance);
+  f.detectChanges();
+  return { f, el: f.nativeElement as HTMLElement };
+}
+
+describe('ui-photo-card and ui-photo-grid', () => {
+  it('each card is one link over a lazy, decorative picture, in a named list', () => {
+    const { el } = setup();
+    const grid = el.querySelector('ui-photo-grid')!;
+    expect(grid.getAttribute('role')).toBe('list');
+    expect(grid.getAttribute('aria-label')).toBe('Explore');
+    const card = el.querySelector('ui-photo-card')!;
+    expect(card.getAttribute('role')).toBe('listitem');
+    const link = card.querySelector('a')!;
+    expect(link.getAttribute('href')).toBe('/services');
+    const img = link.querySelector('img')!;
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(img.getAttribute('alt')).toBe('');
+    expect(link.querySelector('.title')!.textContent).toBe('Council services');
+    expect(link.querySelector('.kicker')!.textContent).toBe('Services');
+    expect(el.querySelectorAll('ui-photo-card')[1].querySelector('img')).toBeNull();
+  });
+
+  it('bento: 2 columns on phones with xl/md/last sm full width; 6 columns from 48rem with sm 2, md 3, xl 6', () => {
+    const { el } = setup();
+    expect(el.querySelector('ui-photo-grid')!.getAttribute('data-variant')).toBe('bento');
+    const s = css(UiPhotoGrid);
+    expect(s).toContain('[data-variant=bento] > [data-size=sm]:last-child { grid-column: 1 / -1; }');
+    expect(s).toMatch(/min-width: 48rem\)[^@]*\[data-variant=bento\] \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\); \}/);
+    expect(s).toContain('[data-variant=bento] > [data-size=md] { grid-column: span 3; }');
+  });
+
+  it('row and columns: a snapping swipe row on phones that bleeds to the page edge (logical margins), a grid from 48rem', () => {
+    const s = css(UiPhotoGrid);
+    expect(s).toContain('grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory;');
+    expect(s).toContain('margin-inline: calc(-1 * var(--ui-page-gutter));');
+    expect(s).toContain('[data-variant=columns] { grid-template-columns: repeat(var(--ui-photo-grid-columns), minmax(0, 1fr)); }');
+  });
+
+  it('white text over the bottom scrim; zooms only without reduced motion; focus ring on the link', () => {
+    const s = css(UiPhotoCard);
+    expect(s).toContain('background: var(--ui-scrim-bottom);');
+    expect(s).toMatch(/prefers-reduced-motion: no-preference\) \{[^@]*scale\(1\.03\)/);
+    expect(s).toContain('.card:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }');
+  });
+});
+
+describe('ui-help-band', () => {
+  it('is a section named by its h2, with the text and actions; bridge paints the band into the footer colour', () => {
+    const { el } = setup();
+    const band = el.querySelector('ui-help-band')!;
+    expect(band.classList.contains('bridge')).toBe(true);
+    const section = band.querySelector('section')!;
+    const h2 = section.querySelector('h2')!;
+    expect(section.getAttribute('aria-labelledby')).toBe(h2.id);
+    expect(h2.textContent).toBe('Need help?');
+    expect(section.querySelector('.actions #help-action')).not.toBeNull();
+    expect(css(UiHelpBand)).toContain('var(--ui-help-band-under) 50%');
+  });
+
+  it('mirrors the start scrim in RTL', () => {
+    const s = css(UiHelpBand);
+    expect(s).toContain('background: var(--ui-scrim-start);');
+    expect(s).toContain('.shade:dir(rtl)');
+    expect(s).toContain('transform: scaleX(-1)');
+  });
+});
+
+describe('ui-leader-block', () => {
+  it('is a figure: quote in a blockquote, name and role in the caption, links below', () => {
+    const { el } = setup();
+    const fig = el.querySelector('ui-leader-block figure')!;
+    expect(fig.querySelector('blockquote')!.textContent!.trim()).toBe('A city that works for everyone.');
+    expect(fig.querySelector('figcaption b')!.textContent).toBe('A. Name');
+    expect(fig.querySelector('figcaption span')!.textContent).toBe('Mayor');
+    expect(fig.querySelector('.links #leader-link')).not.toBeNull();
+  });
+
+  it('shows a placeholder with its label until there is a portrait, then the photo with its alt', () => {
+    const { f, el } = setup();
+    expect(el.querySelector('.placeholder-label')!.textContent).toBe('Photo to come');
+    expect(el.querySelector('.portrait img')).toBeNull();
+    f.componentInstance.portrait.set('/m.jpg');
+    f.detectChanges();
+    expect(el.querySelector('.portrait img')!.getAttribute('src')).toBe('/m.jpg');
+    expect(el.querySelector('.placeholder-label')).toBeNull();
+  });
+});
+
+describe('ui-project-card', () => {
+  it('shows the tag, title link, stage, a named progress bar and the percentage isolated left-to-right', () => {
+    const { el } = setup();
+    const card = el.querySelector('ui-project-card')!;
+    expect(card.querySelector('.tag')!.textContent).toBe('Hithadhoo');
+    expect(card.querySelector('h3 a')!.getAttribute('href')).toBe('/projects/harbour');
+    expect(card.querySelector('.stage')!.textContent).toBe('Building');
+    expect(card.querySelector('ui-progress-bar')).not.toBeNull();
+    const bdi = card.querySelector('.meta bdi')!;
+    expect(bdi.getAttribute('dir')).toBe('ltr');
+    expect(bdi.textContent).toBe('45%');
+    expect(card.querySelector('.meta')!.textContent).toContain('complete');
+  });
+
+  it('without href it is a plain article (no link)', () => {
+    const { el } = setup((h) => h.projectHref.set(null));
+    expect(el.querySelector('ui-project-card a')).toBeNull();
+    expect(el.querySelector('ui-project-card h3')!.textContent!.trim()).toBe('Harbour works');
+  });
+});

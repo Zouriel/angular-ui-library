@@ -31,7 +31,7 @@ import { UiContactChannels, UiMessengerButton, type UiEmailStatus, type UiMessen
 import { UiList, UiListItem } from '@zouriel/ui/list';
 import { UiAccordion, UiAccordionItem } from '@zouriel/ui/accordion';
 import { UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge, type UiAvatarCrop } from '@zouriel/ui/badge';
-import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
+import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
 import { UiInput } from '@zouriel/ui/form';
 import { UiButton, UiIconButton, UiSegmented } from '@zouriel/ui/button';
 import {
@@ -47,7 +47,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
 
 @Component({
   selector: 'page-data',
-  imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow,
+  imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard,
     UiText, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiAccordion, UiAccordionItem, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
     UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
@@ -378,6 +378,51 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
               <ui-button variant="outline" shape="pill" size="sm" href="/data">About us</ui-button>
               <ui-button variant="outline" shape="pill" size="sm" href="/data">Meetings</ui-button>
             </div>
+          </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Photo cards, help band, leader & projects" selector="ui-photo-card · ui-photo-grid · ui-help-band · ui-leader-block · ui-project-card" [api]="photoApi"
+        summary="ui-photo-card: one link over a photo (lazy, decorative unless alt) with white text on the bottom scrim and a slight zoom on hover (not under reduced motion). ui-photo-grid: row (a snapping swipe row on phones, 3 columns from 48rem), bento (2 then 6 columns; sm spans 2, md 3, lg 4, xl 6) or columns (columns=2|3|4). ui-help-band: a photo callout named by its h2, the start scrim mirrored in RTL; bridge paints the band half page, half --ui-help-band-under so it straddles the footer. ui-leader-block: portrait or placeholder, quote, name and role, and [leader-links]. ui-project-card: picture, tag, title (a link with href), stage and a progress bar with its percentage isolated left-to-right.">
+        <doc-demo code='<ui-photo-grid variant="bento" label="Explore">
+  <ui-photo-card size="xl" href="/nature" src="/img/reef.jpg" title="Nature" description="Reefs, wetlands and walks" />
+  <ui-photo-card size="md" href="/heritage" src="/img/old.jpg" title="Heritage" />
+</ui-photo-grid>
+<ui-help-band heading="Need help?" text="Call us or visit an office." src="/img/office.jpg" [bridge]="true">
+  <ui-button help-actions href="/contact">Contact us</ui-button>
+</ui-help-band>
+<ui-leader-block quote="…" name="A. Name" role="Mayor" portraitLabel="Photo to come">
+  <div leader-links><ui-button variant="outline" shape="pill" href="/council">The council</ui-button></div>
+</ui-leader-block>
+<ui-photo-grid variant="columns" [columns]="4">
+  <ui-project-card title="Harbour works" tag="North ward" stage="Building" [progress]="45" progressText="complete" src="/img/harbour.jpg" />
+</ui-photo-grid>'>
+          <div class="task-demo">
+            <ui-photo-grid variant="row" label="Entry cards">
+              <ui-photo-card href="/data" title="Services" description="Permits, payments and certificates" />
+              <ui-photo-card href="/data" title="Explore" description="Nature, heritage and the map" />
+              <ui-photo-card href="/data" title="Your council" description="Members, decisions and budgets" />
+            </ui-photo-grid>
+            <ui-photo-grid variant="bento" label="Explore">
+              <ui-photo-card size="xl" href="/data" kicker="Nature" title="Reefs, wetlands and walks" description="The places to see first." />
+              <ui-photo-card size="md" href="/data" title="Heritage" />
+              <ui-photo-card size="md" href="/data" title="Diving" />
+              <ui-photo-card size="sm" href="/data" title="Beaches" />
+              <ui-photo-card size="sm" href="/data" title="Cycling" />
+              <ui-photo-card size="sm" href="/data" title="Getting around" />
+            </ui-photo-grid>
+            <ui-leader-block quote="A city that works for everyone who lives here." name="A. Name" role="Mayor" portraitLabel="Photo to come">
+              <div leader-links><ui-button variant="outline" shape="pill" size="sm" href="/data">The council</ui-button><ui-button variant="outline" shape="pill" size="sm" href="/data">Decisions</ui-button></div>
+            </ui-leader-block>
+            <ui-photo-grid variant="columns" [columns]="4" label="Projects">
+              <ui-project-card title="Harbour works" href="/data" tag="North ward" stage="Building" [progress]="45" progressText="complete" />
+              <ui-project-card title="New road" href="/data" tag="South ward" stage="Design" [progress]="10" progressText="complete" />
+              <ui-project-card title="Sports ground" href="/data" tag="East ward" stage="Finishing" [progress]="85" progressText="complete" />
+              <ui-project-card title="Library" href="/data" tag="West ward" stage="Planning" [progress]="5" progressText="complete" />
+            </ui-photo-grid>
+            <ui-help-band heading="Need help?" text="Call us or visit an office near you." [bridge]="true">
+              <ui-button help-actions variant="secondary" href="/data">Contact us</ui-button>
+            </ui-help-band>
           </div>
         </doc-demo>
       </doc-section>
@@ -1136,6 +1181,17 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'item: open', type: 'WritableSignal<boolean>', default: 'false', desc: 'Read or set from a template reference (#item) to open an item in code.' },
   ];
   protected readonly cardHits = signal(0);
+  protected readonly photoApi: ApiRow[] = [
+    { name: 'ui-photo-card href / title', type: 'string (required)', default: '—', desc: 'The link and its name.' },
+    { name: 'ui-photo-card description / kicker', type: 'string', default: 'null', desc: 'A line under the title; a small line at the top.' },
+    { name: 'ui-photo-card src / alt / focal', type: 'string', default: "null / '' / '50% 50%'", desc: 'Lazy picture; decorative unless alt.' },
+    { name: 'ui-photo-card size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", desc: 'Height; bento span 2 / 3 / 4 / 6.' },
+    { name: 'ui-photo-grid variant / columns / label', type: "'row'|'bento'|'columns' / 2|3|4 / string", default: "'row' / 4 / —", desc: 'Layout of the cards.' },
+    { name: 'ui-help-band heading / text / src / alt / bridge', type: 'string / string / string / string / boolean', default: "— / null / null / '' / false", desc: 'The callout; [help-actions] slot.' },
+    { name: 'ui-leader-block quote / name / role / src / alt / portraitLabel', type: 'string', default: '—', desc: 'The message; [leader-links] slot.' },
+    { name: 'ui-project-card title / href / src / alt / tag / stage', type: 'string', default: '—', desc: 'The project; a link with href.' },
+    { name: 'ui-project-card progress / progressText / progressLabel', type: 'number|null / string / string', default: "null / '' / title", desc: 'The bar, the word after the percentage, the bar name.' },
+  ];
   protected readonly taskApi: ApiRow[] = [
     { name: 'ui-task-card title / href / icon', type: 'string / string / IconSvgObject (required)', default: '—', desc: 'The link: its name, where it goes, its icon.' },
     { name: 'ui-task-card description', type: 'string', default: 'null', desc: 'Row layout only: a muted line, linked as the description.' },

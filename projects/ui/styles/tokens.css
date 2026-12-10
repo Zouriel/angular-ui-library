@@ -232,6 +232,9 @@
   --ui-official-banner-strong: #ffffff;
   --ui-official-banner-link: #8fb0ff;
 
+  /* ui-help-band bridge=true: the colour of the lower half of the band (the footer's, usually). */
+  --ui-help-band-under: var(--ui-color-surface-subtle);
+
   /* ui-search-input's corners (a pill unless the theme squares it). */
   --ui-search-radius: var(--ui-radius-pill);
 

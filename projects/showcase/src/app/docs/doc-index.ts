@@ -170,6 +170,7 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
     { name: 'Tree table', anchor: 'tree-table' },
     { name: 'Accordion', anchor: 'accordion' },
     { name: 'Task cards, icon tiles & figures', anchor: 'task-cards-icon-tiles-figures' },
+    { name: 'Photo cards, help band, leader & projects', anchor: 'photo-cards-help-band-leader-projects' },
     { name: 'Card & stat-card', anchor: 'card-stat-card' },
     { name: 'Static glass backdrop', anchor: 'static-glass-backdrop' },
     { name: 'Feature card', anchor: 'feature-card' },

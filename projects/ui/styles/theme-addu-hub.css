@@ -231,6 +231,7 @@
   --ui-nav-font-size: 12.5px;
   --ui-brand-stripe: linear-gradient(90deg, #6d276a 0 40%, #00a2a6 40% 60%, #54c2b6 60% 80%, #bfda70 80% 100%);
   --ui-brand-stripe-height: 4px;
+  --ui-help-band-under: #0b1424; /* the addu-hub-ink footer */
   --ui-scrim-hero: linear-gradient(180deg, rgba(5, 12, 24, 0.55) 0%, rgba(5, 12, 24, 0.15) 38%, rgba(5, 12, 24, 0.62) 100%);
   --ui-scrim-start: linear-gradient(90deg, rgba(5, 12, 24, 0.88) 0%, rgba(5, 12, 24, 0.6) 55%, rgba(5, 12, 24, 0.25) 100%);
   --ui-scrim-bottom: linear-gradient(180deg, rgba(5, 12, 24, 0) 30%, rgba(5, 12, 24, 0.78) 100%);

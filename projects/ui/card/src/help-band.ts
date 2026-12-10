@@ -1,0 +1,63 @@
+import { Component, input } from '@angular/core';
+
+let helpSeq = 0;
+
+/**
+ * `ui-help-band` — a photo callout ("Need help?"): the picture under a start-side scrim
+ * (`--ui-scrim-start`, mirrored in RTL), a heading, a line and actions (`[help-actions]`).
+ * `bridge` paints the band half page, half `--ui-help-band-under` (the footer's colour in the
+ * hub theme) so the card straddles the page and the footer below it.
+ *
+ *   <ui-help-band heading="Need help?" text="Call us or visit an office." src="/img/office.jpg" [bridge]="true">
+ *     <ui-button help-actions href="/contact">Contact us</ui-button>
+ *   </ui-help-band>
+ */
+@Component({
+  selector: 'ui-help-band',
+  host: { '[class.bridge]': 'bridge()' },
+  template: `
+    <section class="card" [attr.aria-labelledby]="id">
+      @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" loading="lazy" decoding="async" /> }
+      <span class="shade" aria-hidden="true"></span>
+      <div class="copy">
+        <h2 class="heading" [id]="id">{{ heading() }}</h2>
+        @if (text()) { <p class="text">{{ text() }}</p> }
+        <div class="actions"><ng-content select="[help-actions]" /></div>
+        <ng-content />
+      </div>
+    </section>
+  `,
+  styles: `
+    :host { display: block; padding-inline: var(--ui-page-gutter); padding-block-start: var(--ui-space-6); }
+    :host(.bridge) { background: linear-gradient(180deg, var(--ui-color-bg) 0, var(--ui-color-bg) 50%, var(--ui-help-band-under) 50%, var(--ui-help-band-under) 100%); }
+    .card {
+      position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+      max-width: var(--ui-page-max-width); margin-inline: auto; min-height: 280px;
+      border-radius: var(--ui-radius-xl); background: var(--ui-gradient-hero); box-shadow: var(--ui-shadow-3);
+      color: var(--ui-media-on-scrim); font-family: var(--ui-font-default);
+    }
+    .photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    .shade { position: absolute; inset: 0; z-index: -1; background: var(--ui-scrim-start); }
+    .shade:dir(rtl), :host-context([dir="rtl"]) .shade { transform: scaleX(-1); }
+    .copy { max-width: 560px; padding: var(--ui-space-7) var(--ui-space-5); }
+    .heading { margin: 0; color: var(--ui-media-on-scrim); font-family: var(--ui-font-display); font-weight: var(--ui-font-weight-heading, 400);
+      font-size: var(--ui-font-size-title); line-height: var(--ui-line-height-heading); letter-spacing: var(--ui-tracking-tighter); }
+    .text { margin: var(--ui-space-3) 0 var(--ui-space-5); color: color-mix(in srgb, var(--ui-media-on-scrim) 86%, transparent); }
+    .actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); }
+    .actions:empty { display: none; }
+    @media (min-width: 900px) {
+      .card { min-height: 320px; }
+      .copy { padding: var(--ui-space-10) var(--ui-space-12); }
+      .heading { font-size: var(--ui-font-size-h1); }
+    }
+  `,
+})
+export class UiHelpBand {
+  readonly heading = input.required<string>();
+  readonly text = input<string | null | undefined>(null);
+  readonly src = input<string | null | undefined>(null);
+  readonly alt = input('');
+  /** Paint the band half page, half `--ui-help-band-under`, so the card bridges into the footer. */
+  readonly bridge = input(false);
+  protected readonly id = `ui-help-band-${++helpSeq}`;
+}
