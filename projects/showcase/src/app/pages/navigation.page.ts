@@ -350,6 +350,9 @@ section[id] { scroll-margin-top: 80px; }"
         >
           <div class="boxed"><ui-anchor-nav [items]="anchors" /></div>
         </doc-demo>
+        <doc-demo lang="html" code='<ui-anchor-nav appearance="tabs" [sticky]="true" [items]="sections" label="On this page" />'>
+          <ui-anchor-nav appearance="tabs" [items]="anchors" label="Sections of this page" />
+        </doc-demo>
       </doc-section>
 
       <doc-section
@@ -822,6 +825,10 @@ export class NavigationPage {
     },
   ];
   protected readonly anchorApi: ApiRow[] = [
+    { name: 'appearance', type: "'list' | 'tabs'", default: "'list'", desc: 'tabs: a horizontal tab bar under a page hero; scrolls sideways on phones, centred from 900px; the current tab is underlined and has aria-current.' },
+    { name: 'sticky', type: 'boolean', default: 'false', desc: 'Stay under the site header while the page scrolls.' },
+    { name: 'stickyTop', type: 'string', default: "'var(--ui-navbar-height)'", desc: 'Where a sticky bar stops (a CSS length).' },
+    { name: 'label', type: 'string', default: "''", desc: 'Accessible name; "On this page" in the current language when empty.' },
     {
       name: 'items',
       type: 'UiAnchorItem[]',

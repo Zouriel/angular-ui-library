@@ -3,6 +3,8 @@ import { HugeiconsIconComponent } from '@hugeicons/angular';
 import PencilEdit02Icon from '@hugeicons/core-free-icons/PencilEdit02Icon';
 import Rocket01Icon from '@hugeicons/core-free-icons/Rocket01Icon';
 import Settings01Icon from '@hugeicons/core-free-icons/Settings01Icon';
+import Home01Icon from '@hugeicons/core-free-icons/Home01Icon';
+import Store01Icon from '@hugeicons/core-free-icons/Store01Icon';
 import Notification01Icon from '@hugeicons/core-free-icons/Notification01Icon';
 import Folder01Icon from '@hugeicons/core-free-icons/Folder01Icon';
 import File01Icon from '@hugeicons/core-free-icons/File01Icon';
@@ -28,8 +30,13 @@ import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import { UiText } from '@zouriel/ui/text';
 import { UiCell, UiTable, type UiColumn, type UiRowAction } from '@zouriel/ui/table';
 import { UiContactChannels, UiMessengerButton, type UiEmailStatus, type UiMessengerApp, type UiMessengerChannel, type UiSendStatus } from '@zouriel/ui/messenger';
-import { UiList, UiListItem } from '@zouriel/ui/list';
-import { UiAccordion, UiAccordionItem } from '@zouriel/ui/accordion';
+import { UiList, UiListItem, UiLinkRow, UiLinkRows, type UiLinkRowMeta } from '@zouriel/ui/list';
+import { UiTopicFilter, type UiTopicFilterItem } from '@zouriel/ui/filter';
+import { UiFacts, type UiFact } from '@zouriel/ui/data';
+import Clock02Icon from '@hugeicons/core-free-icons/Clock02Icon';
+import UserCheck01Icon from '@hugeicons/core-free-icons/UserCheck01Icon';
+import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
+import { UiAccordion, UiAccordionItem, UiAccordionLinks, type UiAccordionLink } from '@zouriel/ui/accordion';
 import { UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge, type UiAvatarCrop } from '@zouriel/ui/badge';
 import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
 import { UiInput } from '@zouriel/ui/form';
@@ -48,7 +55,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
 @Component({
   selector: 'page-data',
   imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard,
-    UiText, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiAccordion, UiAccordionItem, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
+    UiText, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiTopicFilter, UiFacts, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
     UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
   template: `
@@ -335,6 +342,23 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-accordion-item title="What is this?">A reusable Angular component library.</ui-accordion-item>
             <ui-accordion-item title="Can I open two at once?">Not here. Set [multiple]="true" on ui-accordion to allow it.</ui-accordion-item>
             <ui-accordion-item title="Is a closed panel reachable by keyboard?">No. Closed panels are inert until opened.</ui-accordion-item>
+          </ui-accordion>
+        </doc-demo>
+        <doc-demo code='<ui-accordion>
+  <ui-accordion-item title="Housing and land" subtitle="Plots, leases and building permits">
+    <ui-icon-tile accordion-lead [icon]="homeIcon" />
+    <ui-accordion-links [indent]="true" [links]="housingLinks" />
+  </ui-accordion-item>
+</ui-accordion>'>
+          <ui-accordion>
+            <ui-accordion-item title="Housing and land" subtitle="Plots, leases and building permits">
+              <ui-icon-tile accordion-lead [icon]="accHomeIcon" />
+              <ui-accordion-links [indent]="true" [links]="accHousingLinks" />
+            </ui-accordion-item>
+            <ui-accordion-item title="Business and trade" subtitle="Licences, markets and signs">
+              <ui-icon-tile accordion-lead [icon]="accShopIcon" />
+              <ui-accordion-links [indent]="true" [links]="accBusinessLinks" />
+            </ui-accordion-item>
           </ui-accordion>
         </doc-demo>
       </doc-section>
@@ -692,6 +716,28 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
           <div class="cols2">
             <ui-description-list [items]="details" />
             <ui-description-list [items]="details" layout="stacked" />
+          </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Directory: link rows, topic filter & facts" selector="ui-link-rows · ui-link-row · ui-topic-filter · ui-facts" [api]="dirApi"
+        summary="ui-link-row: one directory entry as a single link (title, summary, meta items with a portal dot or icon, LTR-isolated fee) with a chevron that points the reading way; rows sit in ui-link-rows (role list). ui-topic-filter: one topic choice shown as swipeable chips on phones and a side list with counts from 1024px; the hidden look is display none, so it is never in the tab order twice. ui-facts: a description list of key facts, stacked on phones and 4 (or 2) across from 768px.">
+        <doc-demo code='<ui-topic-filter [topics]="topics" [total]="18" allLabel="All services" [(value)]="topic" />
+<ui-link-rows label="Services">
+  <ui-link-row title="Building permit" summary="Permission to build or extend." href="/permit"
+    [meta]="[{ label: &quot;Harbourside Connect&quot;, dot: &quot;var(--ui-color-primary)&quot; }, { label: &quot;MVR 250&quot;, ltr: true }]" />
+</ui-link-rows>
+<ui-facts [items]="facts" />'>
+          <div class="demo-stack">
+            <ui-topic-filter [topics]="dirTopics" [total]="18" allLabel="All services" [(value)]="dirTopic" />
+            <p>Chosen topic: {{ dirTopic() || 'all' }}</p>
+            <ui-link-rows label="Services">
+              @for (row of dirRows; track row.title) {
+                <ui-link-row [title]="row.title" [summary]="row.summary" href="#" [meta]="row.meta" />
+              }
+            </ui-link-rows>
+            <ui-facts [items]="dirFacts" />
+            <ui-facts [items]="dirFacts" [columns]="2" />
           </div>
         </doc-demo>
       </doc-section>
@@ -1175,9 +1221,27 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'columns', type: 'UiTreeTableColumn[]', default: '[]', desc: 'Columns after the tree column.' },
     { name: 'firstHeader', type: 'string', default: "'Name'", desc: 'Header of the tree column.' },
   ];
+  protected readonly accHomeIcon = Home01Icon;
+  protected readonly accShopIcon = Store01Icon;
+  protected readonly accHousingLinks: UiAccordionLink[] = [
+    { label: 'Apply for a plot', href: '#' },
+    { label: 'Building permit', href: '#' },
+    { label: 'Pay land rent', href: '#' },
+    { label: 'Transfer a lease', href: '#' },
+    { label: 'All 12 housing services', href: '#', more: true },
+  ];
+  protected readonly accBusinessLinks: UiAccordionLink[] = [
+    { label: 'Trade licence', href: '#' },
+    { label: 'Market stall', href: '#' },
+    { label: 'All 8 business services', href: '#', more: true },
+  ];
   protected readonly accApi: ApiRow[] = [
     { name: 'accordion: multiple', type: 'boolean', default: 'false', desc: 'Allow more than one open item.' },
     { name: 'item: title', type: 'string (required)', default: '—', desc: 'Header label.' },
+    { name: 'item: subtitle', type: 'string', default: "''", desc: 'One muted line under the title (what the group holds).' },
+    { name: 'item: [accordion-lead]', type: 'slot', default: '—', desc: 'An icon tile (or similar) before the title, inside the trigger.' },
+    { name: 'ui-accordion-links: links', type: 'UiAccordionLink[]', default: '[]', desc: 'A link-list body, one column then two from 700px; more: true marks the closing "see all" link (full line, arrow).' },
+    { name: 'ui-accordion-links: indent', type: 'boolean', default: 'false', desc: 'Line the links up with the title when the item has a lead icon.' },
     { name: 'item: open', type: 'WritableSignal<boolean>', default: 'false', desc: 'Read or set from a template reference (#item) to open an item in code.' },
   ];
   protected readonly cardHits = signal(0);
@@ -1283,6 +1347,34 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: '--ui-avatar-ring', type: 'CSS colour', default: 'var(--ui-color-bg)', desc: 'Ring around grouped avatars; set it to the colour behind them.' },
   ];
   protected readonly chipOut: ApiRow[] = [{ name: 'chip: remove', type: 'void', default: '—', desc: 'Remove button pressed.' }];
+  protected readonly dirTopic = signal('');
+  protected readonly dirTopics: UiTopicFilterItem[] = [
+    { value: 'housing', label: 'Housing and land', count: 7 },
+    { value: 'business', label: 'Business and trade', count: 5 },
+    { value: 'waste', label: 'Waste and streets', count: 6 },
+  ];
+  protected readonly dirRows: { title: string; summary: string; meta: UiLinkRowMeta[] }[] = [
+    { title: 'Building permit', summary: 'Permission to build, extend or demolish.', meta: [{ label: 'Harbourside Connect', dot: 'var(--ui-color-primary)' }, { label: 'Sign-in needed' }, { label: 'MVR 250', ltr: true }] },
+    { title: 'Report a broken street light', summary: 'Tell us where it is; we fix most within a week.', meta: [{ label: 'Harbourside Connect', dot: 'var(--ui-color-primary)' }, { label: 'No sign-in' }] },
+  ];
+  protected readonly dirFacts: UiFact[] = [
+    { label: 'Takes about', value: '10 minutes', icon: Clock02Icon },
+    { label: 'Fee', value: 'MVR 250', icon: Money03Icon, ltr: true },
+    { label: 'You need', value: 'A verified account', icon: UserCheck01Icon },
+    { label: 'Where', value: 'Online or at a town office', icon: Location01Icon },
+  ];
+  protected readonly dirApi: ApiRow[] = [
+    { name: 'ui-link-rows: label', type: 'string', default: "''", desc: 'Accessible name of the list.' },
+    { name: 'ui-link-row: title / href', type: 'string (required)', default: '—', desc: 'The row text and where it goes (internal links go through the app router).' },
+    { name: 'ui-link-row: summary', type: 'string', default: "''", desc: 'One line under the title.' },
+    { name: 'ui-link-row: meta', type: 'UiLinkRowMeta[]', default: '[]', desc: '{ label, icon?, dot? (a colour), ltr? } items under the summary.' },
+    { name: 'ui-link-row: external', type: 'boolean', default: 'false', desc: 'Open in a new tab (noopener).' },
+    { name: 'ui-topic-filter: topics', type: 'UiTopicFilterItem[]', default: '[]', desc: '{ value, label, count? }; "All" (value \'\') comes first.' },
+    { name: 'ui-topic-filter: [(value)]', type: 'string', default: "''", desc: 'The chosen topic.' },
+    { name: 'ui-topic-filter: allLabel / total / label', type: 'string / number | null / string', default: "'All' / null / 'Topics'", desc: 'The All option, its count and the groups\' accessible name.' },
+    { name: 'ui-facts: items', type: 'UiFact[]', default: '[]', desc: '{ label, value, icon?, ltr? }.' },
+    { name: 'ui-facts: columns', type: '2 | 4', default: '4', desc: 'Facts side by side from 768px.' },
+  ];
   protected readonly dlApi: ApiRow[] = [
     { name: 'items', type: 'UiDescriptionItem[]', default: '[]', desc: 'Term/detail pairs.' },
     { name: 'layout', type: "'stacked' | 'row'", default: "'row'", desc: 'Term beside (row) or above (stacked) its detail.' },
