@@ -6,6 +6,8 @@ import { UiCard } from '@zouriel/ui/card';
 import { UiButton, UiSegmented } from '@zouriel/ui/button';
 import { UiBadge, UiChip, UiAvatar } from '@zouriel/ui/badge';
 import { UiAlert } from '@zouriel/ui/alert';
+import { UiLink } from '@zouriel/ui/link';
+import { UiContainer } from '@zouriel/ui/layout';
 import { UiInput, UiSwitch, UiCheckbox, UiChoiceGrid, type UiChoice } from '@zouriel/ui/form';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import Notification01Icon from '@hugeicons/core-free-icons/Notification01Icon';
@@ -16,7 +18,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 
 @Component({
   selector: 'page-foundation',
-  imports: [UiText, UiThemeProvider, UiCard, UiButton, UiSegmented, UiBadge, UiAlert, UiChip, UiAvatar, UiInput, UiSwitch, UiCheckbox, UiChoiceGrid, UiThemeSwatch, HugeiconsIconComponent, FormsModule, DocPage, DocSection, DocDemo],
+  imports: [UiText, UiLink, UiContainer, UiThemeProvider, UiCard, UiButton, UiSegmented, UiBadge, UiAlert, UiChip, UiAvatar, UiInput, UiSwitch, UiCheckbox, UiChoiceGrid, UiThemeSwatch, HugeiconsIconComponent, FormsModule, DocPage, DocSection, DocDemo],
   template: `
     <doc-page eyebrow="Getting started" title="Foundation"
       lead="Design tokens, the config provider, and the theme service. Everything else builds on these.">
@@ -34,6 +36,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 @import '@zouriel/ui/styles/theme-dark-orange.css';  /* darkOrange; loads web fonts */
 @import '@zouriel/ui/styles/theme-maldives.css';     /* maldives; loads Poppins */
 @import '@zouriel/ui/styles/theme-addu-tourism-branding.css';         /* addu-tourism-branding + addu-tourism-branding-ink island */
+@import '@zouriel/ui/styles/theme-addu-hub.css';                      /* addu-hub + addu-hub-ink island */
 @import '@zouriel/ui/styles/theme-palettes.css';     /* legacy accent palettes */"></doc-demo>
         <doc-demo lang="css" code="Colour roles (per theme)
 --ui-color-bg / surface / surface-raised / surface-subtle / surface-hover / elevated-hover
@@ -146,7 +149,7 @@ this.theme.theme();    // current theme (signal)"></doc-demo>
       </doc-section>
 
       <doc-section name="Themes" selector="data-theme"
-        summary="Twenty-three current themes. dark and light are the Navy colour system in tokens.css (also navy-dark and navy): Midnight Navy, Powder Blue and Sunflower. darkOrange (theme-dark-orange.css) also changes the fonts; maldives and maldives-dark (theme-maldives.css) set Poppins and have their own sea backdrops. addu-tourism-branding (theme-addu-tourism-branding.css) is the Addu City Digital Hub light theme with portal overrides via data-portal, and addu-tourism-branding-ink is its dark surface island for ui-theme-provider. The fourteen liquid themes in theme-liquid.css (rugged, glacier, oxblood, graphite, cocoa, violet and harbour, each with a -dark night twin) are made for glass surfaces over ui-liquid-backdrop; harbour (Mist, Navy, Crest Gold) is a navy for public services, with its own info blue so every status colour differs. The legacy themes below still work unchanged but are not for new work. Each tile is a ui-theme-provider island; Use sets it for the whole page.">
+        summary="Twenty-five current themes. dark and light are the Navy colour system in tokens.css (also navy-dark and navy): Midnight Navy, Powder Blue and Sunflower. darkOrange (theme-dark-orange.css) also changes the fonts; maldives and maldives-dark (theme-maldives.css) set Poppins and have their own sea backdrops. addu-tourism-branding (theme-addu-tourism-branding.css) is the Addu City Digital Hub light theme with portal overrides via data-portal, and addu-tourism-branding-ink is its dark surface island for ui-theme-provider. addu-hub (theme-addu-hub.css) is the Council main site's theme (white canvas, grey bands, 8/10/14 corners, 48px controls, uppercase navigation, the same fonts) with the addu-hub-ink island for its footer. The fourteen liquid themes in theme-liquid.css (rugged, glacier, oxblood, graphite, cocoa, violet and harbour, each with a -dark night twin) are made for glass surfaces over ui-liquid-backdrop; harbour (Mist, Navy, Crest Gold) is a navy for public services, with its own info blue so every status colour differs. The legacy themes below still work unchanged but are not for new work. Each tile is a ui-theme-provider island; Use sets it for the whole page.">
         <div class="themes">
           @for (t of themes; track t.name) {
             <ui-theme-provider [theme]="t.name" class="ui-surface tile">
@@ -206,6 +209,45 @@ this.theme.theme();    // current theme (signal)"></doc-demo>
         </div>
       </doc-section>
 
+      <doc-section name="Addu hub theme" selector="addu-hub"
+        summary="The Council main site theme in theme-addu-hub.css: white page and grey bands, cool grey text, Council blue, buttons 8px, cards and fields 10px, panels 14px, 48px controls, Lexend headings in Regular with tight tracking and Figtree text at 16.5px (Dhivehi: MV Waheed and MV Faseyha at 18px, line height 1.85, no tracking). It also sets the page tokens (--ui-page-max-width 1240, --ui-page-gutter 20/32/48, --ui-section-pad-block 48/72), uppercase navigation tokens, the brand stripe and the photo scrims. addu-hub-ink is the dark island for the footer and dark callouts.">
+        <doc-demo code='<html data-theme="addu-hub">
+<ui-container size="page"> … </ui-container>
+<ui-theme-provider theme="addu-hub-ink" class="ui-surface"> … footer … </ui-theme-provider>'>
+          <div class="density-demo">
+            <div class="density-row">
+              <ui-button size="sm" variant="outline" (click)="theme.set('addu-hub')">Use addu-hub theme</ui-button>
+            </div>
+            <ui-theme-provider theme="addu-hub" class="ui-surface tile">
+              <ui-container size="page"><div class="density-demo">
+                <ui-text variant="display">Services for residents</ui-text>
+                <ui-text variant="title">Pay, apply and report online</ui-text>
+                <ui-text variant="body">Reading text at the hub size, in the muted and the main text colours.</ui-text>
+                <div class="density-row">
+                  <ui-button>Start now</ui-button>
+                  <ui-button variant="outline">Find a service</ui-button>
+                  <ui-badge appearance="soft" tone="primary">In review</ui-badge>
+                  <ui-badge appearance="soft" tone="success">Done</ui-badge>
+                  <ui-badge appearance="soft" tone="warning">Action needed</ui-badge>
+                  <ui-badge appearance="soft" tone="danger">Failed</ui-badge>
+                </div>
+                <div class="hub-stripe" aria-hidden="true"></div>
+                <div class="hub-scrim"><ui-text variant="subtitle" tone="on-media">White text on the hero scrim</ui-text></div>
+                <ui-text variant="body" lang="dv" dir="rtl">ދިވެހި ބަހުން ލިޔެފައިވާ ޖުމްލައެއް</ui-text>
+              </div></ui-container>
+            </ui-theme-provider>
+            <ui-theme-provider theme="addu-hub-ink" class="ui-surface tile">
+              <div class="density-demo">
+                <ui-text variant="subtitle">addu-hub-ink island</ui-text>
+                <ui-text variant="body" tone="muted">Footer text on the dark footer.</ui-text>
+                <ui-link href="#">A footer link</ui-link>
+                <div class="hub-stripe" aria-hidden="true"></div>
+              </div>
+            </ui-theme-provider>
+          </div>
+        </doc-demo>
+      </doc-section>
+
       <doc-section name="Scoped theme" selector="ui-theme-provider" [api]="providerApi"
         summary="Theme just a subtree. It sets data-theme on its own element, and the tokens cascade to everything inside. It uses display:contents, so it adds no layout of its own; add class=ui-surface to make it a block painted with its theme's background and text colour.">
         <doc-demo code="<ui-theme-provider theme=&quot;light&quot;> … </ui-theme-provider>
@@ -248,6 +290,9 @@ this.theme.theme();    // current theme (signal)"></doc-demo>
     .legacy-note { display: block; margin-bottom: var(--ui-space-3); color: var(--ui-color-text-muted); }
     .dot { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--ui-color-border); }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* The hub theme's brand stripe and hero scrim tokens, drawn as plain blocks. */
+    .hub-stripe { height: var(--ui-brand-stripe-height); background: var(--ui-brand-stripe); border-radius: var(--ui-radius-xs); }
+    .hub-scrim { padding: var(--ui-space-8) var(--ui-space-5); background: var(--ui-scrim-hero), var(--ui-color-primary); border-radius: var(--ui-radius); color: var(--ui-color-text-inverse); }
     .islands { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-space-3); }
     .islands .ui-surface { border-radius: var(--ui-radius-lg); }
     @media (max-width: 640px) { .islands { grid-template-columns: 1fr; } }
@@ -316,6 +361,8 @@ previews: Record<string, UiThemeSwatchColors> = {
     { name: 'maldives-dark', file: 'theme-maldives.css' },
     { name: 'addu-tourism-branding', file: 'theme-addu-tourism-branding.css' },
     { name: 'addu-tourism-branding-ink', file: 'theme-addu-tourism-branding.css (island)' },
+    { name: 'addu-hub', file: 'theme-addu-hub.css' },
+    { name: 'addu-hub-ink', file: 'theme-addu-hub.css (island)' },
     { name: 'rugged', file: 'theme-liquid.css' },
     { name: 'rugged-dark', file: 'theme-liquid.css' },
     { name: 'glacier', file: 'theme-liquid.css' },
@@ -347,7 +394,7 @@ previews: Record<string, UiThemeSwatchColors> = {
   ];
   protected readonly THEME_TYPE = `type UiTheme =
   // current
-  | 'dark' | 'light' | 'navy' | 'navy-dark' | 'darkOrange' | 'maldives' | 'maldives-dark' | 'addu-tourism-branding' | 'addu-tourism-branding-ink'
+  | 'dark' | 'light' | 'navy' | 'navy-dark' | 'darkOrange' | 'maldives' | 'maldives-dark' | 'addu-tourism-branding' | 'addu-tourism-branding-ink' | 'addu-hub' | 'addu-hub-ink'
   | 'rugged' | 'rugged-dark' | 'glacier' | 'glacier-dark' | 'oxblood' | 'oxblood-dark'
   | 'graphite' | 'graphite-dark' | 'cocoa' | 'cocoa-dark' | 'violet' | 'violet-dark' | 'harbour' | 'harbour-dark'
   // legacy (@deprecated): the Winter aliases and the palette skins

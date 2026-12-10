@@ -29,6 +29,7 @@ Load the styles once (global stylesheet or `angular.json` styles):
 @import '@zouriel/ui/styles/theme-dark-orange.css'; /* optional: cinematic Dark Orange (loads Google Fonts) */
 @import '@zouriel/ui/styles/theme-maldives.css';    /* optional: Maldives sea skins, day and night (loads Poppins) */
 @import '@zouriel/ui/styles/theme-addu-tourism-branding.css';        /* optional: Addu City Digital Hub + addu-tourism-branding-ink island */
+@import '@zouriel/ui/styles/theme-addu-hub.css';                     /* optional: the Council main site + addu-hub-ink island */
 @import '@zouriel/ui/styles/theme-palettes.css';    /* optional, legacy: the ten colour palettes */
 @import '@zouriel/ui/styles/fx.css';                /* optional: FX utility classes */
 @import '@zouriel/ui/styles/theme-animations.css';  /* optional: palette motion on the FX classes */
@@ -64,6 +65,7 @@ Form controls implement `ControlValueAccessor` (template-driven, reactive and Si
 - `darkOrange`, in `theme-dark-orange.css`;
 - `maldives` and its night variant `maldives-dark`, both in `theme-maldives.css` (its sea backdrops are components in `@zouriel/ui/fx`; `ui-sea-surface` scopes `maldives` unless given `theme="maldives-dark"` or `[theme]="null"`);
 - `addu-tourism-branding` and its dark island `addu-tourism-branding-ink`, both in `theme-addu-tourism-branding.css` (Figtree/Lexend, `data-portal` overrides; `addu-tourism-branding-ink` is for dark surfaces inside `ui-theme-provider`);
+- `addu-hub` and its dark island `addu-hub-ink`, both in `theme-addu-hub.css`: the Council main site (white canvas, grey bands, corners 8/10/14, 48px controls, uppercase navigation; the same Figtree/Lexend and MV Faseyha/MV Waheed faces). It also sets the page tokens (`--ui-page-max-width`, `--ui-page-gutter`, `--ui-section-pad-block`) used by `ui-container size="page"`, the navigation tokens, `--ui-brand-stripe` and the photo scrims (`--ui-scrim-hero|start|bottom`);
 - the liquid themes `rugged`, `glacier`, `oxblood`, `graphite`, `cocoa`, `violet` and `harbour` (a navy with its own info blue), each with a `-dark` night twin, in `theme-liquid.css`: glass surfaces (`provideUiConfig({ glass: true })`) over `ui-liquid-backdrop` from `@zouriel/ui/fx`.
 
 `toggle()` flips `dark` / `light` and every built-in `x` / `x-dark` pair.

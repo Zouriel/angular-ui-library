@@ -120,4 +120,71 @@ describe('addu tokens and component updates', () => {
     for (const url of urls) expect(existsSync(join(dirname(path), url)), url).toBe(true);
     expect(addu.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/@import|https?:\/\//);
   });
+
+  describe('addu-hub theme', () => {
+    const path = join(process.cwd(), 'projects/ui/styles/theme-addu-hub.css');
+    const hub = readFileSync(path, 'utf8');
+    const block = (selector: string) => {
+      const start = hub.indexOf(`${selector} {`);
+      return hub.slice(start, hub.indexOf('}', start));
+    };
+
+    it('uses the library fonts only (Lexend, Figtree, MV Waheed, MV Faseyha), all shipped, none remote', () => {
+      const urls = [...hub.matchAll(/url\("([^"]+)"\)/g)].map(([, url]) => url);
+      expect(urls.length).toBe(7);
+      for (const url of urls) expect(existsSync(join(dirname(path), url)), url).toBe(true);
+      const families = new Set([...hub.matchAll(/font-family: "([^"]+)"/g)].map(([, f]) => f));
+      expect([...families].sort()).toEqual(['Figtree', 'Lexend', 'MV Faseyha', 'MV Waheed']);
+      expect(hub).not.toMatch(/Inter|Noto Sans/);
+      expect(hub.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/@import|https?:\/\//);
+    });
+
+    it('sets the hub shape and size: buttons 8, fields 10, panels 14, 48px controls, white canvas', () => {
+      const base = block('[data-theme="addu-hub"]');
+      expect(base).toContain('--ui-button-radius: 8px;');
+      expect(base).toContain('--ui-field-radius: 10px;');
+      expect(base).toContain('--ui-radius-lg: 14px;');
+      expect(base).toContain('--ui-field-size: 48px;');
+      expect(base).toContain('--ui-color-bg: #ffffff;');
+      expect(base).toContain('--ui-page-max-width: 1240px;');
+      expect(base).toContain('--ui-nav-text-transform: uppercase;');
+    });
+
+    it('drops tracking and upper case and raises the reading size in Dhivehi', () => {
+      const dv = block('[data-theme="addu-hub"]:lang(dv),\n[data-theme="addu-hub"] :lang(dv)');
+      expect(dv).toContain('"MV Faseyha"');
+      expect(dv).toContain('--ui-font-size-md: 18px;');
+      expect(dv).toContain('--ui-line-height-body: 1.85;');
+      expect(dv).toContain('--ui-tracking-tight: 0;');
+      expect(dv).toContain('--ui-nav-text-transform: none;');
+      expect(dv).toContain('--ui-nav-letter-spacing: 0;');
+    });
+
+    it('defines every new hub token in tokens.css, so other themes get a default', () => {
+      const tokens = readFileSync(join(process.cwd(), 'projects/ui/styles/tokens.css'), 'utf8');
+      for (const t of ['--ui-page-max-width', '--ui-page-gutter', '--ui-section-pad-block', '--ui-nav-text-transform', '--ui-nav-letter-spacing', '--ui-nav-font-size', '--ui-brand-stripe', '--ui-brand-stripe-height', '--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom', '--ui-portal-color']) {
+        expect(tokens, t).toContain(`${t}:`);
+      }
+    });
+
+    it('leaves addu-tourism-branding untouched by the hub theme (separate file, no shared selectors)', () => {
+      expect(hub).not.toContain('[data-theme="addu-tourism-branding"]');
+      const tourism = readFileSync(join(process.cwd(), 'projects/ui/styles/theme-addu-tourism-branding.css'), 'utf8');
+      expect(tourism).not.toContain('addu-hub');
+    });
+
+    it('passes the contrast check for addu-hub and addu-hub-ink, including the photo scrims and the footer', async () => {
+      const { spawnSync } = await import('node:child_process');
+      const run = spawnSync(process.execPath, [join(process.cwd(), 'projects/ui/styles/contrast-check.mjs'), '--json'], { encoding: 'utf8' });
+      expect(run.status, run.stderr).toBe(0);
+      const results = JSON.parse(run.stdout) as Record<string, { rows: { pair: string; pass: boolean }[] }>;
+      for (const theme of ['addu-hub', 'addu-hub-ink']) {
+        expect(results[theme].rows.length).toBeGreaterThan(70);
+        expect(results[theme].rows.filter((r) => !r.pass)).toEqual([]);
+      }
+      const hubPairs = results['addu-hub'].rows.map((r) => r.pair).join('\n');
+      expect(hubPairs).toContain('scrim-hero');
+      expect(hubPairs).toContain('footer text on the footer');
+    });
+  });
 });

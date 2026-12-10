@@ -1,0 +1,419 @@
+/*
+ * UI Library — "addu-hub" theme: the Addu City Council main website (the hub).
+ *
+ * A sibling of "addu-tourism-branding" for the Council's main site only: a white canvas, cool grey
+ * neutrals, the same Council blue, square-ish corners (buttons 8, cards and fields 10, panels 14),
+ * 48px controls and a larger reading size (16.5px; 18px in Dhivehi with 1.85 line height).
+ * The portal sites keep "addu-tourism-branding"; nothing here changes them.
+ *
+ * Include AFTER tokens.css, then <html data-theme="addu-hub">. Dark parts of the page (the footer,
+ * the official-site banner, dark callouts) use the "addu-hub-ink" island:
+ *   <ui-theme-provider theme="addu-hub-ink"> … </ui-theme-provider>
+ *
+ * Fonts are the library's own Lexend (headings) and Figtree (text); Dhivehi uses MV Waheed
+ * (headings) and MV Faseyha (text). The faces are the same files as addu-tourism-branding, so an app
+ * that loads both themes downloads each font once.
+ *
+ * Contrast (WCAG 2.x), checked by contrast-check.mjs ("addu-hub" and "addu-hub-ink"):
+ *   text 17.7:1 on white, muted text 5.7:1 on the grey band (#f9fafb), white on primary 8.0:1,
+ *   footer text 8.8:1 on the footer, control outlines 4.8:1 on white, white on the hero scrim 5.5:1 or more.
+ */
+
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./fonts/addu-tourism-branding/figtree-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./fonts/addu-tourism-branding/figtree-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Lexend";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/addu-tourism-branding/lexend-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Lexend";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/addu-tourism-branding/lexend-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "MV Faseyha";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/addu-tourism-branding/mv-faseyha-regular.woff2") format("woff2");
+  unicode-range: U+0780-07BF, U+060C, U+061B, U+061F, U+FDF2;
+}
+@font-face {
+  font-family: "MV Faseyha";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("./fonts/addu-tourism-branding/mv-faseyha-bold.woff2") format("woff2");
+  unicode-range: U+0780-07BF, U+060C, U+061B, U+061F, U+FDF2;
+}
+@font-face {
+  font-family: "MV Waheed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/addu-tourism-branding/mv-waheed-regular.woff2") format("woff2");
+  unicode-range: U+0780-07BF, U+060C, U+061B, U+061F, U+FDF2;
+}
+
+[data-theme="addu-hub"] {
+  color-scheme: light;
+  --ui-glass-sheet-floor: 0.75;
+  --ui-glass-sheet-ceiling: 1;
+  --ui-glass-clear-floor: 0.35;
+  --ui-glass-clear-ceiling: 1;
+  --ui-glass-card-floor: 0.89;
+  --ui-glass-card-ceiling: 1.0;
+
+  /* ── Primitives ── */
+  --ui-addu-hub-ink-900: #111827;
+  --ui-addu-hub-ink-700: #374151;
+  --ui-addu-hub-ink-500: #5b6472;
+  --ui-addu-hub-ink-400: #6b7280; /* control outlines, 4.8:1 on white */
+  --ui-addu-hub-ink-300: #a3aab5;
+  --ui-addu-hub-mist-50: #f9fafb;
+  --ui-addu-hub-mist-100: #f3f4f6;
+  --ui-addu-hub-mist-200: #e5e7eb;
+  --ui-addu-hub-mist-300: #d1d5db;
+  --ui-addu-hub-blue-700: #2747b3;
+  --ui-addu-hub-blue-800: #1e3a94;
+  --ui-addu-hub-blue-50: #eef2fc;
+  --ui-addu-hub-foot: #0b1424;
+  --ui-addu-hub-foot-2: #13213a;
+  --ui-addu-portal-connect: #2747b3;
+  --ui-addu-portal-visit: #2a7354;
+  --ui-addu-portal-referendum: #5b4b9a;
+  --ui-addu-portal-ready: #b33c29;
+
+  /* ── Canvas: white page, grey bands ── */
+  --ui-color-bg: #ffffff;
+  --ui-color-surface: #ffffff;
+  --ui-color-surface-raised: #ffffff;
+  --ui-color-surface-subtle: #f9fafb; /* --ui-addu-hub-mist-50, the tinted sections */
+  --ui-color-surface-hover: #f9fafb;
+  --ui-color-elevated-hover: #f3f4f6;
+  --ui-color-text: #111827; /* --ui-addu-hub-ink-900 */
+  --ui-color-text-secondary: #374151; /* --ui-addu-hub-ink-700 */
+  --ui-color-text-muted: #5b6472; /* --ui-addu-hub-ink-500 */
+  --ui-color-text-disabled: #a3aab5; /* --ui-addu-hub-ink-300 */
+  --ui-color-text-inverse: #ffffff;
+  --ui-color-border: #e5e7eb; /* --ui-addu-hub-mist-200 */
+  --ui-color-border-subtle: #f3f4f6; /* --ui-addu-hub-mist-100 */
+  --ui-color-border-strong: #d1d5db; /* --ui-addu-hub-mist-300 */
+  --ui-color-border-focus: #2747b3;
+
+  /* ── Roles ── */
+  --ui-color-primary: #2747b3;
+  --ui-color-primary-hover: #1e3a94;
+  --ui-color-primary-active: #182f78;
+  --ui-color-primary-contrast: #ffffff;
+  /* The secondary button is white with a grey outline; the soft blue is the selected/soft fill. */
+  --ui-color-secondary: #eef2fc; /* --ui-addu-hub-blue-50 */
+  --ui-color-secondary-hover: #dfe6f9;
+  --ui-color-secondary-contrast: #1e3a94;
+  --ui-color-accent: #bfda70; /* brand lime: ink text on it, never white */
+  --ui-color-accent-contrast: #111827;
+  --ui-color-accent-subtle: #f1f6ec;
+  --ui-color-accent-strong: #4a6b0f;
+  /* Status pairs: "in review", "done", "action needed", "failed". */
+  --ui-color-info: #244b73;
+  --ui-color-info-contrast: #ffffff;
+  --ui-color-success: #2f522a;
+  --ui-color-success-contrast: #ffffff;
+  --ui-color-warning: #754700;
+  --ui-color-warning-contrast: #ffffff;
+  --ui-color-danger: #962c3c;
+  --ui-color-danger-hover: #7c2331;
+  --ui-color-danger-contrast: #ffffff;
+  --ui-color-selected: rgba(39, 71, 179, 0.08);
+  --ui-color-success-subtle: #f1f6ec;
+  --ui-color-warning-subtle: #fff4d9;
+  --ui-color-danger-subtle: #fff0f1;
+  --ui-color-info-subtle: #eef4fb;
+  --ui-color-neutral-subtle: #f3f4f6;
+  --ui-color-warning-fill: #f2b441;
+  --ui-color-track: #e5e7eb;
+  --ui-color-overlay: rgba(5, 12, 24, 0.5);
+
+  --ui-control-border: #6b7280; /* --ui-addu-hub-ink-400 */
+  --ui-switch-track: #6b7280;
+  --ui-skeleton-base: #e5e7eb;
+  --ui-skeleton-highlight: #f3f4f6;
+  --ui-rating-fill: #b8860b;
+  --ui-cursor-color: #111827;
+  --ui-section-label-bracket: #2747b3;
+  --ui-scroll-progress-track: rgba(17, 24, 39, 0.06);
+
+  --ui-gradient-brand: linear-gradient(90deg, #eef2fc 0%, #f1f6ec 100%);
+  --ui-gradient-brand-contrast: #111827;
+  --ui-gradient-hero: linear-gradient(160deg, #0b1424 0%, #13213a 60%, #1e3a94 100%);
+  --ui-gradient-highlight: linear-gradient(180deg, rgba(39, 71, 179, 0.08) 0%, rgba(39, 71, 179, 0) 100%);
+  --ui-glow-amber: 0 8px 24px rgba(39, 71, 179, 0.16);
+
+  --ui-glass-bg: rgba(255, 255, 255, 0.92);
+  --ui-glass-border: rgba(17, 24, 39, 0.08);
+  --ui-shadow-1: 0 1px 2px rgba(17, 24, 39, 0.06);
+  --ui-shadow-2: 0 1px 2px rgba(17, 24, 39, 0.06), 0 6px 24px rgba(17, 24, 39, 0.06);
+  --ui-shadow-3: 0 10px 40px rgba(11, 20, 36, 0.14); /* the task panel over the hero */
+  --ui-focus-ring: 0 0 0 3px #ffffff, 0 0 0 5px var(--ui-color-border-focus);
+
+  /* ── Shape: buttons 8, cards and fields 10, panels 14, help card 16 ── */
+  --ui-radius-xs: 6px;
+  --ui-radius-sm: 8px;
+  --ui-radius: 10px;
+  --ui-button-radius: 8px;
+  --ui-field-radius: 10px;
+  --ui-control-border-width: 1px;
+  --ui-radius-lg: 14px;
+  --ui-radius-xl: 16px;
+
+  /* ── Size: buttons and fields 48, header buttons and pills 44/40, tabs 52 ── */
+  --ui-size-sm: 40px;
+  --ui-size-md: 48px;
+  --ui-size-lg: 52px;
+  --ui-size-xl: 56px;
+  --ui-field-size: 48px;
+
+  /* ── Type: Lexend headings (Regular, tight tracking), Figtree reading text at 16.5px ── */
+  --ui-font-default: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-font-display: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-font-size-sm: 14px;
+  --ui-font-size-md: 16.5px;
+  --ui-font-size-lg: 18px;
+  --ui-font-size-h1: 3rem; /* page head 48 */
+  --ui-font-size-h2: 2.125rem; /* section heads 34 */
+  --ui-font-size-h3: 1.375rem; /* 22 */
+  --ui-font-size-h5: 1rem;
+  --ui-font-size-h6: 0.8125rem;
+  --ui-tracking-tight: -0.022em;
+  --ui-tracking-tighter: -0.03em;
+  --ui-font-size-display-xl: 4rem; /* home hero 64 */
+  --ui-font-size-display-lg: 3.25rem; /* hero 52, section hero */
+  --ui-font-size-title: 1.625rem; /* 26 */
+  --ui-font-size-subtitle: 1.25rem;
+  --ui-font-size-stat: 3.375rem; /* big figures 54 */
+  --ui-font-weight-heading: 400;
+  --ui-font-weight-control: 600;
+  --ui-line-height-body: 1.6;
+  --ui-line-height-heading: 1.1;
+  --ui-card-pad-sm: 16px;
+  --ui-card-pad-md: 20px;
+  --ui-card-pad-lg: 28px;
+  --ui-assistance-bar-height: 44px;
+
+  /* ── Hub layout and brand tokens (tokens.css defines the defaults) ── */
+  --ui-page-max-width: 1240px;
+  --ui-page-gutter: 20px;
+  --ui-section-pad-block: 48px;
+  --ui-nav-text-transform: uppercase;
+  --ui-nav-letter-spacing: 0.07em;
+  --ui-nav-font-size: 12.5px;
+  --ui-brand-stripe: linear-gradient(90deg, #6d276a 0 40%, #00a2a6 40% 60%, #54c2b6 60% 80%, #bfda70 80% 100%);
+  --ui-brand-stripe-height: 4px;
+  --ui-scrim-hero: linear-gradient(180deg, rgba(5, 12, 24, 0.55) 0%, rgba(5, 12, 24, 0.15) 38%, rgba(5, 12, 24, 0.62) 100%);
+  --ui-scrim-start: linear-gradient(90deg, rgba(5, 12, 24, 0.88) 0%, rgba(5, 12, 24, 0.6) 55%, rgba(5, 12, 24, 0.25) 100%);
+  --ui-scrim-bottom: linear-gradient(180deg, rgba(5, 12, 24, 0) 30%, rgba(5, 12, 24, 0.78) 100%);
+
+  --ui-map-route-primary: #2747b3;
+
+  --ui-chart-1: #2747b3;
+  --ui-chart-2: #2a7354;
+  --ui-chart-3: #b07a00;
+  --ui-chart-4: #5b4b9a;
+  --ui-chart-5: #b33c29;
+  --ui-chart-6: #5b6472;
+}
+
+/* Page gutters 20 / 32 / 48 and section padding 48 / 72. */
+@media (min-width: 600px) {
+  [data-theme="addu-hub"] { --ui-page-gutter: 32px; }
+}
+@media (min-width: 1024px) {
+  [data-theme="addu-hub"] { --ui-section-pad-block: 72px; }
+}
+@media (min-width: 1200px) {
+  [data-theme="addu-hub"] { --ui-page-gutter: 48px; }
+}
+
+/* Dhivehi: Thaana typefaces, a larger reading size and line height, no tracking or upper case. */
+[data-theme="addu-hub"]:lang(dv),
+[data-theme="addu-hub"] :lang(dv) {
+  --ui-font-default: "MV Faseyha", "Faruma", "MV Boli", sans-serif;
+  --ui-font-display: "MV Waheed", "MV Faseyha", "Faruma", sans-serif;
+  --ui-font-size-md: 18px;
+  --ui-line-height-body: 1.85;
+  --ui-line-height-heading: 1.45;
+  --ui-font-size-display-xl: 3.375rem; /* hero 54 */
+  --ui-font-size-display-lg: 2rem; /* hero 32 on phones */
+  --ui-tracking-tight: 0;
+  --ui-tracking-tighter: 0;
+  --ui-nav-text-transform: none;
+  --ui-nav-letter-spacing: 0;
+  --ui-nav-font-size: 15px;
+}
+
+[data-theme="addu-hub"][data-density="compact"] {
+  --ui-size-sm: 36px;
+  --ui-size-md: 44px;
+  --ui-size-lg: 48px;
+  --ui-field-size: 44px;
+  --ui-font-size-sm: 13px;
+  --ui-font-size-md: 15px;
+  --ui-font-size-lg: 17px;
+}
+
+/* Text size (assistance bar): the hub's own scale, after the compact block. */
+[data-theme="addu-hub"][data-text-size="large"] {
+  --ui-font-size-sm: calc(14px * 1.15);
+  --ui-font-size-md: calc(16.5px * 1.15);
+  --ui-font-size-lg: calc(18px * 1.15);
+  --ui-font-size-h1: calc(3rem * 1.15);
+  --ui-font-size-h2: calc(2.125rem * 1.15);
+  --ui-font-size-h3: calc(1.375rem * 1.15);
+  --ui-font-size-h5: calc(1rem * 1.15);
+  --ui-font-size-h6: calc(0.8125rem * 1.15);
+  --ui-font-size-display-xl: calc(4rem * 1.15);
+  --ui-font-size-display-lg: calc(3.25rem * 1.15);
+  --ui-font-size-title: calc(1.625rem * 1.15);
+  --ui-font-size-subtitle: calc(1.25rem * 1.15);
+  --ui-font-size-stat: calc(3.375rem * 1.15);
+  --ui-nav-font-size: calc(12.5px * 1.15);
+  --ui-font-scale: 1.15;
+}
+[data-theme="addu-hub"][data-text-size="large"]:lang(dv),
+[data-theme="addu-hub"][data-text-size="large"] :lang(dv) {
+  --ui-font-size-md: calc(18px * 1.15);
+  --ui-font-size-display-xl: calc(3.375rem * 1.15);
+  --ui-font-size-display-lg: calc(2rem * 1.15);
+  --ui-nav-font-size: calc(15px * 1.15);
+}
+[data-theme="addu-hub"][data-text-size="larger"] {
+  --ui-font-size-sm: calc(14px * 1.3);
+  --ui-font-size-md: calc(16.5px * 1.3);
+  --ui-font-size-lg: calc(18px * 1.3);
+  --ui-font-size-h1: calc(3rem * 1.3);
+  --ui-font-size-h2: calc(2.125rem * 1.3);
+  --ui-font-size-h3: calc(1.375rem * 1.3);
+  --ui-font-size-h5: calc(1rem * 1.3);
+  --ui-font-size-h6: calc(0.8125rem * 1.3);
+  --ui-font-size-display-xl: calc(4rem * 1.3);
+  --ui-font-size-display-lg: calc(3.25rem * 1.3);
+  --ui-font-size-title: calc(1.625rem * 1.3);
+  --ui-font-size-subtitle: calc(1.25rem * 1.3);
+  --ui-font-size-stat: calc(3.375rem * 1.3);
+  --ui-nav-font-size: calc(12.5px * 1.3);
+  --ui-font-scale: 1.3;
+}
+[data-theme="addu-hub"][data-text-size="larger"]:lang(dv),
+[data-theme="addu-hub"][data-text-size="larger"] :lang(dv) {
+  --ui-font-size-md: calc(18px * 1.3);
+  --ui-font-size-display-xl: calc(3.375rem * 1.3);
+  --ui-font-size-display-lg: calc(2rem * 1.3);
+  --ui-nav-font-size: calc(15px * 1.3);
+}
+
+/* Portal colours for dots and labels on the hub (the hub itself stays Council blue). */
+[data-theme="addu-hub"] [data-portal="connect"] { --ui-portal-color: #2747b3; }
+[data-theme="addu-hub"] [data-portal="visit"] { --ui-portal-color: #2a7354; }
+[data-theme="addu-hub"] [data-portal="referendum"] { --ui-portal-color: #5b4b9a; }
+[data-theme="addu-hub"] [data-portal="ready"] { --ui-portal-color: #b33c29; }
+
+/*
+ * "addu-hub-ink": the hub's dark surfaces as a theme island (footer, help callout, dark bands).
+ * White text is 18.6:1 on the footer; secondary text (#dde2e8) 14.9:1; muted (#aab4c3) 8.8:1.
+ */
+[data-theme="addu-hub-ink"] {
+  color-scheme: dark;
+  --ui-glass-sheet-floor: 0;
+  --ui-glass-sheet-ceiling: 0.43;
+  --ui-glass-clear-floor: 0;
+  --ui-glass-clear-ceiling: 0.85;
+  --ui-glass-card-floor: 0.0;
+  --ui-glass-card-ceiling: 0.26;
+
+  --ui-color-bg: #0b1424;
+  --ui-color-surface: #0b1424;
+  --ui-color-surface-raised: #13213a;
+  --ui-color-surface-subtle: #13213a;
+  --ui-color-surface-hover: rgba(255, 255, 255, 0.08);
+  --ui-color-elevated-hover: rgba(255, 255, 255, 0.08);
+  --ui-color-text: #ffffff;
+  --ui-color-text-secondary: #dde2e8;
+  --ui-color-text-muted: #aab4c3;
+  --ui-color-text-inverse: #0b1424;
+  --ui-color-text-disabled: #6b7686;
+  --ui-color-border: rgba(255, 255, 255, 0.12);
+  --ui-color-border-subtle: rgba(255, 255, 255, 0.08);
+  --ui-color-border-strong: #8b96a8;
+  --ui-color-border-focus: #ffffff;
+  --ui-color-primary: #ffffff;
+  --ui-color-primary-hover: #e5e7eb;
+  --ui-color-primary-active: #d1d5db;
+  --ui-color-primary-contrast: #0b1424;
+  --ui-color-secondary: #1d2b44;
+  --ui-color-secondary-hover: #263651;
+  --ui-color-secondary-contrast: #ffffff;
+  --ui-color-accent: #bfda70;
+  --ui-color-accent-contrast: #0b1424;
+  --ui-color-accent-strong: #bfda70;
+  --ui-color-info: #8fb0ff;
+  --ui-color-info-contrast: #0b1424;
+  --ui-color-success: #bfda70;
+  --ui-color-success-contrast: #0b1424;
+  --ui-color-warning: #f2b441;
+  --ui-color-warning-contrast: #0b1424;
+  --ui-color-danger: #ff9d8f;
+  --ui-color-danger-hover: #ffb8ad;
+  --ui-color-danger-contrast: #0b1424;
+  --ui-color-selected: rgba(255, 255, 255, 0.12);
+  --ui-color-track: rgba(255, 255, 255, 0.16);
+  --ui-control-border: #8b96a8;
+  --ui-switch-track: #8b96a8;
+  --ui-skeleton-base: #1d2b44;
+  --ui-skeleton-highlight: #26365a;
+  --ui-focus-ring: 0 0 0 2px #0b1424, 0 0 0 4px #ffffff;
+
+  --ui-radius-xs: 6px;
+  --ui-radius-sm: 8px;
+  --ui-radius: 10px;
+  --ui-radius-lg: 14px;
+  --ui-font-default: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-font-display: "Lexend", "Figtree", system-ui, sans-serif;
+
+  --ui-chart-1: #8fb0ff;
+  --ui-chart-2: #bfda70;
+  --ui-chart-3: #f2b441;
+  --ui-chart-4: #d9ccf4;
+  --ui-chart-5: #ff9d8f;
+  --ui-chart-6: #aab4c3;
+}
+[data-theme="addu-hub-ink"]:lang(dv),
+[data-theme="addu-hub-ink"] :lang(dv) {
+  --ui-font-default: "MV Faseyha", "Faruma", "MV Boli", sans-serif;
+  --ui-font-display: "MV Waheed", "MV Faseyha", "Faruma", sans-serif;
+}
+
+[data-theme="addu-hub"] ::selection {
+  background: #eef2fc;
+  color: #111827;
+}

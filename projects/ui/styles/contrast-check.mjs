@@ -36,13 +36,22 @@ function blocks(src) {
   return out;
 }
 const all = blocks(css);
-const pick = (pred) => Object.assign({}, ...all.filter((b) => b.selectors.some(pred)).map((b) => b.decls));
+const pickFrom = (list, pred) => Object.assign({}, ...list.filter((b) => b.selectors.some(pred)).map((b) => b.decls));
+const pick = (pred) => pickFrom(all, pred);
 
 const primitives = pick((s) => s === ':root');
+/* The addu-hub theme (theme-addu-hub.css) and its ink island, over the library defaults every
+   [data-theme] element gets. Only the theme's own top-level block counts (not :lang or text-size). */
+const hubCss = readFileSync(join(here, 'theme-addu-hub.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const hubBlocks = blocks(hubCss);
+const defaults = { ...primitives, ...pick((s) => s === '[data-theme]') };
 const themes = {
   light: { ...primitives, ...pick((s) => s === '[data-theme="navy"]') },
   dark: { ...primitives, ...pick((s) => s === '[data-theme="navy-dark"]') },
+  'addu-hub': { ...defaults, ...pickFrom(hubBlocks, (s) => s === '[data-theme="addu-hub"]') },
 };
+// The island sits inside an addu-hub page, so it inherits what it does not set.
+themes['addu-hub-ink'] = { ...themes['addu-hub'], ...pickFrom(hubBlocks, (s) => s === '[data-theme="addu-hub-ink"]') };
 
 /* ── Colour maths ─────────────────────────────────────────────────────── */
 function parseColor(v) {
@@ -185,7 +194,28 @@ function checks(theme) {
   note(T('--ui-color-border-subtle'), T('--ui-color-surface-raised'));
   note(T('--ui-color-surface-raised'), T('--ui-color-bg'), 'surface-raised vs bg');
   note(T('--ui-skeleton-base'), T('--ui-color-surface-raised'), 'skeleton on raised card');
+  if (theme === themes['addu-hub']) hubPairs(add, T, theme);
   return { rows, info };
+}
+
+/* Hub-only pairs: the grey band, the official-site banner, the footer and white text on photo scrims.
+   A scrim is checked at its lightest stop over a white photo (the worst case). */
+function hubPairs(add, T, theme) {
+  const ink = themes['addu-hub-ink'];
+  const C = (v) => ({ n: v, c: parseColor(v) });
+  add('Hub', T('--ui-color-text-muted'), T('--ui-color-surface-subtle'), TEXT, 'muted text on the grey band');
+  add('Hub', T('--ui-color-primary'), T('--ui-color-surface-subtle'), TEXT, 'link on the grey band');
+  add('Hub', T('--ui-color-primary-contrast'), T('--ui-color-primary'), TEXT, 'white on primary');
+  add('Hub', { n: 'footer muted', c: color(ink, '--ui-color-text-muted') }, { n: 'footer', c: color(ink, '--ui-color-bg') }, TEXT, 'footer text on the footer');
+  add('Hub', { n: 'footer secondary', c: color(ink, '--ui-color-text-secondary') }, { n: 'footer raised', c: color(ink, '--ui-color-surface-raised') }, TEXT, 'footer text on the raised footer band');
+  add('Hub', C('#c9ced6'), C('#15171c'), TEXT, 'official banner text on the banner');
+  add('Hub', C('#8fb0ff'), C('#15171c'), TEXT, 'official banner link on the banner');
+  const white = parseColor('#ffffff');
+  for (const scrim of ['--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom']) {
+    const stops = [...resolve(theme, scrim).matchAll(/rgba\(([^)]+)\)/g)].map((m) => parseColor(`rgba(${m[1]})`));
+    const darkest = stops.reduce((a, b) => (b.a > a.a ? b : a));
+    add('Hub', { n: 'white', c: white }, { n: `${short(scrim)} (darkest stop over a white photo)`, c: over(darkest, white) }, TEXT);
+  }
 }
 
 const results = Object.fromEntries(Object.entries(themes).map(([k, t]) => [k, checks(t)]));
@@ -196,7 +226,7 @@ if (arg === '--json') {
   console.log(JSON.stringify(results, null, 2));
 } else if (arg === '--md') {
   for (const [k, r] of Object.entries(results)) {
-    console.log(`\n#### ${k === 'light' ? 'Light (navy)' : 'Dark (navy-dark)'}\n`);
+    console.log(`\n#### ${k === 'light' ? 'Light (navy)' : k === 'dark' ? 'Dark (navy-dark)' : k}\n`);
     let group = '';
     for (const x of r.rows) {
       if (x.group !== group) {

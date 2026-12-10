@@ -153,7 +153,7 @@ const LIQUID = ['rugged', 'rugged-dark', 'glacier', 'glacier-dark', 'oxblood', '
 /** Theme blocks that set their own palette (the Winter pair is covered by styles/contrast-check.mjs). */
 function themes(): { name: string; vars: Record<string, string> }[] {
   const out: { name: string; vars: Record<string, string> }[] = [];
-  for (const file of ['styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-liquid.css']) {
+  for (const file of ['styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-addu-hub.css', 'styles/theme-liquid.css']) {
     const text = withoutComments(readFileSync(join(root, file), 'utf8'));
     for (const m of text.matchAll(/\[data-theme="([\w-]+)"\]\s*\{([^}]*)\}/g)) {
       const vars = Object.fromEntries([...m[2].matchAll(/(--ui-color-[\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
@@ -168,7 +168,7 @@ describe('theme palettes', () => {
 
   it('finds every named skin', () => {
     expect(list.map((t) => t.name).sort()).toEqual(
-      ['darkOrange', 'darkPink', 'darkPurple', 'darkTeal', 'goldBlack', 'goldRed', 'lightOrange', 'lightPink', 'lightPurple', 'lightPurpleGold', 'lightTeal', 'maldives', 'maldives-dark', 'addu-tourism-branding', 'addu-tourism-branding-ink', ...LIQUID].sort(),
+      ['darkOrange', 'darkPink', 'darkPurple', 'darkTeal', 'goldBlack', 'goldRed', 'lightOrange', 'lightPink', 'lightPurple', 'lightPurpleGold', 'lightTeal', 'maldives', 'maldives-dark', 'addu-tourism-branding', 'addu-tourism-branding-ink', 'addu-hub', 'addu-hub-ink', ...LIQUID].sort(),
     );
   });
 
@@ -243,7 +243,7 @@ describe('theme palettes', () => {
     expect(baseRatio).toBeGreaterThanOrEqual(7);
 
     const fails: string[] = [];
-    for (const file of ['styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-liquid.css']) {
+    for (const file of ['styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-addu-hub.css', 'styles/theme-liquid.css']) {
       const text = withoutComments(readFileSync(join(root, file), 'utf8'));
       for (const m of text.matchAll(/\[data-theme="([\w-]+)"\]\s*\{([^}]*)\}/g)) {
         const darkStr = m[2].match(/--ui-qr-dark:\s*([^;]+);/)?.[1]?.trim() ?? baseDark;
@@ -259,7 +259,7 @@ describe('theme palettes', () => {
   });
 
   it('defines six distinct chart colours in every theme', () => {
-    const files = ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-liquid.css'];
+    const files = ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-addu-hub.css', 'styles/theme-liquid.css'];
     const fails: string[] = [];
     for (const file of files) {
       const text = withoutComments(readFileSync(join(root, file), 'utf8'));
@@ -278,7 +278,7 @@ describe('theme palettes', () => {
    */
   it('keeps the skeleton visible on a card and its shimmer visible in every theme', () => {
     const fails: string[] = [];
-    for (const file of ['styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-liquid.css']) {
+    for (const file of ['styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-addu-hub.css', 'styles/theme-liquid.css']) {
       const text = withoutComments(readFileSync(join(root, file), 'utf8'));
       for (const m of text.matchAll(/\[data-theme="([\w-]+)"\]\s*\{([^}]*)\}/g)) {
         const v = Object.fromEntries([...m[2].matchAll(/(--ui-[\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
@@ -324,7 +324,7 @@ describe('theme palettes', () => {
    */
   it('keeps text readable on glass in every light theme, over the page and over a dimmed page', () => {
     const blocks: Record<string, Record<string, string>> = {};
-    for (const file of ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-liquid.css']) {
+    for (const file of ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-addu-hub.css', 'styles/theme-liquid.css']) {
       const text = withoutComments(readFileSync(join(root, file), 'utf8'));
       for (const m of text.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
         const decls = Object.fromEntries([...m[2].matchAll(/(--ui-[\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
@@ -332,7 +332,7 @@ describe('theme palettes', () => {
       }
     }
     const base = { ...blocks[':root'], ...blocks['[data-theme]'] };
-    const light = ['winterLight', 'lightOrange', 'lightPink', 'lightTeal', 'lightPurple', 'lightPurpleGold', 'maldives', 'addu-tourism-branding', 'rugged', 'glacier', 'oxblood', 'graphite', 'cocoa', 'violet', 'harbour'];
+    const light = ['winterLight', 'lightOrange', 'lightPink', 'lightTeal', 'lightPurple', 'lightPurpleGold', 'maldives', 'addu-tourism-branding', 'addu-hub', 'rugged', 'glacier', 'oxblood', 'graphite', 'cocoa', 'violet', 'harbour'];
     const fails: string[] = [];
     for (const name of light) {
       const vars = { ...base, ...blocks[`[data-theme="${name}"]`] };
@@ -394,7 +394,7 @@ describe('theme palettes', () => {
    */
   it('keeps the tinted ui-feature-card readable in every theme', () => {
     const blocks: Record<string, Record<string, string>> = {};
-    for (const file of ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-liquid.css']) {
+    for (const file of ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-addu-hub.css', 'styles/theme-liquid.css']) {
       const text = withoutComments(readFileSync(join(root, file), 'utf8')).replace(/@import url\([^)]*\)[^;]*;/g, '');
       for (const m of text.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
         const decls = Object.fromEntries([...m[2].matchAll(/(--ui-[\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
@@ -409,7 +409,7 @@ describe('theme palettes', () => {
       return [0, 1, 2].map((i) => (a[i] * a[3] * k + b[i] * b[3] * (1 - k)) / alpha).concat(alpha) as Rgba;
     };
     const fails: string[] = [];
-    expect(names.length).toBe(31);
+    expect(names.length).toBe(33);
     for (const name of names) {
       const vars = { ...base, ...blocks[`[data-theme="${name}"]`] };
       const get = (k: string, depth = 0): Rgba | null => {
@@ -451,7 +451,7 @@ describe('theme palettes', () => {
    */
   it('keeps badgeTone combinations and custom feature-card colours readable in every theme', () => {
     const blocks: Record<string, Record<string, string>> = {};
-    for (const file of ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-liquid.css']) {
+    for (const file of ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-addu-hub.css', 'styles/theme-liquid.css']) {
       const text = withoutComments(readFileSync(join(root, file), 'utf8')).replace(/@import url\([^)]*\)[^;]*;/g, '');
       for (const m of text.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
         const decls = Object.fromEntries([...m[2].matchAll(/(--ui-[\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
@@ -513,7 +513,7 @@ describe('theme palettes', () => {
         need('action words', hex(r.ink), S, 4.5);
       }
     }
-    expect(names.length).toBe(31);
+    expect(names.length).toBe(33);
     expect(fails).toEqual([]);
   });
 
@@ -531,7 +531,7 @@ describe('theme palettes', () => {
     expect(src).toContain('background: var(--ui-choice-subtle)');
     expect(src).toContain('.tile.toned .desc { color: color-mix(in srgb, var(--ui-color-text-muted) 75%, var(--ui-color-text)); }');
     const blocks: Record<string, Record<string, string>> = {};
-    for (const file of ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-liquid.css']) {
+    for (const file of ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-addu-hub.css', 'styles/theme-liquid.css']) {
       const text = withoutComments(readFileSync(join(root, file), 'utf8')).replace(/@import url\([^)]*\)[^;]*;/g, '');
       for (const m of text.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
         const decls = Object.fromEntries([...m[2].matchAll(/(--ui-[\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
@@ -593,7 +593,7 @@ describe('theme palettes', () => {
         if (edge < 3) fails.push(`${name}/${tone}: chosen edge ${edge.toFixed(2)}:1 on the chosen fill, needs 3:1`);
       }
     }
-    expect(names.length).toBe(31);
+    expect(names.length).toBe(33);
     expect(fails).toEqual([]);
   });
 });
@@ -601,7 +601,7 @@ describe('theme palettes', () => {
 /* ── See-through glass over a map (ui-bottom-sheet / ui-floating-panel `glass`, 0.41.2) ─────────── */
 
 describe('see-through glass', () => {
-  const files = ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-liquid.css'];
+  const files = ['styles/tokens.css', 'styles/theme-palettes.css', 'styles/theme-dark-orange.css', 'styles/theme-maldives.css', 'styles/theme-addu-tourism-branding.css', 'styles/theme-addu-hub.css', 'styles/theme-liquid.css'];
   const blocks: Record<string, Record<string, string>> = {};
   /** Per selector, the properties set in a block that names only that selector. */
   const own: Record<string, Set<string>> = {};
@@ -616,7 +616,7 @@ describe('see-through glass', () => {
   }
   const base = { ...blocks[':root'], ...blocks['[data-theme]'] };
   const names = ['dark', 'light', 'lightOrange', 'lightPink', 'lightTeal', 'lightPurple', 'lightPurpleGold',
-    'darkPink', 'darkTeal', 'darkPurple', 'goldBlack', 'goldRed', 'darkOrange', 'maldives', 'maldives-dark', 'addu-tourism-branding', 'addu-tourism-branding-ink', ...LIQUID];
+    'darkPink', 'darkTeal', 'darkPurple', 'goldBlack', 'goldRed', 'darkOrange', 'maldives', 'maldives-dark', 'addu-tourism-branding', 'addu-tourism-branding-ink', 'addu-hub', 'addu-hub-ink', ...LIQUID];
   const resolve = (name: string) => {
     const vars = { ...base, ...blocks[`[data-theme="${name}"]`] };
     const raw = (k: string, depth = 0): string => {
@@ -896,7 +896,7 @@ describe('see-through glass', () => {
         if (c < 3) fails.push(`${name}: ${tone} route is ${c.toFixed(2)}:1 on its casing, needs 3:1`);
       }
     }
-    expect(names.length).toBe(31);
+    expect(names.length).toBe(33);
     expect(fails).toEqual([]);
   });
 });

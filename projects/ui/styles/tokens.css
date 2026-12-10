@@ -203,6 +203,28 @@
   /* Display font for large headings; themes (e.g. darkOrange) may override.
      Defaults to the regular UI font so professional themes stay clean. */
   --ui-font-display: var(--ui-font-default);
+
+  /* Page layout: ui-container size="page" and full-bleed sections (a theme may step these by width). */
+  --ui-page-max-width: 1240px;
+  --ui-page-gutter: var(--ui-space-5);
+  --ui-section-pad-block: var(--ui-space-12);
+
+  /* Navigation labels (ui-navbar links, the official-site banner's utility links). */
+  --ui-nav-text-transform: none;
+  --ui-nav-letter-spacing: 0;
+  --ui-nav-font-size: var(--ui-font-size-sm);
+
+  /* Brand stripe: the thin coloured edge on a footer or a header. */
+  --ui-brand-stripe: linear-gradient(90deg, var(--ui-color-primary), var(--ui-color-accent));
+  --ui-brand-stripe-height: 4px;
+
+  /* Photo scrims: keep white text readable over any photo. */
+  --ui-scrim-hero: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.15) 38%, rgba(0, 0, 0, 0.62) 100%);
+  --ui-scrim-start: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.2) 100%);
+  --ui-scrim-bottom: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.78) 100%);
+
+  /* A portal's colour for dots and labels; a theme sets it per [data-portal]. */
+  --ui-portal-color: var(--ui-color-primary);
 }
 
 /* ── 2. Semantic defaults derived from the core tokens ─────────────────────

@@ -219,6 +219,8 @@ export class App {
     { value: 'maldives-dark', label: 'Maldives Dark' },
     { value: 'addu-tourism-branding', label: 'Addu Tourism Branding' },
     { value: 'addu-tourism-branding-ink', label: 'Addu Tourism Branding Ink (island)' },
+    { value: 'addu-hub', label: 'Addu Hub' },
+    { value: 'addu-hub-ink', label: 'Addu Hub Ink (island)' },
     { value: 'rugged', label: 'Rugged' },
     { value: 'rugged-dark', label: 'Rugged Dark' },
     { value: 'glacier', label: 'Glacier' },

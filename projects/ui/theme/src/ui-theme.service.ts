@@ -22,6 +22,9 @@ import { Injectable, effect, inject, signal } from '@angular/core';
  *   Blue primary, Lime accent) with portal colour overrides via `data-portal`, and requires
  *   `@zouriel/ui/styles/theme-addu-tourism-branding.css`. `addu-tourism-branding-ink` is its dark theme island for use inside
  *   `ui-theme-provider` (sidebar, footer, dark callouts); neither is a day/night pair.
+ * - `addu-hub` is the Addu City Council main website's light theme (white canvas, grey bands, square-ish
+ *   corners, 48px controls, uppercase navigation; same fonts) in `@zouriel/ui/styles/theme-addu-hub.css`;
+ *   `addu-hub-ink` is its dark island (footer, dark callouts). Neither is a day/night pair.
  * - The liquid themes, seven day/night pairs in `@zouriel/ui/styles/theme-liquid.css`, made for
  *   glass surfaces over `ui-liquid-backdrop` (`@zouriel/ui/fx`): `rugged` / `rugged-dark`
  *   (Desert Sand, Olive Drab, Signal Yellow), `glacier` / `glacier-dark` (Ice White, Glacier Blue,
@@ -53,6 +56,8 @@ export type UiTheme =
   | 'maldives-dark'
   | 'addu-tourism-branding'
   | 'addu-tourism-branding-ink'
+  | 'addu-hub'
+  | 'addu-hub-ink'
   | 'rugged'
   | 'rugged-dark'
   | 'glacier'
@@ -104,6 +109,8 @@ export const UI_CURRENT_THEMES = [
   'maldives-dark',
   'addu-tourism-branding',
   'addu-tourism-branding-ink',
+  'addu-hub',
+  'addu-hub-ink',
   'rugged',
   'rugged-dark',
   'glacier',

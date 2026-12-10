@@ -68,7 +68,7 @@ describe('theme roster', () => {
     const legacy = [...UI_LEGACY_THEMES];
     expect(current.filter((t) => (legacy as string[]).includes(t))).toEqual([]);
     expect([...current, ...legacy].sort()).toEqual(stylesheetThemes());
-    expect(current.length + legacy.length).toBe(35);
+    expect(current.length + legacy.length).toBe(37);
   });
 
   it('names exactly the old palette skins and the Winter aliases as legacy', () => {

@@ -334,6 +334,8 @@ The library-wide contract (`projects/ui/src/lib/style-contract.spec.ts`) checks 
 feature-card tints, route lines, tier metals), and its `navy` suite checks that the Winter aliases
 resolve to exactly the Navy tokens.
 
+`contrast-check.mjs` also checks `addu-hub` and `addu-hub-ink` (`theme-addu-hub.css`), with hub-only pairs: muted text and links on the grey band, footer text, the official-site banner, and white text over each photo scrim at its darkest stop on a white photo.
+
 ### Full results
 
 #### Light (navy)

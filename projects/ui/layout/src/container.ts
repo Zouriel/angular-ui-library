@@ -12,8 +12,10 @@ import { Component, input } from '@angular/core';
     .ui-container[data-size="lg"] { max-width: 1100px; }
     .ui-container[data-size="xl"] { max-width: 1320px; }
     .ui-container[data-size="full"] { max-width: none; }
+    /* A site page: the theme's page width (1240 by default) with its stepped gutters. */
+    .ui-container[data-size="page"] { max-width: calc(var(--ui-page-max-width) + 2 * var(--ui-page-gutter)); padding-inline: var(--ui-page-gutter); }
   `,
 })
 export class UiContainer {
-  size = input<'sm' | 'md' | 'lg' | 'xl' | 'full'>('lg');
+  size = input<'sm' | 'md' | 'lg' | 'xl' | 'full' | 'page'>('lg');
 }

@@ -29,6 +29,7 @@ npm i pdfjs-dist   # only for ui-pdf-viewer, or PDFs in ui-file-viewer"></doc-de
 @import '@zouriel/ui/styles/theme-dark-orange.css'; /* optional: Dark Orange (loads Google Fonts) */
 @import '@zouriel/ui/styles/theme-maldives.css';    /* optional: Maldives day and night (loads Poppins) */
 @import '@zouriel/ui/styles/theme-addu-tourism-branding.css';        /* optional: Addu City Digital Hub + addu-tourism-branding-ink island */
+@import '@zouriel/ui/styles/theme-addu-hub.css';                     /* optional: the Council main site + addu-hub-ink island */
 @import '@zouriel/ui/styles/theme-palettes.css';    /* optional, legacy: the ten colour palettes */
 @import '@zouriel/ui/styles/fx.css';                /* optional: .ui-glow, .ui-gradient-text, .ui-underline */
 @import '@zouriel/ui/styles/theme-animations.css';  /* optional: palette motion on those FX classes */
@@ -185,6 +186,7 @@ type UiStatus = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';`;
     { title: 'Cinematic', file: 'theme-dark-orange.css', themes: ['darkOrange'] },
     { title: 'Sea', file: 'theme-maldives.css', themes: ['maldives', 'maldives-dark'] },
     { title: 'Addu Tourism Branding', file: 'theme-addu-tourism-branding.css', themes: ['addu-tourism-branding', 'addu-tourism-branding-ink'] },
+    { title: 'Addu Hub', file: 'theme-addu-hub.css', themes: ['addu-hub', 'addu-hub-ink'] },
     { title: 'Liquid', file: 'theme-liquid.css', themes: ['rugged', 'rugged-dark', 'glacier', 'glacier-dark', 'oxblood', 'oxblood-dark', 'graphite', 'graphite-dark', 'cocoa', 'cocoa-dark', 'violet', 'violet-dark', 'harbour', 'harbour-dark'] },
     { title: 'Legacy: palettes', file: 'theme-palettes.css (still supported, not for new work)', themes: ['lightOrange', 'lightPink', 'lightTeal', 'lightPurple', 'lightPurpleGold', 'darkPink', 'darkTeal', 'darkPurple', 'goldBlack', 'goldRed'] },
     { title: 'Legacy: Winter names', file: 'tokens.css (aliases of navy-dark and navy)', themes: ['winterDark', 'winterLight'] },
