@@ -1221,6 +1221,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'multiple', type: 'boolean', default: 'false', desc: 'Select several nodes: click, Ctrl/Cmd-click toggles, Shift-click selects a range, Space toggles.' },
     { name: 'selectedValues', type: 'string[]', default: '[]', desc: 'Two-way. The selection when multiple is on, in tree order.' },
     { name: 'reorderable', type: 'boolean', default: 'false', desc: 'Drag rows with a mouse or pen, and Alt+Up/Down, to move nodes (emits nodeMove).' },
+    { name: 'maxDepth', type: 'number | null', default: 'null', desc: 'The deepest level a dragged node (with its children) may land at; 1 is the top level, 2 a menu with one nesting level. Deeper drops are not offered.' },
     { name: 'renamable', type: 'boolean', default: 'false', desc: 'Edit a label in place after double click or F2.' },
     { name: 'ng-template uiTreeNodeEnd', type: 'let-node', default: '—', desc: 'Content at the end of every row (UiTreeNodeEnd). Its clicks and keys do not select the row.' },
   ];

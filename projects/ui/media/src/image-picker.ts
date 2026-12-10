@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import Image01Icon from '@hugeicons/core-free-icons/Image01Icon';
+import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { UiSpinner } from '@zouriel/ui/spinner';
 import { injectUiStrings, uiFormatString } from '@zouriel/ui';
 
@@ -34,8 +35,8 @@ export interface UiImagePickerItem {
     <div class="grid" role="list" [style.--ui-image-picker-min]="minThumb()">
       @for (item of items(); track item.id) {
         <div role="listitem" class="cell">
-          <button type="button" class="tile" [class.busy]="busyId() === item.id" [class.has-reason]="item.disabled && item.hint" [disabled]="item.disabled || (busyId() !== null && busyId() !== item.id)"
-            [attr.aria-label]="item.disabled && item.hint ? item.label + ', ' + item.hint : item.label" [attr.aria-busy]="busyId() === item.id" [attr.title]="item.hint || item.label"
+          <button type="button" class="tile" [class.busy]="busyId() === item.id" [class.selected]="selectedId() === item.id" [class.has-reason]="item.disabled && item.hint" [disabled]="item.disabled || (busyId() !== null && busyId() !== item.id)"
+            [attr.aria-label]="item.disabled && item.hint ? item.label + ', ' + item.hint : item.label" [attr.aria-busy]="busyId() === item.id" [attr.aria-pressed]="selectedId() === null ? null : selectedId() === item.id" [attr.title]="item.hint || item.label"
             [attr.draggable]="dragType() && !item.disabled ? 'true' : null" (dragstart)="onDragStart($event, item)" (click)="pick.emit(item)">
             @if (!broken().has(item.id)) {
               <img [src]="item.src" alt="" loading="lazy" decoding="async" draggable="false" (error)="markBroken(item.id)" />
@@ -43,6 +44,7 @@ export interface UiImagePickerItem {
               <span class="fallback"><hugeicons-icon [icon]="imageIcon" [size]="22" [strokeWidth]="1.6" aria-hidden="true" /><span>{{ item.label }}</span></span>
             }
             @if (item.badge) { <span class="badge">{{ item.badge }}</span> }
+            @if (selectedId() === item.id) { <span class="selected-mark" aria-hidden="true"><hugeicons-icon [icon]="selectedIcon" [size]="14" [strokeWidth]="2" /></span> }
             @if (item.disabled && item.hint) { <span class="reason" aria-hidden="true">{{ item.hint }}</span> }
             @if (busyId() === item.id) { <span class="veil"><ui-spinner size="sm" [label]="format(strings.adding, { label: item.label })" /></span> }
           </button>
@@ -69,6 +71,7 @@ export interface UiImagePickerItem {
       background-size: 16px 16px; background-position: 0 0, 8px 8px;
       transition: border-color var(--ui-motion-base) var(--ui-ease-standard), transform var(--ui-motion-fast) var(--ui-ease-standard); }
     .tile:hover:not(:disabled) { border-color: var(--ui-color-primary); }
+    .tile.selected { box-shadow: 0 0 0 2px var(--ui-color-primary); }
     .tile:active:not(:disabled) { transform: scale(var(--ui-scale-press)); }
     .tile:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .tile:disabled { cursor: not-allowed; opacity: .5; }
@@ -91,6 +94,7 @@ export interface UiImagePickerItem {
     .veil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       background: color-mix(in srgb, var(--ui-color-surface) 60%, transparent); }
     .caption { font-size: var(--ui-font-size-sm); line-height: 1.35; color: var(--ui-color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .selected-mark { position: absolute; top: var(--ui-space-1); inset-inline-end: var(--ui-space-1); display: grid; place-items: center; width: var(--ui-space-5); height: var(--ui-space-5); border-radius: var(--ui-radius-pill); background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
     .status { display: flex; justify-content: center; padding: var(--ui-space-3); margin: 0; }
     .empty { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); text-align: center; }
     .sentinel { height: 1px; }
@@ -110,6 +114,7 @@ export class UiImagePicker {
   hasMore = input(false);
   minThumb = input('96px');
   captions = input(false);
+  selectedId = input<string | null>(null);
   /** Shown when there are no items and nothing is loading. */
   emptyText = input('');
   /** A MIME-like type for drag data (the item's id); tiles aren't draggable without one. */
@@ -119,6 +124,7 @@ export class UiImagePicker {
   readonly more = output<void>();
 
   protected readonly imageIcon = Image01Icon;
+  protected readonly selectedIcon = Tick02Icon;
   protected readonly broken = signal(new Set<string>());
   private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');
   private observer: IntersectionObserver | null = null;

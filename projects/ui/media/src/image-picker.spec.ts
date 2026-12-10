@@ -63,4 +63,27 @@ describe('UiImagePicker', () => {
     tiles()[0].dispatchEvent(event);
     expect(data.get('application/x-test')).toBe('a');
   });
+
+  it('marks the selected tile with pressed state, ring class, and check badge', () => {
+    const selectedFixture = TestBed.createComponent(SelectedHost);
+    selectedFixture.detectChanges();
+    const tile = selectedFixture.nativeElement.querySelector('button.tile') as HTMLButtonElement;
+    expect(tile.classList.contains('selected')).toBe(true);
+    expect(tile.getAttribute('aria-pressed')).toBe('true');
+    expect(tile.querySelector('.selected-mark')).not.toBeNull();
+  });
+
+  it('omits pressed state when selectedId is null', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button.tile').hasAttribute('aria-pressed')).toBe(false);
+  });
 });
+
+@Component({
+  imports: [UiImagePicker],
+  template: `<ui-image-picker [items]="items" selectedId="a" />`,
+})
+class SelectedHost {
+  items: UiImagePickerItem[] = [{ id: 'a', src: '', label: 'Apple' }];
+}

@@ -202,7 +202,7 @@ describe('UiTree', () => {
 @Component({
   imports: [UiTree, UiTreeNodeEnd],
   template: `
-    <ui-tree label="Layers" [nodes]="nodes" [multiple]="multiple()" [reorderable]="reorderable()" [renamable]="renamable()"
+    <ui-tree label="Layers" [nodes]="nodes" [multiple]="multiple()" [reorderable]="reorderable()" [renamable]="renamable()" [maxDepth]="maxDepth()"
              [(selected)]="selected" [(selectedValues)]="values" [(expanded)]="open"
              (nodeMove)="moves.push($event)" (nodeActivate)="activated.push($event.value)" (nodeRename)="renames.push($event)">
       <ng-template uiTreeNodeEnd let-node><button type="button" class="eye" (click)="eyes.push(node.value)">Eye {{ node.label }}</button></ng-template>
@@ -212,6 +212,7 @@ describe('UiTree', () => {
 class LayersHost {
   multiple = signal(true);
   reorderable = signal(true);
+  maxDepth = signal<number | null>(null);
   renamable = signal(true);
   selected = signal<string | null>(null);
   values = signal<string[]>([]);
@@ -371,6 +372,49 @@ describe('UiTree layers features', () => {
     press('ArrowDown', { altKey: true });
     expect(host.moves.length).toBe(2);
     expect((document.activeElement as HTMLElement).dataset['value']).toBe('group');
+  });
+
+  it('maxDepth: drops that would nest deeper than allowed are not offered (one nesting level for a menu)', () => {
+    const { fixture, el, host, row } = layers();
+    host.maxDepth.set(2);
+    fixture.detectChanges();
+    const restore = fakeLayout(el);
+    try {
+      // Rows: title 0, group 20, photo 40, frame 60 (closed, has a child), empty 80, hidden 100.
+      const tree = el.querySelector<HTMLElement>('[role="tree"]')!;
+      // Into frame (level 2) would put title at level 3: refused.
+      pointer('pointerdown', row('title'), 5);
+      pointer('pointermove', tree, 70);
+      fixture.detectChanges();
+      expect(row('frame').classList).not.toContain('drop-inside');
+      pointer('pointerup', tree, 70);
+      expect(host.moves).toEqual([]);
+      // group has two levels under it: into the empty container would reach level 4: refused.
+      pointer('pointerdown', row('group'), 25);
+      pointer('pointermove', tree, 90);
+      fixture.detectChanges();
+      expect(row('empty').classList).not.toContain('drop-inside');
+      pointer('pointerup', tree, 90);
+      expect(host.moves).toEqual([]);
+      // A leaf into the empty container ends at level 2: allowed.
+      pointer('pointerdown', row('hidden'), 105);
+      pointer('pointermove', tree, 90);
+      fixture.detectChanges();
+      expect(row('empty').classList).toContain('drop-inside');
+      pointer('pointerup', tree, 90);
+      expect(host.moves).toEqual([{ value: 'hidden', parent: 'empty', index: 0 }]);
+      // Without a limit the first drop is offered again.
+      host.maxDepth.set(null);
+      fixture.detectChanges();
+      pointer('pointerdown', row('title'), 5);
+      pointer('pointermove', tree, 70);
+      fixture.detectChanges();
+      expect(row('frame').classList).toContain('drop-inside');
+      pointer('pointerup', tree, 70);
+      expect(host.moves[1]).toEqual({ value: 'title', parent: 'frame', index: 1 });
+    } finally {
+      restore();
+    }
   });
 
   it('dragging a row shows where it lands and emits nodeMove; a short move is still a click', () => {

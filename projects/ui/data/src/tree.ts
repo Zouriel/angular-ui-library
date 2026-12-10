@@ -170,6 +170,11 @@ export class UiTree implements OnDestroy {
   expanded = model<string[]>([]);
   /** Drag rows (mouse, pen) and Alt+Up/Down to move them; the tree emits `nodeMove`. */
   reorderable = input(false);
+  /**
+   * The deepest level a dragged node (with its children) may end up at, 1 being the top level: 2 for
+   * a menu with one nesting level. Drops that would go deeper are not offered. No limit when null.
+   */
+  maxDepth = input<number | null>(null);
   /** Let F2 or a double click replace a label with an in-place editor. */
   renamable = input(false);
   nodeSelect = output<UiTreeNode>();
@@ -537,7 +542,21 @@ export class UiTree implements OnDestroy {
     }
     const from = idx.get(dragged)!.parent;
     if (from === parent && this.siblings(from).findIndex((c) => c.value === dragged) === index) return null;
+    const max = this.maxDepth();
+    if (max !== null && this.levelOf(parent) + this.heightOf(idx.get(dragged)!.node) > max) return null;
     return { value: dragged, parent, index };
+  }
+
+  /** How many levels down `value` sits (0 for "no parent", 1 for a top-level node). */
+  private levelOf(value: string | null): number {
+    let level = 0;
+    for (let v = value; v !== null; v = this.index().get(v)?.parent ?? null) level++;
+    return level;
+  }
+
+  /** Levels a node takes up with its descendants (1 for a leaf). */
+  private heightOf(node: UiTreeNode): number {
+    return 1 + Math.max(0, ...(node.children ?? []).map((c) => this.heightOf(c)));
   }
 
   /** Alt+Up/Down: one place among the node's siblings, keeping focus on it. */

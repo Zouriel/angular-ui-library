@@ -5,7 +5,7 @@ import { UiButton, UiIconButton } from '@zouriel/ui/button';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import ViewIcon from '@hugeicons/core-free-icons/ViewIcon';
-import { UiCarousel, UiCoverHero, UiSiteHero, UiGallery, UiImagePicker, UiPosterAction, UiPosterCorner, UiPosterDetails, UiPosterGrid, UiPosterView, UiScrim, UiSelectable, UiSelectionBar, UiMasonryGrid, UiMasonryTile, UiLikeCount, UiHeartBurst, UiLikeButton, type UiCarouselSlide, type UiGalleryImage, type UiImagePickerItem, type UiPoster, type UiPosterDrop, type UiSelectionAction } from '@zouriel/ui/media';
+import { UiCarousel, UiCoverHero, UiSiteHero, UiGallery, UiImagePicker, UiMediaPicker, UiPosterAction, UiPosterCorner, UiPosterDetails, UiPosterGrid, UiPosterView, UiScrim, UiSelectable, UiSelectionBar, UiMasonryGrid, UiMasonryTile, UiLikeCount, UiHeartBurst, UiLikeButton, type UiCarouselSlide, type UiGalleryImage, type UiImagePickerItem, type UiMediaItem, type UiPoster, type UiPosterDrop, type UiSelectionAction } from '@zouriel/ui/media';
 import { UiText } from '@zouriel/ui/text';
 import type { UiMenuItem } from '@zouriel/ui/overlay';
 import { UiTaskProgressDialog } from '@zouriel/ui/dialog';
@@ -24,7 +24,7 @@ function grad(a: string, b: string): string {
 
 @Component({
   selector: 'page-media',
-  imports: [UiAvatar, UiBadge, UiButton, UiIconButton, UiText, HugeiconsIconComponent, UiCarousel, UiCoverHero, UiSiteHero, UiSearchInput, UiReposition, UiGallery, UiImagePicker, UiPosterAction, UiPosterCorner, UiPosterDetails, UiPosterGrid, UiPosterView, UiScrim, UiSelectable, UiSelectionBar, UiMasonryGrid, UiMasonryTile, UiLikeCount, UiHeartBurst, UiLikeButton, UiAvatarTag, UiTaskProgressDialog, UiFilter, UiFilterChips, DocPage, DocSection, DocDemo],
+  imports: [UiAvatar, UiBadge, UiButton, UiIconButton, UiText, HugeiconsIconComponent, UiCarousel, UiCoverHero, UiSiteHero, UiSearchInput, UiReposition, UiGallery, UiImagePicker, UiMediaPicker, UiPosterAction, UiPosterCorner, UiPosterDetails, UiPosterGrid, UiPosterView, UiScrim, UiSelectable, UiSelectionBar, UiMasonryGrid, UiMasonryTile, UiLikeCount, UiHeartBurst, UiLikeButton, UiAvatarTag, UiTaskProgressDialog, UiFilter, UiFilterChips, DocPage, DocSection, DocDemo],
   styles: `.site-hero-demos { display: grid; gap: var(--ui-space-4); }
     .site-hero-demos ui-site-hero { border-radius: var(--ui-radius); overflow: hidden; }
     .note { margin: var(--ui-space-2) 0 0; font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
@@ -351,6 +351,15 @@ function grad(a: string, b: string): string {
         </doc-demo>
       </doc-section>
 
+      <doc-section name="Media picker" selector="ui-media-picker" [api]="mediaPickerApi"
+        summary="Choose an image from a media library (a CMS editor): search (alt text and caption), upload (reports the files; the app stores them and adds them to items) and a grid whose captions are the alt text, so images without a description stand out. The chosen tile is pressed and ringed, and its alt text and caption are read out below the grid."
+        [shapes]="'interface UiMediaItem { id: string; src: string; alt: string; decorative?: boolean; caption?: string; }'">
+        <doc-demo code='<ui-media-picker [items]="media" [(selected)]="imageId" (upload)="store($event)" />'>
+          <ui-media-picker [items]="mediaItems()" [(selected)]="mediaSelected" (upload)="mediaUploads.set(mediaUploads() + $event.length)" />
+          <p>Files reported for upload: {{ mediaUploads() }}</p>
+        </doc-demo>
+      </doc-section>
+
       <doc-section name="Image picker" selector="ui-image-picker" [api]="pickerApi" [outputs]="pickerOut"
         summary="A grid of tiles to choose from (search results, stock art). Each tile is a button named by its label; tap, click, Enter or Space picks it. While busyId is set, that tile shows a spinner and every other tile is disabled. With hasMore on, scrolling within 240px of the end emits (more), and it asks again after a page loads if the end is still in view. Thumbnails that fail to load fall back to the label. Tiles sit on a faint checkerboard so white or transparent art shows. With dragType set, tiles can be dragged (HTML drag and drop, so mouse only)."
         [shapes]="'interface UiImagePickerItem { id: string; src: string; label: string; badge?: string; disabled?: boolean; hint?: string; }'">
@@ -513,6 +522,21 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
     this.pickerItems.update((items) => [...items, ...this.page(items.length)]);
   }
 
+  protected readonly mediaSelected = signal<string | null>(null);
+  protected readonly mediaUploads = signal(0);
+  protected readonly mediaItems = signal<UiMediaItem[]>([
+    { id: 'm1', src: grad('#3d5afe', '#2faa6e'), alt: 'Boats in the harbour at dawn', caption: 'Photo: Harbourside Council' },
+    { id: 'm2', src: grad('#d9a521', '#e5484d'), alt: 'Stalls at the Saturday market' },
+    { id: 'm3', src: grad('#8a8f98', '#3d5afe'), alt: '', decorative: true },
+  ]);
+  protected readonly mediaPickerApi: ApiRow[] = [
+    { name: 'items', type: 'UiMediaItem[]', default: '[]', desc: 'The library (alt text is the tile caption; decorative items say so).' },
+    { name: '[(query)] / filterLocally', type: 'string / boolean', default: "'' / true", desc: 'The search; filtered here by alt and caption unless the app searches itself.' },
+    { name: '[(selected)]', type: 'string | null', default: 'null', desc: 'The chosen image id.' },
+    { name: 'accept / multipleUpload / uploading', type: 'string / boolean / boolean', default: "'image/*' / false / false", desc: 'The upload field; the button is busy while uploading.' },
+    { name: 'labels', type: 'Partial<UiMediaPickerLabels>', default: 'English', desc: 'search, upload, decorative, empty, selected.' },
+    { name: '(upload) / (pick)', type: 'File[] / UiMediaItem', default: '—', desc: 'Files chosen to upload / an image picked.' },
+  ];
   protected readonly pickerApi: ApiRow[] = [
     { name: 'items', type: 'UiImagePickerItem[]', default: '[]', desc: 'The tiles.' },
     { name: 'busyId', type: 'string | null', default: 'null', desc: 'The tile being fetched; it shows a spinner and the others are disabled.' },
