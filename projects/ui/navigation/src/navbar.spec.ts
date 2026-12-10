@@ -157,6 +157,14 @@ describe('ui-navbar', () => {
     const css = stylesOf();
     expect(css).toMatch(/\.upper \.links\s*\{[^}]*text-transform: uppercase;[^}]*letter-spacing: var\(--ui-nav-letter-spacing\);[^}]*font-size: var\(--ui-nav-font-size\)/);
     expect(css).toMatch(/\.upper \.links:lang\(dv\)\s*\{\s*text-transform: none; letter-spacing: 0;/);
-    expect(css).toMatch(/\.links \[aria-current="?page"?\]\s*\{[^}]*text-decoration: underline/);
+    expect(css).toMatch(/\.upper \.links \[aria-current="?page"?\]\s*\{[^}]*text-decoration: underline/);
+  });
+
+  it('default case: the current link keeps its own styling (no navbar underline rule outside navCase upper)', () => {
+    const { nav } = setup();
+    expect(nav().classList.contains('upper')).toBe(false);
+    const css = stylesOf();
+    expect(css).not.toMatch(/(?<!\.upper )\.links \[aria-current="?page"?\]/);
+    expect(css).toMatch(/\.upper \.links \[aria-current="?page"?\]/);
   });
 });

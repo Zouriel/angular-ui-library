@@ -18,7 +18,8 @@ import { UiDrawer } from '@zouriel/ui/dialog';
  *   (`--ui-navbar-height`).
  * - `navCase="upper"`: links in small upper case with the theme's `--ui-nav-letter-spacing` and
  *   `--ui-nav-font-size` (Dhivehi keeps its own case and no tracking). The link marked
- *   `aria-current="page"` is underlined, whatever the case.
+ *   `aria-current="page"` is underlined (only in this mode, so bars in the default case keep the
+ *   current link's own styling).
  * - `menu`: below 64rem the links hide and a menu button opens a drawer from the end side (focus
  *   trapped, Escape and the scrim close it) with the `[navbar-drawer]` content. Links in the drawer
  *   close it when followed.
@@ -116,7 +117,7 @@ import { UiDrawer } from '@zouriel/ui/dialog';
 
     .upper .links { text-transform: uppercase; letter-spacing: var(--ui-nav-letter-spacing); font-size: var(--ui-nav-font-size); font-weight: 600; }
     .upper .links:lang(dv) { text-transform: none; letter-spacing: 0; }
-    .links ::ng-deep [aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+    .upper .links ::ng-deep [aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
 
     .menu-btn {
       display: none; place-items: center; inline-size: var(--ui-size-touch); block-size: var(--ui-size-touch);
