@@ -133,7 +133,8 @@ export class WfDnd {
   }
 
   private end(): void {
-    cancelAnimationFrame(this.raf);
+    cancelFrame(this.raf);
+    this.raf = 0;
     this.drag.set(null);
     this.drop.set(null);
     document.documentElement.classList.remove('ui-wf-dragging');
@@ -165,9 +166,9 @@ export class WfDnd {
         else if (y > r.bottom - EDGE && y < r.bottom + 40) dy = Math.ceil(((y - (r.bottom - EDGE)) / EDGE) * 14);
         if (dy) { scroller.scrollTop += dy; this.hitTest(); }
       }
-      this.raf = requestAnimationFrame(tick);
+      this.raf = nextFrame(tick);
     };
-    this.raf = requestAnimationFrame(tick);
+    this.raf = nextFrame(tick);
   }
 
   private hitTest(): void {
@@ -198,4 +199,13 @@ export class WfDnd {
 export function wfDropIndex(boxes: readonly { top: number; bottom: number }[], y: number): number {
   for (let i = 0; i < boxes.length; i++) if (y < (boxes[i].top + boxes[i].bottom) / 2) return i;
   return boxes.length;
+}
+
+/* The frame loop can outlive the page (a test environment torn down mid-drag, a closed window):
+   only schedule or cancel a frame while the browser still offers the calls. */
+function nextFrame(cb: FrameRequestCallback): number {
+  return typeof globalThis.requestAnimationFrame === 'function' ? globalThis.requestAnimationFrame(cb) : 0;
+}
+function cancelFrame(id: number): void {
+  if (id && typeof globalThis.cancelAnimationFrame === 'function') globalThis.cancelAnimationFrame(id);
 }
