@@ -8,6 +8,7 @@ import { UiAlert } from '../../alert/src/alert';
 import { UiInput } from '../../form/src/input';
 import { UiSelect } from '../../form/src/select';
 import { UiGrid } from '../../layout/src/grid';
+import { UiContainer } from '../../layout/src/container';
 import { UiStack } from '../../layout/src/stack';
 
 @Component({
@@ -121,6 +122,16 @@ describe('addu tokens and component updates', () => {
     expect(addu.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/@import|https?:\/\//);
   });
 
+  it('ui-container size="page" takes the theme page width and gutters', () => {
+    const f = TestBed.createComponent(UiContainer);
+    f.componentRef.setInput('size', 'page');
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).querySelector('.ui-container')!.getAttribute('data-size')).toBe('page');
+    const css = stylesOf(UiContainer);
+    expect(css).toContain('var(--ui-page-max-width)');
+    expect(css).toContain('padding-inline: var(--ui-page-gutter)');
+  });
+
   describe('addu-hub theme', () => {
     const path = join(process.cwd(), 'projects/ui/styles/theme-addu-hub.css');
     const hub = readFileSync(path, 'utf8');
@@ -147,7 +158,7 @@ describe('addu tokens and component updates', () => {
       expect(base).toContain('--ui-field-size: 48px;');
       expect(base).toContain('--ui-color-bg: #ffffff;');
       expect(base).toContain('--ui-page-max-width: 1240px;');
-      expect(base).toContain('--ui-nav-text-transform: uppercase;');
+      expect(base).toContain('--ui-navbar-height: 64px;');
     });
 
     it('drops tracking and upper case and raises the reading size in Dhivehi', () => {
@@ -156,13 +167,12 @@ describe('addu tokens and component updates', () => {
       expect(dv).toContain('--ui-font-size-md: 18px;');
       expect(dv).toContain('--ui-line-height-body: 1.85;');
       expect(dv).toContain('--ui-tracking-tight: 0;');
-      expect(dv).toContain('--ui-nav-text-transform: none;');
       expect(dv).toContain('--ui-nav-letter-spacing: 0;');
     });
 
     it('defines every new hub token in tokens.css, so other themes get a default', () => {
       const tokens = readFileSync(join(process.cwd(), 'projects/ui/styles/tokens.css'), 'utf8');
-      for (const t of ['--ui-page-max-width', '--ui-page-gutter', '--ui-section-pad-block', '--ui-nav-text-transform', '--ui-nav-letter-spacing', '--ui-nav-font-size', '--ui-brand-stripe', '--ui-brand-stripe-height', '--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom', '--ui-portal-color']) {
+      for (const t of ['--ui-page-max-width', '--ui-page-gutter', '--ui-section-pad-block', '--ui-navbar-height', '--ui-nav-letter-spacing', '--ui-nav-font-size', '--ui-brand-stripe', '--ui-brand-stripe-height', '--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom', '--ui-portal-color']) {
         expect(tokens, t).toContain(`${t}:`);
       }
     });

@@ -1,3 +1,4 @@
+import { UiLink } from '@zouriel/ui/link';
 import { Component, signal } from '@angular/core';
 import Home01Icon from '@hugeicons/core-free-icons/Home01Icon';
 import Search01Icon from '@hugeicons/core-free-icons/Search01Icon';
@@ -39,6 +40,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
   selector: 'page-navigation',
   imports: [
     UiText,
+    UiLink,
     UiButton,
     UiThemeProvider,
     UiNavbar,
@@ -69,7 +71,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
         selector="ui-navbar"
         [api]="navbarApi"
         anchor="nav-navbar"
-        summary="Top bar surface (glass-capable) with three slots: [navbar-brand] on the left, the default slot for links in the middle, [navbar-actions] on the right. Below 48rem it wraps onto two rows, brand and actions first and the links underneath, and the links row scrolls sideways if it still does not fit."
+        summary="Top bar surface (glass-capable) with three slots: [navbar-brand] on the left, the default slot for links in the middle, [navbar-actions] on the right. Below 48rem it wraps onto two rows, brand and actions first and the links underneath, and the links row scrolls sideways if it still does not fit. For a site header: overlay lays the bar over a photo hero, transparent with white text until the page scrolls (solid while the menu is open, under reduced transparency and in forced colours); navCase=upper sets small upper-case links from the theme's tokens (not in Dhivehi) and underlines the aria-current link; menu hides the links below 64rem behind a menu button that opens a drawer from the end side with the [navbar-drawer] content (focus trapped, Escape closes it, a followed link closes it)."
       >
         <doc-demo
           lang="ts + html"
@@ -87,6 +89,33 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
             <ui-button variant="ghost" size="sm" href="/data">Data</ui-button>
             <ui-button navbar-actions variant="primary" size="sm">Sign in</ui-button>
           </ui-navbar>
+        </doc-demo>
+        <doc-demo
+          lang="html"
+          code='<ui-navbar [sticky]="true" [overlay]="true" navCase="upper" [menu]="true" [radius]="false" label="Main">
+  <a navbar-brand href="/">City Council</a>
+  <ui-link tone="plain" href="/services" aria-current="page">Services</ui-link>
+  <ui-link tone="plain" href="/news">News</ui-link>
+  <ui-button navbar-actions variant="outline" size="sm">Search</ui-button>
+  <nav navbar-drawer> …links for the drawer… </nav>
+</ui-navbar>
+<section class="hero"> …photo, with top padding of var(--ui-navbar-height)… </section>'
+        >
+          <div class="overlay-demo">
+            <ui-navbar [glass]="false" [overlay]="true" navCase="upper" [menu]="true" [radius]="false" label="Overlay demo">
+              <ui-text navbar-brand variant="label">City Council</ui-text>
+              <ui-link tone="plain" href="/navigation" aria-current="page">Services</ui-link>
+              <ui-link tone="plain" href="/data">News</ui-link>
+              <ui-link tone="plain" href="/layout">Your council</ui-link>
+              <ui-button navbar-actions variant="outline" size="sm">Search</ui-button>
+              <nav navbar-drawer aria-label="Drawer demo">
+                <ui-link href="/navigation">Services</ui-link>
+                <ui-link href="/data">News</ui-link>
+                <ui-link href="/layout">Your council</ui-link>
+              </nav>
+            </ui-navbar>
+            <div class="overlay-hero"><ui-text variant="title" tone="on-media">A photo hero under an overlay bar</ui-text></div>
+          </div>
         </doc-demo>
       </doc-section>
 
@@ -366,6 +395,8 @@ interface UiFooterContact { label: string; value: string; href?: string; }'"
     </doc-page>
   `,
   styles: `
+    .overlay-demo { position: relative; border-radius: var(--ui-radius); overflow: hidden; }
+    .overlay-hero { min-height: 220px; display: flex; align-items: flex-end; padding: calc(var(--ui-navbar-height) + var(--ui-space-6)) var(--ui-space-5) var(--ui-space-6); background: var(--ui-scrim-hero), var(--ui-gradient-hero); }
     .step-note {
       font-size: 12.5px;
       color: var(--ui-color-text-muted);
@@ -483,6 +514,12 @@ export class NavigationPage {
   ];
 
   protected readonly navbarApi: ApiRow[] = [
+    { name: 'overlay', type: 'boolean', default: 'false', desc: 'Lie over the hero (takes no room: --ui-navbar-height), transparent with white text until the page scrolls past overlayThreshold or the menu opens; solid under prefers-reduced-transparency and forced colours.' },
+    { name: 'overlayThreshold', type: 'number', default: '24', desc: 'Pixels of scroll before an overlay bar turns solid.' },
+    { name: 'navCase', type: "'none' | 'upper'", default: "'none'", desc: 'upper: links in small upper case with --ui-nav-letter-spacing and --ui-nav-font-size (none in Dhivehi). The aria-current="page" link is underlined in every case.' },
+    { name: 'menu', type: 'boolean', default: 'false', desc: 'Below 64rem, hide the links and show a menu button that opens a drawer (end side) with the [navbar-drawer] content.' },
+    { name: 'menuLabel', type: 'string', default: "strings.menu ('Menu')", desc: 'The menu button name and the drawer title.' },
+    { name: 'menuOpen', type: 'model<boolean>', default: 'false', desc: 'Whether the menu drawer is open ([(menuOpen)]).' },
     {
       name: 'label',
       type: 'string',

@@ -209,8 +209,9 @@
   --ui-page-gutter: var(--ui-space-5);
   --ui-section-pad-block: var(--ui-space-12);
 
-  /* Navigation labels (ui-navbar links, the official-site banner's utility links). */
-  --ui-nav-text-transform: none;
+  /* Navigation: the bar's height (an overlay bar's hero leaves this much room at its top) and the
+     labels of ui-navbar navCase="upper" and the official-site banner's utility links. */
+  --ui-navbar-height: 52px;
   --ui-nav-letter-spacing: 0;
   --ui-nav-font-size: var(--ui-font-size-sm);
 

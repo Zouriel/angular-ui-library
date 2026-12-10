@@ -225,7 +225,7 @@
   --ui-page-max-width: 1240px;
   --ui-page-gutter: 20px;
   --ui-section-pad-block: 48px;
-  --ui-nav-text-transform: uppercase;
+  --ui-navbar-height: 64px;
   --ui-nav-letter-spacing: 0.07em;
   --ui-nav-font-size: 12.5px;
   --ui-brand-stripe: linear-gradient(90deg, #6d276a 0 40%, #00a2a6 40% 60%, #54c2b6 60% 80%, #bfda70 80% 100%);
@@ -249,7 +249,7 @@
   [data-theme="addu-hub"] { --ui-page-gutter: 32px; }
 }
 @media (min-width: 1024px) {
-  [data-theme="addu-hub"] { --ui-section-pad-block: 72px; }
+  [data-theme="addu-hub"] { --ui-section-pad-block: 72px; --ui-navbar-height: 76px; }
 }
 @media (min-width: 1200px) {
   [data-theme="addu-hub"] { --ui-page-gutter: 48px; }
@@ -267,7 +267,6 @@
   --ui-font-size-display-lg: 2rem; /* hero 32 on phones */
   --ui-tracking-tight: 0;
   --ui-tracking-tighter: 0;
-  --ui-nav-text-transform: none;
   --ui-nav-letter-spacing: 0;
   --ui-nav-font-size: 15px;
 }
