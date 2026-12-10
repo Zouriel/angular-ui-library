@@ -176,6 +176,11 @@ export interface UiStrings {
   showMore: string;
   /** Anchor nav. */
   onThisPage: string;
+  /** Error summary heading: one problem / `{n}` problems. */
+  problemOne: string;
+  problemMany: string;
+  /** Description list action that goes back to change an answer. */
+  change: string;
   /** OTP input group. */
   otpLabel: string;
   /** OTP input boxes (`{n}`). */
@@ -593,6 +598,9 @@ export const defaultUiStrings: UiStrings = {
   breadcrumb: 'Breadcrumb',
   showMore: 'Show {n} more',
   onThisPage: 'On this page',
+  problemOne: 'There is a problem',
+  problemMany: 'There are {n} problems',
+  change: 'Change',
   otpLabel: 'One-time code',
   otpDigit: 'Digit {n}',
   remove: 'Remove {label}',
@@ -884,6 +892,9 @@ export const uiStringsDv: UiStrings = {
   breadcrumb: 'ތިބާ މިހުރި ތަން',
   showMore: 'އިތުރު {n} ދައްކާ',
   onThisPage: 'މި ޞަފްޙާގައި',
+  problemOne: 'މައްސަލައެއް ހުރެއެވެ',
+  problemMany: '{n} މައްސަލަ ހުރެއެވެ',
+  change: 'ބަދަލުކުރައްވާ',
   otpLabel: 'އެއްފަހަރު ބޭނުންކުރާ ކޯޑު',
   otpDigit: 'ނަންބަރު {n}',
   remove: '{label} ނައްތާލާ',

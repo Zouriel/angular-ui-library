@@ -26,6 +26,7 @@ import { uiNativeDir, uiSlotControlTakes, uiResolvedDir, type UiTextDir } from '
     <input
       #field
       class="ui-input"
+      [attr.id]="inputId() || null"
       [class.no-radius]="!radius()"
       [attr.data-size]="size()"
       [attr.type]="type()"
@@ -84,6 +85,8 @@ export class UiInput implements ControlValueAccessor {
   protected readonly staticLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
   type = input<'text' | 'email' | 'url' | 'tel' | 'password' | 'search'>('text');
   placeholder = input('');
+  /** The native field's id (an error summary or a `<label for>` elsewhere points at it). */
+  inputId = input<string>();
   inputmode = input<string>();
   /** Passed straight through to the native `autocomplete` attribute — e.g. `"email"`,
    *  `"given-name"`, `"off"`. Unset lets the browser infer from `type`/`name`. */

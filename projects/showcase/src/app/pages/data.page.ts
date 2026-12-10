@@ -27,12 +27,13 @@ import Image01Icon from '@hugeicons/core-free-icons/Image01Icon';
 import Layers01Icon from '@hugeicons/core-free-icons/Layers01Icon';
 import SquareIcon from '@hugeicons/core-free-icons/SquareIcon';
 import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
-import { UiText } from '@zouriel/ui/text';
+import { UiText, UiLtr } from '@zouriel/ui/text';
 import { UiCell, UiTable, type UiColumn, type UiRowAction } from '@zouriel/ui/table';
 import { UiContactChannels, UiMessengerButton, type UiEmailStatus, type UiMessengerApp, type UiMessengerChannel, type UiSendStatus } from '@zouriel/ui/messenger';
 import { UiList, UiListItem, UiLinkRow, UiLinkRows, type UiLinkRowMeta } from '@zouriel/ui/list';
 import { UiTopicFilter, type UiTopicFilterItem } from '@zouriel/ui/filter';
 import { UiFacts, type UiFact } from '@zouriel/ui/data';
+import { UiDatePipe } from '@zouriel/ui/datepicker';
 import Clock02Icon from '@hugeicons/core-free-icons/Clock02Icon';
 import UserCheck01Icon from '@hugeicons/core-free-icons/UserCheck01Icon';
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
@@ -55,7 +56,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
 @Component({
   selector: 'page-data',
   imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard,
-    UiText, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiTopicFilter, UiFacts, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
+    UiText, UiLtr, UiDatePipe, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiTopicFilter, UiFacts, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
     UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
   template: `
@@ -710,12 +711,24 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
 
       <doc-section name="Description list" selector="ui-description-list" [api]="dlApi"
         summary="Term and detail pairs in a semantic dl. row puts each term beside its detail; stacked puts the term above."
-        [shapes]="'interface UiDescriptionItem { term: string; detail: string; }'">
+        [shapes]="'interface UiDescriptionItem { term: string; detail: string; ltr?: boolean; action?: { label?: string; href?: string }; }'">
         <doc-demo code="<ui-description-list [items]=&quot;items&quot; layout=&quot;row&quot; />
 <ui-description-list [items]=&quot;items&quot; layout=&quot;stacked&quot; />">
           <div class="cols2">
             <ui-description-list [items]="details" />
             <ui-description-list [items]="details" layout="stacked" />
+          </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Check your answers, LTR and dates" selector="ui-description-list (action, ruled) · [uiLtr] · uiDate" [api]="checkApi"
+        summary="A ruled description list whose rows end in a Change action (a link with href, else a button that emits (action)); its accessible name adds the term. ltr on an item isolates references and amounts. The uiLtr directive does the same anywhere in RTL text; the uiDate pipe writes a date with the library month names (Dhivehi included) and follows a language switch.">
+        <doc-demo code='<ui-description-list [ruled]="true" [items]="answers" (action)="goBack($event)" />
+<p>Reference <span uiLtr>LR-2026-0042</span>, due {{ "2026-12-31" | uiDate }}</p>'>
+          <div class="demo-stack">
+            <ui-description-list [ruled]="true" [items]="checkAnswers" (action)="checkChanged.set($event.term)" />
+            <p>Last change asked for: {{ checkChanged() || 'none' }}</p>
+            <p dir="rtl">ރިފަރެންސް <span uiLtr>LR-2026-0042</span> · {{ '2026-12-31' | uiDate }}</p>
           </div>
         </doc-demo>
       </doc-section>
@@ -835,6 +848,7 @@ events: UiTimelineItem[] = [
     </doc-page>
   `,
   styles: `
+    .demo-stack { display: flex; flex-direction: column; gap: var(--ui-space-6); }
     .task-demo { display: grid; gap: var(--ui-space-5); }
     .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
     .layers-demo { max-width: 320px; padding: var(--ui-space-2); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); margin-bottom: var(--ui-space-2); }
@@ -1374,6 +1388,20 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-topic-filter: allLabel / total / label', type: 'string / number | null / string', default: "'All' / null / 'Topics'", desc: 'The All option, its count and the groups\' accessible name.' },
     { name: 'ui-facts: items', type: 'UiFact[]', default: '[]', desc: '{ label, value, icon?, ltr? }.' },
     { name: 'ui-facts: columns', type: '2 | 4', default: '4', desc: 'Facts side by side from 768px.' },
+  ];
+  protected readonly checkChanged = signal('');
+  protected readonly checkAnswers: UiDescriptionItem[] = [
+    { term: 'Plot number', detail: 'HB-0412', ltr: true, action: {} },
+    { term: 'Amount due', detail: 'MVR 1,578.00', ltr: true },
+    { term: 'Pay by', detail: 'Bank card', action: { href: '#' } },
+  ];
+  protected readonly checkApi: ApiRow[] = [
+    { name: 'item.action', type: '{ label?: string; href?: string }', default: '—', desc: 'A Change action at the end of the row (label defaults to the library word).' },
+    { name: 'item.ltr', type: 'boolean', default: 'false', desc: 'Isolate the detail left-to-right.' },
+    { name: 'ruled', type: 'boolean', default: 'false', desc: 'Hairlines between rows.' },
+    { name: '(action)', type: 'UiDescriptionItem', default: '—', desc: 'A button action was pressed.' },
+    { name: '[uiLtr]', type: 'directive', default: '—', desc: 'dir=ltr + unicode-bidi isolate on any element (@zouriel/ui/text).' },
+    { name: 'uiDate', type: 'pipe (value, short = false)', default: '—', desc: 'ISO date, date-time or Date as words in the language in effect (@zouriel/ui/datepicker).' },
   ];
   protected readonly dlApi: ApiRow[] = [
     { name: 'items', type: 'UiDescriptionItem[]', default: '[]', desc: 'Term/detail pairs.' },

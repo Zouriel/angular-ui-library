@@ -45,3 +45,23 @@ describe('UiFormField label association', () => {
     expect(customLabel.control).toBe(root.querySelector('#mine'));
   });
 });
+
+@Component({
+  imports: [ReactiveFormsModule, UiFormField, UiInput],
+  template: `<ui-form-field label="Plot number"><ui-input inputId="plot" [formControl]="plot" /></ui-form-field>`,
+})
+class IdHost {
+  plot = new FormControl('');
+}
+
+describe('UiInput inputId', () => {
+  it('gives the native field the id, and the form field label keeps pointing at it', async () => {
+    const f = TestBed.createComponent(IdHost);
+    f.detectChanges();
+    await f.whenStable();
+    const root = f.nativeElement as HTMLElement;
+    const field = root.querySelector('input') as HTMLInputElement;
+    expect(field.id).toBe('plot');
+    expect((root.querySelector('label') as HTMLLabelElement).control).toBe(field);
+  });
+});

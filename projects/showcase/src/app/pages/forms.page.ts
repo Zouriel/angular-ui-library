@@ -8,8 +8,8 @@ import {
   UiFormField, UiInput, UiTextarea, UiCheckbox, UiSwitch, UiRadioGroup, UiSelect,
   UiNumberInput, UiPasswordInput, UiSearchInput, UiSlider, UiCheckboxGroup, UiRating, UiOtpInput,
   UiChipInput, UiEditableText, UiColorPicker, UiFileUpload, UiTimePicker, UiChoiceGrid, UiAnchorPicker, UiTokenInput, UiPhoneInput, UiHandleField,
-  UiDocumentChecklist, UiSignaturePad,
-  type UiChoice, type UiHandleCheck, type UiAnchor, type UiTokenRun, type UiDocumentItem, type UiDocumentUploadEvent, type UiSignatureValue,
+  UiDocumentChecklist, UiSignaturePad, UiErrorSummary,
+  type UiErrorSummaryItem, type UiChoice, type UiHandleCheck, type UiAnchor, type UiTokenRun, type UiDocumentItem, type UiDocumentUploadEvent, type UiSignatureValue,
 } from '@zouriel/ui/form';
 import { UiButton, UiIconButton } from '@zouriel/ui/button';
 import { UiCombobox, UiMultiSelect } from '@zouriel/ui/combobox';
@@ -69,7 +69,7 @@ const SLOT_ITEM = `interface UiSlot {
     UiFormField, UiInput, UiTextarea, UiCheckbox, UiSwitch, UiRadioGroup, UiSelect,
     UiNumberInput, UiPasswordInput, UiSearchInput, UiSlider, UiCheckboxGroup, UiRating, UiOtpInput,
     UiChipInput, UiEditableText, UiColorPicker, UiFileUpload, UiTimePicker, UiChoiceGrid, UiAnchorPicker, UiPhoneInput, UiHandleField,
-    UiDocumentChecklist, UiSlotPicker, UiSignaturePad,
+    UiDocumentChecklist, UiSlotPicker, UiSignaturePad, UiErrorSummary,
     UiCombobox, UiMultiSelect, UiDatePicker, UiCalendar, UiDateRangePicker,
     DocPage, DocSection, DocDemo,
   ],
@@ -248,6 +248,28 @@ phone = new FormControl<string | null>('+9607771234');
         summary="Single choice from options. Value type: string | null. Built on native radios sharing a generated name, so arrow keys move the choice and the group is one tab stop." [shapes]="'interface UiRadioOption { label: string; value: string; disabled?: boolean; }'">
         <doc-demo code="<ui-radio-group formControlName=&quot;plan&quot; orientation=&quot;horizontal&quot; [options]=&quot;plans&quot; />">
           <ui-radio-group formControlName="plan" orientation="horizontal" [options]="plans" />
+        </doc-demo>
+        <doc-demo code='<ui-radio-group appearance="card" label="How to pay" [options]="methods" [(ngModel)]="method" />
+<ui-radio-group appearance="card" orientation="horizontal" label="Is the plot yours?" [options]="yesNo" [(ngModel)]="owner" />'>
+          <div class="demo-stack">
+            <ui-radio-group appearance="card" label="How to pay" [options]="payMethods" [(ngModel)]="payMethod" [ngModelOptions]="{ standalone: true }" />
+            <ui-radio-group appearance="card" orientation="horizontal" label="Is the plot yours?" [options]="yesNo" [(ngModel)]="plotOwner" [ngModelOptions]="{ standalone: true }" />
+          </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Error summary" selector="ui-error-summary" [api]="errorSummaryApi"
+        summary="The problems of a hand-built form in one box at its top, each a link that focuses its field (the form renderer has its own). Hidden with no errors; the heading counts them in the language in effect; call focus() after a failed submit so it is read at once."
+        [shapes]="'interface UiErrorSummaryItem { field: string /* the field id */; message: string; }'">
+        <doc-demo code='<ui-error-summary #summary [errors]="errors()" />
+<!-- after a failed submit: --> summary.focus()'>
+          <div class="demo-stack">
+            <ui-error-summary #errSummary [errors]="demoErrors()" />
+            <ui-form-field label="Plot number" [error]="demoErrors().length ? 'Enter the plot number' : ''">
+              <ui-input inputId="es-plot" />
+            </ui-form-field>
+            <div><ui-button variant="primary" (click)="demoErrors.set(errorItems); errSummary.focus()">Find my plot</ui-button></div>
+          </div>
         </doc-demo>
       </doc-section>
 
@@ -434,6 +456,7 @@ labelFor = (token: string) => ({ 'guest.name': 'Guest name', 'event.date': 'Date
     </doc-page>
   `,
   styles: `
+    .demo-stack { display: flex; flex-direction: column; gap: var(--ui-space-6); }
     .slot-demos { display: grid; gap: var(--ui-space-4); max-width: 420px; }
     .upload-preview-demo { max-width: 420px; }
     .flush-demo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ui-space-1); }
@@ -730,6 +753,21 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'options', type: 'UiRadioOption[]', default: '[]', desc: 'Choices.' },
     { name: 'label', type: 'string', default: '—', desc: 'Group aria-label.' },
     { name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'", desc: 'Layout.' },
+    { name: 'appearance', type: "'plain' | 'card'", default: "'plain'", desc: 'card: bordered cards (radio, bold label, description) that fill in when chosen; yes/no tiles with orientation horizontal.' },
+  ];
+  protected readonly payMethods = [
+    { value: 'card', label: 'Bank card', description: 'Visa or Mastercard, paid now' },
+    { value: 'transfer', label: 'Bank transfer', description: 'Use the reference on your demand note' },
+  ];
+  protected readonly yesNo = [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
+  protected payMethod = 'card';
+  protected plotOwner: string | null = null;
+  protected readonly demoErrors = signal<UiErrorSummaryItem[]>([]);
+  protected readonly errorItems: UiErrorSummaryItem[] = [{ field: 'es-plot', message: 'Enter the plot number' }];
+  protected readonly errorSummaryApi: ApiRow[] = [
+    { name: 'errors', type: 'UiErrorSummaryItem[]', default: '[]', desc: 'The problems; each links to the element with that id.' },
+    { name: 'title', type: 'string', default: "''", desc: 'Overrides the counted heading.' },
+    { name: 'focus()', type: 'method', default: '—', desc: 'Move focus to the box (after a failed submit).' },
   ];
   protected readonly checkGroupApi: ApiRow[] = [
     { name: 'options', type: 'UiCheckboxOption[]', default: '[]', desc: 'Choices.' },

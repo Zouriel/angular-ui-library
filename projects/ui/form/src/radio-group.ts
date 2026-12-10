@@ -5,6 +5,8 @@ export interface UiRadioOption {
   label: string;
   value: string;
   disabled?: boolean;
+  /** A second, muted line under the label (shown in both appearances). */
+  description?: string;
 }
 
 let radioGroupSeq = 0;
@@ -12,11 +14,14 @@ let radioGroupSeq = 0;
 /**
  * `ui-radio-group` — single-choice control (CVA). Built on native radio inputs
  * so keyboard interaction and group semantics are handled by the platform.
+ * `appearance="card"`: each option is a bordered card (radio, bold label, description) that fills in
+ * when chosen — the radio cards of a payment method, or yes/no tiles with `orientation="horizontal"`.
  */
 @Component({
   selector: 'ui-radio-group',
   template: `
-    <div class="ui-radio-group" role="radiogroup" [attr.aria-label]="label()" [class.row]="orientation() === 'horizontal'">
+    <div class="ui-radio-group" role="radiogroup" [attr.aria-label]="label()" [class.row]="orientation() === 'horizontal'"
+      [class.cards]="appearance() === 'card'">
       @for (opt of options(); track opt.value) {
         <label class="opt" [class.disabled]="disabled() || opt.disabled">
           <input
@@ -29,7 +34,10 @@ let radioGroupSeq = 0;
             (change)="select(opt.value)"
             (blur)="onTouched()" />
           <span class="dot" aria-hidden="true"></span>
-          <span class="text">{{ opt.label }}</span>
+          <span class="text">
+            <span class="label">{{ opt.label }}</span>
+            @if (opt.description) { <span class="desc">{{ opt.description }}</span> }
+          </span>
         </label>
       }
     </div>
@@ -52,6 +60,29 @@ let radioGroupSeq = 0;
     .native:checked + .dot::after { transform: scale(1); }
     .native:focus-visible + .dot { box-shadow: var(--ui-focus-ring); }
     .opt:not(.disabled):hover .native:not(:checked) + .dot { border-color: var(--ui-color-primary); }
+    .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .desc { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+
+    .cards .opt {
+      display: flex; gap: var(--ui-space-3); padding: var(--ui-space-3) var(--ui-space-4);
+      border: 1.5px solid var(--ui-control-border); border-radius: var(--ui-radius); background: var(--ui-color-surface);
+      min-height: var(--ui-size-touch); box-sizing: border-box;
+      transition: border-color var(--ui-motion-fast) var(--ui-ease-standard), background var(--ui-motion-fast) var(--ui-ease-standard);
+    }
+    .cards .dot { width: 22px; height: 22px; }
+    .cards .dot::after { width: 10px; height: 10px; }
+    .cards .label { font-weight: 600; }
+    .cards.row { gap: var(--ui-space-3); }
+    .cards.row .opt { flex: 1 1 7rem; }
+    .cards .opt:not(.disabled):hover { border-color: var(--ui-color-primary); }
+    .cards .opt:has(.native:checked) {
+      border-color: var(--ui-color-primary); box-shadow: inset 0 0 0 1px var(--ui-color-primary);
+      background: color-mix(in srgb, var(--ui-color-primary) 8%, var(--ui-color-surface));
+    }
+    /* The whole card shows the keyboard focus, not just the small radio. */
+    .cards .opt:has(.native:focus-visible) { box-shadow: var(--ui-focus-ring); }
+    .cards .native:focus-visible + .dot { box-shadow: none; }
+    @media (prefers-reduced-motion: reduce) { .cards .opt { transition: none; } }
     /* Reduced motion calms the overshoot spring to a plain ease. */
     @media (prefers-reduced-motion: reduce) { .dot::after { transition-timing-function: var(--ui-ease-standard); } }
   `,
@@ -61,6 +92,7 @@ export class UiRadioGroup implements ControlValueAccessor {
   options = input<UiRadioOption[]>([]);
   label = input<string>();
   orientation = input<'vertical' | 'horizontal'>('vertical');
+  appearance = input<'plain' | 'card'>('plain');
   protected readonly name = `ui-radio-${radioGroupSeq++}`;
 
   protected readonly value = signal<string | null>(null);

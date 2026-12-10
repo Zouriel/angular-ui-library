@@ -1,19 +1,36 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
+import { injectUiLinkNavigator, injectUiStrings, uiFollowLink } from '@zouriel/ui';
 
 export interface UiDescriptionItem {
   term: string;
   detail: string;
+  /** Isolate the detail left-to-right (a reference, an amount, a phone number). */
+  ltr?: boolean;
+  /**
+   * A "Change" action at the end of the row (a check-your-answers step). With `href` it is a link,
+   * otherwise a button that emits `(action)`. Its accessible name adds the term ("Change plot number").
+   */
+  action?: { label?: string; href?: string };
 }
 
 /** `ui-description-list` — key/value pairs (a semantic `<dl>`). */
 @Component({
   selector: 'ui-description-list',
   template: `
-    <dl class="ui-dl" [class.row]="layout() === 'row'">
+    <dl class="ui-dl" [class.row]="layout() === 'row'" [class.ruled]="ruled()">
       @for (item of items(); track $index) {
-        <div class="pair">
+        <div class="pair" [class.has-action]="!!item.action">
           <dt>{{ item.term }}</dt>
-          <dd>{{ item.detail }}</dd>
+          <dd [attr.dir]="item.ltr ? 'ltr' : null" [class.ltr]="item.ltr">{{ item.detail }}</dd>
+          @if (item.action; as act) {
+            <dd class="act">
+              @if (act.href) {
+                <a [href]="act.href" (click)="follow($event, act.href)">{{ act.label || strings.change }}<span class="sr-only"> {{ item.term }}</span></a>
+              } @else {
+                <button type="button" (click)="action.emit(item)">{{ act.label || strings.change }}<span class="sr-only"> {{ item.term }}</span></button>
+              }
+            </dd>
+          }
         </div>
       }
     </dl>
@@ -26,9 +43,32 @@ export interface UiDescriptionItem {
     .ui-dl.row dt { flex: none; min-width: 140px; }
     dt { font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); margin: 0; }
     dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--ui-font-size-md); color: var(--ui-color-text); }
+    .ltr { unicode-bidi: isolate; }
+    .ui-dl.ruled { gap: 0; border-top: 1px solid var(--ui-color-border); }
+    .ui-dl.ruled .pair { padding-block: var(--ui-space-3); border-bottom: 1px solid var(--ui-color-border); }
+    .ui-dl.row .pair.has-action dd:not(.act) { flex: 1; }
+    .act { flex: none; }
+    .act a, .act button {
+      font: inherit; font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-color-primary);
+      background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+      border-radius: var(--ui-radius-xs);
+    }
+    .act a:focus-visible, .act button:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
+    @media (pointer: coarse) { .act a, .act button { min-height: var(--ui-size-touch); display: inline-flex; align-items: center; } }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   `,
 })
 export class UiDescriptionList {
   items = input<UiDescriptionItem[]>([]);
   layout = input<'stacked' | 'row'>('row');
+  /** Hairlines between the rows (a check-your-answers list). */
+  ruled = input(false);
+  /** A row's button action was pressed (items whose action has no `href`). */
+  action = output<UiDescriptionItem>();
+  protected readonly strings = injectUiStrings();
+  private readonly navigator = injectUiLinkNavigator();
+
+  protected follow(event: MouseEvent, href: string): void {
+    uiFollowLink(this.navigator, href, event);
+  }
 }

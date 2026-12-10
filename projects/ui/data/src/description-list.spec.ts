@@ -1,0 +1,62 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { UiDescriptionList, type UiDescriptionItem } from './description-list';
+
+@Component({
+  imports: [UiDescriptionList],
+  template: `<ui-description-list [items]="items()" [ruled]="true" (action)="changed.set($event.term)" />`,
+})
+class Host {
+  changed = signal('');
+  items = signal<UiDescriptionItem[]>([
+    { term: 'Plot number', detail: 'HDH-0412', ltr: true, action: {} },
+    { term: 'Amount', detail: 'MVR 1,578', ltr: true, action: { label: 'Edit', href: '/pay/land-rent?step=1' } },
+    { term: 'Holder', detail: 'A. Ahmed' },
+  ]);
+}
+
+function setup() {
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  document.body.appendChild(el);
+  return { fixture, el };
+}
+
+describe('UiDescriptionList actions', () => {
+  it('adds a Change action per row, named with its term, as a button or a link', () => {
+    const { el } = setup();
+    const pairs = [...el.querySelectorAll('.pair')];
+    const button = pairs[0].querySelector('.act button')!;
+    expect(button.getAttribute('type')).toBe('button');
+    expect(button.textContent!.replace(/\s+/g, ' ').trim()).toBe('Change Plot number');
+    expect(button.querySelector('.sr-only')!.textContent!.trim()).toBe('Plot number');
+    const link = pairs[1].querySelector('.act a')!;
+    expect(link.getAttribute('href')).toBe('/pay/land-rent?step=1');
+    expect(link.textContent!.replace(/\s+/g, ' ').trim()).toBe('Edit Amount');
+    expect(pairs[2].querySelector('.act')).toBeNull();
+    expect(el.querySelector('dl')!.classList.contains('ruled')).toBe(true);
+    el.remove();
+  });
+
+  it('isolates LTR details only when asked', () => {
+    const { el } = setup();
+    const details = [...el.querySelectorAll('dd:not(.act)')];
+    expect(details[0].getAttribute('dir')).toBe('ltr');
+    expect(details[2].hasAttribute('dir')).toBe(false);
+    el.remove();
+  });
+
+  it('emits the item when its button is pressed from the keyboard (RTL too)', () => {
+    const { fixture, el } = setup();
+    el.setAttribute('dir', 'rtl');
+    const button = el.querySelector<HTMLButtonElement>('.act button')!;
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    button.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.changed()).toBe('Plot number');
+    el.remove();
+  });
+});
