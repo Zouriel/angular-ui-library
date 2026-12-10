@@ -35,7 +35,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
       lead="Communicate state: alerts, spinners, progress, skeletons, empty/result states, and a loading overlay.">
 
       <doc-section name="Alert" selector="ui-alert" [api]="alertApi" [outputs]="alertOut" [shapes]="ALERT"
-        summary="Inline contextual message with an icon per tone. Project the body as content. danger and warning use role=alert, so screen readers announce them at once; info and success use role=status. dismissible adds a Dismiss button that only emits dismiss: the host hides the alert. The button's hit area grows to 44px on touch screens only.">
+        summary="Inline contextual message with an icon per tone. appearance=banner makes it a site-wide strip with an optional [alert-action] link. Project the body as content. danger and warning use role=alert, so screen readers announce them at once; info and success use role=status. dismissible adds a Dismiss button that only emits dismiss: the host hides the alert. The button's hit area grows to 44px on touch screens only.">
         <doc-demo code="<ui-alert tone=&quot;warning&quot; heading=&quot;Heads up&quot; [dismissible]=&quot;true&quot; (dismiss)=&quot;hide()&quot;>
   Message body
 </ui-alert>">
@@ -48,6 +48,16 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
               <ui-button size="sm" variant="outline" (click)="showWarning.set(true)">Bring the warning back</ui-button>
             }
             <ui-alert tone="danger" heading="Error">Something went wrong.</ui-alert>
+          </div>
+        </doc-demo>
+        <doc-demo code='<ui-alert appearance="banner" tone="danger" heading="Flood warning">
+  Avoid low-lying roads until the water goes down.
+  <a alert-action href="/alerts">More</a>
+</ui-alert>'>
+          <div class="stack">
+            <ui-alert appearance="banner" tone="danger" heading="Flood warning">Avoid low-lying roads until the water goes down. <a alert-action href="/feedback">More</a></ui-alert>
+            <ui-alert appearance="banner" tone="warning" heading="Water cut">Supply is off in the north ward from 9 to 12.</ui-alert>
+            <ui-alert appearance="banner" tone="info" heading="New service">Pay online from today. <a alert-action href="/feedback">Find out how</a></ui-alert>
           </div>
         </doc-demo>
       </doc-section>
@@ -251,7 +261,7 @@ type UiAlertAppearance = 'outline' | 'soft';`;
 
   protected readonly alertApi: ApiRow[] = [
     { name: 'tone', type: 'UiAlertTone', default: "'info'", desc: 'Colour, ARIA role and icon.' },
-    { name: 'appearance', type: 'UiAlertAppearance', default: "'outline'", desc: "'outline' draws a bordered card with a 3px start accent; 'soft' uses a subtle tinted fill." },
+    { name: 'appearance', type: 'UiAlertAppearance', default: "'outline'", desc: "'outline' draws a bordered card with a 3px start accent; 'soft' uses a subtle tinted fill; 'banner' is a full-width strip in the soft colours with a hairline below, content held to the page width (--ui-page-max-width, --ui-page-gutter), the heading run into the text and an [alert-action] link at the end." },
     { name: 'heading', type: 'string', default: '—', desc: 'Optional bold title.' },
     { name: 'dismissible', type: 'boolean', default: 'false', desc: 'Show a Dismiss button.' },
     { name: 'radius', type: 'boolean', default: 'UiConfig.radius', desc: 'Rounded corners.' },

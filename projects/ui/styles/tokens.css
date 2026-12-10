@@ -224,6 +224,14 @@
   --ui-scrim-start: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.2) 100%);
   --ui-scrim-bottom: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.78) 100%);
 
+  /* ui-official-banner: the dark one-line strip at the very top of a government site. */
+  --ui-official-banner-bg: #15171c;
+  --ui-official-banner-panel-bg: #1d2027;
+  --ui-official-banner-rule: #2a2e37;
+  --ui-official-banner-text: #c9ced6;
+  --ui-official-banner-strong: #ffffff;
+  --ui-official-banner-link: #8fb0ff;
+
   /* A portal's colour for dots and labels; a theme sets it per [data-portal]. */
   --ui-portal-color: var(--ui-color-primary);
 }

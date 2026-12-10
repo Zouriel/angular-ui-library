@@ -202,14 +202,15 @@ function checks(theme) {
    A scrim is checked at its lightest stop over a white photo (the worst case). */
 function hubPairs(add, T, theme) {
   const ink = themes['addu-hub-ink'];
-  const C = (v) => ({ n: v, c: parseColor(v) });
   add('Hub', T('--ui-color-text-muted'), T('--ui-color-surface-subtle'), TEXT, 'muted text on the grey band');
   add('Hub', T('--ui-color-primary'), T('--ui-color-surface-subtle'), TEXT, 'link on the grey band');
   add('Hub', T('--ui-color-primary-contrast'), T('--ui-color-primary'), TEXT, 'white on primary');
   add('Hub', { n: 'footer muted', c: color(ink, '--ui-color-text-muted') }, { n: 'footer', c: color(ink, '--ui-color-bg') }, TEXT, 'footer text on the footer');
   add('Hub', { n: 'footer secondary', c: color(ink, '--ui-color-text-secondary') }, { n: 'footer raised', c: color(ink, '--ui-color-surface-raised') }, TEXT, 'footer text on the raised footer band');
-  add('Hub', C('#c9ced6'), C('#15171c'), TEXT, 'official banner text on the banner');
-  add('Hub', C('#8fb0ff'), C('#15171c'), TEXT, 'official banner link on the banner');
+  add('Hub', T('--ui-official-banner-text'), T('--ui-official-banner-bg'), TEXT, 'official banner text on the banner');
+  add('Hub', T('--ui-official-banner-link'), T('--ui-official-banner-bg'), TEXT, 'official banner link on the banner');
+  add('Hub', T('--ui-official-banner-strong'), T('--ui-official-banner-bg'), TEXT, 'official banner links on the banner');
+  add('Hub', T('--ui-official-banner-text'), T('--ui-official-banner-panel-bg'), TEXT, 'official banner advice on its panel');
   const white = parseColor('#ffffff');
   for (const scrim of ['--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom']) {
     const stops = [...resolve(theme, scrim).matchAll(/rgba\(([^)]+)\)/g)].map((m) => parseColor(`rgba(${m[1]})`));

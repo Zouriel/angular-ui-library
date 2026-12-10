@@ -2,9 +2,18 @@ import { Component, inject, input, output } from '@angular/core';
 import { UI_CONFIG, injectUiStrings } from '@zouriel/ui';
 
 export type UiAlertTone = 'info' | 'success' | 'warning' | 'danger';
-export type UiAlertAppearance = 'outline' | 'soft';
+/** `banner` (0.117.0): a full-width strip across the page (site-wide advisories), content held to the page width. */
+export type UiAlertAppearance = 'outline' | 'soft' | 'banner';
 
-/** `ui-alert` — inline contextual message. Uses role="alert" for danger/warning. */
+/**
+ * `ui-alert` — inline contextual message. Uses role="alert" for danger/warning.
+ *
+ * `appearance="banner"`: a full-width strip in the tone's soft colours with a hairline under it, the
+ * content lined up with the page (`--ui-page-max-width`, `--ui-page-gutter`), the heading run into
+ * the text, and an optional `[alert-action]` link at the end. For site-wide notices above a header:
+ *   <ui-alert appearance="banner" tone="danger" heading="Flood warning">Avoid low roads.
+ *     <a alert-action href="/alerts">More</a></ui-alert>
+ */
 @Component({
   selector: 'ui-alert',
   template: `
@@ -26,6 +35,7 @@ export type UiAlertAppearance = 'outline' | 'soft';
         @if (heading()) { <strong class="title">{{ heading() }}</strong> }
         <div class="body"><ng-content /></div>
       </div>
+      <span class="action"><ng-content select="[alert-action]" /></span>
       @if (dismissible()) {
         <button class="x" type="button" [attr.aria-label]="strings.dismiss" (click)="dismiss.emit()"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       }
@@ -62,6 +72,31 @@ export type UiAlertAppearance = 'outline' | 'soft';
     .ui-alert[data-appearance="soft"][data-tone="warning"] { background: var(--ui-color-warning-subtle); color: color-mix(in srgb, var(--ui-color-warning) 75%, var(--ui-color-text)); }
     .ui-alert[data-appearance="soft"][data-tone="danger"]  { background: var(--ui-color-danger-subtle); color: color-mix(in srgb, var(--ui-color-danger) 75%, var(--ui-color-text)); }
     .ui-alert[data-appearance="soft"] .body { color: inherit; }
+    .action:empty { display: none; }
+    .action { flex: none; align-self: center; font-weight: 700; white-space: nowrap; }
+    .action ::ng-deep a { color: inherit; }
+
+    /* Banner: a full-width strip; the content keeps to the page width. */
+    .ui-alert[data-appearance="banner"] {
+      border: 0; border-radius: 0; border-block-end: 1px solid var(--ui-alert-banner-rule);
+      padding-block: var(--ui-space-3);
+      padding-inline: max(var(--ui-page-gutter), calc((100% - var(--ui-page-max-width)) / 2));
+      gap: var(--ui-space-3); flex-wrap: wrap;
+      --ui-alert-banner-tone: var(--ui-color-info);
+      background: var(--ui-alert-banner-fill);
+      color: color-mix(in srgb, var(--ui-alert-banner-tone) 75%, var(--ui-color-text));
+      --ui-alert-banner-fill: var(--ui-color-info-subtle);
+      --ui-alert-banner-rule: color-mix(in srgb, var(--ui-alert-banner-tone) 22%, var(--ui-alert-banner-fill));
+    }
+    .ui-alert[data-appearance="banner"][data-tone="success"] { --ui-alert-banner-tone: var(--ui-color-success); --ui-alert-banner-fill: var(--ui-color-success-subtle); }
+    .ui-alert[data-appearance="banner"][data-tone="warning"] { --ui-alert-banner-tone: var(--ui-color-warning); --ui-alert-banner-fill: var(--ui-color-warning-subtle); }
+    .ui-alert[data-appearance="banner"][data-tone="danger"]  { --ui-alert-banner-tone: var(--ui-color-danger); --ui-alert-banner-fill: var(--ui-color-danger-subtle); }
+    .ui-alert[data-appearance="banner"] .icon { color: var(--ui-alert-banner-tone); height: 1.45em; }
+    .ui-alert[data-appearance="banner"] .icon svg { width: 20px; height: 20px; }
+    .ui-alert[data-appearance="banner"] .content { flex: 1 1 240px; line-height: 1.45; }
+    .ui-alert[data-appearance="banner"] .title { display: inline; margin: 0; margin-inline-end: var(--ui-space-2); }
+    .ui-alert[data-appearance="banner"] .body { display: inline; color: inherit; }
+    .ui-alert[data-appearance="banner"] .action { color: color-mix(in srgb, var(--ui-alert-banner-tone) 85%, var(--ui-color-text)); }
     .x {
       position: relative; flex: none;
       display: inline-flex; align-items: center; justify-content: center;

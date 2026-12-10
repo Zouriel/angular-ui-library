@@ -14,6 +14,7 @@ import { UiButton } from '@zouriel/ui/button';
 import { UiThemeProvider } from '@zouriel/ui/theme';
 import {
   UiNavbar,
+  UiOfficialBanner,
   UiBreadcrumbs,
   UiPagination,
   UiStepper,
@@ -44,6 +45,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
     UiButton,
     UiThemeProvider,
     UiNavbar,
+    UiOfficialBanner,
     UiBreadcrumbs,
     UiPagination,
     UiStepper,
@@ -116,6 +118,33 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
             </ui-navbar>
             <div class="overlay-hero"><ui-text variant="title" tone="on-media">A photo hero under an overlay bar</ui-text></div>
           </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section
+        name="Official site banner"
+        selector="ui-official-banner"
+        [api]="officialBannerApi"
+        anchor="nav-official-banner"
+        summary="The thin dark strip at the very top of a government website: one line saying whose site it is (shortText under 44rem), a How to verify disclosure (a real button with aria-expanded and aria-controls) opening the [banner-details] advice in two columns, and [banner-links] utility links in small upper case from 64rem (no upper case or tracking in Dhivehi). Colours come from the --ui-official-banner-* tokens; padding follows the page width and mirrors in RTL."
+      >
+        <doc-demo
+          lang="html"
+          code='<ui-official-banner text="Official website of the City Council." shortText="Official Council website.">
+  <ul banner-links><li><a href="/track">Track an application</a></li><li><a href="/verify">Verify a document</a></li></ul>
+  <div banner-details>
+    <div><b>Official sites end in .gov</b><p>Look for the address in the address bar.</p></div>
+    <div><b>Secure sites use https://</b><p>A padlock means what you send is encrypted.</p></div>
+  </div>
+</ui-official-banner>'
+        >
+          <ui-official-banner text="Official website of the City Council." shortText="Official Council website." label="Official site">
+            <ul banner-links><li><a href="/navigation">Track an application</a></li><li><a href="/navigation">Verify a document</a></li></ul>
+            <div banner-details>
+              <div><b>Official sites end in .gov</b><p>Look for the address in the address bar. Other addresses may not belong to the council.</p></div>
+              <div><b>Secure sites use https://</b><p>A padlock in the address bar means what you send is encrypted.</p></div>
+            </div>
+          </ui-official-banner>
         </doc-demo>
       </doc-section>
 
@@ -513,6 +542,14 @@ export class NavigationPage {
     },
   ];
 
+  protected readonly officialBannerApi: ApiRow[] = [
+    { name: 'text', type: 'string (required)', default: '—', desc: 'The full line, shown from 44rem.' },
+    { name: 'shortText', type: 'string', default: 'text', desc: 'The line on phones.' },
+    { name: 'verifyLabel', type: 'string', default: "strings.officialBannerVerify ('How to verify')", desc: 'The disclosure button text.' },
+    { name: 'label', type: 'string', default: 'undefined', desc: 'Accessible name of the strip (a section).' },
+    { name: '[banner-links]', type: 'slot', default: '—', desc: 'A list of utility links (from 64rem).' },
+    { name: '[banner-details]', type: 'slot', default: '—', desc: 'The advice the disclosure opens (two columns from 44rem).' },
+  ];
   protected readonly navbarApi: ApiRow[] = [
     { name: 'overlay', type: 'boolean', default: 'false', desc: 'Lie over the hero (takes no room: --ui-navbar-height), transparent with white text until the page scrolls past overlayThreshold or the menu opens; solid under prefers-reduced-transparency and forced colours.' },
     { name: 'overlayThreshold', type: 'number', default: '24', desc: 'Pixels of scroll before an overlay bar turns solid.' },

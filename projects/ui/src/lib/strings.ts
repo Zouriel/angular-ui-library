@@ -252,8 +252,10 @@ export interface UiStrings {
   increase: string;
   /** Chip input placeholder. */
   addTag: string;
-  /** Menubar overflow (Flutter). */
+  /** Menubar overflow (Flutter); ui-navbar's menu button and drawer title. */
   menu: string;
+  /** ui-official-banner's disclosure button. */
+  officialBannerVerify: string;
   /** Context menu hint (Flutter). */
   showMenu: string;
   /** Drag-move default name (Flutter). */
@@ -627,6 +629,7 @@ export const defaultUiStrings: UiStrings = {
   increase: 'Increase {label}',
   addTag: 'Add tag…',
   menu: 'Menu',
+  officialBannerVerify: 'How to verify',
   showMenu: 'Show menu',
   move: 'Move',
   dragHint: 'Drag, or use the arrow keys',
@@ -915,6 +918,7 @@ export const uiStringsDv: UiStrings = {
   increase: '{label} ބޮޑުކުރޭ',
   addTag: 'ޓެގެއް އިތުރުކުރޭ…',
   menu: 'މެނޫ',
+  officialBannerVerify: 'ޔަގީންކުރާނެ ގޮތް',
   showMenu: 'މެނޫ ދައްކާ',
   move: 'ތަން ބަދަލުކުރޭ',
   dragHint: 'ދަމާ، ނުވަތަ އެރޯ ކީތައް ބޭނުންކުރޭ',

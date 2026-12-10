@@ -145,6 +145,7 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
   ],
   'navigation': [
     { name: 'Navbar', anchor: 'nav-navbar' },
+    { name: 'Official site banner', anchor: 'nav-official-banner' },
     { name: 'Tabs', anchor: 'nav-tabs' },
     { name: 'Side nav', anchor: 'nav-side' },
     { name: 'Breadcrumbs', anchor: 'nav-crumbs' },
