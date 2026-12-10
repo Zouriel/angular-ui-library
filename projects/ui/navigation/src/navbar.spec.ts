@@ -6,7 +6,7 @@ import { UiNavbar } from './navbar';
 @Component({
   imports: [UiNavbar],
   template: `
-    <ui-navbar [overlay]="overlay()" [menu]="menu()" [navCase]="navCase()" [(menuOpen)]="open" label="Main">
+    <ui-navbar [overlay]="overlay()" [menu]="menu()" [navCase]="navCase()" [width]="width()" [(menuOpen)]="open" label="Main">
       <a navbar-brand href="/">City</a>
       <a href="/services" aria-current="page">Services</a>
       <a href="/news">News</a>
@@ -19,6 +19,7 @@ class Host {
   overlay = signal(false);
   menu = signal(false);
   navCase = signal<'none' | 'upper'>('none');
+  width = signal<'full' | 'page'>('full');
   open = signal(false);
 }
 
@@ -166,5 +167,32 @@ describe('ui-navbar', () => {
     const css = stylesOf();
     expect(css).not.toMatch(/(?<!\.upper )\.links \[aria-current="?page"?\]/);
     expect(css).toMatch(/\.upper \.links \[aria-current="?page"?\]/);
+  });
+
+  it('navCase upper: links are not underlined until hovered, the current one always is (rules beat a projected ui-link)', () => {
+    setup((h) => h.navCase.set('upper'));
+    const css = stylesOf();
+    expect(css).toMatch(/\.upper \.links a\s*\{\s*text-decoration: none;/);
+    expect(css).toMatch(/\.upper \.links a:hover\s*\{\s*text-decoration: underline;/);
+    // The current-page rule comes after the plain-link rule, so it wins at equal specificity.
+    expect(css.search(/\.upper \.links \[aria-current="?page"?\]/)).toBeGreaterThan(css.indexOf('.upper .links a {'));
+    expect(css).not.toMatch(/(?<!\.upper )\.links a\s*\{\s*text-decoration: none/);
+  });
+
+  it('width page: the content sits on the page column and the bar has no side or top border; full by default', () => {
+    const { f, nav } = setup();
+    expect(nav().classList.contains('page')).toBe(false);
+    f.componentInstance.width.set('page');
+    f.detectChanges();
+    expect(nav().classList.contains('page')).toBe(true);
+    const css = stylesOf();
+    expect(css).toMatch(/\.ui-navbar\.page\s*\{\s*padding-inline: max\(var\(--ui-page-gutter\), calc\(\(100% - var\(--ui-page-max-width\)\) \/ 2\)\);\s*border-inline: 0; border-block-start: 0; border-radius: 0;/);
+  });
+
+  it('width page: the same column in RTL (logical padding only)', () => {
+    document.documentElement.setAttribute('dir', 'rtl');
+    const { nav } = setup((h) => h.width.set('page'));
+    expect(nav().classList.contains('page')).toBe(true);
+    expect(stylesOf()).not.toMatch(/\.ui-navbar\.page\s*\{[^}]*padding-(left|right)/);
   });
 });

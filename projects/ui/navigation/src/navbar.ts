@@ -20,6 +20,9 @@ import { UiDrawer } from '@zouriel/ui/dialog';
  *   `--ui-nav-font-size` (Dhivehi keeps its own case and no tracking). The link marked
  *   `aria-current="page"` is underlined (only in this mode, so bars in the default case keep the
  *   current link's own styling).
+ * - `width="page"`: the bar runs edge to edge with its content on the page column
+ *   (`--ui-page-max-width`, `--ui-page-gutter`), so it lines up with the page below it (0.120.0).
+ *   In `navCase="upper"` links are not underlined until hovered, except the current one.
  * - `menu`: below 64rem the links hide and a menu button opens a drawer from the end side (focus
  *   trapped, Escape and the scrim close it) with the `[navbar-drawer]` content. Links in the drawer
  *   close it when followed.
@@ -50,6 +53,7 @@ import { UiDrawer } from '@zouriel/ui/dialog';
       [class.transparent]="transparent()"
       [class.solid]="overlay() && !transparent()"
       [class.upper]="navCase() === 'upper'"
+      [class.page]="width() === 'page'"
       [class.has-menu]="menu()"
     >
       <div class="brand"><ng-content select="[navbar-brand]" /></div>
@@ -117,7 +121,18 @@ import { UiDrawer } from '@zouriel/ui/dialog';
 
     .upper .links { text-transform: uppercase; letter-spacing: var(--ui-nav-letter-spacing); font-size: var(--ui-nav-font-size); font-weight: 600; }
     .upper .links:lang(dv) { text-transform: none; letter-spacing: 0; }
+    /* Site-header links are words in a row, not links in running text: no underline until hovered,
+       except the current page's. Beats a projected ui-link's own underline. */
+    .upper .links ::ng-deep a { text-decoration: none; }
+    .upper .links ::ng-deep a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
     .upper .links ::ng-deep [aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+
+    /* Page width: the bar runs edge to edge, its content on the page column (--ui-page-max-width with
+       --ui-page-gutter), lined up with the official banner and page sections above and below it. */
+    .ui-navbar.page {
+      padding-inline: max(var(--ui-page-gutter), calc((100% - var(--ui-page-max-width)) / 2));
+      border-inline: 0; border-block-start: 0; border-radius: 0;
+    }
 
     .menu-btn {
       display: none; place-items: center; inline-size: var(--ui-size-touch); block-size: var(--ui-size-touch);
@@ -183,6 +198,8 @@ export class UiNavbar {
   overlayThreshold = input(24);
   /** `upper`: small upper-case links with the theme's navigation tracking and size. */
   navCase = input<'none' | 'upper'>('none');
+  /** `page`: edge to edge, with the content on the page column (`--ui-page-max-width`), like a site header. */
+  width = input<'full' | 'page'>('full');
   /** A menu button and drawer below 64rem, holding the `[navbar-drawer]` content. */
   menu = input(false);
   /** The menu button's name and the drawer's title (default: the library's "Menu"). */

@@ -75,7 +75,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
         selector="ui-navbar"
         [api]="navbarApi"
         anchor="nav-navbar"
-        summary="Top bar surface (glass-capable) with three slots: [navbar-brand] on the left, the default slot for links in the middle, [navbar-actions] on the right. Below 48rem it wraps onto two rows, brand and actions first and the links underneath, and the links row scrolls sideways if it still does not fit. For a site header: overlay lays the bar over a photo hero, transparent with white text until the page scrolls (solid while the menu is open, under reduced transparency and in forced colours); navCase=upper sets small upper-case links from the theme's tokens (not in Dhivehi) and underlines the aria-current link; menu hides the links below 64rem behind a menu button that opens a drawer from the end side with the [navbar-drawer] content (focus trapped, Escape closes it, a followed link closes it)."
+        summary="Top bar surface (glass-capable) with three slots: [navbar-brand] on the left, the default slot for links in the middle, [navbar-actions] on the right. Below 48rem it wraps onto two rows, brand and actions first and the links underneath, and the links row scrolls sideways if it still does not fit. For a site header: overlay lays the bar over a photo hero, transparent with white text until the page scrolls (solid while the menu is open, under reduced transparency and in forced colours); navCase=upper sets small upper-case links from the theme's tokens (not in Dhivehi), not underlined until hovered except the aria-current link; width=page keeps the bar edge to edge with its content on the page column; menu hides the links below 64rem behind a menu button that opens a drawer from the end side with the [navbar-drawer] content (focus trapped, Escape closes it, a followed link closes it)."
       >
         <doc-demo
           lang="ts + html"
@@ -96,7 +96,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
         </doc-demo>
         <doc-demo
           lang="html"
-          code='<ui-navbar [sticky]="true" [overlay]="true" navCase="upper" [menu]="true" [radius]="false" label="Main">
+          code='<ui-navbar [sticky]="true" [overlay]="true" navCase="upper" width="page" [menu]="true" [radius]="false" label="Main">
   <a navbar-brand href="/">City Council</a>
   <ui-link tone="plain" href="/services" aria-current="page">Services</ui-link>
   <ui-link tone="plain" href="/news">News</ui-link>
@@ -106,7 +106,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 <section class="hero"> …photo, with top padding of var(--ui-navbar-height)… </section>'
         >
           <div class="overlay-demo">
-            <ui-navbar [glass]="false" [overlay]="true" navCase="upper" [menu]="true" [radius]="false" label="Overlay demo">
+            <ui-navbar [glass]="false" [overlay]="true" navCase="upper" width="page" [menu]="true" [radius]="false" label="Overlay demo">
               <ui-text navbar-brand variant="label">City Council</ui-text>
               <ui-link tone="plain" href="/navigation" aria-current="page">Services</ui-link>
               <ui-link tone="plain" href="/data">News</ui-link>
@@ -614,7 +614,8 @@ export class NavigationPage {
   protected readonly navbarApi: ApiRow[] = [
     { name: 'overlay', type: 'boolean', default: 'false', desc: 'Lie over the hero (takes no room: --ui-navbar-height), transparent with white text until the page scrolls past overlayThreshold or the menu opens; solid under prefers-reduced-transparency and forced colours.' },
     { name: 'overlayThreshold', type: 'number', default: '24', desc: 'Pixels of scroll before an overlay bar turns solid.' },
-    { name: 'navCase', type: "'none' | 'upper'", default: "'none'", desc: 'upper: links in small upper case with --ui-nav-letter-spacing and --ui-nav-font-size (none in Dhivehi). The aria-current="page" link is underlined in every case.' },
+    { name: 'navCase', type: "'none' | 'upper'", default: "'none'", desc: 'upper: links in small upper case with --ui-nav-letter-spacing and --ui-nav-font-size (none in Dhivehi). Links are not underlined until hovered; the aria-current="page" link is.' },
+    { name: 'width', type: "'full' | 'page'", default: "'full'", desc: 'page: edge to edge, no side or top border, content on the page column (--ui-page-max-width, --ui-page-gutter), lined up with the page below.' },
     { name: 'menu', type: 'boolean', default: 'false', desc: 'Below 64rem, hide the links and show a menu button that opens a drawer (end side) with the [navbar-drawer] content.' },
     { name: 'menuLabel', type: 'string', default: "strings.menu ('Menu')", desc: 'The menu button name and the drawer title.' },
     { name: 'menuOpen', type: 'model<boolean>', default: 'false', desc: 'Whether the menu drawer is open ([(menuOpen)]).' },
