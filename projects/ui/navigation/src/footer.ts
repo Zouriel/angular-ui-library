@@ -1,13 +1,31 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, PLATFORM_ID, signal } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
+import Call02Icon from '@hugeicons/core-free-icons/Call02Icon';
+import Clock02Icon from '@hugeicons/core-free-icons/Clock02Icon';
+import Globe02Icon from '@hugeicons/core-free-icons/Globe02Icon';
+import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
+import Mail01Icon from '@hugeicons/core-free-icons/Mail01Icon';
 import { injectUiLinkNavigator, uiFollowLink } from '@zouriel/ui';
 
 export interface UiFooterLink {
   label: string;
   href: string;
   external?: boolean;
+  /** A short value shown bold at the end of the link and isolated left-to-right (an emergency number). */
+  value?: string;
+}
+
+export type UiFooterContactIcon = 'location' | 'phone' | 'web' | 'mail' | 'clock';
+
+/** One item of the contact row under the columns (address, phone, website, opening hours). */
+export interface UiFooterContactRow {
+  text: string;
+  icon?: UiFooterContactIcon;
+  href?: string;
+  /** Isolate the text left-to-right (phone numbers, web addresses) so it reads correctly in RTL. */
+  ltr?: boolean;
 }
 
 export interface UiFooterColumn {
@@ -30,12 +48,22 @@ let footerSeq = 0;
  */
 @Component({
   selector: 'ui-footer',
-  imports: [HugeiconsIconComponent],
+  imports: [HugeiconsIconComponent, NgTemplateOutlet],
   template: `
     <footer class="ui-footer" [attr.aria-label]="label() || null">
       <div class="inner" [attr.data-size]="size()">
+        <div class="main" [attr.data-layout]="layout()" [style.--footer-cols]="columns().length || 1">
         <div class="top">
-          <div class="brand"><ng-content select="[footer-brand]" /></div>
+          <div class="brand-wrap">
+            <div class="brand"><ng-content select="[footer-brand]" /></div>
+            @if (social().length) {
+              <ul role="list" class="social" [attr.aria-label]="socialLabel()">
+                @for (link of social(); track link.href + link.label) {
+                  <li><ng-container [ngTemplateOutlet]="linkTpl" [ngTemplateOutletContext]="{ $implicit: link, cls: 'social-link' }" /></li>
+                }
+              </ul>
+            }
+          </div>
           <div class="aside"><ng-content select="[footer-aside]" /></div>
         </div>
 
@@ -56,34 +84,38 @@ let footerSeq = 0;
                   </button>
                   <ul role="list" [id]="panelId(i)" [hidden]="!isOpen(i)">
                     @for (link of col.links; track link.href + link.label) {
-                      <li>
-                        <a
-                          class="link"
-                          [href]="link.href"
-                          [attr.target]="link.external ? '_blank' : null"
-                          [attr.rel]="link.external ? 'noopener noreferrer' : null"
-                          (click)="follow($event, link)">{{ link.label }}</a>
-                      </li>
+                      <li><ng-container [ngTemplateOutlet]="linkTpl" [ngTemplateOutletContext]="{ $implicit: link, cls: 'link' }" /></li>
                     }
                   </ul>
                 } @else {
                   <h3 class="col-title">{{ col.title }}</h3>
                   <ul role="list">
                     @for (link of col.links; track link.href + link.label) {
-                      <li>
-                        <a
-                          class="link"
-                          [href]="link.href"
-                          [attr.target]="link.external ? '_blank' : null"
-                          [attr.rel]="link.external ? 'noopener noreferrer' : null"
-                          (click)="follow($event, link)">{{ link.label }}</a>
-                      </li>
+                      <li><ng-container [ngTemplateOutlet]="linkTpl" [ngTemplateOutletContext]="{ $implicit: link, cls: 'link' }" /></li>
                     }
                   </ul>
                 }
               </nav>
             }
           </div>
+        }
+        </div>
+
+        @if (contactRows().length) {
+          <ul role="list" class="contact-rows" [attr.aria-label]="contactRowsLabel() || null">
+            @for (row of contactRows(); track row.text) {
+              <li class="contact-row">
+                @if (row.icon) {
+                  <hugeicons-icon class="contact-icon" aria-hidden="true" [icon]="contactIcon(row.icon)" [size]="16" [strokeWidth]="1.8" />
+                }
+                @if (row.href) {
+                  <a class="contact-row-link" [href]="row.href" [attr.dir]="row.ltr ? 'ltr' : null" [class.ltr]="row.ltr">{{ row.text }}</a>
+                } @else {
+                  <span [attr.dir]="row.ltr ? 'ltr' : null" [class.ltr]="row.ltr">{{ row.text }}</span>
+                }
+              </li>
+            }
+          </ul>
         }
 
         @if (contacts().length) {
@@ -106,10 +138,30 @@ let footerSeq = 0;
           @if (legal()) {
             <p class="legal-text">{{ legal() }}</p>
           }
+          @if (legalLinks().length) {
+            <ul role="list" class="legal-links">
+              @for (link of legalLinks(); track link.href + link.label) {
+                <li><ng-container [ngTemplateOutlet]="linkTpl" [ngTemplateOutletContext]="{ $implicit: link, cls: 'legal-link' }" /></li>
+              }
+            </ul>
+          }
           <div class="legal-aside"><ng-content select="[footer-legal]" /></div>
         </div>
       </div>
+      @if (stripe()) {
+        <div class="stripe" aria-hidden="true"></div>
+      }
     </footer>
+
+    <ng-template #linkTpl let-link let-cls="cls">
+      <a
+        [class]="cls"
+        [class.has-value]="!!link.value"
+        [href]="link.href"
+        [attr.target]="link.external ? '_blank' : null"
+        [attr.rel]="link.external ? 'noopener noreferrer' : null"
+        (click)="follow($event, link)"><span>{{ link.label }}</span>@if (link.value) {<b class="link-value" dir="ltr">{{ link.value }}</b>}</a>
+    </ng-template>
   `,
   styles: `
     :host { display: block; }
@@ -135,6 +187,9 @@ let footerSeq = 0;
     .inner[data-size="lg"] { max-width: 1100px; }
     .inner[data-size="xl"] { max-width: 1320px; }
     .inner[data-size="full"] { max-width: none; }
+    .inner[data-size="page"] { max-width: var(--ui-page-max-width); padding-inline: var(--ui-page-gutter); }
+
+    .main { display: flex; flex-direction: column; gap: var(--ui-space-6); }
 
     .top {
       display: flex;
@@ -144,8 +199,28 @@ let footerSeq = 0;
       gap: var(--ui-space-6);
     }
     .brand:empty, .aside:empty, .legal-aside:empty { display: none; }
-    .top:has(.brand:empty):has(.aside:empty) { display: none; }
-    .brand { flex: 1 1 240px; min-width: 0; }
+    .top:has(.brand:empty):has(.aside:empty):not(:has(.social)) { display: none; }
+    .brand-wrap { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: var(--ui-space-4); }
+    .brand { min-width: 0; }
+    .brand-wrap:has(.brand:empty):not(:has(.social)) { display: none; }
+    ul.social[role="list"] { flex-direction: row; flex-wrap: wrap; gap: var(--ui-space-2) var(--ui-space-4); }
+    .social-link { color: var(--ui-color-text); text-decoration: none; border-radius: var(--ui-radius-xs); }
+    .social-link:hover { text-decoration: underline; }
+
+    /* brand-column: the brand (and its social row) is the first, wider column beside the link columns
+       from 1100px, as on a council site's footer (five columns with four link groups). */
+    @media (min-width: 1100px) {
+      .main[data-layout="brand-column"] {
+        display: grid;
+        grid-template-columns: 1.5fr repeat(var(--footer-cols), minmax(0, 1fr));
+        gap: var(--ui-space-8);
+        align-items: start;
+      }
+      .main[data-layout="brand-column"] .top { flex-direction: column; }
+      .main[data-layout="brand-column"] .top > * { flex: none; }
+      .main[data-layout="brand-column"] .aside { max-width: none; }
+      .main[data-layout="brand-column"] .columns { display: contents; }
+    }
     .aside { flex: 1 1 260px; max-width: 420px; min-width: 0; }
 
     .columns {
@@ -199,6 +274,7 @@ let footerSeq = 0;
       flex-direction: column;
       gap: var(--ui-space-2);
     }
+    ul[role="list"][hidden] { display: none; }
     .columns.accordion ul[role="list"]:not([hidden]) {
       padding-bottom: var(--ui-space-4);
     }
@@ -211,7 +287,34 @@ let footerSeq = 0;
       transition: color var(--ui-motion-fast) var(--ui-ease-standard);
     }
     .link:hover { color: var(--ui-color-text); text-decoration: underline; }
-    .link:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
+    .link:focus-visible, .social-link:focus-visible, .legal-link:focus-visible, .contact-row-link:focus-visible {
+      outline: none;
+      box-shadow: var(--ui-focus-ring);
+    }
+    .link.has-value { display: flex; justify-content: space-between; gap: var(--ui-space-3); max-width: 15rem; }
+    .link-value { color: var(--ui-color-text); font-weight: var(--ui-font-weight-control); unicode-bidi: isolate; }
+
+    ul.contact-rows[role="list"] {
+      list-style: none;
+      margin: 0;
+      padding: var(--ui-space-4) 0 0;
+      border-top: 1px solid var(--ui-color-border);
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--ui-space-3) var(--ui-space-7);
+    }
+    .contact-row { display: inline-flex; align-items: center; gap: var(--ui-space-2); color: var(--ui-color-text-secondary); }
+    .contact-icon { flex: none; color: var(--ui-color-text-muted); }
+    .contact-row-link, .legal-link { text-decoration: none; border-radius: var(--ui-radius-xs); }
+    .contact-row-link { color: inherit; }
+    .contact-row-link:hover, .legal-link:hover { text-decoration: underline; }
+    .ltr { unicode-bidi: isolate; }
+
+    ul.legal-links[role="list"] { flex-direction: row; flex-wrap: wrap; gap: var(--ui-space-2) var(--ui-space-5); }
+    .legal-link { color: var(--ui-color-text-secondary); }
+    .legal-link:hover { color: var(--ui-color-text); }
+
+    .stripe { height: var(--ui-brand-stripe-height); background: var(--ui-brand-stripe); }
 
     .contacts {
       padding-top: var(--ui-space-4);
@@ -258,12 +361,12 @@ let footerSeq = 0;
       align-items: center;
       gap: var(--ui-space-3);
     }
-    .bottom:has(.legal-aside:empty):not(:has(.legal-text)) { display: none; }
+    .bottom:has(.legal-aside:empty):not(:has(.legal-text)):not(:has(.legal-links)) { display: none; }
     .legal-text { margin: 0; color: var(--ui-color-text-muted); }
     .legal-aside { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-4); }
 
     @media (pointer: coarse) {
-      .link, .contact-link { min-height: var(--ui-size-touch); }
+      .link, .contact-link, .social-link, .legal-link { min-height: var(--ui-size-touch); display: inline-flex; align-items: center; }
     }
     @media (prefers-reduced-motion: reduce) {
       .chev, .link { transition: none; }
@@ -276,7 +379,19 @@ export class UiFooter {
   contactsTitle = input<string>('');
   legal = input<string>('');
   label = input<string>('');
-  size = input<'sm' | 'md' | 'lg' | 'xl' | 'full'>('xl');
+  size = input<'sm' | 'md' | 'lg' | 'xl' | 'full' | 'page'>('xl');
+  /** `brand-column`: from 1100px the brand block is the first column beside the link columns. */
+  layout = input<'stacked' | 'brand-column'>('stacked');
+  /** Social media links under the brand block (shown only when given). */
+  social = input<UiFooterLink[]>([]);
+  socialLabel = input<string>('Social media');
+  /** Address, phone, web and hours row under the columns, each with an optional icon. */
+  contactRows = input<UiFooterContactRow[]>([]);
+  contactRowsLabel = input<string>('');
+  /** Legal links (accessibility, privacy) in the base row beside the legal text. */
+  legalLinks = input<UiFooterLink[]>([]);
+  /** The theme's brand stripe (`--ui-brand-stripe`) along the bottom edge. */
+  stripe = input<boolean>(false);
 
   protected readonly arrowIcon = ArrowDown01Icon;
   protected readonly compact = signal(false);
@@ -294,6 +409,18 @@ export class UiFooter {
       mql.addEventListener('change', apply);
       onCleanup(() => mql.removeEventListener('change', apply));
     });
+  }
+
+  private static readonly contactIcons = {
+    location: Location01Icon,
+    phone: Call02Icon,
+    web: Globe02Icon,
+    mail: Mail01Icon,
+    clock: Clock02Icon,
+  } as const;
+
+  protected contactIcon(icon: UiFooterContactIcon) {
+    return UiFooter.contactIcons[icon];
   }
 
   protected isOpen(index: number): boolean {

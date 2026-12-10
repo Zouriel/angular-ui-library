@@ -345,6 +345,7 @@
  */
 [data-theme="addu-hub-ink"] {
   color-scheme: dark;
+  --ui-brand-stripe: linear-gradient(90deg, #6d276a 0 40%, #00a2a6 40% 60%, #54c2b6 60% 80%, #bfda70 80% 100%);
   --ui-glass-sheet-floor: 0;
   --ui-glass-sheet-ceiling: 0.43;
   --ui-glass-clear-floor: 0;

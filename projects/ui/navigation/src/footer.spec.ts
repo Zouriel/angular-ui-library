@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { UiFooter, type UiFooterColumn, type UiFooterContact } from './footer';
+import { UiFooter, type UiFooterColumn, type UiFooterContact, type UiFooterContactRow, type UiFooterLink } from './footer';
 
 @Component({
   imports: [UiFooter],
@@ -115,11 +115,117 @@ describe('UiFooter', () => {
     const lists = Array.from(el.querySelectorAll('.columns ul')) as HTMLElement[];
     expect(lists[0].hasAttribute('hidden')).toBe(true);
     expect(lists[1].hasAttribute('hidden')).toBe(true);
+    document.body.appendChild(el);
+    expect(getComputedStyle(lists[0]).display).toBe('none');
 
     toggles[0].click();
     f.detectChanges();
     expect(toggles[0].getAttribute('aria-expanded')).toBe('true');
     expect(lists[0].hasAttribute('hidden')).toBe(false);
+    expect(getComputedStyle(lists[0]).display).toBe('flex');
     expect(lists[1].hasAttribute('hidden')).toBe(true);
+    el.remove();
+  });
+
+  it('renders the site-footer extras: social row, contact rows, legal links, stripe and brand column', () => {
+    const f = TestBed.createComponent(SiteFooterHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+
+    const social = el.querySelector('ul.social')!;
+    expect(social.getAttribute('aria-label')).toBe('Follow us');
+    expect(Array.from(social.querySelectorAll('a')).map((a) => a.textContent?.trim())).toEqual(['Photos', 'Videos']);
+    expect(social.querySelector('a')!.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(el.querySelector('.brand-wrap')!.contains(social)).toBe(true);
+
+    const rows = Array.from(el.querySelectorAll('.contact-rows li'));
+    expect(rows.length).toBe(3);
+    expect(rows[0].querySelector('hugeicons-icon')!.getAttribute('aria-hidden')).toBe('true');
+    const phone = rows[1].querySelector('a')!;
+    expect(phone.getAttribute('href')).toBe('tel:1500');
+    expect(phone.getAttribute('dir')).toBe('ltr');
+    expect(rows[2].querySelector('hugeicons-icon')).toBeNull();
+    expect(rows[2].querySelector('span')!.hasAttribute('dir')).toBe(false);
+
+    const legal = Array.from(el.querySelectorAll('.bottom .legal-links a'));
+    expect(legal.map((a) => a.getAttribute('href'))).toEqual(['/accessibility', '/privacy']);
+
+    const value = el.querySelector('nav .link.has-value .link-value')!;
+    expect(value.textContent).toBe('119');
+    expect(value.getAttribute('dir')).toBe('ltr');
+    expect(el.querySelectorAll('nav .link-value').length).toBe(1);
+
+    const stripe = el.querySelector('.stripe')!;
+    expect(stripe.getAttribute('aria-hidden')).toBe('true');
+    expect(stripe.parentElement!.tagName).toBe('FOOTER');
+
+    const main = el.querySelector('.main') as HTMLElement;
+    expect(main.getAttribute('data-layout')).toBe('brand-column');
+    expect(main.style.getPropertyValue('--footer-cols')).toBe('2');
+    expect(el.querySelector('.inner')!.getAttribute('data-size')).toBe('page');
+  });
+
+  it('leaves the extras out by default (no social row, contact rows, legal links or stripe)', () => {
+    const f = TestBed.createComponent(FooterHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('ul.social')).toBeNull();
+    expect(el.querySelector('.contact-rows')).toBeNull();
+    expect(el.querySelector('.legal-links')).toBeNull();
+    expect(el.querySelector('.stripe')).toBeNull();
+    expect(el.querySelector('.main')!.getAttribute('data-layout')).toBe('stacked');
+  });
+
+  it('keeps every link reachable by keyboard in RTL, social and legal links included', () => {
+    const f = TestBed.createComponent(SiteFooterHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    el.setAttribute('dir', 'rtl');
+    const links = Array.from(el.querySelectorAll('a')) as HTMLAnchorElement[];
+    expect(links.length).toBe(2 + 1 + 3 + 2);
+    for (const a of links) {
+      expect(a.hasAttribute('href')).toBe(true);
+      expect(a.tabIndex).toBe(0);
+    }
+    links[0].focus();
+    expect(document.activeElement).toBe(links[0]);
   });
 });
+
+@Component({
+  imports: [UiFooter],
+  template: `
+    <ui-footer
+      layout="brand-column"
+      size="page"
+      [columns]="columns"
+      [social]="social"
+      socialLabel="Follow us"
+      [contactRows]="rows"
+      [legalLinks]="legalLinks"
+      [stripe]="true"
+      legal="© 2026 Harbourside City Council">
+      <div footer-brand>Harbourside City</div>
+    </ui-footer>
+  `,
+})
+class SiteFooterHost {
+  columns: UiFooterColumn[] = [
+    { title: 'Services', links: [{ label: 'All services', href: '/services' }, { label: 'Report a problem', href: '/report' }] },
+    { title: 'Emergency', links: [{ label: 'Police', href: 'tel:119', value: '119' }] },
+  ];
+  social: UiFooterLink[] = [
+    { label: 'Photos', href: 'https://photos.example.com', external: true },
+    { label: 'Videos', href: 'https://videos.example.com', external: true },
+  ];
+  rows: UiFooterContactRow[] = [
+    { icon: 'location', text: 'Town Hall, Harbourside' },
+    { icon: 'phone', text: '1500', href: 'tel:1500', ltr: true },
+    { text: 'Sunday to Thursday, 08:00 to 14:00' },
+  ];
+  legalLinks: UiFooterLink[] = [
+    { label: 'Accessibility', href: '/accessibility' },
+    { label: 'Privacy', href: '/privacy' },
+  ];
+}
+

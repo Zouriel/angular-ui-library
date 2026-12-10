@@ -30,6 +30,8 @@ import {
   type UiAnchorItem,
   type UiStep,
   type UiFooterColumn,
+  type UiFooterContactRow,
+  type UiFooterLink,
   type UiFooterContact,
   type UiLanguage,
 } from '@zouriel/ui/navigation';
@@ -381,7 +383,9 @@ import { uiStringsDv } from '@zouriel/ui';
         [api]="footerApi"
         anchor="nav-footer"
         summary="Site footer (contentinfo landmark) with [footer-brand], [footer-aside], and [footer-legal] slots, responsive link columns (grid at min 180px, collapsing into an accordion closed by default under 600px), emergency/key contacts as LTR tel: links, and container-aligned width. Reads semantic tokens only, so wrapping it in ui-theme-provider (such as addu-tourism-branding-ink) recolours the entire footer."
-        [shapes]="'interface UiFooterColumn { title: string; links: { label: string; href: string; external?: boolean }[]; }
+        [shapes]="'interface UiFooterColumn { title: string; links: UiFooterLink[]; }
+interface UiFooterLink { label: string; href: string; external?: boolean; value?: string /* bold, LTR, at the end */; }
+interface UiFooterContactRow { text: string; icon?: UiFooterContactIcon /* location, phone, web, mail, clock */; href?: string; ltr?: boolean; }
 interface UiFooterContact { label: string; value: string; href?: string; }'"
       >
         <doc-demo
@@ -419,6 +423,33 @@ interface UiFooterContact { label: string; value: string; href?: string; }'"
               </ui-footer>
             </ui-theme-provider>
           </div>
+        </doc-demo>
+        <doc-demo
+          lang="html"
+          code='<ui-theme-provider theme="addu-hub-ink">
+  <ui-footer layout="brand-column" size="page" [columns]="siteCols" [social]="social"
+    [contactRows]="contactRows" [legalLinks]="legalLinks" [stripe]="true" legal="© 2026 Harbourside City Council">
+    <div footer-brand>Harbourside City Council</div>
+  </ui-footer>
+</ui-theme-provider>'
+        >
+          <ui-theme-provider theme="addu-hub-ink">
+            <ui-footer
+              layout="brand-column"
+              size="page"
+              [columns]="footerSiteCols"
+              [social]="footerSocial"
+              [contactRows]="footerContactRows"
+              [legalLinks]="footerLegalLinks"
+              [stripe]="true"
+              legal="© 2026 Harbourside City Council. Content available under an open licence unless stated."
+            >
+              <div footer-brand>
+                <strong>Harbourside City Council</strong>
+                <p>The elected local government for the four districts of Harbourside.</p>
+              </div>
+            </ui-footer>
+          </ui-theme-provider>
         </doc-demo>
       </doc-section>
     </doc-page>
@@ -498,6 +529,33 @@ export class NavigationPage {
         { label: 'Open data', href: 'https://example.com', external: true },
       ],
     },
+  ];
+  protected readonly footerSiteCols: UiFooterColumn[] = [
+    { title: 'Services', links: [{ label: 'All services', href: '#' }, { label: 'Report a problem', href: '#' }, { label: 'Track an application', href: '#' }] },
+    { title: 'Your Council', links: [{ label: 'Mayor and councillors', href: '#' }, { label: 'Meetings and decisions', href: '#' }] },
+    { title: 'About', links: [{ label: 'The four districts', href: '#' }, { label: 'News', href: '#' }] },
+    {
+      title: 'Emergency',
+      links: [
+        { label: 'Police', href: 'tel:119', value: '119' },
+        { label: 'Ambulance', href: 'tel:102', value: '102' },
+        { label: 'Fire', href: 'tel:118', value: '118' },
+      ],
+    },
+  ];
+  protected readonly footerSocial: UiFooterLink[] = [
+    { label: 'Photos', href: 'https://example.com', external: true },
+    { label: 'Videos', href: 'https://example.com', external: true },
+  ];
+  protected readonly footerContactRows: UiFooterContactRow[] = [
+    { icon: 'location', text: 'Town Hall, Northgate, Harbourside City' },
+    { icon: 'phone', text: '1500', href: 'tel:1500', ltr: true },
+    { icon: 'web', text: 'harbourside.example', ltr: true },
+    { icon: 'clock', text: 'Sunday to Thursday, 08:00 to 14:00' },
+  ];
+  protected readonly footerLegalLinks: UiFooterLink[] = [
+    { label: 'Accessibility', href: '#' },
+    { label: 'Privacy', href: '#' },
   ];
   protected readonly footerContacts: UiFooterContact[] = [
     { label: 'Emergency', value: '119' },
@@ -831,10 +889,27 @@ export class NavigationPage {
     },
     {
       name: 'size',
-      type: "'sm' | 'md' | 'lg' | 'xl' | 'full'",
+      type: "'sm' | 'md' | 'lg' | 'xl' | 'full' | 'page'",
       default: "'xl'",
-      desc: 'Max-width container size matching ui-container.',
+      desc: 'Max-width container size matching ui-container (page: --ui-page-max-width and --ui-page-gutter).',
     },
+    {
+      name: 'layout',
+      type: "'stacked' | 'brand-column'",
+      default: "'stacked'",
+      desc: 'brand-column: from 1100px the brand block (and social row) is a wider first column beside the link columns.',
+    },
+    { name: 'social', type: 'UiFooterLink[]', default: '[]', desc: 'Social media links under the brand block; hidden when empty.' },
+    { name: 'socialLabel', type: 'string', default: "'Social media'", desc: 'Accessible name of the social list.' },
+    {
+      name: 'contactRows',
+      type: 'UiFooterContactRow[]',
+      default: '[]',
+      desc: 'Address, phone, web and hours row with optional icons (location, phone, web, mail, clock); ltr isolates numbers and addresses.',
+    },
+    { name: 'contactRowsLabel', type: 'string', default: "''", desc: 'Accessible name of the contact row list.' },
+    { name: 'legalLinks', type: 'UiFooterLink[]', default: '[]', desc: 'Accessibility, privacy and other legal links in the base row.' },
+    { name: 'stripe', type: 'boolean', default: 'false', desc: 'The theme brand stripe (--ui-brand-stripe) along the bottom edge.' },
     { name: '[footer-brand]', type: 'slot', default: '—', desc: 'Logo, name, address, hours.' },
     {
       name: '[footer-aside]',
