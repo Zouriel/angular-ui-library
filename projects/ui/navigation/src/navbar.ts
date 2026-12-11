@@ -12,7 +12,7 @@ import { UiDrawer } from '@zouriel/ui/dialog';
  *
  * Site header options (0.117.0):
  * - `overlay`: the bar lies over the first thing on the page (a photo hero) and is transparent there,
- *   with white text; it turns solid once the page scrolls past `overlayThreshold`, while the menu is
+ *   with white text (a primary button turns white with brand-coloured text); it turns solid once the page scrolls past `overlayThreshold`, while the menu is
  *   open, and always under `prefers-reduced-transparency` or forced colours. The bar takes no room,
  *   so the hero starts at the top of the page; give the hero top padding for the bar
  *   (`--ui-navbar-height`).
@@ -80,7 +80,8 @@ import { UiDrawer } from '@zouriel/ui/dialog';
     }
   `,
   styles: `
-    :host { display: block; }
+    /* The theme's brand colour, kept for primary buttons over the photo (their fill turns white there). */
+    :host { display: block; --navbar-brand: var(--ui-color-primary); }
     .ui-navbar {
       display: flex; align-items: center; gap: var(--ui-space-4);
       height: var(--ui-navbar-height); padding: 0 var(--ui-space-4);
@@ -106,6 +107,9 @@ import { UiDrawer } from '@zouriel/ui/dialog';
       --ui-color-text-secondary: var(--ui-color-text-inverse);
       --ui-color-text-muted: var(--ui-color-text-inverse);
       --ui-color-primary: var(--ui-color-text-inverse);
+      --ui-color-primary-hover: color-mix(in srgb, var(--ui-color-text-inverse) 88%, transparent);
+      --ui-color-primary-active: color-mix(in srgb, var(--ui-color-text-inverse) 78%, transparent);
+      --ui-color-primary-contrast: var(--navbar-brand);
       --ui-color-border: color-mix(in srgb, var(--ui-color-text-inverse) 35%, transparent);
       --ui-color-border-strong: color-mix(in srgb, var(--ui-color-text-inverse) 35%, transparent);
       --ui-color-surface-hover: color-mix(in srgb, var(--ui-color-text-inverse) 16%, transparent);

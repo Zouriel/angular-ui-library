@@ -75,6 +75,16 @@ describe('ui-navbar', () => {
     expect(nav().classList.contains('transparent')).toBe(true);
   });
 
+  it('overlay: a primary button over the photo is white with the theme brand colour as its text, hover and press included', () => {
+    const css = stylesOf();
+    expect(css).toContain('{ display: block; --navbar-brand: var(--ui-color-primary); }');
+    const transparent = css.match(/\.ui-navbar\.transparent[^{]*\{([^}]*)\}/)![1];
+    expect(transparent).toContain('--ui-color-primary: var(--ui-color-text-inverse)');
+    expect(transparent).toContain('--ui-color-primary-contrast: var(--navbar-brand)');
+    expect(transparent).toContain('--ui-color-primary-hover: color-mix(in srgb, var(--ui-color-text-inverse) 88%, transparent)');
+    expect(transparent).toContain('--ui-color-primary-active: color-mix(in srgb, var(--ui-color-text-inverse) 78%, transparent)');
+  });
+
   it('overlay: takes no room (negative end margin of the bar height) and keeps white text over the photo through tokens', () => {
     const css = stylesOf();
     expect(css).toMatch(/ui-navbar-overlay[^{]*\{[^}]*margin-block-end: calc\(-1 \* var\(--ui-navbar-height\)\)/);
