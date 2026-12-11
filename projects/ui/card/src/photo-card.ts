@@ -85,6 +85,9 @@ export class UiPhotoCard {
  * - `bento`: two columns on phones (`xl`, `md` and the last `sm` full width), six from 48rem where
  *   `sm` spans 2, `md` 3 and `xl` all 6.
  * - `columns`: `columns` equal columns from 48rem (2, 3 or 4), a swipe row on phones.
+ * - `mosaic`: four children: a tall feature, two tiles beside it and a wide fourth one under them
+ *   (e.g. a map preview); from 900px three columns (1.35fr 1fr 1fr) on two fixed rows, the children
+ *   filling their cells. On phones two columns, the first and the fourth full width.
  */
 @Component({
   selector: 'ui-photo-grid',
@@ -103,6 +106,16 @@ export class UiPhotoCard {
     :host([data-variant="bento"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     :host([data-variant="bento"]) ::ng-deep > [data-size="xl"], :host([data-variant="bento"]) ::ng-deep > [data-size="md"],
     :host([data-variant="bento"]) ::ng-deep > [data-size="lg"], :host([data-variant="bento"]) ::ng-deep > [data-size="sm"]:last-child { grid-column: 1 / -1; }
+    :host([data-variant="mosaic"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :host([data-variant="mosaic"]) ::ng-deep > :first-child, :host([data-variant="mosaic"]) ::ng-deep > :nth-child(4) { grid-column: 1 / -1; }
+    @media (min-width: 900px) {
+      :host([data-variant="mosaic"]) { grid-template-columns: 1.35fr 1fr 1fr; grid-template-rows: 280px 300px; gap: var(--ui-space-5); }
+      :host([data-variant="mosaic"]) ::ng-deep > :first-child { grid-column: 1; grid-row: 1 / span 2; }
+      :host([data-variant="mosaic"]) ::ng-deep > :nth-child(2) { grid-column: 2; grid-row: 1; }
+      :host([data-variant="mosaic"]) ::ng-deep > :nth-child(3) { grid-column: 3; grid-row: 1; }
+      :host([data-variant="mosaic"]) ::ng-deep > :nth-child(4) { grid-column: 2 / span 2; grid-row: 2; }
+      :host([data-variant="mosaic"]) ::ng-deep > ui-photo-card { --ui-photo-card-height: 0px; }
+    }
     @media (min-width: 48rem) {
       :host([data-variant="row"]), :host([data-variant="columns"]) {
         grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; margin: 0; padding: 0; gap: var(--ui-space-5);
@@ -118,7 +131,7 @@ export class UiPhotoCard {
   `,
 })
 export class UiPhotoGrid {
-  readonly variant = input<'row' | 'bento' | 'columns'>('row');
+  readonly variant = input<'row' | 'bento' | 'columns' | 'mosaic'>('row');
   /** `columns` variant: how many from 48rem. */
   readonly columns = input<2 | 3 | 4>(4);
   readonly label = input<string>();

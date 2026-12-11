@@ -13,6 +13,8 @@ let taskSeq = 0;
  *   list of `ui-task-grid variant="ruled"`.
  * - `layout="tile"`: a small card, icon at the top, title at the bottom, a round arrow in the corner;
  *   lifts on hover (not under reduced motion). For `ui-task-grid variant="cards"`.
+ * - `layout="card"`: a row on its own card (icon, title, round arrow at the end), lifting like a tile.
+ *   For `ui-task-grid variant="card-rows"`, e.g. a task panel laid over the bottom of a hero.
  *
  *   <ui-task-grid variant="cards">
  *     <ui-task-card layout="tile" href="/pay" [icon]="payIcon" title="Pay a bill" />
@@ -31,7 +33,7 @@ let taskSeq = 0;
         @if (description() && layout() === 'row') { <span class="desc" [id]="id + '-d'">{{ description() }}</span> }
       </span>
       <span class="go" aria-hidden="true">
-        <hugeicons-icon class="arrow" [icon]="layout() === 'tile' ? tileArrow : rowArrow" [size]="16" [strokeWidth]="1.8" />
+        <hugeicons-icon class="arrow" [icon]="layout() === 'row' ? rowArrow : tileArrow" [size]="16" [strokeWidth]="1.8" />
       </span>
     </a>
   `,
@@ -69,7 +71,23 @@ let taskSeq = 0;
       :host([data-layout="tile"]) .card { min-height: 136px; padding: var(--ui-space-5); }
       :host([data-layout="tile"]) .title { font-size: var(--ui-font-size-md); padding-inline-end: 0; }
     }
+    /* Card: a row on its own card. */
+    :host([data-layout="card"]) .card {
+      gap: var(--ui-space-3); padding: var(--ui-space-3) var(--ui-space-4);
+      background: var(--ui-color-surface); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius-lg);
+      box-shadow: var(--ui-shadow-2);
+    }
+    :host([data-layout="card"]) .go { inline-size: 28px; block-size: 28px; border-radius: var(--ui-radius-pill);
+      background: var(--ui-color-surface-subtle); color: var(--ui-color-text-muted); }
+    :host([data-layout="card"]) .card:hover { border-color: var(--ui-color-primary); box-shadow: var(--ui-shadow-3); }
+    :host([data-layout="card"]) .card:hover .go { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    @media (min-width: 1100px) {
+      :host([data-layout="card"]) .card { padding: var(--ui-space-4) var(--ui-space-5); }
+      :host([data-layout="card"]) .title { font-size: var(--ui-font-size-md); }
+    }
     @media (prefers-reduced-motion: no-preference) {
+      :host([data-layout="card"]) .card { transition: border-color var(--ui-motion-fast) var(--ui-ease-standard), box-shadow var(--ui-motion-fast) var(--ui-ease-standard), transform var(--ui-motion-fast) var(--ui-ease-standard); }
+      :host([data-layout="card"]) .card:hover { transform: translateY(-2px); }
       :host([data-layout="tile"]) .card { transition: border-color var(--ui-motion-fast) var(--ui-ease-standard), box-shadow var(--ui-motion-fast) var(--ui-ease-standard), transform var(--ui-motion-fast) var(--ui-ease-standard); }
       :host([data-layout="tile"]) .card:hover { transform: translateY(-2px); }
     }
@@ -81,7 +99,7 @@ export class UiTaskCard {
   readonly icon = input.required<IconSvgObject>();
   readonly description = input<string | null | undefined>(null);
   readonly tone = input<UiIconTileTone>('primary');
-  readonly layout = input<'row' | 'tile'>('row');
+  readonly layout = input<'row' | 'tile' | 'card'>('row');
   readonly target = input<string | null>(null);
   readonly current = input(false);
   protected readonly id = `ui-task-card-${++taskSeq}`;
@@ -92,7 +110,8 @@ export class UiTaskCard {
 /**
  * `ui-task-grid` — a list of `ui-task-card`s. `ruled` (default): one bordered box with hairlines
  * between the rows, three columns from 1100px. `cards`: separate tiles, 2 / 3 / 6 columns at
- * 0 / 600 / 1100px, every tile the height of its row.
+ * 0 / 600 / 1100px, every tile the height of its row. `card-rows`: separate row cards
+ * (`layout="card"`), 1 / 2 / 3 columns at 0 / 600 / 1100px.
  */
 @Component({
   selector: 'ui-task-grid',
@@ -112,10 +131,13 @@ export class UiTaskCard {
     :host([data-variant="cards"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-3); }
     @media (min-width: 600px) { :host([data-variant="cards"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (min-width: 1100px) { :host([data-variant="cards"]) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ui-space-4); } }
+    :host([data-variant="card-rows"]) { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-2); }
+    @media (min-width: 600px) { :host([data-variant="card-rows"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-3); } }
+    @media (min-width: 1100px) { :host([data-variant="card-rows"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   `,
 })
 export class UiTaskGrid {
-  readonly variant = input<'ruled' | 'cards'>('ruled');
+  readonly variant = input<'ruled' | 'cards' | 'card-rows'>('ruled');
   /** Ruled only: 1 column, or 3 from 1100px. */
   readonly columns = input<1 | 3>(1);
   /** Accessible name for the list. */

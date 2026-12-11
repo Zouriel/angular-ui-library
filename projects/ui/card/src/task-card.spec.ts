@@ -24,8 +24,8 @@ import { UiButton } from '../../button/src/button';
 })
 class Host {
   icon = Ticket01Icon;
-  variant = signal<'ruled' | 'cards'>('ruled');
-  layout = signal<'row' | 'tile'>('row');
+  variant = signal<'ruled' | 'cards' | 'card-rows'>('ruled');
+  layout = signal<'row' | 'tile' | 'card'>('row');
 }
 
 const css = (c: unknown) =>
@@ -75,6 +75,23 @@ describe('ui-task-card and ui-task-grid', () => {
     expect(el.querySelector('ui-task-grid')!.getAttribute('data-variant')).toBe('cards');
   });
 
+  it('card layout: one row on its own card, title only, medium icon, round tile arrow, lifting like a tile', () => {
+    const { f, el } = setup((h) => { h.layout.set('card'); h.variant.set('card-rows'); });
+    const card = el.querySelector('ui-task-card')!;
+    expect(card.getAttribute('data-layout')).toBe('card');
+    expect(card.getAttribute('role')).toBe('listitem');
+    expect(el.querySelector('.desc')).toBeNull();
+    expect(card.querySelector('a')!.getAttribute('aria-describedby')).toBeNull();
+    expect(card.querySelector('ui-icon-tile')!.getAttribute('data-size')).toBe('md');
+    expect(el.querySelector('ui-task-grid')!.getAttribute('data-variant')).toBe('card-rows');
+    const s = css(UiTaskCard);
+    expect(s).toContain('[data-layout="card"] .card { gap: var(--ui-space-3); padding: var(--ui-space-3) var(--ui-space-4); background: var(--ui-color-surface);');
+    expect(s).toMatch(/prefers-reduced-motion: no-preference\) \{[^@]*\[data-layout="card"\] \.card:hover \{ transform: translateY\(-2px\)/);
+    f.componentInstance.layout.set('row');
+    f.detectChanges();
+    expect(el.querySelector('.desc')).not.toBeNull();
+  });
+
   it('mirrors the arrow in RTL, shows focus on the link, and lifts only without reduced motion', () => {
     const s = css(UiTaskCard);
     expect(s).toContain('.arrow:dir(rtl)');
@@ -82,6 +99,13 @@ describe('ui-task-card and ui-task-grid', () => {
     expect(s).toContain('.card:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }');
     expect(s).toMatch(/prefers-reduced-motion: no-preference\) \{[^@]*translateY\(-2px\)/);
     expect(s).not.toMatch(/\b(left|right):/);
+  });
+
+  it('grid columns: card-rows 1 / 2 / 3', () => {
+    const s = css(UiTaskGrid);
+    expect(s).toContain('[data-variant="card-rows"] { grid-template-columns: minmax(0, 1fr);');
+    expect(s).toMatch(/min-width: 600px\) \{ \[data-variant="card-rows"\] \{ grid-template-columns: repeat\(2/);
+    expect(s).toMatch(/min-width: 1100px\) \{ \[data-variant="card-rows"\] \{ grid-template-columns: repeat\(3/);
   });
 
   it('grid columns: ruled 3 from 1100px; cards 2 / 3 / 6', () => {

@@ -365,9 +365,12 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
       </doc-section>
 
       <doc-section name="Task cards, icon tiles & figures" selector="ui-task-card · ui-task-grid · ui-icon-tile · ui-figure-row" [api]="taskApi"
-        summary="ui-task-card: one task as a single link (named by its title, described by its description) with an ui-icon-tile and an arrow that points the reading way. layout=row for a ruled list (ui-task-grid variant=ruled, 3 columns from 1100px with columns=3); layout=tile for small cards (variant=cards, 2/3/6 columns) that lift on hover unless motion is reduced. ui-icon-tile: a 30/38/44px square with one icon, outline, soft or plain, tone primary/success/warning/danger/info/neutral/portal (--ui-portal-color). ui-figure-row: key figures between two hairlines, 3 then 6 to a row; each number is isolated left-to-right so it never flips in Dhivehi. ui-button shape=pill: a fully rounded button whatever the theme's radius.">
+        summary="ui-task-card: one task as a single link (named by its title, described by its description) with an ui-icon-tile and an arrow that points the reading way. layout=row for a ruled list (ui-task-grid variant=ruled, 3 columns from 1100px with columns=3); layout=tile for small cards (variant=cards, 2/3/6 columns) that lift on hover unless motion is reduced; layout=card for a row on its own card (variant=card-rows, 1/2/3 columns), e.g. a task panel over a hero. ui-icon-tile: a 30/38/44px square with one icon, outline, soft or plain, tone primary/success/warning/danger/info/neutral/portal (--ui-portal-color). ui-figure-row: key figures between two hairlines, 3 then 6 to a row; each number is isolated left-to-right so it never flips in Dhivehi. ui-button shape=pill: a fully rounded button whatever the theme's radius.">
         <doc-demo code='<ui-task-grid variant="cards" label="Popular tasks">
   <ui-task-card layout="tile" href="/pay" [icon]="payIcon" title="Pay a bill" />
+</ui-task-grid>
+<ui-task-grid variant="card-rows" label="Quick tasks">
+  <ui-task-card layout="card" href="/track" [icon]="trackIcon" title="Track an application" />
 </ui-task-grid>
 <ui-task-grid label="More tasks">
   <ui-task-card href="/report" [icon]="alertIcon" tone="danger" title="Report a problem" description="Street lights, roads, waste" />
@@ -384,6 +387,11 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
               <ui-task-card layout="tile" href="/data" [icon]="bell" tone="success" title="Book a hall" />
               <ui-task-card layout="tile" href="/data" [icon]="bell" title="Track an application" />
               <ui-task-card layout="tile" href="/data" [icon]="bell" title="Verify a document" />
+            </ui-task-grid>
+            <ui-task-grid variant="card-rows" label="Quick tasks">
+              <ui-task-card layout="card" href="/data" [icon]="bell" title="Track an application" />
+              <ui-task-card layout="card" href="/data" [icon]="bell" tone="danger" title="Report a problem" />
+              <ui-task-card layout="card" href="/data" [icon]="bell" tone="success" title="Check a document" />
             </ui-task-grid>
             <ui-task-grid label="More tasks" [columns]="3">
               <ui-task-card href="/data" [icon]="bell" title="Pay a bill" description="Rent, fees and fines" />
@@ -408,10 +416,16 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
       </doc-section>
 
       <doc-section name="Photo cards, help band, leader & projects" selector="ui-photo-card · ui-photo-grid · ui-help-band · ui-leader-block · ui-project-card" [api]="photoApi"
-        summary="ui-photo-card: one link over a photo (lazy, decorative unless alt) with white text on the bottom scrim and a slight zoom on hover (not under reduced motion). ui-photo-grid: row (a snapping swipe row on phones, 3 columns from 48rem), bento (2 then 6 columns; sm spans 2, md 3, lg 4, xl 6) or columns (columns=2|3|4). ui-help-band: a photo callout named by its h2, the start scrim mirrored in RTL; bridge paints the band half page, half --ui-help-band-under so it straddles the footer. ui-leader-block: portrait or placeholder, quote, name and role, and [leader-links]. ui-project-card: picture, tag, title (a link with href), stage and a progress bar with its percentage isolated left-to-right.">
+        summary="ui-photo-card: one link over a photo (lazy, decorative unless alt) with white text on the bottom scrim and a slight zoom on hover (not under reduced motion). ui-photo-grid: row (a snapping swipe row on phones, 3 columns from 48rem), bento (2 then 6 columns; sm spans 2, md 3, lg 4, xl 6), columns (columns=2|3|4) or mosaic (a tall feature, two tiles and a wide fourth, e.g. a map preview, on two rows from 900px). ui-help-band: a photo callout named by its h2, the start scrim mirrored in RTL; bridge paints the band half page, half --ui-help-band-under so it straddles the footer. ui-leader-block: portrait or placeholder, quote, name and role, and [leader-links]. ui-project-card: picture, tag, title (a link with href), stage and a progress bar with its percentage isolated left-to-right.">
         <doc-demo code='<ui-photo-grid variant="bento" label="Explore">
   <ui-photo-card size="xl" href="/nature" src="/img/reef.jpg" title="Nature" description="Reefs, wetlands and walks" />
   <ui-photo-card size="md" href="/heritage" src="/img/old.jpg" title="Heritage" />
+</ui-photo-grid>
+<ui-photo-grid variant="mosaic" label="Explore">
+  <ui-photo-card href="/nature" src="/img/reef.jpg" title="Nature" description="Reefs, wetlands and walks" />
+  <ui-photo-card href="/diving" title="Diving" />
+  <ui-photo-card href="/heritage" title="Heritage" />
+  <div class="map">…a map preview…</div>
 </ui-photo-grid>
 <ui-help-band heading="Need help?" text="Call us or visit an office." src="/img/office.jpg" [bridge]="true">
   <ui-button help-actions href="/contact">Contact us</ui-button>
@@ -435,6 +449,12 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
               <ui-photo-card size="sm" href="/data" title="Beaches" />
               <ui-photo-card size="sm" href="/data" title="Cycling" />
               <ui-photo-card size="sm" href="/data" title="Getting around" />
+            </ui-photo-grid>
+            <ui-photo-grid variant="mosaic" label="Explore the area">
+              <ui-photo-card href="/data" kicker="Nature" title="Reefs, wetlands and walks" description="The places to see first." />
+              <ui-photo-card href="/data" title="Diving" />
+              <ui-photo-card href="/data" title="Heritage" />
+              <ui-card padding="md"><ui-text variant="body">A map preview goes here.</ui-text></ui-card>
             </ui-photo-grid>
             <ui-leader-block quote="A city that works for everyone who lives here." name="A. Name" role="Mayor" portraitLabel="Photo to come">
               <div leader-links><ui-button variant="outline" shape="pill" size="sm" href="/data">The council</ui-button><ui-button variant="outline" shape="pill" size="sm" href="/data">Decisions</ui-button></div>
@@ -1285,7 +1305,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-photo-card description / kicker', type: 'string', default: 'null', desc: 'A line under the title; a small line at the top.' },
     { name: 'ui-photo-card src / alt / focal', type: 'string', default: "null / '' / '50% 50%'", desc: 'Lazy picture; decorative unless alt.' },
     { name: 'ui-photo-card size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", desc: 'Height; bento span 2 / 3 / 4 / 6.' },
-    { name: 'ui-photo-grid variant / columns / label', type: "'row'|'bento'|'columns' / 2|3|4 / string", default: "'row' / 4 / —", desc: 'Layout of the cards.' },
+    { name: 'ui-photo-grid variant / columns / label', type: "'row'|'bento'|'columns'|'mosaic' / 2|3|4 / string", default: "'row' / 4 / —", desc: 'Layout of the cards.' },
     { name: 'ui-help-band heading / text / src / alt / bridge', type: 'string / string / string / string / boolean', default: "— / null / null / '' / false", desc: 'The callout; [help-actions] slot.' },
     { name: 'ui-leader-block quote / name / role / src / alt / portraitLabel', type: 'string', default: '—', desc: 'The message; [leader-links] slot.' },
     { name: 'ui-project-card title / href / src / alt / tag / stage', type: 'string', default: '—', desc: 'The project; a link with href.' },
@@ -1294,10 +1314,10 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   protected readonly taskApi: ApiRow[] = [
     { name: 'ui-task-card title / href / icon', type: 'string / string / IconSvgObject (required)', default: '—', desc: 'The link: its name, where it goes, its icon.' },
     { name: 'ui-task-card description', type: 'string', default: 'null', desc: 'Row layout only: a muted line, linked as the description.' },
-    { name: 'ui-task-card layout', type: "'row' | 'tile'", default: "'row'", desc: 'A ruled row, or a small card that lifts on hover.' },
+    { name: 'ui-task-card layout', type: "'row' | 'tile' | 'card'", default: "'row'", desc: 'A ruled row, a small card that lifts on hover, or a row on its own card that lifts on hover.' },
     { name: 'ui-task-card tone', type: 'UiIconTileTone', default: "'primary'", desc: 'The icon colour.' },
     { name: 'ui-task-card target / current', type: 'string / boolean', default: 'null / false', desc: 'Link target; aria-current="page".' },
-    { name: 'ui-task-grid variant', type: "'ruled' | 'cards'", default: "'ruled'", desc: 'One ruled box, or separate cards (2/3/6 columns).' },
+    { name: 'ui-task-grid variant', type: "'ruled' | 'cards' | 'card-rows'", default: "'ruled'", desc: 'One ruled box, separate tiles (2/3/6 columns), or separate row cards (1/2/3 columns).' },
     { name: 'ui-task-grid columns', type: '1 | 3', default: '1', desc: 'Ruled: three columns from 1100px.' },
     { name: 'ui-task-grid label', type: 'string', default: '—', desc: 'Accessible name of the list.' },
     { name: 'ui-icon-tile icon / size / tone / appearance', type: "IconSvgObject / 'sm'|'md'|'lg' / UiIconTileTone / 'outline'|'soft'|'plain'", default: "— / 'md' / 'primary' / 'outline'", desc: 'Decorative (aria-hidden).' },

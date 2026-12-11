@@ -25,7 +25,7 @@ import { UiProjectCard } from './project-card';
   `,
 })
 class Host {
-  variant = signal<'row' | 'bento' | 'columns'>('bento');
+  variant = signal<'row' | 'bento' | 'columns' | 'mosaic'>('bento');
   portrait = signal<string | null>(null);
   projectHref = signal<string | null>('/projects/harbour');
 }
@@ -69,6 +69,17 @@ describe('ui-photo-card and ui-photo-grid', () => {
     expect(s).toContain('[data-variant=bento] > [data-size=sm]:last-child { grid-column: 1 / -1; }');
     expect(s).toMatch(/min-width: 48rem\)[^@]*\[data-variant=bento\] \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\); \}/);
     expect(s).toContain('[data-variant=bento] > [data-size=md] { grid-column: span 3; }');
+  });
+
+  it('mosaic: a tall feature, two tiles and a wide fourth on two fixed rows from 900px; first and fourth full width on phones', () => {
+    const { el } = setup((h) => h.variant.set('mosaic'));
+    expect(el.querySelector('ui-photo-grid')!.getAttribute('data-variant')).toBe('mosaic');
+    const s = css(UiPhotoGrid);
+    expect(s).toContain('[data-variant=mosaic] > :first-child, [data-variant=mosaic] > :nth-child(4) { grid-column: 1 / -1; }');
+    expect(s).toMatch(/min-width: 900px\)[^@]*\[data-variant=mosaic\] \{ grid-template-columns: 1.35fr 1fr 1fr; grid-template-rows: 280px 300px;/);
+    expect(s).toContain('[data-variant=mosaic] > :first-child { grid-column: 1; grid-row: 1 / span 2; }');
+    expect(s).toContain('[data-variant=mosaic] > :nth-child(4) { grid-column: 2 / span 2; grid-row: 2; }');
+    expect(s).toContain('[data-variant=mosaic] > ui-photo-card { --ui-photo-card-height: 0px; }');
   });
 
   it('row and columns: a snapping swipe row on phones that bleeds to the page edge (logical margins), a grid from 48rem', () => {
