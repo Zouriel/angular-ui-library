@@ -110,7 +110,7 @@ export class UiTaskCard {
 
 /**
  * `ui-task-grid` — a list of `ui-task-card`s. `ruled` (default): one bordered box with hairlines
- * between the rows, three columns from 1100px. `cards`: separate tiles, 2 / 3 / 6 columns at
+ * between the rows; `columns` 2 from 768px or 3 from 1100px. `cards`: separate tiles, 2 / 3 / 6 columns at
  * 0 / 600 / 1100px, every tile the height of its row. `card-rows`: separate row cards
  * (`layout="card"`), 1 / 2 / 3 columns at 0 / 600 / 1100px.
  */
@@ -125,6 +125,10 @@ export class UiTaskCard {
       border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius-lg); overflow: hidden;
     }
     :host([data-variant="ruled"]) ::ng-deep > ui-task-card + ui-task-card { border-block-start: 1px solid var(--ui-color-border); }
+    @media (min-width: 768px) {
+      :host([data-variant="ruled"][data-columns="2"]) { grid-template-columns: repeat(2, 1fr); }
+      :host([data-variant="ruled"][data-columns="2"]) ::ng-deep > ui-task-card { border-block-start: 1px solid var(--ui-color-border); border-inline-start: 1px solid var(--ui-color-border); margin-block-start: -1px; margin-inline-start: -1px; }
+    }
     @media (min-width: 1100px) {
       :host([data-variant="ruled"][data-columns="3"]) { grid-template-columns: repeat(3, 1fr); }
       :host([data-variant="ruled"][data-columns="3"]) ::ng-deep > ui-task-card { border-block-start: 1px solid var(--ui-color-border); border-inline-start: 1px solid var(--ui-color-border); margin-block-start: -1px; margin-inline-start: -1px; }
@@ -139,8 +143,8 @@ export class UiTaskCard {
 })
 export class UiTaskGrid {
   readonly variant = input<'ruled' | 'cards' | 'card-rows'>('ruled');
-  /** Ruled only: 1 column, or 3 from 1100px. */
-  readonly columns = input<1 | 3>(1);
+  /** Ruled only: 1 column, 2 from 768px, or 3 from 1100px. */
+  readonly columns = input<1 | 2 | 3>(1);
   /** Accessible name for the list. */
   readonly label = input<string>();
 }

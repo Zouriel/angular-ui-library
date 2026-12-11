@@ -28,6 +28,14 @@ class Host {
   layout = signal<'row' | 'tile' | 'card'>('row');
 }
 
+@Component({
+  imports: [UiTaskCard, UiTaskGrid],
+  template: `<ui-task-grid [columns]="2"><ui-task-card href="/a" [icon]="icon" title="A" /><ui-task-card href="/b" [icon]="icon" title="B" /></ui-task-grid>`,
+})
+class TwoColumnHost {
+  icon = Ticket01Icon;
+}
+
 const css = (c: unknown) =>
   ((c as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? [])
     .join('\n')
@@ -110,6 +118,15 @@ describe('ui-task-card and ui-task-grid', () => {
     expect(s).toContain('[data-variant="card-rows"] { grid-template-columns: minmax(0, 1fr);');
     expect(s).toMatch(/min-width: 600px\) \{ \[data-variant="card-rows"\] \{ grid-template-columns: repeat\(2/);
     expect(s).toMatch(/min-width: 1100px\) \{ \[data-variant="card-rows"\] \{ grid-template-columns: repeat\(3/);
+  });
+
+  it('grid columns: ruled 2 from 768px, the hairlines drawn on every cell (collapsed by the -1px margins)', () => {
+    const s = css(UiTaskGrid);
+    expect(s).toMatch(/min-width: 768px\) \{ \[data-variant="ruled"\]\[data-columns="2"\] \{ grid-template-columns: repeat\(2, 1fr\); \}/);
+    expect(s).toMatch(/\[data-variant="ruled"\]\[data-columns="2"\] > ui-task-card \{[^}]*border-inline-start: 1px solid var\(--ui-color-border\);[^}]*margin-inline-start: -1px;/);
+    const f = TestBed.createComponent(TwoColumnHost);
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).querySelector('ui-task-grid')!.getAttribute('data-columns')).toBe('2');
   });
 
   it('grid columns: ruled 3 from 1100px; cards 2 / 3 / 6', () => {

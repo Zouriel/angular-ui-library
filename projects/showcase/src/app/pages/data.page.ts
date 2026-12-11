@@ -365,7 +365,7 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
       </doc-section>
 
       <doc-section name="Task cards, icon tiles & figures" selector="ui-task-card · ui-task-grid · ui-icon-tile · ui-figure-row" [api]="taskApi"
-        summary="ui-task-card: one task as a single link (named by its title, described by its description) with an ui-icon-tile and an arrow that points the reading way. layout=row for a ruled list (ui-task-grid variant=ruled, 3 columns from 1100px with columns=3); layout=tile for small cards (variant=cards, 2/3/6 columns) that lift on hover unless motion is reduced; layout=card for a row on its own card with the icon on its tone's soft fill (variant=card-rows, 1/2/3 columns), e.g. a task panel over a hero. ui-icon-tile: a 30/38/44px square with one icon, outline, soft or plain, tone primary/success/warning/danger/info/neutral/portal (--ui-portal-color). ui-figure-row: key figures between two hairlines, 3 then 6 to a row; each number is isolated left-to-right so it never flips in Dhivehi. ui-button shape=pill: a fully rounded button whatever the theme's radius.">
+        summary="ui-task-card: one task as a single link (named by its title, described by its description) with an ui-icon-tile and an arrow that points the reading way. layout=row for a ruled list (ui-task-grid variant=ruled, 2 columns from 768px with columns=2 or 3 from 1100px with columns=3); layout=tile for small cards (variant=cards, 2/3/6 columns) that lift on hover unless motion is reduced; layout=card for a row on its own card with the icon on its tone's soft fill (variant=card-rows, 1/2/3 columns), e.g. a task panel over a hero. ui-icon-tile: a 30/38/44px square with one icon, outline, soft or plain, tone primary/success/warning/danger/info/neutral/portal (--ui-portal-color). ui-figure-row: key figures between two hairlines, 3 then 6 to a row; each number is isolated left-to-right so it never flips in Dhivehi. ui-button shape=pill: a fully rounded button whatever the theme's radius.">
         <doc-demo code='<ui-task-grid variant="cards" label="Popular tasks">
   <ui-task-card layout="tile" href="/pay" [icon]="payIcon" title="Pay a bill" />
 </ui-task-grid>
@@ -392,6 +392,12 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
               <ui-task-card layout="card" href="/data" [icon]="bell" title="Track an application" />
               <ui-task-card layout="card" href="/data" [icon]="bell" tone="danger" title="Report a problem" />
               <ui-task-card layout="card" href="/data" [icon]="bell" tone="success" title="Check a document" />
+            </ui-task-grid>
+            <ui-task-grid label="Start from one of these" [columns]="2">
+              <ui-task-card href="/data" [icon]="bell" tone="danger" title="Report a problem" description="Street lights, roads, waste" />
+              <ui-task-card href="/data" [icon]="bell" title="Pay a bill" description="Rent, fees and fines" />
+              <ui-task-card href="/data" [icon]="bell" title="Apply for a permit" description="Documents and fees first" />
+              <ui-task-card href="/data" [icon]="bell" tone="success" title="Track an application" description="Use your reference" />
             </ui-task-grid>
             <ui-task-grid label="More tasks" [columns]="3">
               <ui-task-card href="/data" [icon]="bell" title="Pay a bill" description="Rent, fees and fines" />
@@ -1327,7 +1333,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-task-card tone', type: 'UiIconTileTone', default: "'primary'", desc: 'The icon colour.' },
     { name: 'ui-task-card target / current', type: 'string / boolean', default: 'null / false', desc: 'Link target; aria-current="page".' },
     { name: 'ui-task-grid variant', type: "'ruled' | 'cards' | 'card-rows'", default: "'ruled'", desc: 'One ruled box, separate tiles (2/3/6 columns), or separate row cards (1/2/3 columns).' },
-    { name: 'ui-task-grid columns', type: '1 | 3', default: '1', desc: 'Ruled: three columns from 1100px.' },
+    { name: 'ui-task-grid columns', type: '1 | 2 | 3', default: '1', desc: 'Ruled: two columns from 768px, or three from 1100px.' },
     { name: 'ui-task-grid label', type: 'string', default: '—', desc: 'Accessible name of the list.' },
     { name: 'ui-icon-tile icon / size / tone / appearance', type: "IconSvgObject / 'sm'|'md'|'lg' / UiIconTileTone / 'outline'|'soft'|'plain'", default: "— / 'md' / 'primary' / 'outline'", desc: 'Decorative (aria-hidden).' },
     { name: 'ui-figure value / label / icon / tone', type: 'string|number / string / IconSvgObject / UiIconTileTone', default: '—', desc: 'One figure; the value is isolated left-to-right.' },
