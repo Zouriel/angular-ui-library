@@ -79,13 +79,15 @@ describe('UiDescriptionList detailAlign', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     document.body.appendChild(el);
-    const dd = el.querySelector('dd') as HTMLElement;
+    const dt = el.querySelector('dt') as HTMLElement;
     expect(el.querySelector('dl')!.classList.contains('end')).toBe(true);
-    expect(getComputedStyle(dd).textAlign).toBe('end');
+    // The term grows (not text-align on the detail), so a dir="ltr" amount still ends the row in RTL.
+    expect(getComputedStyle(dt).flexGrow).toBe('1');
+    expect(getComputedStyle(el.querySelector('dd')!).textAlign).not.toBe('end');
     fixture.componentInstance.align.set('start');
     fixture.detectChanges();
     expect(el.querySelector('dl')!.classList.contains('end')).toBe(false);
-    expect(getComputedStyle(dd).textAlign).not.toBe('end');
+    expect(getComputedStyle(dt).flexGrow).toBe('0');
     el.remove();
   });
 });

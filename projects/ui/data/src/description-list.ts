@@ -47,8 +47,10 @@ export interface UiDescriptionItem {
     .ui-dl.ruled { gap: 0; border-top: 1px solid var(--ui-color-border); }
     .ui-dl.ruled .pair { padding-block: var(--ui-space-3); border-bottom: 1px solid var(--ui-color-border); }
     .ui-dl.row .pair.has-action dd:not(.act) { flex: 1; }
-    /* detailAlign="end": the detail at the row's end (an amount column, a fee table). */
-    .ui-dl.row.end dd:not(.act) { flex: 1; text-align: end; }
+    /* detailAlign="end": the detail at the row's end (an amount column, a fee table). The term grows rather
+       than the detail aligning its text, so an LTR-isolated amount still lands at the row end in RTL. */
+    .ui-dl.row.end dt { flex: 1 1 auto; }
+    .ui-dl.row.end dd:not(.act) { flex: 0 1 auto; }
     .act { flex: none; }
     .act a, .act button {
       font: inherit; font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-color-primary);

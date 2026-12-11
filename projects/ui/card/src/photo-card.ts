@@ -70,7 +70,7 @@ import { UI_PHOTO_LIST } from './photo-list';
     :host([data-layout="stacked"]) .photo {
       position: static; z-index: auto; height: auto; aspect-ratio: 16 / 10; flex: none; background: var(--ui-color-surface-subtle);
     }
-    :host([data-layout="stacked"]) .copy { flex: 1; justify-content: flex-start; padding: var(--ui-space-4); }
+    :host([data-layout="stacked"]) .copy { flex: 1; box-sizing: border-box; justify-content: flex-start; padding: var(--ui-space-4); }
     :host([data-layout="stacked"]) .bottom { margin-top: 0; gap: var(--ui-space-1); }
     :host([data-layout="stacked"]) .kicker { color: var(--ui-color-text-muted); }
     :host([data-layout="stacked"]) .title { font-size: var(--ui-font-size-lg); max-width: none; }

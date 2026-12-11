@@ -122,6 +122,8 @@ describe('ui-photo-card layout="stacked"', () => {
     expect(card.querySelector('.more')!.textContent).toBe('Hithadhoo Town Office');
     const s = css(UiPhotoCard);
     expect(s).toContain('[data-layout=stacked] .photo { position: static;');
+    // The padded text block stays inside the card (no clipped line ends).
+    expect(s).toContain('[data-layout=stacked] .copy { flex: 1; box-sizing: border-box;');
     expect(s).toContain('[data-layout=stacked] .card { flex-direction: column; min-height: 0; background: var(--ui-color-surface); color: var(--ui-color-text);');
   });
 
