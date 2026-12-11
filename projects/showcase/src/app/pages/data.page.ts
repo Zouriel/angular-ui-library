@@ -39,7 +39,7 @@ import UserCheck01Icon from '@hugeicons/core-free-icons/UserCheck01Icon';
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
 import { UiAccordion, UiAccordionItem, UiAccordionLinks, type UiAccordionLink } from '@zouriel/ui/accordion';
 import { UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge, type UiAvatarCrop } from '@zouriel/ui/badge';
-import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
+import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
 import { UiInput } from '@zouriel/ui/form';
 import { UiButton, UiIconButton, UiSegmented } from '@zouriel/ui/button';
 import {
@@ -55,7 +55,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
 
 @Component({
   selector: 'page-data',
-  imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard,
+  imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard,
     UiText, UiLtr, UiDatePipe, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiTopicFilter, UiFacts, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
     UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
@@ -445,10 +445,30 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
               <ui-project-card title="Sports ground" href="/data" tag="East ward" stage="Finishing" [progress]="85" progressText="complete" />
               <ui-project-card title="Library" href="/data" tag="West ward" stage="Planning" [progress]="5" progressText="complete" />
             </ui-photo-grid>
-            <ui-help-band heading="Need help?" text="Call us or visit an office near you." [bridge]="true">
+            <ui-help-band eyebrow="Support" heading="Need help?" text="Call us or visit an office near you." [bridge]="true">
               <ui-button help-actions variant="secondary" href="/data">Contact us</ui-button>
             </ui-help-band>
           </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Goal list" selector="ui-goal-list · ui-goal"
+        summary="A responsive list of numbered goals with an optional heading, description and icon tile.">
+        <doc-demo code='<ui-goal-list heading="Eight goals for the city">
+  <ui-goal [number]="1" title="Clean energy" />
+  <ui-goal [number]="2" title="Good schools" />
+</ui-goal-list>'>
+          <ui-goal-list heading="Eight goals for the city">
+            <ui-goal [number]="1" title="Clean energy" />
+            <ui-goal [number]="2" title="Good schools" />
+          </ui-goal-list>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="News card" selector="ui-news-card"
+        summary="A compact news link with an optional lazy thumbnail and kicker.">
+        <doc-demo code='<ui-news-card href="/data" title="Harbour works begin" kicker="12 March · Works" src="/img/office.jpg" />'>
+          <ui-news-card href="/data" title="Harbour works begin" kicker="12 March · Works" src="/img/office.jpg" />
         </doc-demo>
       </doc-section>
 

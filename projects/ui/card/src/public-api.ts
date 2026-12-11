@@ -12,3 +12,5 @@ export * from './photo-card';
 export * from './help-band';
 export * from './leader-block';
 export * from './project-card';
+export * from './goal-list';
+export * from './news-card';

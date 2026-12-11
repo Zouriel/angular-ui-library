@@ -3,12 +3,12 @@ import { Component, input } from '@angular/core';
 let helpSeq = 0;
 
 /**
- * `ui-help-band` — a photo callout ("Need help?"): the picture under a start-side scrim
+ * `ui-help-band` — a photo callout ("Need help?"): an optional eyebrow and heading over a picture under a start-side scrim
  * (`--ui-scrim-start`, mirrored in RTL), a heading, a line and actions (`[help-actions]`).
  * `bridge` paints the band half page, half `--ui-help-band-under` (the footer's colour in the
  * hub theme) so the card straddles the page and the footer below it.
  *
- *   <ui-help-band heading="Need help?" text="Call us or visit an office." src="/img/office.jpg" [bridge]="true">
+ *   <ui-help-band eyebrow="Support" heading="Need help?" text="Call us or visit an office." src="/img/office.jpg" [bridge]="true">
  *     <ui-button help-actions href="/contact">Contact us</ui-button>
  *   </ui-help-band>
  */
@@ -20,6 +20,7 @@ let helpSeq = 0;
       @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" loading="lazy" decoding="async" /> }
       <span class="shade" aria-hidden="true"></span>
       <div class="copy">
+        @if (eyebrow()) { <p class="eyebrow">{{ eyebrow() }}</p> }
         <h2 class="heading" [id]="id">{{ heading() }}</h2>
         @if (text()) { <p class="text">{{ text() }}</p> }
         <div class="actions"><ng-content select="[help-actions]" /></div>
@@ -40,6 +41,8 @@ let helpSeq = 0;
     .shade { position: absolute; inset: 0; z-index: -1; background: var(--ui-scrim-start); }
     .shade:dir(rtl), :host-context([dir="rtl"]) .shade { transform: scaleX(-1); }
     .copy { max-width: 560px; padding: var(--ui-space-7) var(--ui-space-5); }
+    .eyebrow { margin: 0 0 var(--ui-space-2); font-size: 0.8125rem; font-weight: 600;
+      letter-spacing: var(--ui-tracking-wide, 0.04em); text-transform: uppercase; color: color-mix(in srgb, var(--ui-media-on-scrim) 86%, transparent); }
     .heading { margin: 0; color: var(--ui-media-on-scrim); font-family: var(--ui-font-display); font-weight: var(--ui-font-weight-heading, 400);
       font-size: var(--ui-font-size-title); line-height: var(--ui-line-height-heading); letter-spacing: var(--ui-tracking-tighter); }
     .text { margin: var(--ui-space-3) 0 var(--ui-space-5); color: color-mix(in srgb, var(--ui-media-on-scrim) 86%, transparent); }
@@ -54,6 +57,7 @@ let helpSeq = 0;
 })
 export class UiHelpBand {
   readonly heading = input.required<string>();
+  readonly eyebrow = input<string | null | undefined>(null);
   readonly text = input<string | null | undefined>(null);
   readonly src = input<string | null | undefined>(null);
   readonly alt = input('');
