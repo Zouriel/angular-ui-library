@@ -221,6 +221,8 @@ this.theme.theme();    // current theme (signal)"></doc-demo>
             <ui-theme-provider theme="addu-hub" class="ui-surface tile">
               <ui-container size="page"><div class="density-demo">
                 <ui-text variant="display">Services for residents</ui-text>
+                <ui-text variant="h1">Track an application</ui-text>
+                <ui-text variant="lead">The page head: heading and lede (variant "lead"), 30 / 17.5 on phones and 48 / 19 from 1024px.</ui-text>
                 <ui-text variant="title">Pay, apply and report online</ui-text>
                 <ui-text variant="body">Reading text at the hub size, in the muted and the main text colours.</ui-text>
                 <div class="density-row">

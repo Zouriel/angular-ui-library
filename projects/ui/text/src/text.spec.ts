@@ -95,6 +95,13 @@ describe('UiText', () => {
     expect(css()).toMatch(/\.t\[data-tone=["']?on-media["']?\][^{]*\{[^}]*var\(--ui-media-on-scrim\)/);
   });
 
+  it('supports a lead variant (the line under a page heading): a p on --ui-font-size-lead in the secondary text colour', () => {
+    const { el } = render('lead');
+    expect(el.tagName).toBe('P');
+    expect(el.classList.contains('v-lead')).toBe(true);
+    expect(css()).toMatch(/\.v-lead[^{]*\{[^}]*font-size:\s*var\(--ui-font-size-lead\)[^}]*color:\s*var\(--ui-color-text-secondary\)/);
+  });
+
   it('supports display-xl, display, title, subtitle and stat variants with their tokens', () => {
     const expected: [TextVariant, string, string][] = [
       ['display-xl', 'H1', '--ui-font-size-display-xl'],

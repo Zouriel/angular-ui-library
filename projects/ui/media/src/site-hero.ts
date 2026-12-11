@@ -106,7 +106,7 @@ let heroSeq = 0;
       :host([data-size="section"]) .hero { min-height: 430px; justify-content: center; text-align: center; }
       :host([data-size="section"]) .inner { align-items: center; padding-block-end: calc(var(--ui-space-12) + var(--ui-site-hero-overlap)); }
       :host([data-size="section"]) .title { font-size: var(--ui-font-size-display-xl); max-width: 18em; }
-      :host([data-size="section"]) .lede { font-size: var(--ui-font-size-subtitle); }
+      :host([data-size="section"]) .lede { font-size: var(--ui-font-size-lead); }
     }
 
     @media (forced-colors: active) { .shade { background: Canvas; opacity: 0.6; } }

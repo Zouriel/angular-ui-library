@@ -171,9 +171,28 @@ describe('addu tokens and component updates', () => {
       expect(dv).toContain('--ui-nav-letter-spacing: 0;');
     });
 
+    it('sizes page heads as the prototype: heading 30 and lede 17.5 on phones, 48 / 19 and a 40 help band heading from 1024px, kept for every text size', () => {
+      const base = block('[data-theme="addu-hub"]');
+      expect(base).toContain('--ui-font-size-h1: 1.875rem;');
+      expect(base).toContain('--ui-font-size-lead: 1.09375rem;');
+      const wide = hub.slice(hub.lastIndexOf('@media (min-width: 1024px)'));
+      const at = (selector: string) => wide.slice(wide.indexOf(`${selector} {`), wide.indexOf('}', wide.indexOf(`${selector} {`)));
+      expect(at('[data-theme="addu-hub"]')).toContain('--ui-font-size-h1: 3rem;');
+      expect(at('[data-theme="addu-hub"]')).toContain('--ui-font-size-lead: 1.1875rem;');
+      expect(at('[data-theme="addu-hub"]')).toContain('--ui-help-band-heading-size: 2.5rem;');
+      for (const [size, factor] of [['large', '1.15'], ['larger', '1.3']]) {
+        const scaled = at(`[data-theme="addu-hub"][data-text-size="${size}"]`);
+        expect(scaled, size).toContain(`--ui-font-size-h1: calc(3rem * ${factor});`);
+        expect(scaled, size).toContain(`--ui-font-size-lead: calc(1.1875rem * ${factor});`);
+        expect(scaled, size).toContain(`--ui-help-band-heading-size: calc(2.5rem * ${factor});`);
+      }
+      // The wide block comes after the text-size blocks (same specificity), or the phone size would win there.
+      expect(hub.lastIndexOf('@media (min-width: 1024px)')).toBeGreaterThan(hub.lastIndexOf('[data-theme="addu-hub"][data-text-size="larger"] {', hub.lastIndexOf('@media (min-width: 1024px)')));
+    });
+
     it('defines every new hub token in tokens.css, so other themes get a default', () => {
       const tokens = readFileSync(join(process.cwd(), 'projects/ui/styles/tokens.css'), 'utf8');
-      for (const t of ['--ui-page-max-width', '--ui-page-gutter', '--ui-section-pad-block', '--ui-navbar-height', '--ui-nav-letter-spacing', '--ui-nav-font-size', '--ui-brand-stripe', '--ui-brand-stripe-height', '--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom', '--ui-portal-color', '--ui-search-radius']) {
+      for (const t of ['--ui-page-max-width', '--ui-page-gutter', '--ui-section-pad-block', '--ui-navbar-height', '--ui-nav-letter-spacing', '--ui-nav-font-size', '--ui-brand-stripe', '--ui-brand-stripe-height', '--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom', '--ui-portal-color', '--ui-search-radius', '--ui-font-size-lead', '--ui-help-band-heading-size']) {
         expect(tokens, t).toContain(`${t}:`);
       }
     });

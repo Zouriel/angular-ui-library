@@ -4,7 +4,7 @@ import { Component, computed, input } from '@angular/core';
 export type TextVariant =
   | 'display-xl' | 'display' | 'title' | 'subtitle' | 'stat'
   | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
-  | 'body' | 'caption' | 'label' | 'code' | 'quote';
+  | 'body' | 'lead' | 'caption' | 'label' | 'code' | 'quote';
 
 /** Elements `ui-text` can render through its `as` input. */
 export type TextTag =
@@ -21,7 +21,7 @@ export type UiTextTone = 'default' | 'muted' | 'on-media';
 const VARIANT_TAG: Record<TextVariant, TextTag> = {
   'display-xl': 'h1', display: 'h1', title: 'h2', subtitle: 'p', stat: 'p',
   h1: 'h1', h2: 'h2', h3: 'h3', h4: 'h4', h5: 'h5', h6: 'h6',
-  body: 'p', caption: 'small', label: 'span', code: 'code', quote: 'blockquote',
+  body: 'p', lead: 'p', caption: 'small', label: 'span', code: 'code', quote: 'blockquote',
 };
 
 /**
@@ -94,6 +94,7 @@ const VARIANT_TAG: Record<TextVariant, TextTag> = {
     .v-h5 { font-size: var(--ui-font-size-h5); font-weight: var(--ui-font-weight-heading, 600); line-height: var(--ui-line-height-heading); }
     .v-h6 { font-size: var(--ui-font-size-h6); font-weight: var(--ui-font-weight-heading, 600); line-height: var(--ui-line-height-heading); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ui-color-text-muted); }
     .v-body { font-size: var(--ui-font-size-md); line-height: var(--ui-line-height-body, 1.45); text-wrap: pretty; }
+    .v-lead { font-size: var(--ui-font-size-lead); line-height: var(--ui-line-height-body, 1.45); color: var(--ui-color-text-secondary); text-wrap: pretty; }
     .v-caption { font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
     .v-label { font-size: var(--ui-font-size-sm); font-weight: var(--ui-font-weight-control, 600); }
     .v-code {

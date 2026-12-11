@@ -114,4 +114,10 @@ describe('ui-help-band layout="split"', () => {
     // The photo never makes the card taller than its copy.
     expect(s).toMatch(/min-width: 900px\) \{[^@]*\[data-layout="split"\] \.photo \{ aspect-ratio: auto; height: 0; min-height: 100%; \}/);
   });
+
+  it('sizes the overlay heading from --ui-help-band-heading-size on wide screens (a theme can make it smaller than h1)', () => {
+    const s = ((UiHelpBand as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n').replace(/\[_ng(content|host)-%COMP%\]/g, '').replace(/\s+/g, ' ');
+    expect(s).toMatch(/min-width: 900px\) \{[^@]*\.heading \{ font-size: var\(--ui-help-band-heading-size\); \}/);
+    expect(s).not.toContain('var(--ui-font-size-h1)');
+  });
 });

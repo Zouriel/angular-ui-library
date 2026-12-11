@@ -69,7 +69,7 @@ let helpSeq = 0;
       :host([data-layout="split"]) .heading { font-size: var(--ui-font-size-title); }
       .card { min-height: 320px; }
       .copy { padding: var(--ui-space-10) var(--ui-space-12); }
-      .heading { font-size: var(--ui-font-size-h1); }
+      .heading { font-size: var(--ui-help-band-heading-size); }
     }
   `,
 })
