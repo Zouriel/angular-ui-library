@@ -148,3 +148,25 @@ describe('ui-project-card', () => {
     expect(el.querySelector('ui-project-card h3')!.textContent!.trim()).toBe('Harbour works');
   });
 });
+
+@Component({
+  imports: [UiPhotoCard, UiProjectCard],
+  template: `
+    <ui-photo-card href="/news/1" src="/a.jpg" title="Harbour works begin" size="xl" />
+    <ui-project-card title="Harbour works" src="/p.jpg" [progress]="45" />
+  `,
+})
+class StandaloneHost {}
+
+describe('ui-photo-card and ui-project-card outside a ui-photo-grid', () => {
+  it('take no list role, so there is no list item without a list; inside a grid they are list items', () => {
+    const f = TestBed.createComponent(StandaloneHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('ui-photo-card')!.hasAttribute('role')).toBe(false);
+    expect(el.querySelector('ui-project-card')!.hasAttribute('role')).toBe(false);
+    const { el: inGrid } = setup();
+    expect(inGrid.querySelector('ui-photo-grid > ui-photo-card')!.getAttribute('role')).toBe('listitem');
+    expect(inGrid.querySelector('ui-photo-grid > ui-project-card')!.getAttribute('role')).toBe('listitem');
+  });
+});

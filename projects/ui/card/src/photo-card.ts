@@ -1,11 +1,12 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { UI_PHOTO_LIST } from './photo-list';
 
 /**
  * `ui-photo-card` — a link laid over a photo: the picture under a scrim, a title and a line in
  * white at the bottom, an optional kicker at the top. The whole card is one link. Sizes set its
  * height and, inside `ui-photo-grid variant="bento"`, its span (`sm` 2, `md` 3, `xl` all 6 of 6
  * columns). The picture is decorative unless `alt` is given, loads lazily, and zooms a little on
- * hover unless motion is reduced.
+ * hover unless motion is reduced. It is a list item only inside `ui-photo-grid` (see `UI_PHOTO_LIST`).
  *
  *   <ui-photo-grid variant="row">
  *     <ui-photo-card href="/services" src="/img/street.jpg" title="Council services" description="Permits, payments, certificates" />
@@ -13,7 +14,7 @@ import { Component, input } from '@angular/core';
  */
 @Component({
   selector: 'ui-photo-card',
-  host: { '[attr.data-size]': 'size()', role: 'listitem' },
+  host: { '[attr.data-size]': 'size()', '[attr.role]': 'listItem ? "listitem" : null' },
   template: `
     <a class="card" [attr.href]="href()" [attr.target]="target()">
       @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" [style.object-position]="focal()" loading="lazy" decoding="async" /> }
@@ -64,6 +65,7 @@ import { Component, input } from '@angular/core';
   `,
 })
 export class UiPhotoCard {
+  protected readonly listItem = inject(UI_PHOTO_LIST, { optional: true }) ?? false;
   readonly href = input.required<string>();
   readonly title = input.required<string>();
   readonly description = input<string | null | undefined>(null);
@@ -86,6 +88,7 @@ export class UiPhotoCard {
  */
 @Component({
   selector: 'ui-photo-grid',
+  providers: [{ provide: UI_PHOTO_LIST, useValue: true }],
   host: { role: 'list', '[attr.data-variant]': 'variant()', '[attr.aria-label]': 'label() || null', '[style.--ui-photo-grid-columns]': 'columns()' },
   template: `<ng-content />`,
   styles: `

@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { UI_PHOTO_LIST } from './photo-list';
 import { UiProgressBar } from '@zouriel/ui/progress';
 
 /**
@@ -10,7 +11,7 @@ import { UiProgressBar } from '@zouriel/ui/progress';
 @Component({
   selector: 'ui-project-card',
   imports: [UiProgressBar],
-  host: { role: 'listitem' },
+  host: { '[attr.role]': 'listItem ? "listitem" : null' },
   template: `
     <article class="card">
       @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" loading="lazy" decoding="async" /> }
@@ -41,6 +42,7 @@ import { UiProgressBar } from '@zouriel/ui/progress';
   `,
 })
 export class UiProjectCard {
+  protected readonly listItem = inject(UI_PHOTO_LIST, { optional: true }) ?? false;
   readonly title = input.required<string>();
   readonly href = input<string | null>(null);
   readonly src = input<string | null | undefined>(null);
