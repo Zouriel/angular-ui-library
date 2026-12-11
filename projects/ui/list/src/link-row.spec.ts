@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import Clock02Icon from '@hugeicons/core-free-icons/Clock02Icon';
 import { describe, expect, it } from 'vitest';
-import { UiLinkRow, UiLinkRows, type UiLinkRowMeta } from './link-row';
+import { UiLinkRow, UiLinkRows, UiMetaLine, type UiLinkRowMeta } from './link-row';
 
 @Component({
   imports: [UiLinkRows, UiLinkRow],
@@ -115,5 +115,25 @@ describe('UiLinkRow and UiLinkRows', () => {
     expect(link.getAttribute('href')).toBe('/harbourside/mooring');
 
     el.remove();
+  });
+});
+
+describe('ui-meta-line', () => {
+  it('shows each fact with its dot or icon, isolates left-to-right ones, and is empty without items', () => {
+    const f = TestBed.createComponent(UiMetaLine);
+    f.componentRef.setInput('items', [{ label: 'ConnectAddu', dot: 'rgb(39, 71, 179)' }, { label: 'MVR 150', ltr: true }, { label: 'Two days', icon: Clock02Icon }]);
+    f.detectChanges();
+    const items = [...(f.nativeElement as HTMLElement).querySelectorAll('.item')];
+    expect(items.map((item) => item.textContent?.trim())).toEqual(['ConnectAddu', 'MVR 150', 'Two days']);
+    const dot = items[0].querySelector('.dot') as HTMLElement;
+    expect(dot.style.backgroundColor).toBe('rgb(39, 71, 179)');
+    expect(dot.getAttribute('aria-hidden')).toBe('true');
+    expect(items[1].getAttribute('dir')).toBe('ltr');
+    expect(items[0].getAttribute('dir')).toBeNull();
+    expect(items[2].querySelector('svg')).not.toBeNull();
+    expect(items[2].querySelector('.dot')).toBeNull();
+    f.componentRef.setInput('items', []);
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).querySelector('.item')).toBeNull();
   });
 });

@@ -30,7 +30,7 @@ import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import { UiText, UiLtr } from '@zouriel/ui/text';
 import { UiCell, UiTable, type UiColumn, type UiRowAction } from '@zouriel/ui/table';
 import { UiContactChannels, UiMessengerButton, type UiEmailStatus, type UiMessengerApp, type UiMessengerChannel, type UiSendStatus } from '@zouriel/ui/messenger';
-import { UiList, UiListItem, UiLinkRow, UiLinkRows, type UiLinkRowMeta } from '@zouriel/ui/list';
+import { UiList, UiListItem, UiLinkRow, UiLinkRows, UiMetaLine, type UiLinkRowMeta } from '@zouriel/ui/list';
 import { UiTopicFilter, type UiTopicFilterItem } from '@zouriel/ui/filter';
 import { UiFacts, type UiFact } from '@zouriel/ui/data';
 import { UiDatePipe } from '@zouriel/ui/datepicker';
@@ -56,7 +56,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
 @Component({
   selector: 'page-data',
   imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiFigureBand, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard,
-    UiText, UiLtr, UiDatePipe, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiTopicFilter, UiFacts, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
+    UiText, UiLtr, UiDatePipe, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiMetaLine, UiTopicFilter, UiFacts, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
     UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
   template: `
@@ -811,8 +811,8 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
         </doc-demo>
       </doc-section>
 
-      <doc-section name="Directory: link rows, topic filter & facts" selector="ui-link-rows · ui-link-row · ui-topic-filter · ui-facts" [api]="dirApi"
-        summary="ui-link-row: one directory entry as a single link (title, summary, meta items with a portal dot or icon, LTR-isolated fee) with a chevron that points the reading way; rows sit in ui-link-rows (role list). ui-topic-filter: one topic choice shown as swipeable chips on phones and a side list with counts from 1024px; the hidden look is display none, so it is never in the tab order twice. ui-facts: a description list of key facts, stacked on phones and 4 (or 2) across from 768px.">
+      <doc-section name="Directory: link rows, topic filter & facts" selector="ui-link-rows · ui-link-row · ui-meta-line · ui-topic-filter · ui-facts" [api]="dirApi"
+        summary="ui-link-row: one directory entry as a single link (title, summary, meta items with a portal dot or icon, LTR-isolated fee) with a chevron that points the reading way; rows sit in ui-link-rows (role list). ui-topic-filter: one topic choice shown as swipeable chips on phones and a side list with counts from 1024px; the hidden look is display none, so it is never in the tab order twice. ui-facts: a description list of key facts, stacked on phones and 4 (or 2) across from 768px. ui-meta-line: the row's meta line on its own (e.g. the portal under a service page's lead).">
         <doc-demo code='<ui-topic-filter [topics]="topics" [total]="18" allLabel="All services" [(value)]="topic" />
 <ui-link-rows label="Services">
   <ui-link-row title="Building permit" summary="Permission to build or extend." href="/permit"
@@ -830,6 +830,9 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-facts [items]="dirFacts" />
             <ui-facts [items]="dirFacts" [columns]="2" />
           </div>
+        </doc-demo>
+        <doc-demo code='<ui-meta-line [items]="[{ label: &apos;ConnectAddu&apos;, dot: &apos;var(--ui-color-primary)&apos; }, { label: &apos;MVR 150&apos;, ltr: true }]" />'>
+          <ui-meta-line [items]="metaLine" />
         </doc-demo>
       </doc-section>
 
@@ -1463,6 +1466,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { label: 'You need', value: 'A verified account', icon: UserCheck01Icon },
     { label: 'Where', value: 'Online or at a town office', icon: Location01Icon },
   ];
+  protected readonly metaLine: UiLinkRowMeta[] = [{ label: 'ConnectAddu', dot: 'var(--ui-color-primary)' }, { label: 'MVR 150', ltr: true }];
   protected readonly dirApi: ApiRow[] = [
     { name: 'ui-link-rows: label', type: 'string', default: "''", desc: 'Accessible name of the list.' },
     { name: 'ui-link-row: title / href', type: 'string (required)', default: '—', desc: 'The row text and where it goes (internal links go through the app router).' },
