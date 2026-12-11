@@ -63,6 +63,8 @@ let bannerSeq = 0;
       font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: var(--ui-nav-letter-spacing);
     }
     .links ::ng-deep a:hover { text-decoration: underline; }
+    /* The open page stays light on the dark bar (ui-link's own current look is dark text), marked by a heavier underline. */
+    .links ::ng-deep a[aria-current="page"] { color: var(--ui-official-banner-strong); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
     .links ::ng-deep a:focus-visible { outline: 2px solid var(--ui-official-banner-link); outline-offset: 2px; }
     .links:lang(dv) ::ng-deep a { text-transform: none; letter-spacing: 0; font-size: var(--ui-font-size-sm); }
     .panel { background: var(--ui-official-banner-panel-bg); border-block-start: 1px solid var(--ui-official-banner-rule); }

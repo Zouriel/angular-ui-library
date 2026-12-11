@@ -63,6 +63,12 @@ describe('ui-official-banner', () => {
     expect(stylesOf()).toContain('.verify:focus-visible { outline: 2px solid var(--ui-official-banner-link);');
   });
 
+  it('keeps the open page\'s link light on the dark bar, underlined, over ui-link\'s dark current colour', () => {
+    expect(stylesOf()).toContain(
+      '.links a[aria-current=page] { color: var(--ui-official-banner-strong); text-decoration: underline; text-decoration-thickness: 2px;',
+    );
+  });
+
   it('gives each banner its own panel id', () => {
     const a = setup();
     const b = setup();
