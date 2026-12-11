@@ -83,6 +83,9 @@ describe('ui-task-card and ui-task-grid', () => {
     expect(el.querySelector('.desc')).toBeNull();
     expect(card.querySelector('a')!.getAttribute('aria-describedby')).toBeNull();
     expect(card.querySelector('ui-icon-tile')!.getAttribute('data-size')).toBe('md');
+    // The prototype's task panel: the icon sits on its tone's soft fill (row and tile keep the outline).
+    expect(card.querySelector('ui-icon-tile')!.getAttribute('data-appearance')).toBe('soft');
+    expect(card.querySelector('ui-icon-tile')!.getAttribute('data-tone')).toBe('danger');
     expect(el.querySelector('ui-task-grid')!.getAttribute('data-variant')).toBe('card-rows');
     const s = css(UiTaskCard);
     expect(s).toContain('[data-layout="card"] .card { gap: var(--ui-space-3); padding: var(--ui-space-3) var(--ui-space-4); background: var(--ui-color-surface);');
@@ -90,6 +93,7 @@ describe('ui-task-card and ui-task-grid', () => {
     f.componentInstance.layout.set('row');
     f.detectChanges();
     expect(el.querySelector('.desc')).not.toBeNull();
+    expect(el.querySelector('ui-task-card ui-icon-tile')!.getAttribute('data-appearance')).toBe('outline');
   });
 
   it('mirrors the arrow in RTL, shows focus on the link, and lifts only without reduced motion', () => {

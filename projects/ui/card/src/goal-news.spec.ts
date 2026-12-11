@@ -15,7 +15,7 @@ import { UiHelpBand } from './help-band';
         <ui-goal [number]="12" title="Good schools" />
       </ui-goal-list>
       <ui-news-card href="/news" title="Harbour works begin" [kicker]="kicker()" [src]="newsSrc()" [alt]="newsAlt()" />
-      <ui-help-band heading="Need help?" [eyebrow]="eyebrow()" />
+      <ui-help-band heading="Need help?" [eyebrow]="eyebrow()" [layout]="bandLayout()" src="/band.jpg" />
     </div>
   `,
 })
@@ -28,6 +28,7 @@ class Host {
   newsSrc = signal<string | null>('/news.jpg');
   newsAlt = signal('');
   eyebrow = signal<string | null>('Support');
+  bandLayout = signal<'overlay' | 'split'>('overlay');
 }
 
 function setup(init?: (h: Host) => void) {
@@ -92,5 +93,23 @@ describe('RTL and ui-help-band additions', () => {
     f.componentInstance.eyebrow.set(null);
     f.detectChanges();
     expect(el.querySelector('ui-help-band .eyebrow')).toBeNull();
+  });
+});
+
+describe('ui-help-band layout="split"', () => {
+  it('marks the layout on the host (overlay by default) and styles split as a light card with the photo beside the copy', () => {
+    const { f, el } = setup();
+    const band = el.querySelector('ui-help-band')!;
+    expect(band.getAttribute('data-layout')).toBe('overlay');
+    f.componentInstance.bandLayout.set('split');
+    f.detectChanges();
+    expect(band.getAttribute('data-layout')).toBe('split');
+    expect(band.querySelector('img.photo')).not.toBeNull();
+    const s = ((UiHelpBand as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n').replace(/\[_ng(content|host)-%COMP%\]/g, '').replace(/\s+/g, ' ');
+    expect(s).toContain('[data-layout="split"] .card { display: grid;');
+    expect(s).toContain('background: var(--ui-color-surface);');
+    expect(s).toContain('[data-layout="split"] .shade { display: none; }');
+    expect(s).toContain('[data-layout="split"] .heading { color: var(--ui-color-text); }');
+    expect(s).toMatch(/min-width: 900px\) \{[^@]*\[data-layout="split"\] \.card \{ grid-template-columns: minmax\(0, 1\.15fr\) minmax\(0, 1fr\)/);
   });
 });

@@ -158,7 +158,25 @@ describe('ui-project-card', () => {
     expect(el.querySelector('ui-project-card a')).toBeNull();
     expect(el.querySelector('ui-project-card h3')!.textContent!.trim()).toBe('Harbour works');
   });
+
+  it('puts the tag as a chip on the photo, and as a coloured line when there is no photo', () => {
+    const { el } = setup();
+    expect(el.querySelector('ui-project-card .tag')!.classList).toContain('on-photo');
+    const s = css(UiProjectCard);
+    expect(s).toContain('.tag.on-photo { position: absolute; inset-block-start: var(--ui-space-3); inset-inline-start: var(--ui-space-3);');
+    const f = TestBed.createComponent(NoPhotoHost);
+    f.detectChanges();
+    const tag = (f.nativeElement as HTMLElement).querySelector('.tag')!;
+    expect(tag.textContent).toBe('Feydhoo');
+    expect(tag.classList).not.toContain('on-photo');
+  });
 });
+
+@Component({
+  imports: [UiProjectCard],
+  template: `<ui-project-card title="Drainage" tag="Feydhoo" [progress]="20" />`,
+})
+class NoPhotoHost {}
 
 @Component({
   imports: [UiPhotoCard, UiProjectCard],

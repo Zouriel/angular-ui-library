@@ -13,7 +13,7 @@ let taskSeq = 0;
  *   list of `ui-task-grid variant="ruled"`.
  * - `layout="tile"`: a small card, icon at the top, title at the bottom, a round arrow in the corner;
  *   lifts on hover (not under reduced motion). For `ui-task-grid variant="cards"`.
- * - `layout="card"`: a row on its own card (icon, title, round arrow at the end), lifting like a tile.
+ * - `layout="card"`: a row on its own card (icon on its tone's soft fill, title, round arrow at the end), lifting like a tile.
  *   For `ui-task-grid variant="card-rows"`, e.g. a task panel laid over the bottom of a hero.
  *
  *   <ui-task-grid variant="cards">
@@ -27,7 +27,8 @@ let taskSeq = 0;
   template: `
     <a class="card" [attr.href]="href()" [attr.target]="target()" [attr.aria-current]="current() ? 'page' : null"
        [attr.aria-labelledby]="id + '-t'" [attr.aria-describedby]="description() && layout() === 'row' ? id + '-d' : null">
-      <ui-icon-tile class="tile-icon" [icon]="icon()" [tone]="tone()" [size]="layout() === 'tile' ? 'lg' : 'md'" />
+      <ui-icon-tile class="tile-icon" [icon]="icon()" [tone]="tone()" [size]="layout() === 'tile' ? 'lg' : 'md'"
+        [appearance]="layout() === 'card' ? 'soft' : 'outline'" />
       <span class="text">
         <span class="title" [id]="id + '-t'">{{ title() }}</span>
         @if (description() && layout() === 'row') { <span class="desc" [id]="id + '-d'">{{ description() }}</span> }
