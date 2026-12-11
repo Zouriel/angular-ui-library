@@ -110,6 +110,8 @@ describe('ui-help-band layout="split"', () => {
     expect(s).toContain('background: var(--ui-color-surface);');
     expect(s).toContain('[data-layout="split"] .shade { display: none; }');
     expect(s).toContain('[data-layout="split"] .heading { color: var(--ui-color-text); }');
-    expect(s).toMatch(/min-width: 900px\) \{[^@]*\[data-layout="split"\] \.card \{ grid-template-columns: minmax\(0, 1\.15fr\) minmax\(0, 1fr\)/);
+    expect(s).toMatch(/min-width: 900px\) \{[^@]*\[data-layout="split"\] \.card \{ grid-template-columns: minmax\(0, 0\.85fr\) minmax\(0, 1fr\)/);
+    // The photo never makes the card taller than its copy.
+    expect(s).toMatch(/min-width: 900px\) \{[^@]*\[data-layout="split"\] \.photo \{ aspect-ratio: auto; height: 0; min-height: 100%; \}/);
   });
 });

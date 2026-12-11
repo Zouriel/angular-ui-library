@@ -62,8 +62,9 @@ let helpSeq = 0;
     :host([data-layout="split"]) .heading { color: var(--ui-color-text); }
     :host([data-layout="split"]) .text { color: var(--ui-color-text-muted); }
     @media (min-width: 900px) {
-      :host([data-layout="split"]) .card { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: 300px; }
-      :host([data-layout="split"]) .photo { aspect-ratio: auto; height: 100%; }
+      :host([data-layout="split"]) .card { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); min-height: 340px; }
+      /* The copy sets the card's height; the photo only fills its half (height 0 keeps its own size out of the row). */
+      :host([data-layout="split"]) .photo { aspect-ratio: auto; height: 0; min-height: 100%; }
       :host([data-layout="split"]) .copy { padding: var(--ui-space-8) var(--ui-space-10); }
       :host([data-layout="split"]) .heading { font-size: var(--ui-font-size-title); }
       .card { min-height: 320px; }
