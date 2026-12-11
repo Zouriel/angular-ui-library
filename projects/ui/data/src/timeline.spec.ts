@@ -36,3 +36,17 @@ describe('UiTimeline states', () => {
     expect(events.map((e) => e.getAttribute('data-state'))).toEqual(['done', 'current', 'upcoming', null]);
   });
 });
+
+describe('UiTimeline eyebrow', () => {
+  it('shows the eyebrow above the title, isolated left-to-right, only on items that have one', () => {
+    const fixture = TestBed.createComponent(UiTimeline);
+    fixture.componentRef.setInput('items', [{ title: 'A base on the island', eyebrow: '1941' }, { title: 'No year' }]);
+    fixture.detectChanges();
+    const events = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.event')];
+    const eyebrow = events[0].querySelector('.body > .eyebrow');
+    expect(eyebrow?.textContent?.trim()).toBe('1941');
+    expect(eyebrow?.querySelector('bdi')?.getAttribute('dir')).toBe('ltr');
+    expect(eyebrow?.nextElementSibling?.classList.contains('row')).toBe(true);
+    expect(events[1].querySelector('.eyebrow')).toBeNull();
+  });
+});

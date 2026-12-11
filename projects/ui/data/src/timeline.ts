@@ -7,6 +7,8 @@ export interface UiTimelineItem {
   title: string;
   description?: string;
   meta?: string;
+  /** A short line above the title, such as a year in a history ("1941"): primary colour, kept left-to-right. */
+  eyebrow?: string;
   tone?: UiStatus;
   /**
    * Replaces the dot with a tone-coloured marker holding this icon: a HugeIcons icon (drawn in
@@ -41,6 +43,7 @@ export type UiTimelineState = 'done' | 'current' | 'upcoming';
             }
           </span>
           <div class="body">
+            @if (item.eyebrow) { <span class="eyebrow"><bdi dir="ltr">{{ item.eyebrow }}</bdi></span> }
             <div class="row">
               <span class="title">{{ item.title }}</span>
               @if (item.meta) { <span class="meta">{{ item.meta }}</span> }
@@ -88,6 +91,7 @@ export type UiTimelineState = 'done' | 'current' | 'upcoming';
     .title { font-size: var(--ui-font-size-md); color: var(--ui-color-text); font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
     .meta { font-size: 12px; color: var(--ui-color-text-muted); font-variant-numeric: tabular-nums; }
     .desc { font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); margin-top: 2px; }
+    .eyebrow { display: block; margin-bottom: 2px; font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-color-primary); font-variant-numeric: tabular-nums; }
   `,
 })
 export class UiTimeline {

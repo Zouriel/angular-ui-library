@@ -236,6 +236,7 @@
   --ui-scrim-hero: linear-gradient(180deg, rgba(5, 12, 24, 0.55) 0%, rgba(5, 12, 24, 0.15) 38%, rgba(5, 12, 24, 0.62) 100%);
   --ui-scrim-start: linear-gradient(90deg, rgba(5, 12, 24, 0.88) 0%, rgba(5, 12, 24, 0.6) 55%, rgba(5, 12, 24, 0.25) 100%);
   --ui-scrim-bottom: linear-gradient(180deg, rgba(5, 12, 24, 0) 30%, rgba(5, 12, 24, 0.78) 100%);
+  --ui-scrim-band: linear-gradient(rgba(5, 12, 24, 0.8), rgba(5, 12, 24, 0.8));
 
   --ui-map-route-primary: #2747b3;
 

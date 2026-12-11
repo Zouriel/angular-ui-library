@@ -212,7 +212,7 @@ function hubPairs(add, T, theme) {
   add('Hub', T('--ui-official-banner-strong'), T('--ui-official-banner-bg'), TEXT, 'official banner links on the banner');
   add('Hub', T('--ui-official-banner-text'), T('--ui-official-banner-panel-bg'), TEXT, 'official banner advice on its panel');
   const white = parseColor('#ffffff');
-  for (const scrim of ['--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom']) {
+  for (const scrim of ['--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom', '--ui-scrim-band']) {
     const stops = [...resolve(theme, scrim).matchAll(/rgba\(([^)]+)\)/g)].map((m) => parseColor(`rgba(${m[1]})`));
     const darkest = stops.reduce((a, b) => (b.a > a.a ? b : a));
     add('Hub', { n: 'white', c: white }, { n: `${short(scrim)} (darkest stop over a white photo)`, c: over(darkest, white) }, TEXT);

@@ -39,7 +39,7 @@ import UserCheck01Icon from '@hugeicons/core-free-icons/UserCheck01Icon';
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
 import { UiAccordion, UiAccordionItem, UiAccordionLinks, type UiAccordionLink } from '@zouriel/ui/accordion';
 import { UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge, type UiAvatarCrop } from '@zouriel/ui/badge';
-import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
+import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiFigureBand, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
 import { UiInput } from '@zouriel/ui/form';
 import { UiButton, UiIconButton, UiSegmented } from '@zouriel/ui/button';
 import {
@@ -55,7 +55,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
 
 @Component({
   selector: 'page-data',
-  imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard,
+  imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiFigureBand, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard,
     UiText, UiLtr, UiDatePipe, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiTopicFilter, UiFacts, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
     UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
@@ -486,8 +486,23 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
         </doc-demo>
       </doc-section>
 
+      <doc-section name="Figure band" selector="ui-figure-band"
+        summary="Key figures on a full-width photo band: an even scrim (--ui-scrim-band) keeps every figure white and readable wherever it sits on the photo; figures align to the start under a hairline; an optional source line goes in [band-note]. A region named by its heading.">
+        <doc-demo code='<ui-figure-band heading="The district in numbers" src="/img/office.jpg">
+  <ui-figure-row><ui-figure value="14 km" label="Main road" /></ui-figure-row>
+  <p band-note>Source: census.</p>
+</ui-figure-band>'>
+          <ui-figure-band heading="The district in numbers" src="/img/office.jpg">
+            <ui-figure-row label="The district in numbers">
+              <ui-figure value="4" label="Districts" /><ui-figure value="14 km" label="Main road" /><ui-figure value="2011" label="Became a city" />
+            </ui-figure-row>
+            <p band-note>Source: census.</p>
+          </ui-figure-band>
+        </doc-demo>
+      </doc-section>
+
       <doc-section name="Goal list" selector="ui-goal-list · ui-goal"
-        summary="A responsive list of numbered goals with an optional heading, description and icon tile.">
+        summary="A responsive list of numbered goals with an optional heading, description and icon tile. columns=2|3|4 (default 4) sets the row on wide screens; ruled=false drops the hairline above, for a few numbered points inside running text.">
         <doc-demo code='<ui-goal-list heading="Eight goals for the city">
   <ui-goal [number]="1" title="Clean energy" />
   <ui-goal [number]="2" title="Good schools" />
@@ -495,6 +510,15 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
           <ui-goal-list heading="Eight goals for the city">
             <ui-goal [number]="1" title="Clean energy" />
             <ui-goal [number]="2" title="Good schools" />
+          </ui-goal-list>
+        </doc-demo>
+        <doc-demo code='<ui-goal-list [columns]="3" [ruled]="false">
+  <ui-goal [number]="1" title="Everyday services" description="Permits and certificates" />
+</ui-goal-list>'>
+          <ui-goal-list [columns]="3" [ruled]="false">
+            <ui-goal [number]="1" title="Everyday services" description="Permits and certificates" />
+            <ui-goal [number]="2" title="A city that works" description="Roads, drainage and lighting" />
+            <ui-goal [number]="3" title="A voice for everyone" description="Meetings and published decisions" />
           </ui-goal-list>
         </doc-demo>
       </doc-section>
@@ -877,7 +901,7 @@ provideUiConfig({ chatMineSide: 'right' })">
       </doc-section>
 
       <doc-section name="Timeline" selector="ui-timeline" [api]="timelineApi"
-        summary="Vertical sequence of events in an ordered list, joined by a connector line. Each event shows a tone-coloured dot, or a marker holding its icon when icon is set (a HugeIcons icon or a short string such as a step number). Markers are decorative; the title and description carry the meaning. In a flow, give items a state: done (as without one), current (aria-current=&quot;step&quot; and a halo) or upcoming (muted, with a hollow dot)."
+        summary="Vertical sequence of events in an ordered list, joined by a connector line. Each event shows a tone-coloured dot, or a marker holding its icon when icon is set (a HugeIcons icon or a short string such as a step number). Markers are decorative; the title and description carry the meaning. eyebrow puts a short line such as a year above the title (primary colour, kept left-to-right). In a flow, give items a state: done (as without one), current (aria-current=&quot;step&quot; and a halo) or upcoming (muted, with a hollow dot)."
         [shapes]="TIMELINE">
         <doc-demo code="<ui-timeline [items]=&quot;events&quot; />
 
@@ -889,6 +913,7 @@ events: UiTimelineItem[] = [
             <ui-timeline [items]="timeline" />
             <ui-timeline [items]="timelineIcons" />
             <ui-timeline [items]="timelineFlow" />
+            <ui-timeline [items]="timelineHistory" />
           </div>
         </doc-demo>
       </doc-section>
@@ -1014,6 +1039,7 @@ interface UiTreeTableColumn { key: string; header: string; align?: 'left' | 'rig
   title: string;
   description?: string;
   meta?: string;                   // e.g. a date, shown beside the title
+  eyebrow?: string;                // e.g. a year, shown above the title
   tone?: ${STATUS};   // default 'primary'
   icon?: string | IconSvgObject;   // replaces the dot with a marker
   state?: 'done' | 'current' | 'upcoming'; // a flow's steps
@@ -1133,6 +1159,10 @@ interface UiTreeTableColumn { key: string; header: string; align?: 'left' | 'rig
     { title: 'Created', meta: 'Mon', description: 'Draft opened.' },
     { title: 'Review', meta: 'Tue', tone: 'warning', description: 'Two comments to address.' },
     { title: 'Shipped', meta: 'Wed', tone: 'success' },
+  ];
+  protected readonly timelineHistory: UiTimelineItem[] = [
+    { eyebrow: '1941', title: 'The airfield opens', description: 'Built during the war.' },
+    { eyebrow: '2011', title: 'One city council', description: 'The districts elect one council.' },
   ];
   protected readonly timelineFlow = [
     { title: 'Request sent', meta: '09:12', state: 'done' as const },

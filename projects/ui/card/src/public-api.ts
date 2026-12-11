@@ -8,6 +8,7 @@ export * from './glass-backdrop';
 export * from './icon-tile';
 export * from './task-card';
 export * from './figure-row';
+export * from './figure-band';
 export * from './photo-card';
 export * from './help-band';
 export * from './leader-block';

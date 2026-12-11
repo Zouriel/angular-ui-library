@@ -225,6 +225,8 @@
   --ui-scrim-hero: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.15) 38%, rgba(0, 0, 0, 0.62) 100%);
   --ui-scrim-start: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.2) 100%);
   --ui-scrim-bottom: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.78) 100%);
+  /* An even scrim over a whole band of text (ui-figure-band): every part of the photo is covered alike. */
+  --ui-scrim-band: linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72));
 
   /* ui-official-banner: the dark one-line strip at the very top of a government site. */
   --ui-official-banner-bg: #15171c;
