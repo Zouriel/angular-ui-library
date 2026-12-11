@@ -17,7 +17,7 @@ export interface UiDescriptionItem {
 @Component({
   selector: 'ui-description-list',
   template: `
-    <dl class="ui-dl" [class.row]="layout() === 'row'" [class.ruled]="ruled()">
+    <dl class="ui-dl" [class.row]="layout() === 'row'" [class.ruled]="ruled()" [class.end]="detailAlign() === 'end'">
       @for (item of items(); track $index) {
         <div class="pair" [class.has-action]="!!item.action">
           <dt>{{ item.term }}</dt>
@@ -47,6 +47,8 @@ export interface UiDescriptionItem {
     .ui-dl.ruled { gap: 0; border-top: 1px solid var(--ui-color-border); }
     .ui-dl.ruled .pair { padding-block: var(--ui-space-3); border-bottom: 1px solid var(--ui-color-border); }
     .ui-dl.row .pair.has-action dd:not(.act) { flex: 1; }
+    /* detailAlign="end": the detail at the row's end (an amount column, a fee table). */
+    .ui-dl.row.end dd:not(.act) { flex: 1; text-align: end; }
     .act { flex: none; }
     .act a, .act button {
       font: inherit; font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-color-primary);
@@ -63,6 +65,11 @@ export class UiDescriptionList {
   layout = input<'stacked' | 'row'>('row');
   /** Hairlines between the rows (a check-your-answers list). */
   ruled = input(false);
+  /**
+   * Where a row's detail sits (0.127.0). `'start'` (default): next to the term. `'end'`: at the end of the
+   * row, so amounts line up in a column, as in a fee table. Only for `layout="row"`.
+   */
+  detailAlign = input<'start' | 'end'>('start');
   /** A row's button action was pressed (items whose action has no `href`). */
   action = output<UiDescriptionItem>();
   protected readonly strings = injectUiStrings();

@@ -60,3 +60,32 @@ describe('UiDescriptionList actions', () => {
     el.remove();
   });
 });
+
+@Component({
+  imports: [UiDescriptionList],
+  template: `<ui-description-list [items]="items" [detailAlign]="align()" />`,
+})
+class AlignHost {
+  align = signal<'start' | 'end'>('end');
+  items: UiDescriptionItem[] = [
+    { term: 'Base fee', detail: 'MVR 750.00', ltr: true },
+    { term: 'Floor area', detail: 'MVR 828.00', ltr: true },
+  ];
+}
+
+describe('UiDescriptionList detailAlign', () => {
+  it('puts each detail at the end of its row with "end", and next to the term by default', () => {
+    const fixture = TestBed.createComponent(AlignHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    const dd = el.querySelector('dd') as HTMLElement;
+    expect(el.querySelector('dl')!.classList.contains('end')).toBe(true);
+    expect(getComputedStyle(dd).textAlign).toBe('end');
+    fixture.componentInstance.align.set('start');
+    fixture.detectChanges();
+    expect(el.querySelector('dl')!.classList.contains('end')).toBe(false);
+    expect(getComputedStyle(dd).textAlign).not.toBe('end');
+    el.remove();
+  });
+});

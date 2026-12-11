@@ -443,6 +443,9 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
 <ui-leader-block quote="…" name="A. Name" role="Mayor" portraitLabel="Photo to come">
   <div leader-links><ui-button variant="outline" shape="pill" href="/council">The council</ui-button></div>
 </ui-leader-block>
+<ui-photo-grid variant="columns" [columns]="4" label="Areas">
+  <ui-photo-card layout="stacked" href="/north" src="/img/north.jpg" title="North ward" description="The harbour and the market." linkLabel="North ward office" />
+</ui-photo-grid>
 <ui-photo-grid variant="columns" [columns]="4">
   <ui-project-card title="Harbour works" tag="North ward" stage="Building" [progress]="45" progressText="complete" src="/img/harbour.jpg" />
 </ui-photo-grid>'>
@@ -469,6 +472,11 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-leader-block quote="A city that works for everyone who lives here." name="A. Name" role="Mayor" portraitLabel="Photo to come">
               <div leader-links><ui-button variant="outline" shape="pill" size="sm" href="/data">The council</ui-button><ui-button variant="outline" shape="pill" size="sm" href="/data">Decisions</ui-button></div>
             </ui-leader-block>
+            <ui-photo-grid variant="columns" [columns]="3" label="Areas">
+              <ui-photo-card layout="stacked" href="/data" title="North ward" description="The harbour, the market and the main school." linkLabel="North ward office" />
+              <ui-photo-card layout="stacked" href="/data" title="South ward" description="Quiet lanes along the coast road." linkLabel="South ward office" />
+              <ui-photo-card layout="stacked" href="/data" title="East ward" description="Sports grounds and the community centre." linkLabel="East ward office" />
+            </ui-photo-grid>
             <ui-photo-grid variant="columns" [columns]="4" label="Projects">
               <ui-project-card title="Harbour works" href="/data" tag="North ward" stage="Building" [progress]="45" progressText="complete" />
               <ui-project-card title="New road" href="/data" tag="South ward" stage="Design" [progress]="10" progressText="complete" />
@@ -788,14 +796,16 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
       </doc-section>
 
       <doc-section name="Description list" selector="ui-description-list" [api]="dlApi"
-        summary="Term and detail pairs in a semantic dl. row puts each term beside its detail; stacked puts the term above."
+        summary="Term and detail pairs in a semantic dl. row puts each term beside its detail; stacked puts the term above. detailAlign=end puts a row's detail at the end so amounts line up (a fee table)."
         [shapes]="'interface UiDescriptionItem { term: string; detail: string; ltr?: boolean; action?: { label?: string; href?: string }; }'">
         <doc-demo code="<ui-description-list [items]=&quot;items&quot; layout=&quot;row&quot; />
-<ui-description-list [items]=&quot;items&quot; layout=&quot;stacked&quot; />">
+<ui-description-list [items]=&quot;items&quot; layout=&quot;stacked&quot; />
+<ui-description-list [items]=&quot;fees&quot; [ruled]=&quot;true&quot; detailAlign=&quot;end&quot; />">
           <div class="cols2">
             <ui-description-list [items]="details" />
             <ui-description-list [items]="details" layout="stacked" />
           </div>
+          <ui-description-list [items]="feeRows" [ruled]="true" detailAlign="end" />
         </doc-demo>
       </doc-section>
 
@@ -1351,6 +1361,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-photo-card href / title', type: 'string (required)', default: '—', desc: 'The link and its name.' },
     { name: 'ui-photo-card description / kicker', type: 'string', default: 'null', desc: 'A line under the title; a small line at the top.' },
     { name: 'ui-photo-card src / alt / focal', type: 'string', default: "null / '' / '50% 50%'", desc: 'Lazy picture; decorative unless alt.' },
+    { name: 'ui-photo-card layout / linkLabel', type: "'overlay' | 'stacked' / string", default: "'overlay' / null", desc: 'overlay: text on the photo under a scrim. stacked: the photo on top of a bordered card, the text under it and a link line at the bottom.' },
     { name: 'ui-photo-card size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", desc: 'Height; bento span 2 / 3 / 4 / 6.' },
     { name: 'ui-photo-grid variant / columns / label', type: "'row'|'bento'|'columns'|'mosaic' / 2|3|4 / string", default: "'row' / 4 / —", desc: 'Layout of the cards.' },
     { name: 'ui-help-band heading / text / src / alt / bridge', type: 'string / string / string / string / boolean', default: "— / null / null / '' / false", desc: 'The callout; [help-actions] slot.' },
@@ -1496,6 +1507,13 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   protected readonly dlApi: ApiRow[] = [
     { name: 'items', type: 'UiDescriptionItem[]', default: '[]', desc: 'Term/detail pairs.' },
     { name: 'layout', type: "'stacked' | 'row'", default: "'row'", desc: 'Term beside (row) or above (stacked) its detail.' },
+    { name: 'ruled', type: 'boolean', default: 'false', desc: 'Hairlines between the rows.' },
+    { name: 'detailAlign', type: "'start' | 'end'", default: "'start'", desc: 'Row layout: the detail next to the term, or at the end of the row (amounts in a column).' },
+  ];
+  protected readonly feeRows: UiDescriptionItem[] = [
+    { term: 'Base fee', detail: 'USD 75.00', ltr: true },
+    { term: 'Floor area, 184 m²', detail: 'USD 82.80', ltr: true },
+    { term: 'Total', detail: 'USD 157.80', ltr: true },
   ];
   protected readonly widgetOpen = signal(false);
   protected readonly widgetLauncher = signal<UiChatLauncher>('floating');

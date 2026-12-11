@@ -97,6 +97,45 @@ describe('ui-photo-card and ui-photo-grid', () => {
   });
 });
 
+@Component({
+  imports: [UiPhotoCard, UiPhotoGrid],
+  template: `
+    <ui-photo-grid variant="columns" [columns]="4" label="Districts">
+      <ui-photo-card [layout]="layout()" href="/contact" src="/d.jpg" title="Hithadhoo" description="The largest district" linkLabel="Hithadhoo Town Office" />
+    </ui-photo-grid>
+  `,
+})
+class StackedHost {
+  layout = signal<'overlay' | 'stacked'>('stacked');
+}
+
+describe('ui-photo-card layout="stacked"', () => {
+  it('puts the photo on top and the text under it, with the link line, and stays one link', () => {
+    const f = TestBed.createComponent(StackedHost);
+    f.detectChanges();
+    const card = (f.nativeElement as HTMLElement).querySelector('ui-photo-card')!;
+    expect(card.getAttribute('data-layout')).toBe('stacked');
+    const links = card.querySelectorAll('a');
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('/contact');
+    expect(card.querySelector('.shade')).toBeNull();
+    expect(card.querySelector('.more')!.textContent).toBe('Hithadhoo Town Office');
+    const s = css(UiPhotoCard);
+    expect(s).toContain('[data-layout=stacked] .photo { position: static;');
+    expect(s).toContain('[data-layout=stacked] .card { flex-direction: column; min-height: 0; background: var(--ui-color-surface); color: var(--ui-color-text);');
+  });
+
+  it('keeps the overlay (scrim, no link line) by default', () => {
+    const f = TestBed.createComponent(StackedHost);
+    f.componentInstance.layout.set('overlay');
+    f.detectChanges();
+    const card = (f.nativeElement as HTMLElement).querySelector('ui-photo-card')!;
+    expect(card.getAttribute('data-layout')).toBe('overlay');
+    expect(card.querySelector('.shade')).not.toBeNull();
+    expect(card.querySelector('.more')).toBeNull();
+  });
+});
+
 describe('ui-help-band', () => {
   it('is a section named by its h2, with the text and actions; bridge paints the band into the footer colour', () => {
     const { el } = setup();

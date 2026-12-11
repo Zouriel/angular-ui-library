@@ -7,6 +7,9 @@ import { UI_PHOTO_LIST } from './photo-list';
  * height and, inside `ui-photo-grid variant="bento"`, its span (`sm` 2, `md` 3, `xl` all 6 of 6
  * columns). The picture is decorative unless `alt` is given, loads lazily, and zooms a little on
  * hover unless motion is reduced. It is a list item only inside `ui-photo-grid` (see `UI_PHOTO_LIST`).
+ * `layout="stacked"` (0.127.0) puts the picture on top of a bordered card and the text under it, in the
+ * page's colours, with an optional `linkLabel` line at the bottom (a district card: photo, name, a line,
+ * "Hithadhoo Town Office"); the bottoms line up across a row.
  *
  *   <ui-photo-grid variant="row">
  *     <ui-photo-card href="/services" src="/img/street.jpg" title="Council services" description="Permits, payments, certificates" />
@@ -14,11 +17,11 @@ import { UI_PHOTO_LIST } from './photo-list';
  */
 @Component({
   selector: 'ui-photo-card',
-  host: { '[attr.data-size]': 'size()', '[attr.role]': 'listItem ? "listitem" : null' },
+  host: { '[attr.data-size]': 'size()', '[attr.data-layout]': 'layout()', '[attr.role]': 'listItem ? "listitem" : null' },
   template: `
     <a class="card" [attr.href]="href()" [attr.target]="target()">
       @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" [style.object-position]="focal()" loading="lazy" decoding="async" /> }
-      <span class="shade" aria-hidden="true"></span>
+      @if (layout() === 'overlay') { <span class="shade" aria-hidden="true"></span> }
       <span class="copy">
         @if (kicker()) { <span class="kicker">{{ kicker() }}</span> }
         <span class="bottom">
@@ -26,6 +29,7 @@ import { UI_PHOTO_LIST } from './photo-list';
           @if (description()) { <span class="desc">{{ description() }}</span> }
           <ng-content />
         </span>
+        @if (layout() === 'stacked' && linkLabel()) { <span class="more">{{ linkLabel() }}</span> }
       </span>
     </a>
   `,
@@ -58,6 +62,28 @@ import { UI_PHOTO_LIST } from './photo-list';
       .copy { padding: var(--ui-space-5) var(--ui-space-6); }
       :host([data-size="xl"]) .title, :host([data-size="lg"]) .title { font-size: var(--ui-font-size-h2); }
     }
+    /* Stacked: the photo on top of a bordered card, the text under it in the page's colours. */
+    :host([data-layout="stacked"]) .card {
+      flex-direction: column; min-height: 0; background: var(--ui-color-surface); color: var(--ui-color-text);
+      border: 1px solid var(--ui-color-border);
+    }
+    :host([data-layout="stacked"]) .photo {
+      position: static; z-index: auto; height: auto; aspect-ratio: 16 / 10; flex: none; background: var(--ui-color-surface-subtle);
+    }
+    :host([data-layout="stacked"]) .copy { flex: 1; justify-content: flex-start; padding: var(--ui-space-4); }
+    :host([data-layout="stacked"]) .bottom { margin-top: 0; gap: var(--ui-space-1); }
+    :host([data-layout="stacked"]) .kicker { color: var(--ui-color-text-muted); }
+    :host([data-layout="stacked"]) .title { font-size: var(--ui-font-size-lg); max-width: none; }
+    :host([data-layout="stacked"]) .desc { color: var(--ui-color-text-muted); }
+    :host([data-layout="stacked"]) .more {
+      margin-top: auto; padding-top: var(--ui-space-3); font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-color-primary);
+    }
+    :host([data-layout="stacked"]) .card:hover .title { text-decoration: none; }
+    :host([data-layout="stacked"]) .card:hover .more { text-decoration: underline; text-underline-offset: 3px; }
+    @media (min-width: 48rem) {
+      :host([data-layout="stacked"]) .copy { padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-5); }
+      :host([data-layout="stacked"]) .title { font-size: var(--ui-font-size-lg); }
+    }
     @media (prefers-reduced-motion: no-preference) {
       .photo { transition: transform 0.6s var(--ui-ease-standard); }
       .card:hover .photo { transform: scale(1.03); }
@@ -77,6 +103,10 @@ export class UiPhotoCard {
   /** Height, and the span in a bento grid. */
   readonly size = input<'sm' | 'md' | 'lg' | 'xl'>('md');
   readonly target = input<string | null>(null);
+  /** `overlay` (default): text on the photo under a scrim. `stacked`: photo on top, text under it (0.127.0). */
+  readonly layout = input<'overlay' | 'stacked'>('overlay');
+  /** Stacked only: the words of the link line at the bottom (the card stays one link). */
+  readonly linkLabel = input<string | null | undefined>(null);
 }
 
 /**
