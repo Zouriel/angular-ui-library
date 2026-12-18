@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { wfActorLabel, wfCommentRequired, wfDescribeHistory, wfParkedTimerName, wfReadableError, wfRemarksLabel, wfStepTimedOut, wfStoppedLabel, wfTimerParked } from './runtime-shared';
+import { wfActorLabel, wfCommentRequired, wfDateTime, wfDescribeHistory, wfParkedTimerName, wfReadableError, wfRemarksLabel, wfStepTimedOut, wfStoppedLabel, wfTimerParked } from './runtime-shared';
 
 describe('wfActorLabel', () => {
   const titles = (k: string) => ({ financeSignOff: 'Pay approved scholarships' } as Record<string, string>)[k];
@@ -10,6 +10,15 @@ describe('wfActorLabel', () => {
 
   it('names a workflow by its title, never its key', () => {
     expect(wfActorLabel({ actorType: 'workflow', actorId: 'financeSignOff', actorName: null }, titles)).toBe('Workflow: Pay approved scholarships');
+  });
+
+  it('reads a name that is only a code key as words when the title is unknown', () => {
+    expect(wfActorLabel({ actorType: 'workflow', actorId: 'townOfficeLetter', actorName: 'townOfficeLetter' })).toBe('Workflow: Town office letter');
+    expect(wfActorLabel({ actorType: 'workflow', actorId: 'x', actorName: 'Case notifications' })).toBe('Workflow: Case notifications');
+  });
+
+  it('writes dates day first with a 24-hour time', () => {
+    expect(wfDateTime('2026-12-17T15:01:00')).toBe('17 Dec 2026, 15:01');
   });
 
   it('falls back to a readable key when the title is unknown', () => {

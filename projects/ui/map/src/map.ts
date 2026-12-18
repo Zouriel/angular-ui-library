@@ -7,7 +7,7 @@ import { HugeiconsIconComponent, type IconSvgObject } from '@hugeicons/angular';
 import Gps01Icon from '@hugeicons/core-free-icons/Gps01Icon';
 import GpsOff01Icon from '@hugeicons/core-free-icons/GpsOff01Icon';
 import ArrowExpand01Icon from '@hugeicons/core-free-icons/ArrowExpand01Icon';
-import { defaultUiStrings, injectUiConfig, injectUiStrings, uiWatchTheme, type UiStatus, type UiStrings, UiDirectionService } from '@zouriel/ui';
+import { defaultUiStrings, injectUiConfig, injectUiStrings, uiIsRtl, uiWatchTheme, type UiStatus, type UiStrings, UiDirectionService } from '@zouriel/ui';
 import { UiTooltip } from '@zouriel/ui/overlay';
 import { UiShutterLoader } from '@zouriel/ui/shutter-loader';
 
@@ -2011,7 +2011,34 @@ export class UiMap {
     const selection = { layerId: ref.layerId, feature: ref.feature } satisfies UiMapFeatureSelection;
     this.featureSelection.set(selection);
     this.applyFeatureSelection();
+    this.revealBesideDetails(ref);
     this.zone.run(() => this.featureSelected.emit(selection));
+  }
+
+  /**
+   * Pans the selected feature into the part of the map the details panel leaves free: beside the panel on
+   * a wide map (its inline-end side, so the left in RTL), above it on a phone, where it is a bottom sheet.
+   * The panel then never sits over the marker it describes, with nothing tying the two together.
+   */
+  private revealBesideDetails(ref: FeatureRef): void {
+    const map = this.map;
+    if (!map || !this.featureDetails()) return;
+    const layer = ref.layer;
+    const at = 'getLatLng' in layer && typeof layer.getLatLng === 'function'
+      ? (layer as Leaflet.Marker).getLatLng()
+      : 'getBounds' in layer && typeof layer.getBounds === 'function' ? (layer as Leaflet.Polyline).getBounds().getCenter() : null;
+    if (!at) return;
+    const size = map.getSize();
+    const gap = 16;
+    const rtl = uiIsRtl(this.host.nativeElement);
+    // The same breakpoint as the stylesheet's bottom-sheet panel.
+    const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches;
+    const panel = phone ? 0 : Math.min(320, size.x - 2 * gap) + 2 * gap;
+    const sheet = phone ? Math.round(size.y * 0.48) + gap : 0;
+    map.panInside(at, {
+      paddingTopLeft: [rtl ? panel + gap : gap, gap],
+      paddingBottomRight: [rtl ? gap : panel + gap, sheet + gap],
+    });
   }
 
   protected closeFeatureDetails(): void {

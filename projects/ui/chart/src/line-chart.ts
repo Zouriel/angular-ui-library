@@ -127,7 +127,7 @@ let nextId = 0;
         @for (s of drawn(); track $index) {
           <li>
             <svg class="legend-mark" viewBox="0 0 12 12" [attr.data-s]="$index" [style.color]="colorOf($index)">
-              @switch ($index) {
+              @switch (shapeOf($index)) {
                 @case (0) { <circle cx="6" cy="6" r="4" fill="currentColor" /> }
                 @case (1) { <rect x="2" y="2" width="8" height="8" rx="1" fill="currentColor" /> }
                 @case (2) { <polygon points="6,1.5 10.8,10 1.2,10" fill="currentColor" /> }
@@ -167,7 +167,7 @@ let nextId = 0;
                   (pointerenter)="onEnter(b.index, $event)" (pointermove)="onEnter(b.index, $event)" (click)="onPick(b.index)">
                   @for (pt of b.points; track pt.key) {
                     <svg class="marker" viewBox="0 0 12 12" [attr.data-s]="pt.key" [style.color]="pt.color" [style.bottom.%]="pt.yPct">
-                      @switch (pt.key) {
+                      @switch (shapeOf(pt.key)) {
                         @case (0) { <circle cx="6" cy="6" r="4" fill="currentColor" /> }
                         @case (1) { <rect x="2" y="2" width="8" height="8" rx="1" fill="currentColor" /> }
                         @case (2) { <polygon points="6,1.5 10.8,10 1.2,10" fill="currentColor" /> }
@@ -355,6 +355,13 @@ export class UiLineChart {
   categorySelect = output<number>();
 
   protected readonly active = signal<number | null>(null);
+  /**
+   * `shapes` (default): each series its own marker (circle, square, triangle, diamond), so the lines can be
+   * told apart without colour (WCAG 1.4.1). `circle`: one round marker for every series, for a chart whose
+   * lines are already told apart another way (labels at their ends, a single series).
+   */
+  readonly markers = input<'shapes' | 'circle'>('shapes');
+  protected shapeOf(series: number): number { return this.markers() === 'circle' ? 0 : series; }
   protected readonly isRtl = signal(false);
   private readonly bandWidth = signal(0);
   private readonly labelWidths = signal<number[]>([]);
@@ -510,6 +517,19 @@ export class UiLineChart {
       };
       win?.addEventListener('pointerdown', outside, true);
       this.destroy.onDestroy(() => win?.removeEventListener('pointerdown', outside, true));
+      // A pointer that leaves the window (or a window that loses focus) sends no pointerleave to the bands:
+      // without this the tooltip and band stay drawn as if still hovered.
+      const away = (e: Event) => {
+        if (this.keyboard || this.active() === null) return;
+        if (e.type === 'pointerout' && (e as PointerEvent).relatedTarget) return;
+        this.active.set(null);
+      };
+      this.doc.addEventListener('pointerout', away);
+      win?.addEventListener('blur', away);
+      this.destroy.onDestroy(() => {
+        this.doc.removeEventListener('pointerout', away);
+        win?.removeEventListener('blur', away);
+      });
       this.ready = true;
       measure();
       this.toEnd();

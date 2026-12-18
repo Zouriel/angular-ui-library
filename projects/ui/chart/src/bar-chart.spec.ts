@@ -55,6 +55,11 @@ describe('uiChartScale', () => {
     expect(uiChartScale([47])).toEqual({ min: 0, max: 60, ticks: [0, 20, 40, 60] });
     expect(uiChartScale([9300, 4200]).ticks).toEqual([0, 2500, 5000, 7500, 10000]);
     expect(uiChartScale([0.3, 0.1]).ticks).toEqual([0, 0.1, 0.2, 0.3]);
+    // Counts never get half steps: three applications are 0, 1, 2, 3, not 0, 0.5 … 3.
+    expect(uiChartScale([3, 1]).ticks).toEqual([0, 1, 2, 3]);
+    expect(uiChartScale([1]).ticks).toEqual([0, 1]);
+    expect(uiChartScale([2, 0, 1]).ticks.every(Number.isInteger)).toBe(true);
+    expect(uiChartScale([1.5]).ticks).toContain(0.5);
   });
 
   it('never starts above zero, however large the smallest value', () => {

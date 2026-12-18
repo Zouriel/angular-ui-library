@@ -41,7 +41,9 @@ let helpSeq = 0;
     }
     .photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
     .shade { position: absolute; inset: 0; z-index: -1; background: var(--ui-scrim-start); }
-    .shade:dir(rtl), :host-context([dir="rtl"]) .shade { transform: scaleX(-1); }
+    /* Mirrored for right-to-left copy, and doubled there: the photo is not mirrored, so the copy lands on the
+       side the picture was not composed to keep quiet. */
+    .shade:dir(rtl), :host-context([dir="rtl"]) .shade { transform: scaleX(-1); background: var(--ui-scrim-start), var(--ui-scrim-start); }
     .copy { max-width: 560px; padding: var(--ui-space-7) var(--ui-space-5); }
     .eyebrow { margin: 0 0 var(--ui-space-2); font-size: 0.8125rem; font-weight: 600;
       letter-spacing: var(--ui-tracking-wide, 0.04em); text-transform: uppercase; color: color-mix(in srgb, var(--ui-media-on-scrim) 86%, transparent); }

@@ -305,3 +305,12 @@ describe('UiTabs pill appearance', () => {
     expect(buttons[1].tabIndex).toBe(0);
   });
 });
+
+describe('UiTabs on a phone', () => {
+  it('fades the tab strip at an edge with more tabs past it, so a cut tab reads as swipe for more', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const strip = (fixture.nativeElement as HTMLElement).querySelector('.tablist')!;
+    expect(strip.hasAttribute('uiscrollfade')).toBe(true);
+  });
+});

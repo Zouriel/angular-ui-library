@@ -10,10 +10,15 @@ export interface UiChartScale {
 
 const clean = (n: number): number => +n.toPrecision(12) || 0;
 
+/** Counts (every value a whole number) get whole steps only: no 0.5 or 2.5 gridlines between people. */
+const wholeNumbers = (values: readonly number[]): boolean =>
+  values.every((v) => !Number.isFinite(v) || Number.isInteger(v));
+
 /**
  * A y scale that starts from zero, on round steps (1, 2, 2.5 or 5 times a power of ten): the
  * smallest such step that needs at most four intervals (three or four gridlines above the baseline),
  * or five when the data has values on both sides of zero. Values that are not finite count as 0.
+ * When every value is a whole number (counts) the step is whole too: 0, 1, 2, never 0.5 or 1.5.
  * With no data, or all zeros, the scale is 0 to 1 with a single tick at 0.
  */
 export function uiChartScale(values: readonly number[]): UiChartScale {
@@ -26,12 +31,14 @@ export function uiChartScale(values: readonly number[]): UiChartScale {
   }
   if (lo === 0 && hi === 0) return { min: 0, max: 1, ticks: [0] };
   const most = lo < 0 && hi > 0 ? 5 : 4;
+  const whole = wholeNumbers(values);
   const below = (step: number) => Math.ceil(-lo / step - 1e-9);
   const above = (step: number) => Math.ceil(hi / step - 1e-9);
   let step = 0;
   search: for (let exp = Math.floor(Math.log10(hi - lo)) - 2; ; exp++) {
     for (const m of [1, 2, 2.5, 5]) {
       step = clean(m * Math.pow(10, exp));
+      if (whole && !Number.isInteger(step)) continue;
       if (below(step) + above(step) <= most) break search;
     }
   }
@@ -56,10 +63,12 @@ export function uiChartAutoScale(values: readonly number[]): UiChartScale {
   }
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { min: 0, max: 1, ticks: [0] };
   if (lo === hi) return uiChartScale([lo]);
+  const whole = wholeNumbers(values);
   let step = 0;
   search: for (let exp = Math.floor(Math.log10(hi - lo)) - 2; ; exp++) {
     for (const m of [1, 2, 2.5, 5]) {
       step = clean(m * Math.pow(10, exp));
+      if (whole && !Number.isInteger(step)) continue;
       const minIdx = Math.floor(lo / step + 1e-9);
       const maxIdx = Math.ceil(hi / step - 1e-9);
       if (maxIdx - minIdx <= 4) break search;

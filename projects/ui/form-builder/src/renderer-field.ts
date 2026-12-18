@@ -179,7 +179,7 @@ const GROUP_TYPES = new Set(['radio', 'checkboxes', 'checkbox', 'toggle', 'ratin
     </div>
 
     <ng-template #markerTpl>
-      @if (marker() === 'asterisk' && st.required) { <span class="ui-fbf-req" aria-hidden="true">*</span> }
+      @if (marker() === 'asterisk' && st.required && !viewing()) { <span class="ui-fbf-req" aria-hidden="true">*</span> }
       @if (marker() === 'optional' && !st.required && !viewing() && f.type !== 'calculated') { <span class="ui-fbf-opt">{{ s().optional }}</span> }
     </ng-template>
     <ng-template #numberTpl>
@@ -272,6 +272,9 @@ const GROUP_TYPES = new Set(['radio', 'checkboxes', 'checkbox', 'toggle', 'ratin
     .ui-fbf:has(ui-number-input .steppers) .ui-fbf-err-in { inset-inline-end: 58px; }
     .ui-fbf:has(ui-textarea) .ui-fbf-err-in { top: auto; bottom: var(--ui-space-2); transform: none; }
     .ui-fr-host[dir='rtl'] .ui-fbf[data-label="inside"] .ui-fbf-float { transform-origin: right top; }
+    /* Email, phone and web addresses stay left to right as values, but line up with the other fields of a
+       right-to-left form (they read left-aligned beside right-aligned answers). */
+    .ui-fr-host[dir='rtl'] .ui-fbf input:is([type='email'], [type='tel'], [type='url']) { direction: ltr; text-align: right; }
     @media (prefers-reduced-motion: reduce) { .ui-fbf-float { transition: none !important; } }
   `,
 })

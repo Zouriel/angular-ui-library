@@ -104,7 +104,7 @@ export type UiAlertAppearance = 'outline' | 'soft' | 'banner';
     .ui-alert[data-appearance="banner"][data-tone="danger"]  { --ui-alert-banner-tone: var(--ui-color-danger); --ui-alert-banner-fill: var(--ui-color-danger-subtle); }
     .ui-alert[data-appearance="banner"] .icon { color: var(--ui-alert-banner-tone); height: 1.45em; }
     .ui-alert[data-appearance="banner"] .icon svg { width: 20px; height: 20px; }
-    .ui-alert[data-appearance="banner"] .content { flex: 1 1 240px; line-height: 1.45; }
+    .ui-alert[data-appearance="banner"] .content { flex: 1 1 240px; line-height: 1.45; text-wrap: pretty; }
     .ui-alert[data-appearance="banner"] .title { display: inline; margin: 0; margin-inline-end: var(--ui-space-2); }
     .ui-alert[data-appearance="banner"] .body { display: inline; color: inherit; }
     .ui-alert[data-appearance="banner"] .action { color: color-mix(in srgb, var(--ui-alert-banner-tone) 85%, var(--ui-color-text)); }

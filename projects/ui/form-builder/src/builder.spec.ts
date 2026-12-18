@@ -210,6 +210,13 @@ describe('UiFormRenderer', () => {
     expect(host.got[0].values).toEqual({ a: 'ok', b: null });
   });
 
+  it('shows no required asterisks on read-only answers (view mode, a review page), and keeps them when filling in', async () => {
+    const view = await renderForm(form([f('a', 'text', { required: true })]), { a: 'x' }, 'view');
+    expect(view.el.querySelector('.ui-fbf-req')).toBeNull();
+    const fill = await renderForm(form([f('a', 'text', { required: true })]));
+    expect(fill.el.querySelector('.ui-fbf-req')).not.toBeNull();
+  });
+
   it('marks the Back and Continue chevrons to mirror in right-to-left forms', async () => {
     const { fx, el, host } = await renderForm(form([f('a', 'text'), f('b', 'text')]));
     host.presentation.set('one-question');
@@ -218,6 +225,10 @@ describe('UiFormRenderer', () => {
     expect(next?.classList).toContain('ui-fr-dir-icon');
     const styles = Array.from(document.querySelectorAll('style'), (style) => style.textContent).join('');
     expect(styles).toMatch(/\.ui-fr-dir-icon:dir\(rtl\)[^{]*\{\s*transform:\s*scaleX\(-1\)/);
+    // Email and phone values stay LTR but line up with the other answers in a right-to-left form.
+    expect(styles).toMatch(/\.ui-fbf input:is\([^)]*email[^)]*\)\s*\{\s*direction: ltr;\s*text-align: right;/);
+    // The page progress is one track cut by hairline gaps.
+    expect(styles).toMatch(/\.ui-fr-steps\s*\{\s*display: flex;\s*gap: 2px;/);
   });
 
   it('skips hidden questions and keeps answers when the presentation changes', async () => {

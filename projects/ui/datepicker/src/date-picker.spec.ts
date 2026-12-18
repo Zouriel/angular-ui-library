@@ -162,3 +162,20 @@ describe('UiDatePicker with an empty value', () => {
     expect((document.activeElement as HTMLElement).getAttribute('data-iso')).toBe(today);
   });
 });
+
+@Component({
+  imports: [ReactiveFormsModule, UiDatePicker],
+  template: `<ui-date-picker [formControl]="date" displayFormat="short" displayTemplate="{d} {month} {y}" />`,
+})
+class ShortHost {
+  date = new FormControl<string | null>('2026-12-18');
+}
+
+describe('UiDatePicker display format', () => {
+  it('writes the day as the app\'s tables do when given a short format and a template', async () => {
+    const f = TestBed.createComponent(ShortHost);
+    f.detectChanges();
+    await f.whenStable();
+    expect((f.nativeElement.querySelector('ui-date-picker input') as HTMLInputElement).value).toBe('18 Dec 2026');
+  });
+});

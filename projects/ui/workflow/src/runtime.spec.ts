@@ -383,13 +383,23 @@ describe('UiWorkflowAudit', () => {
     expect(el.querySelector('.empty')?.textContent?.trim()).toBe('Loading…');
   });
 
+  it('heads its columns and keeps the category a label apart from the event text', async () => {
+    const { f, el } = await render();
+    await settle(f);
+    expect([...el.querySelectorAll('.head span')].map((s) => s.textContent)).toEqual(['Entry', 'Event', 'By', 'When']);
+    const what = el.querySelector('.row .what')!;
+    expect(what.querySelector('.cat')).not.toBeNull();
+    expect(what.querySelector('.act')).not.toBeNull();
+    expect(el.querySelector('ui-input input')?.getAttribute('placeholder')).toBe('Type or ID');
+  });
+
   it('pages back with older entries, filtered by kind', async () => {
     const { f, el, queries } = await render();
     await settle(f);
-    expect([...el.querySelectorAll('.seq')].map((s) => s.textContent)).toEqual(['#4', '#3']);
+    expect([...el.querySelectorAll('.seq')].map((s) => s.textContent)).toEqual(['4', '3']);
     button(el, 'Older entries')!.click();
     await settle(f);
-    expect([...el.querySelectorAll('.seq')].map((s) => s.textContent)).toEqual(['#4', '#3', '#2', '#1']);
+    expect([...el.querySelectorAll('.seq')].map((s) => s.textContent)).toEqual(['4', '3', '2', '1']);
     expect(queries.at(-1)?.['before']).toBe(3);
     (f.componentInstance as unknown as { category: { set(v: string): void } }).category.set('task');
     await settle(f);
@@ -400,7 +410,7 @@ describe('UiWorkflowAudit', () => {
   it('checks the chain and says so', async () => {
     const { f, el } = await render();
     await settle(f);
-    button(el, 'Check integrity')!.click();
+    button(el, 'Verify chain')!.click();
     await settle(f);
     expect(el.textContent).toContain('The chain is intact: 4 entries checked.');
   });
@@ -411,13 +421,13 @@ describe('UiWorkflowAudit', () => {
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     const rec = await render({ entity: 'application', entityId: '1' });
     await settle(rec.f);
-    button(rec.el, 'CSV')!.click();
+    button(rec.el, 'Export CSV')!.click();
     await settle(rec.f);
     expect(rec.exports).toEqual([{ category: undefined, entity: 'application', entityId: '1', format: 'csv' }]);
 
     const one = await render({ instanceId: 'i1' });
     await settle(one.f);
-    expect(button(one.el, 'CSV')).toBeUndefined();
+    expect(button(one.el, 'Export CSV')).toBeUndefined();
     expect(one.el.textContent).toContain('an export can’t be limited to one run');
   });
 

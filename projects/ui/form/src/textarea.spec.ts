@@ -26,3 +26,12 @@ describe('UiTextarea', () => {
     expect(field.hasAttribute('maxlength')).toBe(false);
   });
 });
+
+describe('UiTextarea inputId', () => {
+  it('gives the native textarea the id, so an error summary link can focus it', () => {
+    TestBed.overrideTemplate(Host, `<ui-textarea inputId="message" />`);
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).querySelector('textarea')!.id).toBe('message');
+  });
+});

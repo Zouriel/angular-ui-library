@@ -13,6 +13,7 @@ import {
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import type { IconSvgObject } from '@hugeicons/angular';
 import { uiLogicalKey, injectUiStrings, UiTourAnchor } from '@zouriel/ui';
+import { UiScrollFade } from '@zouriel/ui/behaviors';
 
 /** Horizontal alignment of the tab buttons along the strip. */
 export type UiTabsAlign = 'start' | 'center' | 'fill';
@@ -96,7 +97,7 @@ export class UiTab {
  */
 @Component({
   selector: 'ui-tabs',
-  imports: [HugeiconsIconComponent, UiTourAnchor],
+  imports: [HugeiconsIconComponent, UiTourAnchor, UiScrollFade],
   template: `
     <div
       class="tablist"
@@ -107,6 +108,8 @@ export class UiTab {
       [class.strip-only]="stripOnly()"
       role="tablist"
       [attr.aria-label]="labelText()"
+      uiScrollFade
+      [uiScrollFadeSize]="32"
     >
       @if (appearance() === 'glow') {
         <span

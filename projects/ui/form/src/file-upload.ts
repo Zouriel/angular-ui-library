@@ -33,7 +33,7 @@ import { UiButton } from '@zouriel/ui/button';
         <span class="replace"><hugeicons-icon [icon]="uploadIcon" [size]="16" [strokeWidth]="1.8" />{{ replaceLabel() ?? strings.uploadReplace }}</span>
       } @else {
         <span class="icon" aria-hidden="true"><hugeicons-icon [icon]="uploadIcon" [size]="22" [strokeWidth]="1.8" /></span>
-        <span class="hint"><strong>{{ label() ?? strings.uploadLabel }}</strong>@if (hint() ?? strings.uploadHint; as h) { {{ ' ' + h }} }</span>
+        <span class="hint"><strong>{{ label() ?? strings.uploadLabel }}</strong>@if (hint() ?? strings.uploadHint; as h) {<span class="hint-more">{{ ' ' + h }}</span>}</span>
         @if (acceptLabel() ?? accept(); as label) { <span class="accept">{{ label }}</span> }
       }
     </label>
@@ -66,6 +66,8 @@ import { UiButton } from '@zouriel/ui/button';
     .hint { font-size: var(--ui-font-size-md); color: var(--ui-color-text); }
     .accept { font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); overflow-wrap: anywhere; }
     .hint { overflow-wrap: anywhere; }
+    /* The hint on its own line under the label, so the two never run together (whatever the language). */
+    .hint-more { display: block; }
     .dz.has-preview { position: relative; padding: 0; overflow: hidden; border-style: solid; border-color: var(--ui-color-border); min-height: 120px; aspect-ratio: var(--upload-aspect, 16 / 9); }
     .preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     /* A contained picture (a logo) keeps clear of the label at the bottom. */
@@ -112,7 +114,7 @@ export class UiFileUpload {
   radius = input(true);
   disabled = input(false);
   filesSelected = output<File[]>();
-  /** Dropped files that don't match `accept`. */
+  /** Dropped or picked files that don't match `accept`. */
   rejected = output<File[]>();
   /**
    * A picture already uploaded (its URL). The box then shows it, and clicking it picks a replacement
@@ -149,9 +151,16 @@ export class UiFileUpload {
     if (ok.length < dropped.length) this.rejected.emit(dropped.filter((f) => !ok.includes(f)));
     if (ok.length) this.commit(ok);
   }
+  /**
+   * Picked files are checked like dropped ones: the dialog's "All files" choice (and the camera) can return
+   * files outside `accept`. Refused files go to `(rejected)` and never into the list or `(filesSelected)`.
+   */
   protected onPick(e: Event): void {
     if (this.disabled()) return;
-    this.commit(Array.from((e.target as HTMLInputElement).files ?? []));
+    const picked = Array.from((e.target as HTMLInputElement).files ?? []);
+    const ok = picked.filter((f) => fileMatchesAccept(f, this.accept()));
+    if (ok.length < picked.length) this.rejected.emit(picked.filter((f) => !ok.includes(f)));
+    if (ok.length) this.commit(ok);
   }
   private commit(list: File[]): void {
     const files = this.multiple() ? list : list.slice(0, 1);

@@ -54,6 +54,27 @@ describe('ui-file-upload', () => {
     expect(fx.componentInstance.bad.map((f) => f.name)).toEqual(['b.exe']);
   });
 
+  it('checks files from the file dialog against accept too: refused ones are reported, never listed', () => {
+    const fx = TestBed.createComponent(Host);
+    fx.detectChanges();
+    const input = (fx.nativeElement as HTMLElement).querySelector('input.picker-native') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [file('a.png', 'image/png'), file('notes.pdf', 'application/pdf')] });
+    input.dispatchEvent(new Event('change'));
+    fx.detectChanges();
+    expect(fx.componentInstance.got.map((f) => f.name)).toEqual(['a.png']);
+    expect(fx.componentInstance.bad.map((f) => f.name)).toEqual(['notes.pdf']);
+    expect([...(fx.nativeElement as HTMLElement).querySelectorAll('.files .fn')].map((n) => n.textContent)).toEqual(['a.png']);
+  });
+
+  it('keeps the hint apart from the label in its own element', () => {
+    TestBed.overrideTemplate(Host, `<ui-file-upload label="Add photos" hint="or drop them here" />`);
+    const fx = TestBed.createComponent(Host);
+    fx.detectChanges();
+    const hint = (fx.nativeElement as HTMLElement).querySelector('.hint')!;
+    expect(hint.querySelector('strong')!.textContent).toBe('Add photos');
+    expect(hint.querySelector('.hint-more')!.textContent!.trim()).toBe('or drop them here');
+  });
+
   it('lists the picked files under the box, unless showFiles is off (the app shows its own list)', () => {
     const fx = TestBed.createComponent(Host);
     fx.detectChanges();

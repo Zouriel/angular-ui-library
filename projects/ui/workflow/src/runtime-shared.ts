@@ -20,11 +20,13 @@ export function wfAgo(iso: string | null | undefined, now: number): string {
   return s >= 0 ? `${t} ago` : `in ${t}`;
 }
 
-/** A date and time in the viewer's locale ("17 Oct 2026, 13:05"). */
+/** A date and a 24-hour time, day first ("17 Oct 2026, 13:05"), the way admin tables write them. */
 export function wfDateTime(iso: string | null | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
-  return isNaN(+d) ? iso : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  return isNaN(+d)
+    ? iso
+    : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 }
 
 /** The message to show for a failed call: the engine's message and its details, else `fallback`. */
@@ -202,7 +204,9 @@ export function wfActorLabel(e: Pick<UiWfAuditEntry, 'actorType' | 'actorId' | '
   if (e.actorType === 'workflow') {
     const key = e.actorId ?? '';
     // The title when it is known: the engine may store the key as the actor's name.
-    const title = workflowTitle?.(key) || e.actorName || (key ? wfHumanize(key) : '');
+    // An actor name that is just a code key ("townOfficeLetter") is read as words, like the key itself.
+    const name = e.actorName && !/^[a-z][A-Za-z0-9_.-]*$/.test(e.actorName) ? e.actorName : e.actorName ? wfHumanize(e.actorName) : '';
+    const title = workflowTitle?.(key) || name || (key ? wfHumanize(key) : '');
     return title ? `Workflow: ${title}` : 'A workflow';
   }
   if (e.actorName) return e.actorName;

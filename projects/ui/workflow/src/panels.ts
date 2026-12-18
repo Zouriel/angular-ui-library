@@ -11,13 +11,9 @@ import { WF_ICONS } from './icons';
 import { WfSelect, type WfOption } from './select';
 import type { UiWfTaskStep, UiWorkflowDefinition } from './schema';
 import { WfBuilderStore } from './store';
+import { wfDateTime } from './runtime-shared';
 import { WF_SHARED_STYLES } from './styles';
 
-function when(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return isNaN(+d) ? iso : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-}
 
 /** Versions: what changed since publishing, publish with a note, earlier versions, roll back. */
 @Component({
@@ -41,7 +37,8 @@ function when(iso: string | null | undefined): string {
             <ui-textarea size="sm" [ngModel]="note()" (ngModelChange)="note.set($event)" [rows]="2" [autosize]="true" placeholder="e.g. Added a finance check for large amounts" /></label>
           @if (error()) { <p class="wf-error">{{ error() }}</p> }
           <div class="wf-row">
-            <ui-button size="sm" (click)="publish()" [disabled]="busy() || store.errorCount() > 0">Publish version {{ (detail()?.summary?.version ?? 0) + 1 }}</ui-button>
+            <ui-button size="sm" [variant]="nothingToPublish() ? 'outline' : 'primary'" (click)="publish()" [disabled]="busy() || store.errorCount() > 0 || nothingToPublish()">Publish version {{ (detail()?.summary?.version ?? 0) + 1 }}</ui-button>
+            @if (nothingToPublish()) { <span class="wf-hint">Nothing to publish yet.</span> }
             @if (store.errorCount() > 0) { <span class="wf-hint">Fix {{ store.errorCount() }} problem{{ store.errorCount() === 1 ? '' : 's' }} first.</span> }
           </div>
           <p class="wf-hint">Runs already going keep the version they started on.</p>
@@ -113,7 +110,12 @@ export class WfVersions {
   protected readonly note = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  protected readonly when = when;
+  protected readonly when = wfDateTime;
+  /** Published, and the draft is the same: the Publish button steps back instead of inviting an empty version. */
+  protected readonly nothingToPublish = computed(() => {
+    const summary = this.detail()?.summary;
+    return !!summary && summary.version > 0 && !summary.hasDraftChanges;
+  });
 
   constructor() {
     effect(() => {

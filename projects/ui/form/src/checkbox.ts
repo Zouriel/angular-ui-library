@@ -32,7 +32,8 @@ import type { UiSize } from '@zouriel/ui';
     .box {
       display: inline-flex; align-items: center; justify-content: center;
       box-sizing: border-box; width: 18px; height: 18px; flex: none; margin-top: 1px; zoom: var(--ui-density-scale);
-      border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius-xs);
+      /* Capped: a theme with large small radii (8px on 18px) would turn the box into a radio-like circle. */
+      border: 1px solid var(--ui-control-border); border-radius: min(var(--ui-radius-xs), 4px);
       background: var(--ui-color-surface);
       transition: background var(--ui-motion-fast) var(--ui-ease-standard), border-color var(--ui-motion-fast) var(--ui-ease-standard);
     }

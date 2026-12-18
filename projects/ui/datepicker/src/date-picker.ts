@@ -220,6 +220,14 @@ export class UiDatePicker implements ControlValueAccessor {
   /** Latest selectable day, as ISO `YYYY-MM-DD`. */
   max = input<string | null>(null);
 
+  /** How the chosen day is written in the field: `long` ("18 December 2026") or `short` month names ("18 Dec 2026"). */
+  displayFormat = input<'long' | 'short'>('long');
+  /**
+   * The order of the written day, as a template with `{d}`, `{month}` and `{y}` (e.g. `'{d} {month} {y}'`), so the
+   * field matches the dates in an app's tables whatever the locale. Default: the language's own date format.
+   */
+  displayTemplate = input<string | null>(null);
+
   protected readonly value = signal<string | null>(null);
   protected readonly open = signal(false);
   /** The day that holds the popover's single tab stop. */
@@ -248,7 +256,11 @@ export class UiDatePicker implements ControlValueAccessor {
   protected readonly display = computed(() => {
     const v = this.value();
     if (!v) return '';
-    return this.names().formatIso(v);
+    const short = this.displayFormat() === 'short';
+    const template = this.displayTemplate();
+    if (!template) return this.names().formatIso(v, short);
+    const [y, m, d] = v.split('-').map(Number);
+    return uiFormatString(template, { d, month: (short ? this.names().monthsShort : this.names().months)[m - 1], y });
   });
   protected readonly monthName = computed(() => this.names().months[this.view()[1]]);
   // Start year of the current 12-year page shown in the year grid.

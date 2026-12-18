@@ -107,6 +107,19 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
     expect(css).toMatch(/\.ui-map \.ui-map-layer-control \{[^}]*inset-inline-start:/);
   });
 
+  it('pans a selected feature clear of the details panel, so the panel never covers the marker it describes', async () => {
+    const { fixture, host, map } = await setup((h) => h.visible.set(['places']));
+    const calls: [Leaflet.LatLng, Leaflet.PanOptions & { paddingTopLeft?: number[]; paddingBottomRight?: number[] }][] = [];
+    map.panInside = ((at: Leaflet.LatLng, options: never) => { calls.push([at, options]); return map; }) as typeof map.panInside;
+    key(host.querySelector('.ui-map-geo-marker') as HTMLElement, 'Enter');
+    fixture.detectChanges();
+    expect(calls.length).toBeGreaterThan(0);
+    const [at, options] = calls.at(-1)!;
+    expect(at.lat).toBeCloseTo(4.1755);
+    // The panel is at the top end (right in LTR): the free area keeps clear of its width.
+    expect(options.paddingBottomRight![0]).toBeGreaterThan(options.paddingTopLeft![0]);
+  });
+
   it('selects by click and keyboard, highlights it, projects details, and clears on Escape or close', async () => {
     const { fixture, host } = await setup();
     const path = host.querySelector('path.ui-map-feature-path') as SVGPathElement;

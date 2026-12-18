@@ -17,6 +17,7 @@ import { UiLineChart, type UiChartSeries, uiMonotoneLinePath } from './line-char
         [baseline]="baseline()"
         [showValues]="showValues()"
         [selectedIndex]="selected()"
+        [markers]="markers()"
         (categorySelect)="picked.push($event); selected.set($event)"
       />
     </div>
@@ -32,6 +33,7 @@ class Host {
   curve = signal<'linear' | 'smooth'>('linear');
   baseline = signal<'zero' | 'auto'>('zero');
   showValues = signal(false);
+  markers = signal<'shapes' | 'circle'>('shapes');
   selected = signal<number | null>(null);
   picked: number[] = [];
 }
@@ -98,6 +100,36 @@ describe('UiLineChart', () => {
     expect(root.querySelector('.marker[data-s="3"] polygon')).toBeTruthy();
     // 5th series still present in screen-reader table
     expect(root.querySelectorAll('.sr table thead th').length).toBe(5);
+  });
+
+  it('draws one round marker for every series with markers="circle", legend included', () => {
+    const { root } = setup((h) => {
+      h.markers.set('circle');
+      h.series.set([
+        { name: 'S1', values: [10, 20, 30, 40] },
+        { name: 'S2', values: [15, 25, 35, 45] },
+      ]);
+    });
+    expect(root.querySelectorAll('.marker[data-s="1"] circle').length).toBeGreaterThan(0);
+    expect(root.querySelector('.marker rect, .legend-mark rect')).toBeNull();
+    expect(root.querySelectorAll('.legend-mark circle').length).toBe(2);
+  });
+
+  it('drops the hover tooltip when the pointer leaves the window or the window loses focus', () => {
+    const { fixture, root, band } = setup();
+    band(1).dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    fixture.detectChanges();
+    expect(root.querySelector('.band.active')).not.toBeNull();
+    document.dispatchEvent(new PointerEvent('pointerout', { pointerType: 'mouse', relatedTarget: null }));
+    fixture.detectChanges();
+    expect(root.querySelector('.band.active')).toBeNull();
+
+    band(2).dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    fixture.detectChanges();
+    expect(root.querySelector('.band.active')).not.toBeNull();
+    window.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    expect(root.querySelector('.band.active')).toBeNull();
   });
 
   it('splits lines at null gaps and prints — in the screen-reader table', () => {

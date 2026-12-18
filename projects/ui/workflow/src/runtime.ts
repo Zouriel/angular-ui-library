@@ -1198,13 +1198,13 @@ function auditRows(text: string | null): AuditRow[] {
     <div class="filters">
       <ui-select class="kind" size="sm" label="Kind" [options]="categories" [ngModel]="category()" (ngModelChange)="category.set($event ?? '')" />
       @if (!entityId()) {
-        <ui-input size="sm" placeholder="Record id" [ngModel]="recordText()" (ngModelChange)="typeRecord($event)" aria-label="Record id" />
+        <ui-input size="sm" placeholder="Type or ID" [ngModel]="recordText()" (ngModelChange)="typeRecord($event)" aria-label="Record type or ID" />
       }
       <span class="grow"></span>
-      <ui-button size="sm" variant="ghost" (click)="verify()" [disabled]="busy()"><hugeicons-icon aria-hidden="true" [icon]="icons.SecurityCheckIcon" [size]="14" [strokeWidth]="1.8" />Check integrity</ui-button>
+      <ui-button size="sm" variant="outline" (click)="verify()" [disabled]="busy()"><hugeicons-icon aria-hidden="true" [icon]="icons.SecurityCheckIcon" [size]="14" [strokeWidth]="1.8" />Verify chain</ui-button>
       <!-- The engine's export can't be narrowed to one run: showing it here would export more than is listed. -->
       @if (!instanceId()) {
-        <ui-button size="sm" variant="ghost" (click)="exportAs('csv')" [disabled]="busy()"><hugeicons-icon aria-hidden="true" [icon]="icons.Download04Icon" [size]="14" [strokeWidth]="1.8" />CSV</ui-button>
+        <ui-button size="sm" variant="outline" (click)="exportAs('csv')" [disabled]="busy()"><hugeicons-icon aria-hidden="true" [icon]="icons.Download04Icon" [size]="14" [strokeWidth]="1.8" />Export CSV</ui-button>
       }
     </div>
     @if (instanceId()) { <p class="wf-hint note">Only one run’s entries are shown. To export, open the audit log of the whole record: an export can’t be limited to one run.</p> }
@@ -1215,11 +1215,14 @@ function auditRows(text: string | null): AuditRow[] {
     }
     @if (error()) { <ui-wf-error [text]="error()" [detail]="errorDetail()" /> }
     <ol class="log">
+      @if (entries().length) {
+        <li class="head" aria-hidden="true"><span>Entry</span><span>Event</span><span>By</span><span>When</span></li>
+      }
       @for (e of entries(); track e.seq) {
         <li>
           <button type="button" class="row" (click)="toggle(e.seq)" [attr.aria-expanded]="open().has(e.seq)">
-            <span class="seq">#{{ e.seq }}</span>
-            <span class="what"><span class="cat" [attr.data-cat]="e.category">{{ categoryLabel(e.category) }}</span> {{ actionLabel(e.category, e.action) }}</span>
+            <span class="seq">{{ e.seq }}</span>
+            <span class="what"><span class="cat" [attr.data-cat]="e.category">{{ categoryLabel(e.category) }}</span><span class="act">{{ actionLabel(e.category, e.action) }}</span></span>
             <span class="who">{{ actor(e) }}</span>
             <span class="at" [attr.title]="e.at">{{ when(e.at) }}</span>
           </button>
@@ -1267,7 +1270,12 @@ function auditRows(text: string | null): AuditRow[] {
     .row:hover { background: var(--ui-color-surface-hover); }
     .row:focus-visible { outline: none; box-shadow: inset var(--ui-focus-ring); }
     .seq { font-family: var(--ui-font-mono); font-size: 11.5px; color: var(--ui-color-text-muted); }
-    .cat { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ui-color-text-secondary); }
+    /* Column headings over the rows; the category is a small label of its own, apart from the event text. */
+    .head { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 0.6fr) auto; gap: 8px; padding: 6px 10px;
+      background: var(--ui-color-surface-raised); color: var(--ui-color-text-muted); font-size: 12px; font-weight: 600; }
+    .what { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+    .cat { flex: none; padding: 1px 6px; border-radius: var(--ui-radius-xs); background: var(--ui-color-surface-subtle); font-size: 11px; font-weight: 600; color: var(--ui-color-text-secondary); }
+    .act { min-width: 0; }
     .cat[data-cat="lifecycle"] { color: var(--ui-color-primary); }
     .cat[data-cat="task"] { color: var(--ui-color-success); }
     .cat[data-cat="settings"], .cat[data-cat="definition"] { color: var(--ui-color-warning); }
@@ -1281,7 +1289,7 @@ function auditRows(text: string | null): AuditRow[] {
     code { font-family: var(--ui-font-mono); font-size: 11.5px; }
     .hash { color: var(--ui-color-text-muted); }
     .empty { padding: var(--ui-space-6); text-align: center; color: var(--ui-color-text-muted); }
-    @media (max-width: 560px) { .row { grid-template-columns: 48px 1fr; } .who, .at { grid-column: 2; } .more { padding-left: 10px; } }
+    @media (max-width: 560px) { .head { display: none; } .row { grid-template-columns: 48px 1fr; } .who, .at { grid-column: 2; } .more { padding-left: 10px; } }
   `],
 })
 export class UiWorkflowAudit extends WfWithApi {

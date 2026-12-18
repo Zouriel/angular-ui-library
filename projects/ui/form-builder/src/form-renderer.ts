@@ -266,7 +266,8 @@ const SPAN: Record<string, number> = { full: 12, 'two-thirds': 8, half: 6, third
     .ui-fr-title { margin: 0; font-family: var(--ui-font-display); font-size: calc(20px * var(--ui-font-scale)); font-weight: 600; letter-spacing: var(--ui-tracking-tight, -0.01em); }
     .ui-fr-desc { margin: 0; color: var(--ui-color-text-secondary); font-size: var(--ui-font-size-sm); line-height: 1.45; white-space: pre-wrap; }
     .ui-fr-progress { display: flex; flex-direction: column; gap: var(--ui-space-2); }
-    .ui-fr-steps { display: flex; gap: 4px; }
+    /* One track cut into pages by hairline gaps: a 2-page form reads as one bar half filled, not two bars. */
+    .ui-fr-steps { display: flex; gap: 2px; }
     .ui-fr-steps .seg { flex: 1; height: 4px; border-radius: 2px; background: var(--ui-color-track, var(--ui-color-border)); transition: background var(--ui-motion-base) var(--ui-ease-standard); }
     .ui-fr-steps .seg.done { background: color-mix(in srgb, var(--ui-color-primary) 55%, var(--ui-color-track, var(--ui-color-border))); }
     .ui-fr-steps .seg.on { background: var(--ui-color-primary); }

@@ -29,6 +29,7 @@ import { uiNativeDir, uiSlotControlTakes, uiResolvedDir, type UiTextDir } from '
     <textarea
       #field
       class="ui-textarea"
+      [attr.id]="inputId() || null"
       [class.no-radius]="!radius()"
       [class.autosize]="autosize()"
       [attr.data-size]="size()"
@@ -93,6 +94,8 @@ export class UiTextarea implements ControlValueAccessor {
   /** A plain `aria-label="…"` on the element also names the inner field. */
   protected readonly staticLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
   placeholder = input('');
+  /** The native textarea's id, so a `<label for>` or an error summary link can focus it (as `ui-input`'s). */
+  inputId = input<string>();
   rows = input(4);
   autocomplete = input<string>();
   name = input<string>();
