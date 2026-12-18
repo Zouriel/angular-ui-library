@@ -46,13 +46,23 @@ export type UiAlertAppearance = 'outline' | 'soft' | 'banner';
     .ui-alert {
       display: flex; gap: var(--ui-space-2); align-items: flex-start;
       padding: var(--ui-space-2) var(--ui-space-3);
-      border: 1px solid var(--ui-color-border); border-inline-start-width: 3px;
+      position: relative;
+      padding-inline-start: calc(var(--ui-space-3) + 2px);
+      border: 1px solid var(--ui-color-border);
       border-radius: var(--ui-radius);
+      --ui-alert-accent: var(--ui-color-info);
       background: var(--ui-color-surface);
       color: var(--ui-color-text); font-family: var(--ui-font-default);
       font-size: var(--ui-font-size-md); line-height: 1.35;
     }
     .ui-alert.no-radius { border-radius: 0; }
+    /* The tone accent is a straight bar over the start border, not a thick border, which would bend into a
+       bracket around the rounded corners. */
+    .ui-alert::before {
+      content: ''; position: absolute; inset-block: -1px; inset-inline-start: -1px; width: 3px;
+      background: var(--ui-alert-accent);
+      border-start-start-radius: inherit; border-end-start-radius: inherit;
+    }
     /* One line tall, so the icon centres on the first line of text. */
     .icon { flex: none; display: inline-flex; align-items: center; height: 1.35em; color: var(--ui-color-info); }
     .ui-alert[data-tone="success"] .icon { color: var(--ui-color-success); }
@@ -62,11 +72,12 @@ export type UiAlertAppearance = 'outline' | 'soft' | 'banner';
     .title { display: block; margin-bottom: 2px; letter-spacing: var(--ui-tracking-tight); }
     .body { color: var(--ui-color-text-muted); }
     .ui-alert { --ui-color-icon: currentColor; }
-    .ui-alert[data-tone="info"]    { border-inline-start-color: var(--ui-color-info); }
-    .ui-alert[data-tone="success"] { border-inline-start-color: var(--ui-color-success); }
-    .ui-alert[data-tone="warning"] { border-inline-start-color: var(--ui-color-warning); }
-    .ui-alert[data-tone="danger"]  { border-inline-start-color: var(--ui-color-danger); }
-    .ui-alert[data-appearance="soft"] { border-color: transparent; border-inline-start-width: 1px; }
+    .ui-alert[data-tone="info"]    { --ui-alert-accent: var(--ui-color-info); }
+    .ui-alert[data-tone="success"] { --ui-alert-accent: var(--ui-color-success); }
+    .ui-alert[data-tone="warning"] { --ui-alert-accent: var(--ui-color-warning); }
+    .ui-alert[data-tone="danger"]  { --ui-alert-accent: var(--ui-color-danger); }
+    .ui-alert[data-appearance="soft"] { border-color: transparent; padding-inline-start: var(--ui-space-3); }
+    .ui-alert:is([data-appearance="soft"], [data-appearance="banner"])::before { content: none; }
     .ui-alert[data-appearance="soft"][data-tone="info"]    { background: var(--ui-color-info-subtle); color: color-mix(in srgb, var(--ui-color-info) 75%, var(--ui-color-text)); }
     .ui-alert[data-appearance="soft"][data-tone="success"] { background: var(--ui-color-success-subtle); color: color-mix(in srgb, var(--ui-color-success) 75%, var(--ui-color-text)); }
     .ui-alert[data-appearance="soft"][data-tone="warning"] { background: var(--ui-color-warning-subtle); color: color-mix(in srgb, var(--ui-color-warning) 75%, var(--ui-color-text)); }

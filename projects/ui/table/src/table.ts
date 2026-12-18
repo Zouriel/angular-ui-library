@@ -72,7 +72,8 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'bas
  * `ui-table` — accessible data table with click-to-sort headers and optional
  * row selection. Pass `columns` + `data`; listen to `(selectionChange)`.
  * On a narrow screen the table keeps its natural width and scrolls sideways inside its border, with
- * the cut-off edge faded, instead of squeezing the columns.
+ * the cut-off edge faded and a "Scroll sideways for more columns" line under it, instead of squeezing
+ * the columns.
  * (Virtual scroll / CDK table integration is a planned extension.)
  */
 @Component({
@@ -80,7 +81,7 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'bas
   imports: [UiScrollFade, NgTemplateOutlet],
   template: `
     <div class="wrap" [class.no-radius]="!radius()">
-      <div class="scroll" uiScrollFade>
+      <div class="scroll" uiScrollFade [uiScrollFadeSize]="40" #fade="uiScrollFade">
       <table class="ui-table">
         <thead>
           <tr>
@@ -160,6 +161,12 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'bas
         </tbody>
       </table>
       </div>
+      @if (fade.more().start || fade.more().end) {
+        <p class="scroll-hint" aria-hidden="true">
+          <svg class="arrow" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          {{ strings.scrollForMore }}
+        </p>
+      }
     </div>
   `,
   styles: `
@@ -167,6 +174,14 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'bas
     .wrap { border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); overflow: hidden; }
     .wrap.no-radius { border-radius: 0; }
     .scroll { overflow: auto; }
+    /* With columns past the edge (a phone), a line under the table says so: a fade alone was too faint. */
+    .scroll-hint {
+      display: flex; align-items: center; gap: var(--ui-space-2); margin: 0;
+      padding: var(--ui-space-2) var(--ui-space-3); border-top: 1px solid var(--ui-color-border);
+      background: var(--ui-color-surface-raised); color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-default); font-size: 12px;
+    }
+    .scroll-hint .arrow:dir(rtl) { transform: scaleX(-1); }
     /* Fill the width and let long text wrap. In a narrow box (a phone) the columns keep their natural
        width instead and the box scrolls with a faded edge, so names aren't squeezed onto several lines. */
     .wrap { container-type: inline-size; }

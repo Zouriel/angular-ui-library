@@ -197,10 +197,14 @@ describe('UiSidebarAccount', () => {
     wrap().dispatchEvent(new MouseEvent('mouseleave'));
   });
 
-  it('ellipsizes long names and subtitles instead of wrapping', () => {
+  it('ellipsizes long names, gives the subtitle two lines and moves the badge under a long name', () => {
     const styles = (UiSidebarAccount as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join(
       '\n',
     );
+    const sub = styles.match(/\.sub\[[^\]]+\]\s*\{([^}]*)\}/)![1];
+    expect(sub).toContain('white-space: normal');
+    expect(sub).toContain('-webkit-line-clamp: 2');
+    expect(styles).toMatch(/\.top\[[^\]]+\]\s*\{[^}]*flex-wrap: wrap/);
     for (const sel of ['.name', '.line']) {
       const rule = styles.match(new RegExp(`\\${sel}\\[[^\\]]+\\]\\s*\\{([^}]*)\\}`))![1];
       expect(rule).toContain('text-overflow: ellipsis');

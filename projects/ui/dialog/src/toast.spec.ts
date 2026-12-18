@@ -71,3 +71,16 @@ describe('UiToastHost and the snackbar', () => {
     expect(top.host.classList.contains('lifted')).toBe(false);
   });
 });
+
+describe('UiToastHost and a floating chat launcher', () => {
+  it('stacks bottom toasts above --ui-chat-clearance, never over the launcher', () => {
+    const css = ((UiToastHost as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? [])
+      .join('\n')
+      .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+      .replace(/\s+/g, ' ');
+    for (const position of ['bottom-end', 'bottom-start', 'bottom-right', 'bottom-left', 'bottom-center']) {
+      expect(css).toMatch(new RegExp(`data-position="?${position}"?\\] \\{ bottom: var\\(--ui-chat-clearance, 0px\\);`));
+    }
+    expect(css).toContain('.lifted { bottom: max(var(--ui-chat-clearance, 0px),');
+  });
+});

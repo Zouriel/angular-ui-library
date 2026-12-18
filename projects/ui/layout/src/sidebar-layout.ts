@@ -76,7 +76,7 @@ let sidebarSeq = 0;
         <button type="button" class="skip-close" (click)="close()">{{ strings.sidebarClose }}</button>
       }
       <div class="sb-hd" [class.edge]="sbBody.more().start"><ng-content select="[sidebar-header]" /></div>
-      <div class="sb-bd" #sbBody="uiScrollFade" uiScrollFade uiScrollFadeAxis="y" [uiScrollFadeSize]="0"><ng-content select="[sidebar]" /></div>
+      <div class="sb-bd" #sbBody="uiScrollFade" uiScrollFade uiScrollFadeAxis="y" [uiScrollFadeSize]="24"><ng-content select="[sidebar]" /></div>
       <div class="sb-ft" [class.edge]="sbBody.more().end"><ng-content select="[sidebar-footer]" /></div>
     </aside>
     <div class="main" [attr.inert]="drawer() ? '' : null">
@@ -144,7 +144,9 @@ let sidebarSeq = 0;
     :host(:not(.ui-fill):not(.ui-compact)) .sb-hd { position: sticky; top: 0; }
     :host(:not(.ui-fill):not(.ui-compact)) .sb-ft { position: sticky; bottom: 0; }
     .main { display: flex; flex-direction: column; min-width: 0; }
+    /* flex: none, so a tall content column in fill mode never squeezes the bar below its controls. */
     .bar {
+      flex: none;
       display: flex; align-items: center; gap: var(--ui-space-3);
       box-sizing: border-box; min-height: var(--ui-size-touch);
       padding: var(--ui-space-2) var(--ui-space-6);

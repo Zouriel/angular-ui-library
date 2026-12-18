@@ -69,6 +69,18 @@ describe('ui-alert appearance="banner"', () => {
   it('leaves the outline and soft appearances as they were', () => {
     const { el } = setup((h) => h.appearance.set('soft'));
     expect(el.querySelector('.ui-alert')!.getAttribute('data-appearance')).toBe('soft');
-    expect(stylesOf()).toContain('border-inline-start-width: 3px;');
+    expect(stylesOf()).toMatch(/\.ui-alert\[data-appearance=("?)soft\1\] \{ border-color: transparent;/);
+  });
+});
+
+describe('ui-alert accent', () => {
+  it('draws the tone accent as a straight bar over the start border, not a thick border that bends round the corners', () => {
+    const css = stylesOf();
+    expect(css).not.toContain('border-inline-start-width');
+    expect(css).toMatch(/\.ui-alert::before \{ content: [^;]+; position: absolute; inset-block: -1px; inset-inline-start: -1px; width: 3px; background: var\(--ui-alert-accent\);/);
+    for (const tone of ['info', 'success', 'warning', 'danger']) {
+      expect(css).toMatch(new RegExp(`data-tone=("?)${tone}\\1\\] \\{ --ui-alert-accent: var\\(--ui-color-${tone}\\); \\}`));
+    }
+    expect(css).toMatch(/data-appearance=("?)soft\1\], \[data-appearance=("?)banner\2\]\)::before \{ content: none; \}/);
   });
 });

@@ -23,11 +23,13 @@ export class UiScrollFade implements OnDestroy {
 
   /** Whether there is hidden content before (left) and after (right) the visible part. */
   readonly more = signal<{ start: boolean; end: boolean }>({ start: false, end: false });
+  /** Right-to-left row: its start edge is on the right, so the fades swap sides. */
+  private readonly rtl = signal(false);
   protected readonly mask = computed(() => {
     const { start, end } = this.more();
     const s = this.size();
     if (s <= 0) return null;
-    const to = this.axis() === 'y' ? 'to bottom' : 'to right';
+    const to = this.axis() === 'y' ? 'to bottom' : this.rtl() ? 'to left' : 'to right';
     if (start && end) return `linear-gradient(${to}, transparent, #000 ${s}px, #000 calc(100% - ${s}px), transparent)`;
     if (end) return `linear-gradient(${to}, #000 calc(100% - ${s}px), transparent)`;
     if (start) return `linear-gradient(${to}, transparent, #000 ${s}px)`;
@@ -64,6 +66,8 @@ export class UiScrollFade implements OnDestroy {
   /** Re-measures; call it after changing the content in a way no resize reports. */
   update(): void {
     const el = this.host.nativeElement;
+    const rtl = typeof getComputedStyle !== 'undefined' && getComputedStyle(el).direction === 'rtl';
+    if (rtl !== this.rtl()) this.rtl.set(rtl);
     const next = this.axis() === 'y'
       ? { start: el.scrollTop > 1, end: el.scrollHeight - el.clientHeight - el.scrollTop > 1 }
       : (() => {

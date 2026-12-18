@@ -182,17 +182,39 @@ describe('ui-chat-widget & pieces', () => {
       return el.querySelector('.panel') as HTMLElement;
     };
 
-    it('opens downward from a bubble near the top, so the panel stays on screen', () => {
+    it('opens downward from a bubble near the top, stacked below it with their right edges lined up', () => {
       const panel = openWithHeadAt('ArrowUp');
       expect(panel.classList).toContain('opens-down');
-      expect(panel.style.top).toBe('16px');
+      // bubble at (1200, 16), 64 tall: the panel starts 12px under it and ends level with its right edge
+      expect(panel.style.top).toBe('92px');
+      expect(panel.style.right).toBe('16px');
       expect(panel.style.bottom).toBe('');
     });
 
-    it('opens upward from a bubble near the bottom, its bottom level with the bubble', () => {
+    it('opens upward from a bubble near the bottom, stacked above it with their right edges lined up', () => {
       const panel = openWithHeadAt('ArrowDown');
       expect(panel.classList).not.toContain('opens-down');
-      // bubble at y 820 (900 - 80), 64 tall; panel 600 tall (min(600, 900 - 112)) ends at 884
+      // bubble at (1200, 820); panel 600 tall (min(600, 900 - 112)) ends 12px above it
+      expect(panel.style.top).toBe('208px');
+      expect(panel.style.right).toBe('16px');
+    });
+
+    it('opens beside a bubble in the middle of the window, where neither stack fits', () => {
+      setViewport(1280, 900);
+      const f = TestBed.createComponent(Host);
+      f.componentInstance.launcher.set('draggable');
+      f.detectChanges();
+      const el = f.nativeElement as HTMLElement;
+      const launcher = el.querySelector('.launcher')!;
+      launcher.dispatchEvent(new PointerEvent('pointerdown', { clientX: 1232, clientY: 852, pointerId: 1 }));
+      launcher.dispatchEvent(new PointerEvent('pointermove', { clientX: 1232, clientY: 352, pointerId: 1 }));
+      launcher.dispatchEvent(new PointerEvent('pointerup', { clientX: 1232, clientY: 352, pointerId: 1 }));
+      f.componentInstance.open.set(true);
+      f.detectChanges();
+      const panel = el.querySelector('.panel') as HTMLElement;
+      // bubble at (1200, 320), opening down: the panel sits to its left (1280 - 1200 + 12) 
+      expect(panel.style.right).toBe('92px');
+      // level with the bubble's top (320), clamped so the 600px panel stays in the window (900 - 600 - 16)
       expect(panel.style.top).toBe('284px');
     });
   });
@@ -295,4 +317,43 @@ describe('ui-chat-widget & pieces', () => {
     expect(box.value).toBe('');
     expect(send.disabled).toBe(true);
   });
+
+  it('keeps --ui-chat-clearance on the page while its launcher shows, and clears it when it goes', () => {
+    const root = document.documentElement.style;
+    root.removeProperty('--ui-chat-clearance');
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    TestBed.flushEffects();
+    expect(root.getPropertyValue('--ui-chat-clearance')).toBe(UiChatWidget.clearance);
+    f.destroy();
+    expect(root.getPropertyValue('--ui-chat-clearance')).toBe('');
+  });
+
+  it('follows a long reply to the end while the log was showing its newest message, not once scrolled up', async () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.open.set(true);
+    f.detectChanges();
+    await f.whenStable();
+    const log = (f.nativeElement as HTMLElement).querySelector('.log') as HTMLElement;
+    let height = 300;
+    let top = 0;
+    Object.defineProperty(log, 'clientHeight', { get: () => 300 });
+    Object.defineProperty(log, 'scrollHeight', { get: () => height });
+    Object.defineProperty(log, 'scrollTop', { get: () => top, set: (v: number) => { top = v; } });
+    const settle = () => new Promise((resolve) => setTimeout(resolve));
+    // A reply much taller than the old 120px margin arrives while the newest message was in view.
+    height = 1200;
+    log.appendChild(document.createElement('p'));
+    await settle();
+    expect(top).toBe(1200);
+    // Scrolled back up to read: a new message does not pull the log down.
+    top = 100;
+    log.dispatchEvent(new Event('scroll'));
+    height = 1600;
+    log.appendChild(document.createElement('p'));
+    await settle();
+    expect(top).toBe(100);
+    expect(log.hasAttribute('uiscrollfade')).toBe(true);
+  });
 });
+

@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { UiScrollFade } from '@zouriel/ui/behaviors';
 import { UiSidebarLayout } from './sidebar-layout';
 // Components import the core as @zouriel/ui, so the token must come from there too.
 import { provideUiStrings } from '@zouriel/ui';
@@ -282,6 +283,17 @@ describe('UiSidebarLayout fixed sidebar header and footer', () => {
       expect(scrollers).toEqual([q('.sb-bd')]);
     });
   }
+
+  it('fades the list at an edge with more items past it, so an item cut by the footer reads as more below', () => {
+    const { f, q } = make();
+    const bd = q('.sb-bd');
+    expect(f.debugElement.query((d) => d.nativeElement === bd).injector.get(UiScrollFade).size()).toBe(24);
+  });
+
+  it('keeps the top bar its own height in a tall column (flex: none)', () => {
+    const styles = (UiSidebarLayout as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join('\n');
+    expect(styles).toMatch(/\.bar\[[^\]]+\]\s*\{\s*flex: none;/);
+  });
 
   it('hairlines show only while the list is scrolled out of sight on that side', () => {
     const { f, q } = make();

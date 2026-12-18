@@ -878,7 +878,7 @@ provideUiConfig({ chatMineSide: 'right' })">
       </doc-section>
 
       <doc-section name="Chat widget" anchor="chat-widget" selector="ui-chat-widget" [api]="chatWidgetApi" [outputs]="chatWidgetOut"
-        summary="From @zouriel/ui/chat-widget. Corner launcher (floating, hover pill, or draggable head) that opens a chat panel with header, optional notice line, auto-scrolling message log, quick-actions slot (ui-chat-actions), typing indicator (ui-chat-typing), citation chips (ui-chat-source), and multiline composer (ui-chat-composer).">
+        summary="From @zouriel/ui/chat-widget. Corner launcher (floating, hover pill, or draggable head) that opens a chat panel with header, optional notice line, auto-scrolling message log, quick-actions slot (ui-chat-actions), typing indicator (ui-chat-typing), citation chips (ui-chat-source), and multiline composer (ui-chat-composer). While the launcher shows it sets --ui-chat-clearance on the page root: pad the page's main content and footer with padding-block-end: var(--ui-chat-clearance) so nothing ends up under it; bottom toast stacks already sit above it. The log fades at an edge with more messages past it and follows a long reply to its end.">
         <doc-demo code="<ui-chat-widget [(open)]=&quot;open&quot; title=&quot;City Assistant&quot; notice=&quot;Answers come from an AI and cite their source.&quot;>
   <ui-chat-bubble>Hello! <ui-chat-source label=&quot;Guide&quot; href=&quot;#&quot; /></ui-chat-bubble>
   <div chat-quick-actions><ui-chat-actions [actions]=&quot;actions&quot; (pick)=&quot;onPick($event)&quot; /></div>

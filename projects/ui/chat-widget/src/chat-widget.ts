@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
+import { UiScrollFade } from '@zouriel/ui/behaviors';
 import AiChat02Icon from '@hugeicons/core-free-icons/AiChat02Icon';
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
@@ -29,10 +30,14 @@ let nextWidgetId = 0;
 /**
  * `ui-chat-widget` — a corner-docked or draggable chat launcher and panel with header,
  * optional notice bar, auto-scrolling message log, quick-actions slot, and footer slot.
+ *
+ * Page clearance: while the launcher shows, `--ui-chat-clearance` is set on the root element (0px otherwise).
+ * Pad the page's main content and footer with it (`padding-block-end: var(--ui-chat-clearance)`); bottom
+ * `ui-toast-host` stacks already sit above it.
  */
 @Component({
   selector: 'ui-chat-widget',
-  imports: [HugeiconsIconComponent],
+  imports: [HugeiconsIconComponent, UiScrollFade],
   host: {
     '[class.open]': 'open()',
     '[class.at-start]': "position() === 'start'",
@@ -48,8 +53,8 @@ let nextWidgetId = 0;
         aria-modal="false"
         [attr.aria-labelledby]="titleId"
         tabindex="-1"
-        [style.left.px]="launcher() === 'draggable' && headOnLeft() ? head().x + 76 : null"
-        [style.right.px]="launcher() === 'draggable' && !headOnLeft() ? winWidth() - head().x + 12 : null"
+        [style.left.px]="launcher() === 'draggable' && headOnLeft() ? panelLeft() : null"
+        [style.right.px]="launcher() === 'draggable' && !headOnLeft() ? panelRight() : null"
         [style.top.px]="launcher() === 'draggable' ? panelTop() : null"
         [class.opens-down]="launcher() === 'draggable' && opensDown()"
       >
@@ -75,7 +80,7 @@ let nextWidgetId = 0;
             <span>{{ notice() }}</span>
           </div>
         }
-        <div #log class="log" role="log" aria-live="polite"><ng-content /></div>
+        <div #log class="log" role="log" aria-live="polite" tabindex="0" uiScrollFade uiScrollFadeAxis="y" (scroll)="logScrolled()"><ng-content /></div>
         <div class="quick"><ng-content select="[chat-quick-actions]" /></div>
         <footer><ng-content select="[chat-footer]" /></footer>
       </section>
@@ -517,7 +522,24 @@ export class UiChatWidget implements OnDestroy {
   private start?: { x: number; y: number; hx: number; hy: number; t: number };
   private moved = false;
 
+  /**
+   * While the launcher shows, the page keeps `--ui-chat-clearance` free at its bottom (set on the root element):
+   * shells pad their main content and footer with it and bottom toasts stack above it, so no field, button,
+   * table cell or toast can sit under the launcher once the page is scrolled to its end.
+   */
+  static readonly clearance = 'calc(64px + var(--ui-space-6) + var(--ui-space-4) + env(safe-area-inset-bottom))';
+  private ownsClearance = false;
+
+  private setClearance(on: boolean): void {
+    if (typeof document === 'undefined' || on === this.ownsClearance) return;
+    this.ownsClearance = on;
+    const root = document.documentElement.style;
+    if (on) root.setProperty('--ui-chat-clearance', UiChatWidget.clearance);
+    else root.removeProperty('--ui-chat-clearance');
+  }
+
   constructor() {
+    effect(() => this.setClearance(!this.hidden()));
     effect(() => {
       const isOpen = this.open();
       if (isOpen === this.wasOpen) return;
@@ -530,6 +552,7 @@ export class UiChatWidget implements OnDestroy {
           this.headX.set(null);
           this.headY.set(null);
         }
+        this.pinned = true;
         queueMicrotask(() => {
           this.panel()?.nativeElement.focus();
           this.syncObserver();
@@ -544,6 +567,7 @@ export class UiChatWidget implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.setClearance(false);
     this.observer?.disconnect();
   }
 
@@ -560,14 +584,43 @@ export class UiChatWidget implements OnDestroy {
     return this.head().y + 32 < this.winHeight() / 2;
   }
 
+  private panelHeight(): number {
+    return Math.min(600, this.winHeight() - 112);
+  }
+
   /**
-   * Top edge of the draggable panel: level with the bubble's top when opening down, level with its bottom when
-   * opening up, then clamped so the whole panel (as tall as the CSS gives it) stays inside the window.
+   * The draggable panel stacks above (or, from a bubble near the top, below) the bubble with their outer edges
+   * lined up, like the docked launcher, when that fits in the window; otherwise it opens beside the bubble.
+   */
+  protected stacked(): boolean {
+    const y = this.head().y;
+    return this.opensDown()
+      ? y + 64 + 12 + this.panelHeight() <= this.winHeight() - 16
+      : y - 12 - this.panelHeight() >= 16;
+  }
+
+  protected panelLeft(): number {
+    return this.stacked() ? this.head().x : this.head().x + 76;
+  }
+
+  protected panelRight(): number {
+    return this.stacked() ? this.winWidth() - this.head().x - 64 : this.winWidth() - this.head().x + 12;
+  }
+
+  /**
+   * Top edge of the draggable panel. Stacked: just below or above the bubble. Beside: level with the bubble's
+   * top when opening down, with its bottom when opening up. Then clamped so the whole panel stays in the window.
    */
   protected panelTop(): number {
-    const height = Math.min(600, this.winHeight() - 112);
+    const height = this.panelHeight();
     const y = this.head().y;
-    const wanted = this.opensDown() ? y : y + 64 - height;
+    const wanted = this.stacked()
+      ? this.opensDown()
+        ? y + 64 + 12
+        : y - 12 - height
+      : this.opensDown()
+        ? y
+        : y + 64 - height;
     return Math.min(Math.max(16, wanted), Math.max(16, this.winHeight() - height - 16));
   }
 
@@ -579,9 +632,21 @@ export class UiChatWidget implements OnDestroy {
     this.observer.observe(el, { childList: true, subtree: true });
   }
 
+  /**
+   * Whether the log was showing its newest message before the latest change. Measured on scroll, not after a
+   * message arrives: a long reply grows the log past any "near the bottom" margin, which used to leave the reply
+   * cut off under the composer.
+   */
+  private pinned = true;
+
+  protected logScrolled(): void {
+    const el = this.log()?.nativeElement;
+    if (el) this.pinned = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+  }
+
   private autoscroll(): void {
     const el = this.log()?.nativeElement;
-    if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 120) {
+    if (el && this.pinned) {
       queueMicrotask(() => {
         el.scrollTop = el.scrollHeight;
       });

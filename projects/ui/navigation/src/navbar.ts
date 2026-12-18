@@ -4,6 +4,7 @@ import { HugeiconsIconComponent } from '@hugeicons/angular';
 import Menu01Icon from '@hugeicons/core-free-icons/Menu01Icon';
 import { UI_CONFIG, injectUiStrings } from '@zouriel/ui';
 import { UiDrawer } from '@zouriel/ui/dialog';
+import { UiScrollFade } from '@zouriel/ui/behaviors';
 
 /**
  * `ui-navbar` — top navigation surface (glass-capable). Slots:
@@ -36,7 +37,7 @@ import { UiDrawer } from '@zouriel/ui/dialog';
  */
 @Component({
   selector: 'ui-navbar',
-  imports: [HugeiconsIconComponent, UiDrawer],
+  imports: [HugeiconsIconComponent, UiDrawer, UiScrollFade],
   // Sticky belongs on the host. A sticky element is confined to its parent's box, and the parent
   // here is the host, which is exactly the bar's own height: the bar would scroll away with it and
   // never stick to anything. Hosts are laid out by the page, so this is the element that can.
@@ -57,7 +58,7 @@ import { UiDrawer } from '@zouriel/ui/dialog';
       [class.has-menu]="menu()"
     >
       <div class="brand"><ng-content select="[navbar-brand]" /></div>
-      <div class="links"><ng-content /></div>
+      <div class="links" uiScrollFade [uiScrollFadeSize]="32"><ng-content /></div>
       <div class="actions">
         <ng-content select="[navbar-actions]" />
         @if (menu()) {
@@ -125,10 +126,11 @@ import { UiDrawer } from '@zouriel/ui/dialog';
 
     .upper .links { text-transform: uppercase; letter-spacing: var(--ui-nav-letter-spacing); font-size: var(--ui-nav-font-size); font-weight: 600; }
     .upper .links:lang(dv) { text-transform: none; letter-spacing: 0; }
-    /* Site-header links are words in a row, not links in running text: no underline until hovered,
-       except the current page's. Beats a projected ui-link's own underline. */
-    .upper .links ::ng-deep a { text-decoration: none; }
-    .upper .links ::ng-deep a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+    /* Header links are words in a row, not links in running text: no underline until hovered, in every
+       case (some underlined and some not, by how ui-link styles external links, read as broken). Beats a
+       projected ui-link's own underline. With navCase="upper" the current page's link stays underlined. */
+    .links ::ng-deep a { text-decoration: none; }
+    .links ::ng-deep a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
     .upper .links ::ng-deep [aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
 
     /* Page width: the bar runs edge to edge, its content on the page column (--ui-page-max-width with

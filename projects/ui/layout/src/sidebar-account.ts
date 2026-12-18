@@ -134,10 +134,12 @@ let hintSeq = 0;
       flex-direction: column;
       line-height: 1.3;
     }
+    /* Wraps, so a badge that does not fit beside the name goes under it instead of cutting the name short. */
     .top {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--ui-space-2);
+      gap: 2px var(--ui-space-2);
       min-width: 0;
     }
     .name {
@@ -158,6 +160,15 @@ let hintSeq = 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    /* The subtitle (job title · section) gets two lines before it is cut. */
+    .sub {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow-wrap: anywhere;
     }
     .chev {
       flex: none;

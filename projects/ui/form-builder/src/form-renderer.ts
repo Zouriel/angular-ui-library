@@ -144,7 +144,7 @@ const SPAN: Record<string, number> = { full: 12, 'two-thirds': 8, half: 6, third
           <footer class="ui-fr-footer">
             <div class="ui-fr-footer-start">
               @if ((presentation() === 'one-question' && questionCursor() > 0) || (presentation() === 'page' && multiPage() && e.step() > 0)) {
-                <ui-button variant="outline" type="button" (click)="back()"><hugeicons-icon aria-hidden="true" [icon]="backIcon" [size]="14" [strokeWidth]="1.8" />{{ e.text(def.settings?.backLabel) || s().back }}</ui-button>
+                <ui-button variant="outline" type="button" (click)="back()"><hugeicons-icon class="ui-fr-dir-icon" aria-hidden="true" [icon]="backIcon" [size]="14" [strokeWidth]="1.8" />{{ e.text(def.settings?.backLabel) || s().back }}</ui-button>
               }
               @if (cancelLabel()) {
                 <ui-button variant="ghost" type="button" (click)="cancelled.emit()">{{ cancelLabel() }}</ui-button>
@@ -171,7 +171,7 @@ const SPAN: Record<string, number> = { full: 12, 'two-thirds': 8, half: 6, third
                 }
               }
               @if (showSaveAndExit()) { <ui-button variant="outline" type="button" (click)="saveAndExit.emit()">{{ s().saveAndExit }}</ui-button> }
-              <ui-button type="submit" [loading]="busy()">{{ primaryLabel() }}@if ((presentation() === 'page' && !e.isLastPage()) || (presentation() === 'one-question' && !oneReview())) {<hugeicons-icon aria-hidden="true" [icon]="nextIcon" [size]="14" [strokeWidth]="1.8" />}</ui-button>
+              <ui-button type="submit" [loading]="busy()">{{ primaryLabel() }}@if ((presentation() === 'page' && !e.isLastPage()) || (presentation() === 'one-question' && !oneReview())) {<hugeicons-icon class="ui-fr-dir-icon" aria-hidden="true" [icon]="nextIcon" [size]="14" [strokeWidth]="1.8" />}</ui-button>
             </div>
           </footer>
         }
@@ -258,6 +258,9 @@ const SPAN: Record<string, number> = { full: 12, 'two-thirds': 8, half: 6, third
   styles: `
     .ui-fr-host { display: block; container: ui-fr / inline-size; color: var(--ui-color-text); font-family: var(--ui-font-default); }
     .ui-fr { display: flex; flex-direction: column; gap: var(--ui-space-4); }
+    /* Back and Continue chevrons point with the reading direction: mirrored in right-to-left forms. */
+    .ui-fr-dir-icon { display: inline-flex; }
+    .ui-fr-dir-icon:dir(rtl), [dir='rtl'] .ui-fr-dir-icon { transform: scaleX(-1); }
     .ui-fr-header { display: flex; flex-direction: column; gap: var(--ui-space-1); }
     .ui-fr-title, .ui-fr-heading, .ui-fr-legend, .ui-fr-desc, .ui-fr-para, .ui-fr-page-title, .ui-fr-entry-head h4 { overflow-wrap: anywhere; }
     .ui-fr-title { margin: 0; font-family: var(--ui-font-display); font-size: calc(20px * var(--ui-font-scale)); font-weight: 600; letter-spacing: var(--ui-tracking-tight, -0.01em); }

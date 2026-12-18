@@ -179,14 +179,19 @@ describe('ui-navbar', () => {
     expect(css).toMatch(/\.upper \.links \[aria-current="?page"?\]/);
   });
 
-  it('navCase upper: links are not underlined until hovered, the current one always is (rules beat a projected ui-link)', () => {
+  it('links are not underlined until hovered in every case; with navCase upper the current one always is', () => {
     setup((h) => h.navCase.set('upper'));
     const css = stylesOf();
-    expect(css).toMatch(/\.upper \.links a\s*\{\s*text-decoration: none;/);
-    expect(css).toMatch(/\.upper \.links a:hover\s*\{\s*text-decoration: underline;/);
-    // The current-page rule comes after the plain-link rule, so it wins at equal specificity.
-    expect(css.search(/\.upper \.links \[aria-current="?page"?\]/)).toBeGreaterThan(css.indexOf('.upper .links a {'));
-    expect(css).not.toMatch(/(?<!\.upper )\.links a\s*\{\s*text-decoration: none/);
+    expect(css).toMatch(/(^|\} )\.links a\s*\{\s*text-decoration: none;/);
+    expect(css).toMatch(/(^|\} )\.links a:hover\s*\{\s*text-decoration: underline;/);
+    // The current-page rule comes after the plain-link rule, so it wins.
+    expect(css.search(/\.upper \.links \[aria-current="?page"?\]/)).toBeGreaterThan(css.indexOf('.links a {'));
+  });
+
+  it('fades the links row at an edge with more links past it (a phone without a menu)', () => {
+    const { f } = setup();
+    const links = (f.nativeElement as HTMLElement).querySelector('.links') as HTMLElement;
+    expect(links.hasAttribute('uiscrollfade')).toBe(true);
   });
 
   it('width page: the content sits on the page column and the bar has no side or top border; full by default', () => {

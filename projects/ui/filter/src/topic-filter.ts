@@ -1,4 +1,5 @@
 import { Component, computed, input, model } from '@angular/core';
+import { UiScrollFade } from '@zouriel/ui/behaviors';
 
 export interface UiTopicFilterItem {
   value: string;
@@ -9,12 +10,14 @@ export interface UiTopicFilterItem {
 /**
  * `ui-topic-filter` — choose one topic of a directory. One state, two looks: a swipeable row of
  * chips on phones and a side list with counts from 1024px. The look not shown is `display: none`,
- * so only one set of buttons is ever in the tab order.
+ * so only one set of buttons is ever in the tab order. The chip row fades out at an edge with more
+ * chips past it (`uiScrollFade`), so a cut chip reads as "swipe for more".
  */
 @Component({
   selector: 'ui-topic-filter',
+  imports: [UiScrollFade],
   template: `
-    <div class="chips" role="group" [attr.aria-label]="label()">
+    <div class="chips" role="group" [attr.aria-label]="label()" uiScrollFade [uiScrollFadeSize]="40">
       @for (item of options(); track item.value) {
         <button type="button" [attr.aria-pressed]="value() === item.value" (click)="value.set(item.value)">
           {{ item.label }}@if (item.count !== undefined) {<span class="n">{{ item.count }}</span>}

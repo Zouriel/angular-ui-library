@@ -255,18 +255,19 @@ export class UiToastService {
     .host[data-position^="bottom"] { padding-bottom: calc(var(--ui-space-4) + env(safe-area-inset-bottom)); }
     .host[data-position="top-right"]    { top: 0; right: 0; }
     .host[data-position="top-left"]     { top: 0; left: 0; }
-    .host[data-position="bottom-right"] { bottom: 0; right: 0; }
-    .host[data-position="bottom-left"]  { bottom: 0; left: 0; }
+    .host[data-position="bottom-right"] { bottom: var(--ui-chat-clearance, 0px); right: 0; }
+    .host[data-position="bottom-left"]  { bottom: var(--ui-chat-clearance, 0px); left: 0; }
     .host[data-position="top-end"]      { top: 0; inset-inline-end: 0; }
     .host[data-position="top-start"]    { top: 0; inset-inline-start: 0; }
-    .host[data-position="bottom-end"]   { bottom: 0; inset-inline-end: 0; }
-    .host[data-position="bottom-start"] { bottom: 0; inset-inline-start: 0; }
+    /* A bottom stack sits above a floating chat launcher (--ui-chat-clearance), never over it. */
+    .host[data-position="bottom-end"]   { bottom: var(--ui-chat-clearance, 0px); inset-inline-end: 0; }
+    .host[data-position="bottom-start"] { bottom: var(--ui-chat-clearance, 0px); inset-inline-start: 0; }
     .host[data-position$="center"] { left: 50%; transform: translateX(-50%); }
     .host[data-position="top-center"]    { top: 0; }
-    .host[data-position="bottom-center"] { bottom: 0; }
+    .host[data-position="bottom-center"] { bottom: var(--ui-chat-clearance, 0px); }
     /* Above a snackbar in the same spot: the stack's lowest toast sits a gap above the bar. */
     .host[data-position^="bottom"] { transition: bottom var(--ui-motion-base) var(--ui-ease-standard); }
-    .host[data-position^="bottom"].lifted { bottom: calc(var(--ui-toast-lift, 0px) - var(--ui-space-2) - env(safe-area-inset-bottom)); }
+    .host[data-position^="bottom"].lifted { bottom: max(var(--ui-chat-clearance, 0px), calc(var(--ui-toast-lift, 0px) - var(--ui-space-2) - env(safe-area-inset-bottom))); }
     .toast {
       pointer-events: auto;
       display: flex; align-items: flex-start; gap: var(--ui-space-2);

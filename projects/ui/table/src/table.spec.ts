@@ -336,3 +336,25 @@ describe('UiTable row activation', () => {
     expect(styles).toMatch(/\.row-open:focus-visible \{[^}]*box-shadow: var\(--ui-focus-ring\)/);
   });
 });
+
+describe('UiTable wider than its box', () => {
+  it('says under the table that more columns are sideways, and nothing while it fits', async () => {
+    await TestBed.configureTestingModule({ imports: [UiTable] }).compileComponents();
+    const fixture = TestBed.createComponent(UiTable);
+    fixture.componentRef.setInput('columns', [{ key: 'name', header: 'Guest' }]);
+    fixture.componentRef.setInput('data', [{ name: 'Ali' }]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const scroll = el.querySelector('.scroll') as HTMLElement;
+    let wide = 200;
+    Object.defineProperty(scroll, 'clientWidth', { get: () => 200 });
+    Object.defineProperty(scroll, 'scrollWidth', { get: () => wide });
+    scroll.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(el.querySelector('.scroll-hint')).toBeNull();
+    wide = 600;
+    scroll.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(el.querySelector('.scroll-hint')?.textContent?.trim()).toBe('Scroll sideways for more columns');
+  });
+});

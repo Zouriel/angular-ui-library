@@ -126,6 +126,8 @@ describe('ui-phone-input', () => {
     const { h, trigger, type } = make();
     expect(trigger().textContent).toContain('+44');
     expect(trigger().getAttribute('aria-label')).toBe('Country: United Kingdom +44');
+    // A left-to-right island, so a right-to-left (Dhivehi) form shows "+44", never "44+".
+    expect(trigger().querySelector('.dial')!.getAttribute('dir')).toBe('ltr');
     type('07700 900-123');
     expect(h.ctrl.value).toBe('+447700900123');
     type('');

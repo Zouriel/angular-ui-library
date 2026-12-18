@@ -238,6 +238,8 @@ export interface UiStrings {
   selectAll: string;
   /** Table header checkbox. */
   selectAllRows: string;
+  /** Under a table wider than its box (phones): says the columns go on sideways. */
+  scrollForMore: string;
   /** Table row checkbox (`{n}`). */
   selectRow: string;
   /** Table actions column. */
@@ -630,6 +632,7 @@ export const defaultUiStrings: UiStrings = {
   empty: 'Empty',
   selectAll: 'Select all',
   selectAllRows: 'Select all rows',
+  scrollForMore: 'Scroll sideways for more columns',
   selectRow: 'Select row {n}',
   actions: 'Actions',
   options: 'Options',
@@ -924,6 +927,7 @@ export const uiStringsDv: UiStrings = {
   empty: 'ހުސް',
   selectAll: 'ހުރިހާ އެއްޗެއް ހޮވާ',
   selectAllRows: 'ހުރިހާ ލައިނެއް ހޮވާ',
+  scrollForMore: 'އިތުރު ކޮލަމްތައް ބެލުމަށް ކައިރިއަށް ސްކްރޯލް ކުރައްވާ',
   selectRow: 'ލައިން {n} ހޮވާ',
   actions: 'ކަންކަން',
   options: 'އިޚްތިޔާރުތައް',

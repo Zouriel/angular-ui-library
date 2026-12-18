@@ -210,6 +210,16 @@ describe('UiFormRenderer', () => {
     expect(host.got[0].values).toEqual({ a: 'ok', b: null });
   });
 
+  it('marks the Back and Continue chevrons to mirror in right-to-left forms', async () => {
+    const { fx, el, host } = await renderForm(form([f('a', 'text'), f('b', 'text')]));
+    host.presentation.set('one-question');
+    fx.detectChanges();
+    const next = el.querySelector('button[type=submit] hugeicons-icon');
+    expect(next?.classList).toContain('ui-fr-dir-icon');
+    const styles = Array.from(document.querySelectorAll('style'), (style) => style.textContent).join('');
+    expect(styles).toMatch(/\.ui-fr-dir-icon:dir\(rtl\)[^{]*\{\s*transform:\s*scaleX\(-1\)/);
+  });
+
   it('skips hidden questions and keeps answers when the presentation changes', async () => {
     const def = form([
       f('show', 'text'),

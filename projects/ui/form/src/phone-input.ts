@@ -47,10 +47,10 @@ let nextId = 0;
         [attr.aria-label]="countryName()" [disabled]="disabled()" (click)="toggle()" (keydown)="triggerKey($event)">
         @if (country(); as c) {
           <span class="flag" aria-hidden="true">{{ flagOf(c) }}</span>
-          <span class="dial">+{{ c.dial }}</span>
+          <span class="dial" dir="ltr">+{{ c.dial }}</span>
         } @else {
           <hugeicons-icon class="globe" [icon]="globeIcon" [size]="16" [strokeWidth]="1.6" aria-hidden="true" />
-          <span class="dial">+</span>
+          <span class="dial" dir="ltr">+</span>
         }
         <svg class="chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -73,7 +73,7 @@ let nextId = 0;
               [attr.data-iso]="c.iso2" (click)="choose(c)" (mouseenter)="active.set(i)">
               <span class="flag" aria-hidden="true">{{ flagOf(c) }}</span>
               <span class="name">{{ c.name }}</span>
-              <span class="code">+{{ c.dial }}</span>
+              <span class="code" dir="ltr">+{{ c.dial }}</span>
             </li>
           } @empty {
             <li class="empty" role="presentation">{{ strings.noResults }}</li>

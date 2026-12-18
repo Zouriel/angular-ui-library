@@ -44,6 +44,22 @@ describe('UiScrollFade', () => {
     expect(more()).toEqual({ start: true, end: false });
   });
 
+  it('fades the left edge, where a right-to-left row continues', () => {
+    TestBed.overrideTemplate(Host, `<div id="strip" dir="rtl" uiScrollFade style="overflow-x: auto; direction: rtl"><span>content</span></div>`);
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const strip = fixture.nativeElement.querySelector('#strip') as HTMLElement;
+    Object.defineProperty(strip, 'clientWidth', { get: () => 200 });
+    Object.defineProperty(strip, 'scrollWidth', { get: () => 600 });
+    const fade = fixture.componentInstance.fade();
+    fade.update();
+    expect(fade.more()).toEqual({ start: false, end: true });
+    expect(fade['mask']()).toBe('linear-gradient(to left, #000 calc(100% - 24px), transparent)');
+    TestBed.resetTestingModule();
+    const ltr = setup(600);
+    expect(ltr.more()).toEqual({ start: false, end: true });
+  });
+
   it('with axis y, reads the vertical scroll', () => {
     TestBed.overrideTemplate(Host, `<div id="strip" uiScrollFade uiScrollFadeAxis="y" style="overflow-y: auto"><span>content</span></div>`);
     const fixture = TestBed.createComponent(Host);

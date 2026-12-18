@@ -198,6 +198,9 @@
   --ui-z-window: 1100;
   --ui-z-popover: 1150;
   --ui-z-toast: 1200;
+  /* Room a page keeps free at its bottom for a floating launcher (ui-chat-widget sets it on the root while
+     its launcher shows): shells pad their main content and footer with it, bottom toasts stack above it. */
+  --ui-chat-clearance: 0px;
 
   /* Typography */
   --ui-font-default: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

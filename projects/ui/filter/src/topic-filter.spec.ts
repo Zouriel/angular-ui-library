@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { By } from '@angular/platform-browser';
+import { UiScrollFade } from '@zouriel/ui/behaviors';
 import { UiTopicFilter, type UiTopicFilterItem } from './topic-filter';
 
 @Component({
@@ -24,6 +26,18 @@ class TopicFilterHost {
 }
 
 describe('UiTopicFilter', () => {
+  it('fades the phone chip row at an edge with more chips past it, so a cut chip reads as swipe for more', () => {
+    const f = TestBed.createComponent(TopicFilterHost);
+    f.detectChanges();
+    const row = f.debugElement.query(By.css('.chips'));
+    const fade = row.injector.get(UiScrollFade);
+    expect(fade.size()).toBe(40);
+    Object.defineProperty(row.nativeElement, 'clientWidth', { get: () => 200 });
+    Object.defineProperty(row.nativeElement, 'scrollWidth', { get: () => 600 });
+    fade.update();
+    expect(fade.more()).toEqual({ start: false, end: true });
+  });
+
   it('renders All first and pressed by default, with optional total and topic counts', () => {
     const f = TestBed.createComponent(TopicFilterHost);
     f.detectChanges();
