@@ -396,6 +396,20 @@ describe('UiFormBuilder', () => {
     return { fx, el, host: fx.componentInstance, card };
   }
 
+  it('keeps an Add button in the toolbar on a phone, with the tools starting at the edge', async () => {
+    const { fx, el } = await render();
+    const builder = fx.debugElement.query((d) => d.componentInstance instanceof UiFormBuilder).componentInstance as unknown as { width: { set(v: number): void } };
+    builder.width.set(390);
+    fx.detectChanges();
+    expect(el.querySelector('ui-form-builder')!.getAttribute('data-layout')).toBe('narrow');
+    expect(el.querySelector('.top-tools ui-button.add')?.textContent).toContain('Add');
+    builder.width.set(1300);
+    fx.detectChanges();
+    expect(el.querySelector('.top-tools ui-button.add')).toBeNull();
+    const css = ((UiFormBuilder as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/data-layout=["']?narrow["']?\][^{]*\.top-tools[^{]*\{\s*justify-content: flex-start;/);
+  });
+
   it('adds a field from the palette after the selected one and writes it back', async () => {
     const { fx, el, host, card } = await render();
     card('First').click();

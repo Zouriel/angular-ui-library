@@ -106,7 +106,9 @@ interface PendingDelete {
             </details>
           }
         }
-        @if (layout() === 'medium' && view() === 'build') {
+        <!-- Also on phones: the floating Add field button sits at the bottom of a builder taller than the
+             screen (and under any chat launcher), so the toolbar keeps the same Add as on a tablet. -->
+        @if (layout() !== 'wide' && view() === 'build') {
           <ui-button class="add" size="sm" variant="outline" (click)="openAdd(null)"><hugeicons-icon aria-hidden="true" [icon]="addIcon" [size]="14" [strokeWidth]="1.8" />Add</ui-button>
         }
         <ng-content select="[fbActions]" />
@@ -226,6 +228,8 @@ interface PendingDelete {
     /* Wraps instead of overflowing, so the host's own buttons (Publish…) never leave the screen. */
     .top-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 2px; min-width: 0; max-width: 100%; margin-left: auto; }
     .top-tools .add { margin-left: var(--ui-space-2); }
+    /* On a phone the tools wrap under the title: they start at its edge instead of floating to the end. */
+    :host([data-layout="narrow"]) .top-tools { justify-content: flex-start; margin-left: 0; }
     .locales { margin-inline-start: var(--ui-space-2); }
     .lang-btn.wide { display: inline-flex; flex-direction: row; align-items: center; width: auto; padding: 0 var(--ui-space-2); gap: var(--ui-space-1); font: inherit; font-size: 12px; white-space: nowrap; }
     .issues { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; margin: 0 4px; border: 0; border-radius: 12px; cursor: pointer;

@@ -41,6 +41,10 @@ import type { UiSize } from '@zouriel/ui';
     }
     .native:checked + .track { background: var(--ui-switch-track-checked); }
     .native:checked + .track .thumb { background: var(--ui-switch-thumb-checked); }
+    /* A tick in the thumb when on: the thumb's side alone reads both ways once it mirrors in right-to-left. */
+    .thumb { display: grid; place-items: center; }
+    .native:checked + .track .thumb::after { content: ''; width: 35%; height: 60%; margin-top: -12%; box-sizing: border-box;
+      border: solid var(--ui-switch-track-checked); border-width: 0 2px 2px 0; transform: rotate(45deg); }
     /* On moves the thumb to the inline end: the right in LTR, the left in RTL. */
     .native:checked + .track .thumb { transform: translateX(calc(16px * var(--ui-inline-sign, 1))); }
     [data-size="sm"] .track { width: 30px; height: 18px; }

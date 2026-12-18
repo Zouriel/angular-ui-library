@@ -23,12 +23,13 @@ const layers = (): UiMapLayer[] => [
 
 @Component({
   imports: [UiMap, UiMapFeatureDetails],
-  template: `<ui-map [center]="center" [layers]="layers()" layerControl [visibleLayers]="visible()"
+  template: `<ui-map [center]="center" [layers]="layers()" layerControl [layerControlOpen]="legendOpen" [visibleLayers]="visible()"
     (visibleLayersChange)="visible.set($event)" (featureSelected)="selection.set($event)" [drawMode]="mode()" [editGeometry]="edit()" (drawn)="drawn.set($event)" (drawCancelled)="cancelled = cancelled + 1">
     <ng-template uiMapFeatureDetails let-selection><span class="detail">{{ selection.feature.properties?.['title'] }}</span></ng-template>
   </ui-map>`,
 })
 class Host {
+  legendOpen: boolean | undefined = undefined;
   center = CENTER;
   layers = signal<UiMapLayer[]>(layers());
   visible = signal<string[]>(['places']);
@@ -120,6 +121,15 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
     expect(options.paddingBottomRight![0]).toBeGreaterThan(options.paddingTopLeft![0]);
   });
 
+  it('starts the layer legend collapsed when asked, leaving only its Map layers button over the map', async () => {
+    const { host } = await setup((h) => (h.legendOpen = false));
+    expect(host.querySelector('.ui-map-layer-toggle')?.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('.ui-map-layer-list')).toBeNull();
+    (host.querySelector('.ui-map-layer-toggle') as HTMLButtonElement).click();
+    TestBed.inject(ApplicationRef).tick();
+    expect(host.querySelector('.ui-map-layer-list')).not.toBeNull();
+  });
+
   it('selects by click and keyboard, highlights it, projects details, and clears on Escape or close', async () => {
     const { fixture, host } = await setup();
     const path = host.querySelector('path.ui-map-feature-path') as SVGPathElement;
@@ -181,6 +191,8 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
     key(host.querySelector('.ui-map-canvas')!, 'Backspace');
     fixture.detectChanges();
     expect(host.querySelector('.ui-map-drawing-status')?.textContent).toContain('1 point');
+    // The chosen tool is named on the map itself.
+    expect(host.querySelector('.ui-map-drawing-tool')?.textContent).toMatch(/^Drawing an? /);
     key(host.querySelector('.ui-map-canvas')!, 'Escape');
     fixture.detectChanges();
     expect(fixture.componentInstance.cancelled).toBe(1);

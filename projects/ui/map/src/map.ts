@@ -655,7 +655,7 @@ export function uiMapMarkerHtml(m: { tone?: UiStatus | UiMapLayerTone; label?: s
       <div class="ui-map-drawing-controls" role="group" aria-label="Drawing controls">
         <button type="button" [disabled]="!drawingPoints().length" (click)="undoDrawing()">Undo point</button>
         <button type="button" [disabled]="!drawingCanFinish()" (click)="finishDrawing()">Finish</button>
-        <span class="ui-map-drawing-status" aria-live="polite">{{ drawingPoints().length }} point{{ drawingPoints().length === 1 ? '' : 's' }}</span>
+        <span class="ui-map-drawing-status" aria-live="polite">@if (drawingToolLabel(); as tool) {<strong class="ui-map-drawing-tool">{{ tool }}</strong> · }{{ drawingPoints().length }} point{{ drawingPoints().length === 1 ? '' : 's' }}</span>
       </div>
     }
     @if (featureSelection(); as selection) {
@@ -772,6 +772,11 @@ export class UiMap {
   layers = input<readonly UiMapLayer[]>([]);
   /** Shows the keyboard-friendly layer legend. */
   layerControl = input(false, { transform: booleanAttribute });
+  /**
+   * Whether the layer legend starts open. Unset: open on a map at least 720px wide, collapsed to its
+   * "Map layers" button on a narrower one, where the list would cover much of the map.
+   */
+  layerControlOpen = input<boolean | undefined>(undefined);
   /** Persisted visible layer ids. `null` uses each layer's `visible` value (true by default). */
   visibleLayers = input<readonly string[] | null>(null);
   /** Drawing mode; map clicks add vertices, Enter/double-click finishes, Backspace undoes and Escape cancels. */
@@ -819,6 +824,9 @@ export class UiMap {
   protected readonly layerListId = `ui-map-layer-list-${++uiMapInstance}`;
   protected readonly featureSelection = signal<UiMapFeatureSelection | null>(null);
   protected readonly drawingPoints = signal<UiLatLng[]>([]);
+  /** Which tool is drawing, named in the drawing bar so the chosen tool is visible on the map itself. */
+  protected readonly drawingToolLabel = computed(() =>
+    ({ point: 'Drawing a point', line: 'Drawing a line', area: 'Drawing an area', none: this.editGeometry() ? 'Editing' : '' })[this.drawMode()]);
   protected readonly drawingActive = computed(() => this.drawMode() !== 'none' || this.editGeometry() !== null);
   protected readonly featureDetails = contentChild(UiMapFeatureDetails);
 
@@ -909,6 +917,8 @@ export class UiMap {
     });
     afterNextRender(() => {
       if (!browser || this.destroyed) return;
+      const width = this.host.nativeElement.clientWidth;
+      this.layerPanelOpen.set(this.layerControlOpen() ?? !(width > 0 && width < 720));
       this.watchTheme(destroy);
       void this.init();
     });

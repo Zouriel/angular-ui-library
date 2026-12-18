@@ -314,3 +314,12 @@ describe('UiTabs on a phone', () => {
     expect(strip.hasAttribute('uiscrollfade')).toBe(true);
   });
 });
+
+describe('ui-tabs pill hover', () => {
+  it('keeps a hovered selected pill filled: the hover fill applies to unselected pills only', () => {
+    const css = ((UiTabs as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/\.tab[^{,]*:hover:not\(:disabled\):not\(\[aria-selected=["']?true["']?\]\)[^{]*\{\s*background: var\(--[^)]*ui-color-surface-hover\)/);
+    expect(css).not.toMatch(/\.pill[^{,]*\.tab[^{,]*:hover:not\(:disabled\)\s*\{/);
+  });
+});
+

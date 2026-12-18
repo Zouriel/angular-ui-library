@@ -114,7 +114,9 @@
   border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-2); overflow: hidden; }
 .ui-map .ui-map-layer-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); width: 100%; min-height: var(--ui-size-lg); padding: var(--ui-space-2) var(--ui-space-3); border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
 .ui-map .ui-map-layer-toggle:focus-visible, .ui-map .ui-map-layer-option:has(input:focus-visible) { outline: none; box-shadow: inset var(--ui-focus-ring); }
-.ui-map .ui-map-layer-list { display: flex; flex-direction: column; gap: var(--ui-space-1); padding: 0 var(--ui-space-2) var(--ui-space-2); }
+.ui-map .ui-map-layer-list { display: flex; flex-direction: column; gap: var(--ui-space-1); padding: 0 var(--ui-space-2) var(--ui-space-2);
+  /* A long list scrolls inside the legend rather than covering the map's whole height. */
+  max-height: 40vh; overflow-y: auto; }
 .ui-map .ui-map-layer-option { display: flex; align-items: center; gap: var(--ui-space-2); min-height: var(--ui-size-lg); padding: var(--ui-space-1); border-radius: var(--ui-radius-xs); cursor: pointer; }
 .ui-map .ui-map-layer-option:hover { background: var(--ui-color-surface-hover); }
 .ui-map .ui-map-layer-option input { margin: 0; accent-color: var(--ui-color-primary); }

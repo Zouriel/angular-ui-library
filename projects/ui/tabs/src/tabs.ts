@@ -257,7 +257,9 @@ export class UiTab {
       color: var(--ui-color-text);
       white-space: normal;
     }
-    .tablist.pill .tab:hover:not(:disabled) {
+    /* Not on the selected pill: this selector outranks the selected rule, and a hovered selected pill (the
+       one just clicked) turned pale with its white label on it. */
+    .tablist.pill .tab:hover:not(:disabled):not([aria-selected='true']) {
       background: var(--ui-color-surface-hover);
     }
     .tablist.pill .tab[aria-selected='true'] {

@@ -259,9 +259,10 @@ const RUNS_POLL_MS = 15_000;
       }
       @default {
         <button type="button" class="rail" [uiTourAnchor]="anchor('open')" [attr.data-edge]="edge()" [attr.aria-expanded]="open()" [attr.aria-label]="railLabel()"
-          (pointerenter)="hoverIn($event)" (pointerleave)="hoverOut($event)" (click)="toggle()">
+          [attr.title]="railLabel()" (pointerenter)="hoverIn($event)" (pointerleave)="hoverOut($event)" (click)="toggle()">
           <ui-stepper variant="dots" tone="success" [orientation]="edge() === 'bottom' ? 'horizontal' : 'vertical'"
             [steps]="stepLabels()" [active]="path().active" aria-hidden="true" />
+          @if (path().steps[path().active]?.label; as now) { <span class="rail-now" aria-hidden="true">{{ now }}</span> }
         </button>
         <ui-drawer [open]="open()" (openChange)="open.set($event)" [side]="edge()" [title]="title()" [modal]="!hoverOpened() && !revealed()"
           (panelEnter)="hoverIn()" (panelLeave)="hoverOut()">
@@ -340,8 +341,16 @@ const RUNS_POLL_MS = 15_000;
       padding: var(--ui-space-3) var(--ui-space-2); border: 1px solid var(--ui-color-border); background: var(--ui-color-surface-raised, var(--ui-color-surface));
       box-shadow: var(--ui-shadow-2); color: var(--ui-color-text); font: inherit; touch-action: manipulation; }
     .rail:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
-    .rail[data-edge="right"] { right: 0; top: 50%; transform: translateY(-50%); border-right: 0; border-radius: var(--ui-radius-lg) 0 0 var(--ui-radius-lg); }
-    .rail[data-edge="left"] { left: 0; top: 50%; transform: translateY(-50%); border-left: 0; border-radius: 0 var(--ui-radius-lg) var(--ui-radius-lg) 0; }
+    /* The current state's name beside the dots, so the rail says what it is without hovering. A side rail
+       reads it top to bottom and stays inside the screen below any fixed top bar (--ui-drawer-inset-top). */
+    .rail { gap: var(--ui-space-2); }
+    .rail-now { font-size: calc(12px * var(--ui-font-scale)); font-weight: 600; line-height: 1; color: var(--ui-color-text-secondary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 16ch; }
+    .rail:is([data-edge="right"], [data-edge="left"]) { flex-direction: column; overflow: hidden;
+      max-height: calc(100dvh - var(--ui-drawer-inset-top, 0px) - 2 * var(--ui-space-4)); }
+    .rail:is([data-edge="right"], [data-edge="left"]) .rail-now { writing-mode: vertical-rl; max-width: none; max-height: 16ch; }
+    .rail[data-edge="right"] { right: 0; top: calc(50% + var(--ui-drawer-inset-top, 0px) / 2); transform: translateY(-50%); border-right: 0; border-radius: var(--ui-radius-lg) 0 0 var(--ui-radius-lg); }
+    .rail[data-edge="left"] { left: 0; top: calc(50% + var(--ui-drawer-inset-top, 0px) / 2); transform: translateY(-50%); border-left: 0; border-radius: 0 var(--ui-radius-lg) var(--ui-radius-lg) 0; }
     .rail[data-edge="bottom"] { bottom: 0; left: 50%; transform: translateX(-50%); padding: var(--ui-space-2) var(--ui-space-3); border-bottom: 0;
       border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0; padding-bottom: calc(var(--ui-space-2) + env(safe-area-inset-bottom)); }
     /* Fingers need a bigger target than the dots. */

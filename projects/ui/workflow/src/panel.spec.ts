@@ -193,6 +193,9 @@ describe('UiWorkflowPanel', () => {
     const rail = el.querySelector<HTMLButtonElement>('.rail')!;
     expect(rail.querySelectorAll('.step').length).toBe(5);
     expect(rail.getAttribute('aria-label')).toBe('Workflow: Submitted, step 2 of 5. Open');
+    // Labelled without hovering: the current state on the rail, the full label as its tooltip.
+    expect(rail.querySelector('.rail-now')?.textContent).toBe('Submitted');
+    expect(rail.getAttribute('title')).toBe('Workflow: Submitted, step 2 of 5. Open');
 
     rail.dispatchEvent(pointer('pointerenter', 'touch'));
     expect(fixture.componentInstance.open()).toBe(false);
