@@ -149,3 +149,13 @@ describe('UiDrawer header and footer', () => {
     expect(dh.paddingLeft).toBe(dh.paddingRight);
   });
 });
+
+describe('ui-drawer under a fixed top bar', () => {
+  it('starts side drawers at --ui-drawer-inset-top, so an app bar above stays visible', () => {
+    const css = ((UiDrawer as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    for (const side of ['left', 'right', 'start', 'end']) {
+      expect(css).toMatch(new RegExp(`\\.panel\\[data-side=["']?${side}["']?\\][^{]*\\{\\s*top: var\\(--[^,]*ui-drawer-inset-top, 0px\\);`));
+    }
+  });
+});
+

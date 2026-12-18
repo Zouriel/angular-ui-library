@@ -328,6 +328,8 @@
   /* Workflow panel: the side rail's visible width (the active dot with its ring, plus padding). It sits on the
      screen edge over the page, so a page that shows a rail keeps at least this much room on that side. */
   --ui-wf-rail-size: 28px;
+  /* Side drawers open this far below the top of the screen: an app with a fixed top bar sets its height. */
+  --ui-drawer-inset-top: 0px;
   --ui-media-bg: #000000;
   --ui-media-scrim: #000000;
   --ui-media-on-scrim: #ffffff;

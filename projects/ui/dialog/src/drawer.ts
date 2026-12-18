@@ -97,10 +97,12 @@ let drawerSeq = 0;
     .panel.glass { background: var(--ui-glass-panel-bg); backdrop-filter: blur(var(--ui-glass-blur)); border-color: var(--ui-glass-border); box-shadow: var(--ui-glass-highlight), var(--ui-shadow-3); }
     .panel.no-radius { border-radius: 0; }
     .focus-start { position: absolute; top: 0; left: 0; width: 0; height: 0; overflow: hidden; outline: none; }
-    .panel[data-side="left"]   { top: 0; left: 0; bottom: 0; width: min(360px, 90vw); border-radius: 0 var(--ui-radius-lg) var(--ui-radius-lg) 0; }
-    .panel[data-side="right"]  { top: 0; right: 0; bottom: 0; width: min(360px, 90vw); border-radius: var(--ui-radius-lg) 0 0 var(--ui-radius-lg); }
-    .panel[data-side="start"]  { top: 0; inset-inline-start: 0; bottom: 0; width: min(360px, 90vw); border-radius: 0; border-start-end-radius: var(--ui-radius-lg); border-end-end-radius: var(--ui-radius-lg); }
-    .panel[data-side="end"]    { top: 0; inset-inline-end: 0; bottom: 0; width: min(360px, 90vw); border-radius: 0; border-start-start-radius: var(--ui-radius-lg); border-end-start-radius: var(--ui-radius-lg); }
+    /* --ui-drawer-inset-top: an app with a fixed top bar sets its height, so side drawers open under the bar
+       and never cut the page or record name in it. */
+    .panel[data-side="left"]   { top: var(--ui-drawer-inset-top, 0px); left: 0; bottom: 0; width: min(360px, 90vw); border-radius: 0 var(--ui-radius-lg) var(--ui-radius-lg) 0; }
+    .panel[data-side="right"]  { top: var(--ui-drawer-inset-top, 0px); right: 0; bottom: 0; width: min(360px, 90vw); border-radius: var(--ui-radius-lg) 0 0 var(--ui-radius-lg); }
+    .panel[data-side="start"]  { top: var(--ui-drawer-inset-top, 0px); inset-inline-start: 0; bottom: 0; width: min(360px, 90vw); border-radius: 0; border-start-end-radius: var(--ui-radius-lg); border-end-end-radius: var(--ui-radius-lg); }
+    .panel[data-side="end"]    { top: var(--ui-drawer-inset-top, 0px); inset-inline-end: 0; bottom: 0; width: min(360px, 90vw); border-radius: 0; border-start-start-radius: var(--ui-radius-lg); border-end-start-radius: var(--ui-radius-lg); }
     .panel.no-radius:is([data-side="start"], [data-side="end"]) { border-radius: 0; }
     .panel[data-side="top"]    { top: 0; left: 0; right: 0; height: min(320px, 80dvh); padding-top: env(safe-area-inset-top); box-sizing: border-box; border-radius: 0 0 var(--ui-radius-lg) var(--ui-radius-lg); }
     /* On the keyboard while it's up: the drawer sets how far its top edge is from the layout viewport's
