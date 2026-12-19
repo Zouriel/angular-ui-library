@@ -210,8 +210,9 @@ describe('UiWorkflowPanel', () => {
     const rail = el.querySelector<HTMLButtonElement>('.rail')!;
     expect(rail.querySelectorAll('.step').length).toBe(5);
     expect(rail.getAttribute('aria-label')).toBe('Workflow: Submitted, step 2 of 5. Open');
-    // Labelled without hovering: the current state on the rail, the full label as its tooltip.
-    expect(rail.querySelector('.rail-now')?.textContent).toBe('Submitted');
+    // A side rail names its state in its tooltip (never sideways text) and counts the steps for the phone button.
+    expect(rail.querySelector('.rail-now')).toBeNull();
+    expect(rail.querySelector('.rail-mini')?.textContent).toBe('2/5');
     expect(rail.getAttribute('title')).toBe('Workflow: Submitted, step 2 of 5. Open');
 
     rail.dispatchEvent(pointer('pointerenter', 'touch'));
@@ -749,14 +750,20 @@ describe('UiWorkflowPanel side rail size', () => {
       .join('\n')
       .replace(/\s+/g, ' ');
 
-  it('is exactly --ui-wf-rail-size wide at every screen size, so a page can keep that room free', () => {
+  it('keeps its footprint (edge gap + width) to --ui-wf-rail-size, floating inside the screen, never clipping its dots', () => {
     const styles = css();
-    expect(styles).toMatch(
-      /\.rail\[data-edge=["']?right["']?\][^{]*\{[^}]*width: ?var\(--ui-wf-rail-size\)/,
-    );
-    // No phone-only rule that pushes the rail off screen or widens it to the touch size.
-    expect(styles).not.toMatch(/max-width: ?600px/);
-    expect(styles).not.toMatch(/calc\(var\(--ui-space-4\) - var\(--ui-size-touch\)\)/);
+    expect(styles).toMatch(/width: ?calc\(var\(--[^)]*ui-wf-rail-size\) - var\(--[^)]*ui-space-1\)\)/);
+    expect(styles).toMatch(/\.rail\[data-edge=["']?right["']?\][^{]*\{ ?right: var\(--[^)]*ui-space-1\)/);
+    // A long path scrolls inside the pill instead of hiding its last dots.
+    expect(styles).toMatch(/overflow-y: auto/);
+    expect(styles).not.toMatch(/writing-mode/);
+  });
+
+  it('becomes a small round step-count button on phones instead of a rail over the content', () => {
+    const phone = css().slice(css().indexOf('@media (max-width: 600px)'));
+    expect(phone).toMatch(/width: var\(--[^)]*ui-size-touch\); height: var\(--[^)]*ui-size-touch\)/);
+    expect(phone).toMatch(/ui-stepper[^{]*\{ ?display: none/);
+    expect(phone).toMatch(/\.rail-mini[^{]*\{ ?display: inline/);
   });
 
   it('grows the touch target in height only, never sideways over the content', () => {

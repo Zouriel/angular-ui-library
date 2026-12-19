@@ -262,7 +262,11 @@ const RUNS_POLL_MS = 15_000;
           [attr.title]="railLabel()" (pointerenter)="hoverIn($event)" (pointerleave)="hoverOut($event)" (click)="toggle()">
           <ui-stepper variant="dots" tone="success" [orientation]="edge() === 'bottom' ? 'horizontal' : 'vertical'"
             [steps]="stepLabels()" [active]="path().active" aria-hidden="true" />
-          @if (path().steps[path().active]?.label; as now) { <span class="rail-now" aria-hidden="true">{{ now }}</span> }
+          @if (edge() === 'bottom') {
+            @if (path().steps[path().active]?.label; as now) { <span class="rail-now" aria-hidden="true">{{ now }}</span> }
+          } @else {
+            <span class="rail-mini" aria-hidden="true">{{ path().active + 1 }}/{{ path().steps.length }}</span>
+          }
         </button>
         <ui-drawer [open]="open()" (openChange)="open.set($event)" [side]="edge()" [title]="title()" [modal]="!hoverOpened() && !revealed()"
           (panelEnter)="hoverIn()" (panelLeave)="hoverOut()">
@@ -341,25 +345,38 @@ const RUNS_POLL_MS = 15_000;
       padding: var(--ui-space-3) var(--ui-space-2); border: 1px solid var(--ui-color-border); background: var(--ui-color-surface-raised, var(--ui-color-surface));
       box-shadow: var(--ui-shadow-2); color: var(--ui-color-text); font: inherit; touch-action: manipulation; }
     .rail:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
-    /* The current state's name beside the dots, so the rail says what it is without hovering. A side rail
-       reads it top to bottom and stays inside the screen below any fixed top bar (--ui-drawer-inset-top). */
+    /* The bottom rail names the current state beside its dots; a side rail has the name as its tooltip
+       (title) and in its label, never as sideways text. */
     .rail { gap: var(--ui-space-2); }
     .rail-now { font-size: calc(12px * var(--ui-font-scale)); font-weight: 600; line-height: 1; color: var(--ui-color-text-secondary);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 16ch; }
-    .rail:is([data-edge="right"], [data-edge="left"]) { flex-direction: column; overflow: hidden;
-      max-height: calc(100dvh - var(--ui-drawer-inset-top, 0px) - 2 * var(--ui-space-4)); }
-    .rail:is([data-edge="right"], [data-edge="left"]) .rail-now { writing-mode: vertical-rl; max-width: none; max-height: 16ch; }
-    .rail[data-edge="right"] { right: 0; top: calc(50% + var(--ui-drawer-inset-top, 0px) / 2); transform: translateY(-50%); border-right: 0; border-radius: var(--ui-radius-lg) 0 0 var(--ui-radius-lg); }
-    .rail[data-edge="left"] { left: 0; top: calc(50% + var(--ui-drawer-inset-top, 0px) / 2); transform: translateY(-50%); border-left: 0; border-radius: 0 var(--ui-radius-lg) var(--ui-radius-lg) 0; }
+    .rail-mini { display: none; font-size: calc(12px * var(--ui-font-scale)); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
     .rail[data-edge="bottom"] { bottom: 0; left: 50%; transform: translateX(-50%); padding: var(--ui-space-2) var(--ui-space-3); border-bottom: 0;
       border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0; padding-bottom: calc(var(--ui-space-2) + env(safe-area-inset-bottom)); }
     /* Fingers need a bigger target than the dots. */
     @media (pointer: coarse) { .rail { min-height: var(--ui-size-touch); } .rail[data-edge="bottom"] { min-width: var(--ui-size-touch); } }
-    /* A side rail is exactly --ui-wf-rail-size wide at every screen size, so a page can keep that much room free
-       on its edge and the rail never covers content. On touch screens the target grows in height only, never
-       sideways over the content beside it. */
-    .rail[data-edge="right"], .rail[data-edge="left"] { width: var(--ui-wf-rail-size); box-sizing: border-box;
-      padding-left: 0; padding-right: 0; box-shadow: var(--ui-shadow-1); }
+    /* A side rail is a floating pill inside the screen: a small gap from the edge, below any fixed top bar
+       (--ui-drawer-inset-top), and its footprint (gap + width) is exactly --ui-wf-rail-size, so a page that keeps
+       that much room free is never covered. A long path scrolls inside the pill rather than losing its last dots. */
+    .rail:is([data-edge="right"], [data-edge="left"]) {
+      top: calc(50% + var(--ui-drawer-inset-top, 0px) / 2); transform: translateY(-50%);
+      width: calc(var(--ui-wf-rail-size) - var(--ui-space-1)); box-sizing: border-box; padding-left: 0; padding-right: 0;
+      flex-direction: column; justify-content: safe center; border-radius: var(--ui-radius-pill); box-shadow: var(--ui-shadow-1);
+      max-height: calc(100dvh - var(--ui-drawer-inset-top, 0px) - 2 * var(--ui-space-4)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .rail:is([data-edge="right"], [data-edge="left"])::-webkit-scrollbar { display: none; }
+    .rail:is([data-edge="right"], [data-edge="left"]) ui-stepper { flex: none; }
+    .rail[data-edge="right"] { right: var(--ui-space-1); }
+    .rail[data-edge="left"] { left: var(--ui-space-1); }
+    /* Phones: no room for a rail beside the content. The side rail becomes a small round button in the corner
+       above any chat launcher (--ui-chat-clearance), showing "step of steps"; it opens the same drawer. */
+    @media (max-width: 600px) {
+      .rail:is([data-edge="right"], [data-edge="left"]) { top: auto; bottom: calc(var(--ui-chat-clearance, 0px) + var(--ui-space-4)); transform: none;
+        width: var(--ui-size-touch); height: var(--ui-size-touch); min-height: 0; max-height: none; padding: 0; overflow: hidden; justify-content: center; box-shadow: var(--ui-shadow-2); }
+      .rail[data-edge="right"] { right: var(--ui-space-4); }
+      .rail[data-edge="left"] { left: var(--ui-space-4); }
+      .rail:is([data-edge="right"], [data-edge="left"]) ui-stepper { display: none; }
+      .rail:is([data-edge="right"], [data-edge="left"]) .rail-mini { display: inline; }
+    }
   `],
 })
 export class UiWorkflowPanel extends WfWithApi {
