@@ -1,4 +1,6 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, inject, input, signal, viewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { observeFit } from './fit';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import { injectUiStrings } from '@zouriel/ui';
@@ -9,7 +11,8 @@ let bannerSeq = 0;
  * `ui-official-banner` — the thin dark strip at the very top of a government website: one line
  * that says whose site this is, a "How to verify" disclosure that opens a panel of advice
  * (`[banner-details]`), and utility links on wide screens (`[banner-links]`, small upper case from
- * the navigation tokens). Under 44rem it shows `shortText` instead of `text`; the links hide under 64rem.
+ * the navigation tokens). Under 44rem it shows `shortText` instead of `text`; the links hide under 64rem, and
+ * wider too whenever they would not fit on the line beside the text (0.128.10: they never wrap the strip onto two lines).
  * Colours are the `--ui-official-banner-*` tokens, the same in every theme unless a theme sets them.
  *
  *   <ui-official-banner text="Official website of the City Council." shortText="Official Council website.">
@@ -22,15 +25,15 @@ let bannerSeq = 0;
   imports: [HugeiconsIconComponent],
   template: `
     <section class="ui-official-banner" [attr.aria-label]="label() || null">
-      <div class="row">
-        <p class="line">
+      <div class="row" #row>
+        <p class="line" #line>
           <span class="long">{{ text() }}</span><span class="short">{{ shortText() || text() }}</span>
           <button type="button" class="verify" [attr.aria-expanded]="open()" [attr.aria-controls]="panelId" (click)="open.set(!open())">
             {{ verifyLabel() || strings.officialBannerVerify }}
             <hugeicons-icon class="chev" [icon]="chevron" [size]="15" [strokeWidth]="1.8" aria-hidden="true" />
           </button>
         </p>
-        <div class="links"><ng-content select="[banner-links]" /></div>
+        <div class="links" #links [class.no-fit]="!linksFit()"><ng-content select="[banner-links]" /></div>
       </div>
       <div class="panel" [id]="panelId" [hidden]="!open()">
         <div class="panel-inner"><ng-content select="[banner-details]" /></div>
@@ -44,7 +47,7 @@ let bannerSeq = 0;
       font-family: var(--ui-font-default); font-size: var(--ui-font-size-sm); line-height: 1.4;
       --ui-official-banner-pad: max(var(--ui-page-gutter), calc((100% - var(--ui-page-max-width)) / 2));
     }
-    .row { display: flex; align-items: center; gap: var(--ui-space-4); min-height: 38px; padding-inline: var(--ui-official-banner-pad); }
+    .row { position: relative; display: flex; align-items: center; gap: var(--ui-space-4); min-height: 38px; padding-inline: var(--ui-official-banner-pad); }
     .line { display: flex; align-items: center; gap: var(--ui-space-2); flex-wrap: wrap; margin: 0; }
     .long { display: none; }
     .verify {
@@ -80,7 +83,17 @@ let bannerSeq = 0;
       .short { display: none; }
       .panel-inner ::ng-deep > [banner-details] { grid-template-columns: 1fr 1fr; gap: var(--ui-space-8); }
     }
-    @media (min-width: 64rem) { .links { display: block; } }
+    @media (min-width: 64rem) {
+      .links { display: block; white-space: nowrap; }
+      .line { flex: none; flex-wrap: nowrap; white-space: nowrap; }
+    }
+    /* Links that do not fit beside the text are hidden (they are in the site's menu), but stay laid out so they can be
+       measured again when the strip widens. */
+    .links.no-fit {
+      position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1px; overflow: hidden;
+      visibility: hidden; pointer-events: none;
+    }
+    .links.no-fit ::ng-deep ul { inline-size: max-content; }
     @media (prefers-reduced-motion: no-preference) { .chev { transition: transform var(--ui-motion-fast) var(--ui-ease-standard); } }
   `,
 })
@@ -96,6 +109,30 @@ export class UiOfficialBanner {
   verifyLabel = input<string>();
   /** Accessible name of the strip's region. */
   label = input<string>();
+  /** Whether the utility links fit on the line beside the text. */
+  protected readonly linksFit = signal(true);
+  private readonly row = viewChild.required<ElementRef<HTMLElement>>('row');
+  private readonly line = viewChild.required<ElementRef<HTMLElement>>('line');
+  private readonly links = viewChild.required<ElementRef<HTMLElement>>('links');
+
+  constructor() {
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const links = this.links().nativeElement;
+      observeFit(() => [this.row().nativeElement, this.line().nativeElement], links, () => this.measure(), destroyRef);
+    });
+  }
+
+  private measure(): void {
+    const row = this.row().nativeElement;
+    const style = getComputedStyle(row);
+    const available = row.clientWidth - (parseFloat(style.paddingInlineStart) || 0) - (parseFloat(style.paddingInlineEnd) || 0);
+    const linksWidth = Array.from(this.links().nativeElement.children).reduce((sum, child) => sum + child.scrollWidth, 0);
+    const needed = this.line().nativeElement.getBoundingClientRect().width + (parseFloat(style.columnGap) || 0) + linksWidth;
+    this.linksFit.set(needed <= available + 0.5);
+  }
+
   /** Whether the verify panel is open. */
   readonly open = signal(false);
 }

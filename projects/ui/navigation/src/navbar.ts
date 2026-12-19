@@ -1,10 +1,11 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Component, DestroyRef, PLATFORM_ID, computed, inject, input, model, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, inject, input, model, signal, viewChild } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import Menu01Icon from '@hugeicons/core-free-icons/Menu01Icon';
 import { UI_CONFIG, injectUiStrings } from '@zouriel/ui';
 import { UiDrawer } from '@zouriel/ui/dialog';
 import { UiScrollFade } from '@zouriel/ui/behaviors';
+import { observeFit } from './fit';
 
 /**
  * `ui-navbar` — top navigation surface (glass-capable). Slots:
@@ -27,6 +28,9 @@ import { UiScrollFade } from '@zouriel/ui/behaviors';
  * - `menu`: below 64rem the links hide and a menu button opens a drawer from the end side (focus
  *   trapped, Escape and the scrim close it) with the `[navbar-drawer]` content. Links in the drawer
  *   close it when followed.
+ * - `menuWhen="overflow"` (with `menu`, 0.128.10): instead of the fixed 64rem switch, the bar is the full
+ *   one-line bar while the brand, every link (never wrapped) and the actions fit, and the menu otherwise,
+ *   measured live, so wider labels (another language) switch it sooner. No half state between the two.
  *
  *   <ui-navbar [sticky]="true" [overlay]="onHero()" navCase="upper" [menu]="true">
  *     <a navbar-brand href="/">Site</a>
@@ -56,9 +60,12 @@ import { UiScrollFade } from '@zouriel/ui/behaviors';
       [class.upper]="navCase() === 'upper'"
       [class.page]="width() === 'page'"
       [class.has-menu]="menu()"
+      [class.fit]="menu() && menuWhen() === 'overflow'"
+      [class.collapsed]="menu() && menuWhen() === 'overflow' && overflowing()"
+      #bar
     >
       <div class="brand"><ng-content select="[navbar-brand]" /></div>
-      <div class="links" [class.end]="linksAlign() === 'end'" uiScrollFade [uiScrollFadeSize]="32"><ng-content /></div>
+      <div class="links" #links [class.end]="linksAlign() === 'end'" uiScrollFade [uiScrollFadeSize]="32"><ng-content /></div>
       <div class="actions">
         <ng-content select="[navbar-actions]" />
         @if (menu()) {
@@ -123,6 +130,8 @@ import { UiScrollFade } from '@zouriel/ui/behaviors';
     /* linksAlign="end": the links sit beside the actions, away from the brand. */
     .links.end { justify-content: safe flex-end; }
     .actions { display: flex; align-items: center; gap: var(--ui-space-2); }
+    /* With the links in the menu, the actions still sit at the far end of the bar, not next to the brand. */
+    .has-menu .actions { margin-inline-start: auto; }
     /* A projected wrapper would otherwise be one flex child and swallow the gap — see modal's .ft. */
     .actions ::ng-deep > div[navbar-actions], .actions ::ng-deep > span[navbar-actions] {
       display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-2); }
@@ -153,9 +162,18 @@ import { UiScrollFade } from '@zouriel/ui/behaviors';
     .drawer-body { display: flex; flex-direction: column; gap: var(--ui-space-2); }
 
     @media (max-width: 63.99rem) {
-      .has-menu .links { display: none; }
-      .has-menu .menu-btn { display: inline-grid; }
+      .has-menu:not(.fit) .links { display: none; }
+      .has-menu:not(.fit) .menu-btn { display: inline-grid; }
     }
+    /* menuWhen="overflow": links never wrap; when they do not all fit the bar becomes the menu bar. The links
+       stay laid out (hidden, out of the flow and out of reach) so their width can still be measured. */
+    .fit .links { white-space: nowrap; }
+    .fit .links ::ng-deep > * { flex-shrink: 0; }
+    .fit.collapsed .links {
+      position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1px; overflow: hidden;
+      visibility: hidden; pointer-events: none;
+    }
+    .fit.collapsed .menu-btn { display: inline-grid; }
 
     /*
      * On a narrow screen a single fixed-height row silently truncates: the last links and the whole
@@ -215,21 +233,52 @@ export class UiNavbar {
   menuLabel = input<string>();
   /** `start` (default): the links follow the brand. `end`: they sit at the far side, next to the actions (mirrored in RTL). */
   linksAlign = input<'start' | 'end'>('start');
+  /** With `menu`: `narrow` switches to the menu under 64rem; `overflow` switches when the links stop fitting. */
+  menuWhen = input<'narrow' | 'overflow'>('narrow');
   /** Whether the menu drawer is open. */
   menuOpen = model(false);
 
   private readonly scrolled = signal(false);
+  /** menuWhen="overflow": the brand, links and actions do not fit on one line. */
+  protected readonly overflowing = signal(false);
+  private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
+  private readonly linksBox = viewChild.required<ElementRef<HTMLElement>>('links');
   /** Transparent only over the hero: an overlay bar, not scrolled, menu closed. */
   protected readonly transparent = computed(() => this.overlay() && !this.scrolled() && !this.menuOpen());
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const bar = this.bar().nativeElement;
+      const links = this.linksBox().nativeElement;
+      observeFit(() => [bar, ...Array.from(bar.querySelectorAll('.brand, .actions'))], links, () => this.measure(), destroyRef);
+    });
     const view = inject(DOCUMENT).defaultView;
     if (!view) return;
     const update = () => this.scrolled.set(view.scrollY > this.overlayThreshold());
     update();
     view.addEventListener('scroll', update, { passive: true });
     inject(DestroyRef).onDestroy(() => view.removeEventListener('scroll', update));
+  }
+
+  /** Whether brand + links (their own widths, never wrapped) + actions (without the menu button) fit the bar. */
+  private measure(): void {
+    if (!this.menu() || this.menuWhen() !== 'overflow') return;
+    const bar = this.bar().nativeElement;
+    const links = this.linksBox().nativeElement;
+    const style = getComputedStyle(bar);
+    const gap = parseFloat(style.columnGap) || 0;
+    const width = (element: Element | null) => element?.getBoundingClientRect().width ?? 0;
+    const items = Array.from(links.children);
+    const linksWidth = items.reduce((sum, item) => sum + width(item), 0) + Math.max(items.length - 1, 0) * (parseFloat(getComputedStyle(links).columnGap) || 0);
+    const actions = bar.querySelector('.actions');
+    const menuButton = actions?.querySelector('.menu-btn') ?? null;
+    const menuShown = !!menuButton && getComputedStyle(menuButton).display !== 'none';
+    const actionsWidth = width(actions) - (menuShown ? width(menuButton) + (parseFloat(getComputedStyle(actions!).columnGap) || 0) : 0);
+    const needed = (parseFloat(style.paddingInlineStart) || 0) + (parseFloat(style.paddingInlineEnd) || 0)
+      + width(bar.querySelector('.brand')) + gap + linksWidth + gap + actionsWidth;
+    this.overflowing.set(needed > bar.clientWidth + 0.5);
   }
 
   /** A followed link in the drawer closes it, so the new page is not hidden behind it. */

@@ -88,6 +88,6 @@ describe('ui-official-banner', () => {
     expect(css).toContain('padding-inline: var(--ui-official-banner-pad)');
     expect(css).toContain('margin-inline-start: auto');
     expect(css).toMatch(/min-width: 44rem\) \{ \.long \{ display: inline; \} \.short \{ display: none; \}/);
-    expect(css).toMatch(/min-width: 64rem\) \{ \.links \{ display: block; \} \}/);
+    expect(css).toMatch(/min-width: 64rem\) \{ \.links \{ display: block; white-space: nowrap; \}/);
   });
 });

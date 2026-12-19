@@ -158,8 +158,8 @@ describe('ui-navbar', () => {
 
   it('menu: below 64rem the links hide and the menu button shows; a bar with a menu does not wrap on phones', () => {
     const css = stylesOf();
-    expect(css).toMatch(/max-width: 63\.99rem\)\s*\{\s*\.has-menu \.links\s*\{\s*display: none/);
-    expect(css).toMatch(/\.has-menu \.menu-btn\s*\{\s*display: inline-grid/);
+    expect(css).toMatch(/max-width: 63\.99rem\)\s*\{\s*\.has-menu:not\(\.fit\) \.links\s*\{\s*display: none/);
+    expect(css).toMatch(/\.has-menu:not\(\.fit\) \.menu-btn\s*\{\s*display: inline-grid/);
     expect(css).toContain('.ui-navbar:not(.has-menu) { height: auto; flex-wrap: wrap;');
   });
 
