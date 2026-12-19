@@ -15,7 +15,7 @@ import { UiProgressBar } from '@zouriel/ui/progress';
   host: { '[attr.role]': 'listItem ? "listitem" : null' },
   template: `
     <article class="card">
-      @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" loading="lazy" decoding="async" /> }
+      @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" [attr.loading]="loading()" [attr.fetchpriority]="loading() === 'eager' ? 'high' : null" decoding="async" /> }
       @if (tag()) { <span class="tag" [class.on-photo]="!!src()">{{ tag() }}</span> }
       <h3 class="title">
         @if (href()) { <a class="link" [attr.href]="href()">{{ title() }}</a> } @else { {{ title() }} }
@@ -46,6 +46,11 @@ import { UiProgressBar } from '@zouriel/ui/progress';
   `,
 })
 export class UiProjectCard {
+  /**
+   * How the browser loads the picture: `lazy` (default) waits until it is near the screen; `eager` (with high
+   * fetch priority) is for a card in the page's first screen, so it does not pop in late.
+   */
+  readonly loading = input<'lazy' | 'eager'>('lazy');
   protected readonly listItem = inject(UI_PHOTO_LIST, { optional: true }) ?? false;
   readonly title = input.required<string>();
   readonly href = input<string | null>(null);

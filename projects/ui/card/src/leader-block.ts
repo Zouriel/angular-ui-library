@@ -17,7 +17,7 @@ import UserIcon from '@hugeicons/core-free-icons/UserIcon';
   template: `
     <figure class="leader">
       <div class="portrait">
-        @if (src()) { <img [src]="src()" [alt]="alt()" loading="lazy" decoding="async" /> }
+        @if (src()) { <img [src]="src()" [alt]="alt()" [attr.loading]="loading()" [attr.fetchpriority]="loading() === 'eager' ? 'high' : null" decoding="async" /> }
         @else {
           <hugeicons-icon class="placeholder" [icon]="userIcon" [size]="40" [strokeWidth]="1.2" aria-hidden="true" />
           @if (portraitLabel()) { <span class="placeholder-label">{{ portraitLabel() }}</span> }
@@ -56,6 +56,11 @@ import UserIcon from '@hugeicons/core-free-icons/UserIcon';
   `,
 })
 export class UiLeaderBlock {
+  /**
+   * How the browser loads the picture: `lazy` (default) waits until it is near the screen; `eager` (with high
+   * fetch priority) is for a card in the page's first screen, so it does not pop in late.
+   */
+  readonly loading = input<'lazy' | 'eager'>('lazy');
   readonly quote = input.required<string>();
   readonly name = input.required<string>();
   readonly role = input<string | null | undefined>(null);

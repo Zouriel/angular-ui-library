@@ -20,7 +20,7 @@ import { UI_PHOTO_LIST } from './photo-list';
   host: { '[attr.data-size]': 'size()', '[attr.data-layout]': 'layout()', '[attr.role]': 'listItem ? "listitem" : null' },
   template: `
     <a class="card" [attr.href]="href()" [attr.target]="target()">
-      @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" [style.object-position]="focal()" loading="lazy" decoding="async" /> }
+      @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" [style.object-position]="focal()" [attr.loading]="loading()" [attr.fetchpriority]="loading() === 'eager' ? 'high' : null" decoding="async" /> }
       @if (layout() === 'overlay') { <span class="shade" aria-hidden="true"></span> }
       <span class="copy">
         @if (kicker()) { <span class="kicker">{{ kicker() }}</span> }
@@ -91,6 +91,11 @@ import { UI_PHOTO_LIST } from './photo-list';
   `,
 })
 export class UiPhotoCard {
+  /**
+   * How the browser loads the picture: `lazy` (default) waits until it is near the screen; `eager` (with high
+   * fetch priority) is for a card in the page's first screen, so it does not pop in late.
+   */
+  readonly loading = input<'lazy' | 'eager'>('lazy');
   protected readonly listItem = inject(UI_PHOTO_LIST, { optional: true }) ?? false;
   readonly href = input.required<string>();
   readonly title = input.required<string>();

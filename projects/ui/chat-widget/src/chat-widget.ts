@@ -42,7 +42,9 @@ let nextWidgetId = 0;
     '[class.open]': 'open()',
     '[class.at-start]': "position() === 'start'",
     '[class.drag-mode]': "launcher() === 'draggable'",
+    '[class.tucked]': 'tucked()',
     '(document:keydown.escape)': 'escape()',
+    '(window:scroll)': 'onPageScroll()',
   },
   template: `
     @if (open()) {
@@ -435,6 +437,18 @@ let nextWidgetId = 0;
       }
     }
     @media (max-width: 600px) {
+      /* Phones: a smaller bubble, and out of the way while the person scrolls down through content (back on
+         scrolling up, at the page's end, or when it has keyboard focus). */
+      :host(:not(.drag-mode)) .launcher {
+        width: 52px;
+        height: 52px;
+        transition: transform var(--ui-motion-base) var(--ui-ease-standard), opacity var(--ui-motion-base) var(--ui-ease-standard);
+      }
+      :host(.tucked:not(.open):not(.drag-mode)) .launcher:not(:focus-visible) {
+        transform: translateY(calc(100% + var(--ui-space-8)));
+        opacity: 0;
+        pointer-events: none;
+      }
       :host(.open) {
         inset: 0;
         display: block;
@@ -503,6 +517,19 @@ export class UiChatWidget implements OnDestroy {
 
   protected readonly teaserGone = signal(false);
   protected readonly hidden = signal(false);
+  /** Scrolling down on a phone: the bubble slides out of the way (CSS applies it on narrow screens only). */
+  protected readonly tucked = signal(false);
+  private lastScrollY = 0;
+
+  protected onPageScroll(): void {
+    if (typeof window === 'undefined') return;
+    const y = window.scrollY;
+    const delta = y - this.lastScrollY;
+    if (Math.abs(delta) < 8) return;
+    this.lastScrollY = y;
+    const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
+    this.tucked.set(delta > 0 && !atEnd && !this.open());
+  }
   protected readonly dragging = signal(false);
 
   private readonly headX = signal<number | null>(null);

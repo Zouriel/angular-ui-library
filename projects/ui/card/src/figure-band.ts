@@ -18,7 +18,7 @@ let bandSeq = 0;
   selector: 'ui-figure-band',
   host: { '[attr.aria-labelledby]': 'heading() ? id : null', '[attr.role]': 'heading() ? "region" : null' },
   template: `
-    @if (src()) { <img class="photo" [src]="src()" alt="" loading="lazy" decoding="async" /> }
+    @if (src()) { <img class="photo" [src]="src()" alt="" [attr.loading]="loading()" [attr.fetchpriority]="loading() === 'eager' ? 'high' : null" decoding="async" /> }
     <span class="shade" aria-hidden="true"></span>
     <div class="inner">
       @if (heading()) { <h2 class="heading" [id]="id">{{ heading() }}</h2> }
@@ -49,6 +49,11 @@ let bandSeq = 0;
   `,
 })
 export class UiFigureBand {
+  /**
+   * How the browser loads the picture: `lazy` (default) waits until it is near the screen; `eager` (with high
+   * fetch priority) is for a card in the page's first screen, so it does not pop in late.
+   */
+  readonly loading = input<'lazy' | 'eager'>('lazy');
   readonly heading = input<string | null>(null);
   readonly src = input<string | null>(null);
   protected readonly id = `ui-figure-band-${++bandSeq}`;

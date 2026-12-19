@@ -9,7 +9,7 @@ import { Component, input } from '@angular/core';
   selector: 'ui-news-card',
   template: `
     <a class="card" [class.no-thumb]="!src()" [href]="href()">
-      @if (src()) { <img class="thumb" [src]="src()!" [alt]="alt()" loading="lazy" decoding="async" /> }
+      @if (src()) { <img class="thumb" [src]="src()!" [alt]="alt()" [attr.loading]="loading()" [attr.fetchpriority]="loading() === 'eager' ? 'high' : null" decoding="async" /> }
       <span class="copy">
         @if (kicker()) { <small class="kicker">{{ kicker() }}</small> }
         <span class="title">{{ title() }}</span>
@@ -34,6 +34,11 @@ import { Component, input } from '@angular/core';
   `,
 })
 export class UiNewsCard {
+  /**
+   * How the browser loads the picture: `lazy` (default) waits until it is near the screen; `eager` (with high
+   * fetch priority) is for a card in the page's first screen, so it does not pop in late.
+   */
+  readonly loading = input<'lazy' | 'eager'>('lazy');
   readonly href = input.required<string>();
   readonly title = input.required<string>();
   readonly kicker = input<string | null>(null);

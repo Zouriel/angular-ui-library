@@ -113,6 +113,35 @@ describe('ui-chat-widget & pieces', () => {
     expect(f.componentInstance.teaserDismissedCount).toBe(1);
   });
 
+  it('tucks the bubble away while the page scrolls down and brings it back on scrolling up or at the end', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const widget = (f.nativeElement as HTMLElement).querySelector('ui-chat-widget') as HTMLElement;
+    const root = document.documentElement;
+    Object.defineProperty(root, 'scrollHeight', { configurable: true, value: 5000 });
+    const scrollTo = (y: number) => {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
+      window.dispatchEvent(new Event('scroll'));
+      f.detectChanges();
+    };
+    try {
+      scrollTo(400);
+      expect(widget.classList).toContain('tucked');
+      scrollTo(300);
+      expect(widget.classList).not.toContain('tucked');
+      scrollTo(5000 - window.innerHeight);
+      expect(widget.classList).not.toContain('tucked');
+    } finally {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+      delete (root as unknown as Record<string, unknown>)['scrollHeight'];
+    }
+    // Only on phones, never while open or dragging, and never hiding a focused bubble.
+    const css = ((UiChatWidget as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    const phone = css.slice(css.indexOf('@media (max-width: 600px)'));
+    expect(phone).toMatch(/tucked[^{]*\.open[^{]*\.drag-mode[^{]*\.launcher[^{]*:not\(:focus-visible\)\s*\{[^}]*opacity: 0/);
+    expect(phone).toMatch(/\.launcher[^{]*\{\s*width: 52px;\s*height: 52px;/);
+  });
+
   it('opens dialog, moves focus, and closes on Escape', async () => {
     const f = TestBed.createComponent(Host);
     f.detectChanges();

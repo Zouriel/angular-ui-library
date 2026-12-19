@@ -19,7 +19,7 @@ let helpSeq = 0;
   host: { '[class.bridge]': 'bridge()', '[attr.data-layout]': 'layout()' },
   template: `
     <section class="card" [attr.aria-labelledby]="id">
-      @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" loading="lazy" decoding="async" /> }
+      @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" [attr.loading]="loading()" [attr.fetchpriority]="loading() === 'eager' ? 'high' : null" decoding="async" /> }
       <span class="shade" aria-hidden="true"></span>
       <div class="copy">
         @if (eyebrow()) { <p class="eyebrow">{{ eyebrow() }}</p> }
@@ -76,6 +76,11 @@ let helpSeq = 0;
   `,
 })
 export class UiHelpBand {
+  /**
+   * How the browser loads the picture: `lazy` (default) waits until it is near the screen; `eager` (with high
+   * fetch priority) is for a card in the page's first screen, so it does not pop in late.
+   */
+  readonly loading = input<'lazy' | 'eager'>('lazy');
   readonly heading = input.required<string>();
   readonly eyebrow = input<string | null | undefined>(null);
   readonly text = input<string | null | undefined>(null);
