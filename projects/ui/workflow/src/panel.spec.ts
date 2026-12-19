@@ -11,6 +11,7 @@ const states = [
   { key: 'Review', label: 'Under review', category: 'active', tone: null },
   { key: 'Approved', label: 'Approved', category: 'terminal', tone: 'success' },
   { key: 'Rejected', label: 'Rejected', category: 'terminal', tone: 'danger' },
+  { key: 'Cancelled', label: 'Cancelled', category: 'terminal', tone: 'neutral' },
 ];
 
 function record(state: string, extra: Partial<UiWfRecord> = {}): UiWfRecord {
@@ -37,7 +38,7 @@ describe('wfPanelPath', () => {
   it('visited states first, then the ones not reached, in the lifecycle order', () => {
     const h = [entry('created', 'Draft'), entry('transitioned', 'Submitted', 'Draft', { label: 'Submit' })];
     const p = wfPanelPath(record('Submitted'), h);
-    expect(keys(p)).toEqual(['Draft', 'Submitted', 'Review', 'Approved', 'Rejected']);
+    expect(keys(p)).toEqual(['Draft', 'Submitted', 'Review', 'Approved']);
     expect(p.active).toBe(1);
   });
 
@@ -65,9 +66,47 @@ describe('wfPanelPath', () => {
     expect(p.steps[0].entries).toHaveLength(2);
   });
 
+  it('shows only the way forward: a final state appears on the path once the record reaches it', () => {
+    const h = [entry('created', 'Draft'), entry('transitioned', 'Submitted', 'Draft', { label: 'Submit' })];
+    const ahead = wfPanelPath(record('Submitted'), h);
+    expect(keys(ahead)).not.toContain('Rejected');
+    expect(keys(ahead)).not.toContain('Cancelled');
+    // The green final state is where the path leads, so it stays in view as the last step.
+    expect(keys(ahead).at(-1)).toBe('Approved');
+    // Reached, an outcome shows — and the path ends there.
+    const rejected = wfPanelPath(record('Rejected'), [...h, entry('transitioned', 'Rejected', 'Submitted')]);
+    expect(keys(rejected)).toEqual(['Draft', 'Submitted', 'Rejected']);
+    const cancelled = wfPanelPath(record('Cancelled'), [...h, entry('transitioned', 'Cancelled', 'Submitted')]);
+    expect(keys(cancelled)).toEqual(['Draft', 'Submitted', 'Cancelled']);
+  });
+
+  it('keeps a state toned as a failure out of the way forward even when the lifecycle does not end there', () => {
+    // The case lifecycle: a rejection can still be appealed, so the definition does not call it final — it is
+    // still not a step on the way, so it shows only once the record is there.
+    const caseStates = [
+      { key: 'submitted', label: 'Submitted', category: 'initial', tone: 'neutral' },
+      { key: 'in_review', label: 'In review', category: 'active', tone: 'info' },
+      { key: 'action_needed', label: 'Action needed', category: 'active', tone: 'warning' },
+      { key: 'approved', label: 'Approved', category: 'active', tone: 'success' },
+      { key: 'rejected', label: 'Rejected', category: 'active', tone: 'danger' },
+      { key: 'cancelled', label: 'Cancelled', category: 'terminal', tone: 'neutral' },
+      { key: 'closed', label: 'Closed', category: 'terminal', tone: 'neutral' },
+    ];
+    const h = [
+      entry('created', 'submitted'),
+      entry('transitioned', 'in_review', 'submitted'),
+      entry('transitioned', 'action_needed', 'in_review'),
+    ];
+    const p = wfPanelPath(record('action_needed', { states: caseStates, stateLabel: 'Action needed' }), h);
+    expect(keys(p)).toEqual(['submitted', 'in_review', 'action_needed', 'approved']);
+    // Reached, the rejection shows where it belongs: on the path, in the order the record went.
+    const rejected = wfPanelPath(record('rejected', { states: caseStates, stateLabel: 'Rejected' }), [...h, entry('transitioned', 'rejected', 'action_needed')]);
+    expect(keys(rejected).slice(0, 4)).toEqual(['submitted', 'in_review', 'action_needed', 'rejected']);
+  });
+
   it('a record without history yet starts at its current state', () => {
     const p = wfPanelPath(record('Draft'), []);
-    expect(keys(p)).toEqual(['Draft', 'Submitted', 'Review', 'Approved', 'Rejected']);
+    expect(keys(p)).toEqual(['Draft', 'Submitted', 'Review', 'Approved']);
     expect(p.active).toBe(0);
   });
 });
@@ -125,7 +164,7 @@ describe('UiWorkflowPanel', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('ui-stepper')).toBeNull();
-    expect([...el.querySelectorAll('.track li')].map((l) => l.textContent?.trim())).toEqual(['Draft', 'Submitted', 'Under review', 'Approved', 'Rejected']);
+    expect([...el.querySelectorAll('.track li')].map((l) => l.textContent?.trim())).toEqual(['Draft', 'Submitted', 'Under review', 'Approved']);
     expect(el.querySelector('.track li.here')?.textContent?.trim()).toBe('Submitted');
     expect(el.querySelector('.track li.done')?.textContent?.trim()).toBe('Draft');
     expect([...el.querySelectorAll('ui-button')].map((b) => b.textContent?.trim())).toContain('Approve');
@@ -182,7 +221,7 @@ describe('UiWorkflowPanel', () => {
   it('vertical: every state with its history, the current one marked', async () => {
     const { el } = await render('vertical');
     const steps = [...el.querySelectorAll('ui-stepper li.step')];
-    expect(steps.map((s) => s.querySelector('.label')?.textContent?.trim())).toEqual(['Draft', 'Submitted', 'Under review', 'Approved', 'Rejected']);
+    expect(steps.map((s) => s.querySelector('.label')?.textContent?.trim())).toEqual(['Draft', 'Submitted', 'Under review', 'Approved']);
     expect(steps[1].getAttribute('aria-current')).toBe('step');
     expect(steps[0].classList.contains('done')).toBe(true);
     expect(steps[1].textContent).toContain('Submit: Draft → Submitted');
@@ -208,12 +247,13 @@ describe('UiWorkflowPanel', () => {
   it('side drawer: a rail of dots; a mouse hover opens it, a finger does not', async () => {
     const { fixture, el } = await render('side-drawer');
     const rail = el.querySelector<HTMLButtonElement>('.rail')!;
-    expect(rail.querySelectorAll('.step').length).toBe(5);
-    expect(rail.getAttribute('aria-label')).toBe('Workflow: Submitted, step 2 of 5. Open');
+    // Four steps: the ones it has been through, then the way forward (Rejected and Cancelled are outcomes).
+    expect(rail.querySelectorAll('.step').length).toBe(4);
+    expect(rail.getAttribute('aria-label')).toBe('Workflow: Submitted, step 2 of 4. Open');
     // A side rail names its state in its tooltip (never sideways text) and counts the steps for the phone button.
     expect(rail.querySelector('.rail-now')).toBeNull();
-    expect(rail.querySelector('.rail-mini')?.textContent).toBe('2/5');
-    expect(rail.getAttribute('title')).toBe('Workflow: Submitted, step 2 of 5. Open');
+    expect(rail.querySelector('.rail-mini')?.textContent).toBe('2/4');
+    expect(rail.getAttribute('title')).toBe('Workflow: Submitted, step 2 of 4. Open');
 
     rail.dispatchEvent(pointer('pointerenter', 'touch'));
     expect(fixture.componentInstance.open()).toBe(false);
@@ -589,7 +629,7 @@ describe('wfPanelPath after a reset and with a cut-short history', () => {
     ];
     const p = wfPanelPath(record('Submitted'), h);
     expect(p.earlier.map((e) => e.seq)).toEqual(h.slice(0, 3).map((e) => e.seq));
-    expect(keys(p)).toEqual(['Draft', 'Submitted', 'Review', 'Approved', 'Rejected']);
+    expect(keys(p)).toEqual(['Draft', 'Submitted', 'Review', 'Approved']);
     expect(p.steps[0].entries.map((e) => e.action)).toEqual(['reset']);
     // "Under review" was only reached before starting over: no entries, so it reads as not reached.
     expect(p.steps[2].entries).toEqual([]);

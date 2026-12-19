@@ -33,7 +33,8 @@ export interface UiWfPanelStep {
 
 /**
  * The states a record shows, in order: the states it has been through (first visit first), then,
- * unless it has finished, the states it hasn't reached yet in the lifecycle's order. The active one
+ * unless it has finished, the states still ahead of it in the lifecycle's order — the way forward only,
+ * never an outcome it may end in (see {@link wfPanelOutcome}). The active one
  * is the current state; a state it went back from (sent back for changes) counts as not reached.
  *
  * After a reset the path starts again: what happened before the latest reset is returned apart, in
@@ -71,8 +72,20 @@ export function wfPanelPath(r: UiWfRecord, history: readonly UiWfAuditEntry[]): 
   if (r.state) visit(r.state);
   const active = r.state ? steps.findIndex((s) => s.key === r.state) : -1;
   const finished = r.states.find((s) => s.key === r.state)?.category === 'terminal';
-  if (!finished) for (const s of r.states) if (!byKey.has(s.key)) visit(s.key);
+  // Ahead lies only the way forward: an outcome the record may end in is not a step still to come, so it is
+  // left out until the record is there (then `visit(r.state)` above puts it back).
+  if (!finished) for (const s of r.states) if (!byKey.has(s.key) && !wfPanelOutcome(s)) visit(s.key);
   return { steps, active: Math.max(0, active), earlier };
+}
+
+/**
+ * Whether a state is an outcome of the lifecycle rather than a step on the way: one that ends the record
+ * unless the lifecycle marks it as the end the path leads to (a green final state — the tone a new final
+ * state is given), or one the lifecycle paints as a failure (a rejection as an intermediate state that can
+ * still be appealed, say). Shown on the path only once the record reaches it.
+ */
+function wfPanelOutcome(state: UiWfRecord['states'][number]): boolean {
+  return state.tone === 'danger' || (state.category === 'terminal' && state.tone !== 'success');
 }
 
 /** What `changed` compares between two reads: the state, its status, and each run's status. */
@@ -164,9 +177,11 @@ const RUNS_POLL_MS = 15_000;
           </div>
           @if (r.publicProcessingTime) { <p class="wf-hint usual">Usual processing time: {{ r.publicProcessingTime }}</p> }
           @if (r.states.length > 1) {
+            <!-- The same path as the stepper layouts: the states it has been through, then the way forward
+                 (no outcome the record may end in until it is there). -->
             <ol class="track" aria-label="Lifecycle">
-              @for (s of r.states; track s.key) {
-                <li [class.here]="s.key === r.state" [class.done]="passed(r, s.key)" [attr.data-tone]="s.tone ?? 'neutral'"><span>{{ s.label }}</span></li>
+              @for (s of path().steps; track s.key) {
+                <li [class.here]="s.key === r.state" [class.done]="passed(r, s.key)" [attr.data-tone]="stateTone(s.key)"><span>{{ s.label }}</span></li>
               }
             </ol>
           }
@@ -437,6 +452,9 @@ export class UiWorkflowPanel extends WfWithApi {
   protected readonly newestFirst = computed(() => [...this.history()].sort((a, b) => b.seq - a.seq));
   protected readonly recent = computed(() => this.newestFirst().slice(0, 8));
   protected readonly passed = wfStatePassed;
+  /** A state's tone in the lifecycle, for the compact strip's chips (its path steps carry only key and label). */
+  protected readonly stateTone = (key: string): string =>
+    this.record()?.states.find((s) => s.key === key)?.tone ?? 'neutral';
   protected readonly icons = WF_ICONS;
   protected readonly runLabel = wfRunStatusLabel;
   protected readonly runTone = wfRunStatusTone;
