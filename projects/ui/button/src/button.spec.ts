@@ -73,3 +73,23 @@ describe('button radius token', () => {
     expect(btnStyles).toMatch(/\.ui-btn\[data-variant=["']?brand["']?\][^{]*\{[^}]*var\(--ui-radius-pill\)/);
   });
 });
+
+@Component({
+  imports: [UiButton],
+  template: `<ui-button shape="circle" variant="outline" ariaLabel="Search">S</ui-button><ui-button shape="circle" href="/x">L</ui-button>`,
+})
+class CircleHost {}
+
+describe('ui-button shape="circle"', () => {
+  it('is round and as wide as it is tall, as a button and as a link', () => {
+    const fx = TestBed.createComponent(CircleHost);
+    fx.detectChanges();
+    const btns = [...(fx.nativeElement as HTMLElement).querySelectorAll('.ui-btn')];
+    expect(btns).toHaveLength(2);
+    for (const b of btns) expect(b.classList).toContain('circle');
+    const css = ((UiButton as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/\.ui-btn\.circle[^{]*\{[^}]*border-radius: var\(--[^)]*ui-radius-pill\);[^}]*min-width: var\(--[^)]*ui-size-md\);/);
+    expect(css).toMatch(/\.ui-btn\.circle\[data-size=["']?sm["']?\][^{]*\{\s*min-width: var\(--[^)]*ui-size-sm\)/);
+  });
+});
+

@@ -6,7 +6,7 @@ import { UiNavbar } from './navbar';
 @Component({
   imports: [UiNavbar],
   template: `
-    <ui-navbar [overlay]="overlay()" [menu]="menu()" [navCase]="navCase()" [width]="width()" [(menuOpen)]="open" label="Main">
+    <ui-navbar [overlay]="overlay()" [menu]="menu()" [navCase]="navCase()" [width]="width()" [linksAlign]="linksAlign()" [(menuOpen)]="open" label="Main">
       <a navbar-brand href="/">City</a>
       <a href="/services" aria-current="page">Services</a>
       <a href="/news">News</a>
@@ -21,6 +21,7 @@ class Host {
   navCase = signal<'none' | 'upper'>('none');
   width = signal<'full' | 'page'>('full');
   open = signal(false);
+  linksAlign = signal<'start' | 'end'>('start');
 }
 
 /** The compiled styles without Angular's encapsulation attributes, whitespace collapsed. */
@@ -211,3 +212,19 @@ describe('ui-navbar', () => {
     expect(stylesOf()).not.toMatch(/\.ui-navbar\.page\s*\{[^}]*padding-(left|right)/);
   });
 });
+
+describe('ui-navbar links alignment', () => {
+  it('puts the links beside the actions with linksAlign="end", and spaces them by --ui-navbar-links-gap', () => {
+    const fx = TestBed.createComponent(Host);
+    fx.detectChanges();
+    const links = () => (fx.nativeElement as HTMLElement).querySelector('.links')!;
+    expect(links().classList).not.toContain('end');
+    fx.componentInstance.linksAlign.set('end');
+    fx.detectChanges();
+    expect(links().classList).toContain('end');
+    const css = ((UiNavbar as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/\.links\.end[^{]*\{\s*justify-content: safe flex-end;/);
+    expect(css).toMatch(/gap: var\(--[^,]*ui-navbar-links-gap, var\(--[^)]*ui-space-2\)\)/);
+  });
+});
+

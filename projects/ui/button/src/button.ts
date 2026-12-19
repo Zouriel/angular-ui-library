@@ -35,6 +35,7 @@ export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'l
         [class.no-radius]="!radius()"
         [class.block]="block()"
         [class.pill]="shape() === 'pill'"
+        [class.circle]="shape() === 'circle'"
         [attr.href]="disabled() ? null : href()"
         [attr.target]="target()"
         [attr.rel]="target() === '_blank' ? 'noopener noreferrer' : null"
@@ -56,6 +57,7 @@ export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'l
       [class.no-radius]="!radius()"
       [class.block]="block()"
         [class.pill]="shape() === 'pill'"
+        [class.circle]="shape() === 'circle'"
       [attr.type]="type()"
       [attr.data-variant]="tier() ? null : variant()"
       [attr.data-tier]="tier()"
@@ -110,6 +112,12 @@ export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'l
     .ui-btn.no-radius { border-radius: 0; }
     /* shape="pill" (0.118.0): fully rounded whatever the theme's button radius, e.g. a row of link pills. */
     .ui-btn.pill, .ui-btn.pill.no-radius { border-radius: var(--ui-radius-pill); }
+    /* shape="circle" (0.128.8): round, as wide as it is tall, for an icon or a short word (header search and
+       language buttons); longer content stretches it into a pill rather than spilling out. */
+    .ui-btn.circle, .ui-btn.circle.no-radius { border-radius: var(--ui-radius-pill); padding: 0 var(--ui-space-2); min-width: var(--ui-size-md); justify-content: center; }
+    .ui-btn.circle[data-size="sm"] { min-width: var(--ui-size-sm); }
+    .ui-btn.circle[data-size="lg"] { min-width: var(--ui-size-lg); }
+    .ui-btn.circle[data-size="xl"] { min-width: var(--ui-size-xl); }
     /* Icons follow the label on filled and link buttons; on ghost and outline ones they take the
        theme's icon colour (--ui-color-icon, set by themes like maldives). */
     .ui-btn:not([data-variant="ghost"]):not([data-variant="outline"]) { --ui-color-icon: currentColor; }
@@ -262,8 +270,8 @@ export class UiButton {
   disabled = input(false);
   loading = input(false);
   block = input(false);
-  /** `pill`: fully rounded, whatever the theme's `--ui-button-radius` (0.118.0). */
-  shape = input<'default' | 'pill'>('default');
+  /** `pill`: fully rounded, whatever the theme's `--ui-button-radius` (0.118.0). `circle`: round, as wide as tall (0.128.8). */
+  shape = input<'default' | 'pill' | 'circle'>('default');
   /** Opt-in glass treatment. Buttons are solid by default (not driven by the
    *  global glass config, which targets surface components only). */
   glass = input(false);

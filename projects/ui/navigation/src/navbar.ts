@@ -58,7 +58,7 @@ import { UiScrollFade } from '@zouriel/ui/behaviors';
       [class.has-menu]="menu()"
     >
       <div class="brand"><ng-content select="[navbar-brand]" /></div>
-      <div class="links" uiScrollFade [uiScrollFadeSize]="32"><ng-content /></div>
+      <div class="links" [class.end]="linksAlign() === 'end'" uiScrollFade [uiScrollFadeSize]="32"><ng-content /></div>
       <div class="actions">
         <ng-content select="[navbar-actions]" />
         @if (menu()) {
@@ -118,7 +118,10 @@ import { UiScrollFade } from '@zouriel/ui/behaviors';
     }
 
     .brand { font-weight: 700; color: var(--ui-color-text); letter-spacing: var(--ui-tracking-tight); display: flex; align-items: center; gap: var(--ui-space-2); }
-    .links { display: flex; align-items: center; gap: var(--ui-space-2); flex: 1; min-width: 0; }
+    /* --ui-navbar-links-gap: the space between links (a theme or page sets it, e.g. 24px for an airy header). */
+    .links { display: flex; align-items: center; gap: var(--ui-navbar-links-gap, var(--ui-space-2)); flex: 1; min-width: 0; }
+    /* linksAlign="end": the links sit beside the actions, away from the brand. */
+    .links.end { justify-content: safe flex-end; }
     .actions { display: flex; align-items: center; gap: var(--ui-space-2); }
     /* A projected wrapper would otherwise be one flex child and swallow the gap — see modal's .ft. */
     .actions ::ng-deep > div[navbar-actions], .actions ::ng-deep > span[navbar-actions] {
@@ -210,6 +213,8 @@ export class UiNavbar {
   menu = input(false);
   /** The menu button's name and the drawer's title (default: the library's "Menu"). */
   menuLabel = input<string>();
+  /** `start` (default): the links follow the brand. `end`: they sit at the far side, next to the actions (mirrored in RTL). */
+  linksAlign = input<'start' | 'end'>('start');
   /** Whether the menu drawer is open. */
   menuOpen = model(false);
 

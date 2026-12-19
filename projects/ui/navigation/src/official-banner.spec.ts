@@ -63,10 +63,11 @@ describe('ui-official-banner', () => {
     expect(stylesOf()).toContain('.verify:focus-visible { outline: 2px solid var(--ui-official-banner-link);');
   });
 
-  it('keeps the open page\'s link light on the dark bar, underlined, over ui-link\'s dark current colour', () => {
+  it('keeps the open page\'s link light on the dark bar and, like the other utility links, not underlined at rest', () => {
     expect(stylesOf()).toContain(
-      '.links a[aria-current=page] { color: var(--ui-official-banner-strong); text-decoration: underline; text-decoration-thickness: 2px;',
+      '.links a[aria-current=page] { color: var(--ui-official-banner-strong); font-weight: 700; text-decoration: none; }',
     );
+    expect(stylesOf()).toContain('.links a[aria-current=page]:hover { text-decoration: underline; }');
   });
 
   it('gives each banner its own panel id', () => {
