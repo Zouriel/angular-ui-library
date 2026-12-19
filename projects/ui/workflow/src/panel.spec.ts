@@ -150,6 +150,23 @@ describe('UiWorkflowPanel', () => {
     }
   });
 
+  it('leaves out "since" when the record has no date for entering its state, and shows it when it has', async () => {
+    for (const [enteredAt, shown] of [[null, false], [new Date().toISOString(), true]] as const) {
+      for (const layout of ['vertical', 'horizontal'] as const) {
+        const fixture = TestBed.createComponent(Host);
+        fixture.componentInstance.layout.set(layout);
+        fixture.componentInstance.api = fakeApi({ ...record('Draft'), stateEnteredAt: enteredAt }, []);
+        fixture.detectChanges();
+        await new Promise((r) => setTimeout(r));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const el = fixture.nativeElement as HTMLElement;
+        expect(!!el.querySelector('.since'), `${layout}, date ${enteredAt}`).toBe(shown);
+        if (!shown) expect(el.textContent).not.toMatch(/since\s*$/m);
+      }
+    }
+  });
+
   it('a drawer still opens for a record with no lifecycle: its rail keeps one dot', async () => {
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.layout.set('side-drawer');

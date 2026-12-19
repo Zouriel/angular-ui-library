@@ -116,7 +116,7 @@ const RUNS_POLL_MS = 15_000;
               <button type="button" class="run-row" (click)="toggleRun(run.id)" [attr.aria-expanded]="openRuns().has(run.id)">
                 <span class="wf-chip" [attr.data-tone]="runTone(run.status)">{{ runLabel(run.status) }}</span>
                 <span class="rt">{{ run.title }}</span>
-                <span class="rs">{{ run.status === 'incident' ? (readable(run.error) || 'Stopped') : 'since ' + ago(run.startedAt) }}</span>
+                <span class="rs">{{ run.status === 'incident' ? (readable(run.error) || 'Stopped') : (ago(run.startedAt) ? 'since ' + ago(run.startedAt) : '') }}</span>
                 <hugeicons-icon class="chev" aria-hidden="true" [icon]="icons.ArrowDown01Icon" [size]="14" [strokeWidth]="1.8" />
               </button>
               @if (openRuns().has(run.id)) {
@@ -156,7 +156,7 @@ const RUNS_POLL_MS = 15_000;
           <div class="state">
             @if (r.state) {
               <ui-workflow-state-badge [label]="r.stateLabel ?? r.state" [tone]="r.stateTone" />
-              <span class="since">since {{ ago(r.stateEnteredAt) }}</span>
+              @if (ago(r.stateEnteredAt); as when) { <span class="since">since {{ when }}</span> }
               @if (r.status === 'outOfSync') { <span class="wf-chip" data-tone="warning">Out of sync</span> }
             } @else {
               <span class="wf-hint">No lifecycle for this record type.</span>
@@ -186,7 +186,7 @@ const RUNS_POLL_MS = 15_000;
         } @else {
           <div class="state">
             <ui-workflow-state-badge [label]="r.stateLabel ?? r.state" [tone]="r.stateTone" />
-            <span class="since">since {{ ago(r.stateEnteredAt) }}</span>
+            @if (ago(r.stateEnteredAt); as when) { <span class="since">since {{ when }}</span> }
             @if (r.status === 'outOfSync') { <span class="wf-chip" data-tone="warning">Out of sync</span> }
           </div>
           @if (r.publicProcessingTime) { <p class="wf-hint usual">Usual processing time: {{ r.publicProcessingTime }}</p> }
