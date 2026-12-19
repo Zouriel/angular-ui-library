@@ -104,6 +104,16 @@ describe('wfPanelPath', () => {
     expect(keys(rejected).slice(0, 4)).toEqual(['submitted', 'in_review', 'action_needed', 'rejected']);
   });
 
+  it('keeps a final state with no tone on the way forward: a lifecycle without tones keeps its end', () => {
+    const untoned = [
+      { key: 'draft', label: 'Draft', category: 'initial', tone: null },
+      { key: 'in_review', label: 'In review', category: 'active', tone: null },
+      { key: 'published', label: 'Published', category: 'terminal', tone: null },
+    ];
+    const p = wfPanelPath(record('draft', { states: untoned, stateLabel: 'Draft' }), [entry('created', 'draft')]);
+    expect(keys(p)).toEqual(['draft', 'in_review', 'published']);
+  });
+
   it('a record without history yet starts at its current state', () => {
     const p = wfPanelPath(record('Draft'), []);
     expect(keys(p)).toEqual(['Draft', 'Submitted', 'Review', 'Approved']);

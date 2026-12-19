@@ -82,10 +82,12 @@ export function wfPanelPath(r: UiWfRecord, history: readonly UiWfAuditEntry[]): 
  * Whether a state is an outcome of the lifecycle rather than a step on the way: one that ends the record
  * unless the lifecycle marks it as the end the path leads to (a green final state — the tone a new final
  * state is given), or one the lifecycle paints as a failure (a rejection as an intermediate state that can
- * still be appealed, say). Shown on the path only once the record reaches it.
+ * still be appealed, say). Shown on the path only once the record reaches it. A final state with no tone
+ * says nothing either way, so it stays on the path: a lifecycle written without tones would otherwise lose
+ * the end it leads to (its Published, say).
  */
 function wfPanelOutcome(state: UiWfRecord['states'][number]): boolean {
-  return state.tone === 'danger' || (state.category === 'terminal' && state.tone !== 'success');
+  return state.tone === 'danger' || (state.category === 'terminal' && state.tone != null && state.tone !== 'success');
 }
 
 /** What `changed` compares between two reads: the state, its status, and each run's status. */
