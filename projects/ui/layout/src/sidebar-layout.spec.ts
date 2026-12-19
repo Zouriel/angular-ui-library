@@ -387,3 +387,12 @@ describe('UiSidebarLayout fixed sidebar header and footer', () => {
     expect(themedAside.hasAttribute('data-theme')).toBe(false);
   });
 });
+
+describe('ui-sidebar-layout list scrollbar', () => {
+  it('gives the scrolling list the same thin, quiet scrollbar as ui-scroll-area', () => {
+    const css = ((UiSidebarLayout as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/\.sb-bd[^{,]*\{[^}]*scrollbar-width: thin;[^}]*scrollbar-color: var\(--[^)]*ui-color-border\) transparent;/);
+    expect(css).toMatch(/\.sb-bd[^{]*::-webkit-scrollbar\s*\{[^}]*width: 9px;/);
+  });
+});
+

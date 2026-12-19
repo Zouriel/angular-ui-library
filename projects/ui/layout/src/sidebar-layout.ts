@@ -123,7 +123,13 @@ let sidebarSeq = 0;
       box-sizing: border-box;
       outline: none;
     }
+    /* The list scrolls with the same thin, quiet scrollbar as ui-scroll-area, not a full system one beside the page's. */
+    .sb-bd::-webkit-scrollbar { width: 9px; height: 9px; }
+    .sb-bd::-webkit-scrollbar-thumb { background: var(--ui-color-border); border-radius: var(--ui-radius-pill); border: 2px solid transparent; background-clip: padding-box; }
+    .sb-bd::-webkit-scrollbar-thumb:hover { background: var(--ui-color-text-muted); background-clip: padding-box; }
+    .sb-bd::-webkit-scrollbar-track { background: transparent; }
     .sb-bd {
+      scrollbar-width: thin; scrollbar-color: var(--ui-color-border) transparent;
       flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
       padding-block-start: var(--sb-pt); padding-block-end: var(--sb-pb);
       padding-inline-start: var(--sb-ps); padding-inline-end: var(--ui-space-3);

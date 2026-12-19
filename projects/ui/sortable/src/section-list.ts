@@ -102,7 +102,9 @@ export function uiReorderKeepingLocked(items: readonly UiSectionListItem[], from
     <div class="sr-only" aria-live="polite">{{ announcement() }}</div>
   `,
   styles: `
-    :host { display: block; min-width: 0; container-type: inline-size; }
+    /* Positioned, so the visually hidden live region (absolute) is placed in this box and can never stretch an
+       unpositioned scrolling ancestor or the page. */
+    :host { display: block; position: relative; min-width: 0; container-type: inline-size; }
     .list { display: flex; flex-direction: column; gap: var(--ui-space-2); font-family: var(--ui-font-default); line-height: 1.35; }
     .row {
       display: flex; align-items: center; gap: var(--ui-space-1); min-width: 0; box-sizing: border-box;
