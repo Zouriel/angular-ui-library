@@ -45,6 +45,8 @@ describe('UiAssistanceBar position="bottom"', () => {
     expect(getComputedStyle(bar()!).position).toBe('fixed');
     expect(document.body.style.paddingBottom).toBe('48px');
     expect(document.documentElement.style.scrollPaddingBottom).toBe('48px');
+    // The chat launcher reads it to sit above the bar.
+    expect(document.documentElement.style.getPropertyValue('--ui-assistance-bar-height')).toBe('48px');
     el.remove();
   });
 
@@ -54,6 +56,7 @@ describe('UiAssistanceBar position="bottom"', () => {
     fixture.detectChanges();
     TestBed.tick();
     expect(document.body.style.paddingBottom).toBe('');
+    expect(document.documentElement.style.getPropertyValue('--ui-assistance-bar-height')).toBe('');
     fixture.componentInstance.position.set('bottom');
     fixture.detectChanges();
     TestBed.tick();

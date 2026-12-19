@@ -222,6 +222,8 @@ export class UiAssistanceBar {
       const height = `${Math.ceil(hostEl.getBoundingClientRect().height)}px`;
       body.style.paddingBottom = height;
       root.style.scrollPaddingBottom = height;
+      // Other floating controls (the chat launcher) sit above the pinned bar, not over it.
+      root.style.setProperty('--ui-assistance-bar-height', height);
     };
     apply();
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
@@ -239,6 +241,7 @@ export class UiAssistanceBar {
       this.doc.removeEventListener('focusin', onFocus);
       body.style.paddingBottom = before.padding;
       root.style.scrollPaddingBottom = before.scroll;
+      root.style.removeProperty('--ui-assistance-bar-height');
     };
   }
 

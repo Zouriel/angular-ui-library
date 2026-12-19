@@ -386,3 +386,10 @@ describe('ui-chat-widget & pieces', () => {
   });
 });
 
+describe('ui-chat-widget above a bottom assistance bar', () => {
+  it('lifts the launcher by the pinned bar height', () => {
+    const css = ((UiChatWidget as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/inset-block-end: calc\(var\(--[^)]*ui-space-6\) \+ var\(--[^,]*ui-assistance-bar-height, 0px\)/);
+  });
+});
+

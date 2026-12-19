@@ -139,7 +139,8 @@ let nextWidgetId = 0;
     :host {
       position: fixed;
       z-index: 60;
-      inset-block-end: calc(var(--ui-space-6) + env(safe-area-inset-bottom));
+      /* Above an assistance bar pinned to the bottom of the screen (it sets --ui-assistance-bar-height). */
+      inset-block-end: calc(var(--ui-space-6) + var(--ui-assistance-bar-height, 0px) + env(safe-area-inset-bottom));
       inset-inline-end: calc(var(--ui-space-6) + env(safe-area-inset-right));
       display: flex;
       flex-direction: column;
