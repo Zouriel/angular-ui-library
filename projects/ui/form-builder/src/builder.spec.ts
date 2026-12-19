@@ -410,6 +410,29 @@ describe('UiFormBuilder', () => {
     expect(css).toMatch(/data-layout=["']?narrow["']?\][^{]*\.top-tools[^{]*\{\s*justify-content: flex-start;/);
   });
 
+  it('keeps a duplicate key as typed with an error naming the question that uses it, until it is fixed', async () => {
+    const { fx, el, host, card } = await render();
+    card('Second').click();
+    fx.detectChanges();
+    const input = () => el.querySelector<HTMLInputElement>('ui-fb-inspector input.key')!;
+    expect(input()).not.toBeNull();
+    input().value = 'a';
+    input().dispatchEvent(new Event('input'));
+    input().dispatchEvent(new Event('blur'));
+    fx.detectChanges();
+    expect(input().value).toBe('a');
+    expect(input().getAttribute('aria-invalid')).toBe('true');
+    expect(el.querySelector('ui-fb-inspector')!.textContent).toContain('This key is already used by “First”');
+    expect((host.def().pages[0].elements[1] as UiFbField).key).toBe('b');
+
+    input().value = 'second_answer';
+    input().dispatchEvent(new Event('input'));
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fx.detectChanges();
+    expect(input().getAttribute('aria-invalid')).toBeNull();
+    expect((host.def().pages[0].elements[1] as UiFbField).key).toBe('second_answer');
+  });
+
   it('adds a field from the palette after the selected one and writes it back', async () => {
     const { fx, el, host, card } = await render();
     card('First').click();

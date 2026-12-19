@@ -313,13 +313,24 @@ function remapRefs<T extends UiFbElement>(el: T, remap: Map<string, string>): T 
 
 /** Whether an id is already used as a key holder in a data scope. */
 function keyTaken(def: UiFormDefinition, key: string, scope: string, exceptId: string | null): boolean {
-  const idx = indexDefinition(def);
-  for (const entry of idx.values()) {
+  return keyHolder(def, key, scope, exceptId) !== null;
+}
+
+function keyHolder(def: UiFormDefinition, key: string, scope: string, exceptId: string | null): UiFbField | UiFbGroup | null {
+  for (const entry of indexDefinition(def).values()) {
     if (entry.id === exceptId || entry.scope !== scope) continue;
     const el = entry.element;
-    if ('kind' in el && (el.kind === 'field' || el.kind === 'group') && el.key === key) return true;
+    if ('kind' in el && (el.kind === 'field' || el.kind === 'group') && el.key === key) return el;
   }
-  return false;
+  return null;
+}
+
+/**
+ * The other question or group in the same place (page level, or the same group) already saved as `key`,
+ * if any: the builder names it when someone types a key that is taken.
+ */
+export function keyOwner(def: UiFormDefinition, key: string, id: string): UiFbField | UiFbGroup | null {
+  return keyHolder(def, key, indexDefinition(def).get(id)?.scope || 'root', id);
 }
 
 /**

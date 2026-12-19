@@ -12,7 +12,7 @@ import { FbBuilderStore, type UiFbRefOption } from './builder-store';
 import { FB_SHARED_STYLES } from './builder-styles';
 import { FbSettingsFields } from './settings-fields';
 import { UI_FB_SOURCE_FIELD_TYPES } from './option-sources';
-import { createField, fbKeyValid, fbSlug, fbUid, uniqueKey, type UiFbRefKind } from './definition';
+import { createField, elementName, fbKeyValid, keyOwner, fbSlug, fbUid, uniqueKey, type UiFbRefKind } from './definition';
 import { fieldTypeInfo, typesCompatible, UI_FB_FIELD_TYPES, valueKindOf } from './field-types';
 import type {
   UiFbCondition,
@@ -592,7 +592,8 @@ export class FbInspector {
     if (!sel || (sel.kind !== 'field' && sel.kind !== 'group')) return '';
     if (!k) return 'Give it a name.';
     if (!fbKeyValid(k)) return 'Use letters, numbers and _ only, starting with a letter.';
-    if (uniqueKey(this.store.def(), k, sel.id) !== k) return `Another question in the same place is already saved as “${k}”.`;
+    const owner = keyOwner(this.store.def(), k, sel.id);
+    if (owner) return `This key is already used by “${elementName(owner, this.store.def()) || owner.key}”. Choose another.`;
     return '';
   });
 
@@ -726,7 +727,9 @@ export class FbInspector {
 
   protected commitKey(el: UiFbField | UiFbGroup): void {
     const k = this.keyDraft().trim();
-    if (this.keyError() || k === el.key) { if (this.keyError()) this.keyDraft.set(el.key ?? ''); return; }
+    // A bad key is kept as typed, with its error beside it, until it is fixed: putting the old key back
+    // without a word left people wondering where their change went.
+    if (this.keyError() || k === el.key) return;
     // Only remember old names when saved answers might use them.
     if (this.store.hasAnswers(el.id)) this.store.rename(el.id, k);
     else this.store.updateAny(el.id, (x) => ({ ...x, key: k }) as UiFbElement);
