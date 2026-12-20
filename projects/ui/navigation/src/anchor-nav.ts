@@ -84,20 +84,40 @@ export class UiAnchorNav implements OnInit, OnDestroy {
   offset = input(80);
   protected readonly active = signal<string>('');
   private observer?: IntersectionObserver;
+  /** The sections now inside the band, kept from every callback so a section that leaves it is forgotten. */
+  private readonly inView = new Set<string>();
 
   ngOnInit(): void {
     if (typeof IntersectionObserver === 'undefined') return; // server-side render
     this.observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) this.zone.run(() => this.active.set(entry.target.id));
+        if (entry.isIntersecting) this.inView.add(entry.target.id);
+        else this.inView.delete(entry.target.id);
       }
+      this.zone.run(() => this.pick());
     }, { rootMargin: `-${this.offset()}px 0px -65% 0px` });
     queueMicrotask(() => {
       for (const item of this.items()) {
         const el = this.doc.getElementById(item.id);
         if (el) this.observer!.observe(el);
       }
+      this.zone.run(() => this.pick());
     });
+  }
+
+  /**
+   * The lowest section in the band is the current one (the one just scrolled to). With none in the band: above the
+   * first section (still on the page's hero) the first tab is current, as a reader starts there; between sections
+   * the last current tab stays. Sections that were all in the band while the page was still loading (stacked with
+   * no height) are dropped as they grow out of it, so a stale last tab never stays lit at the top.
+   */
+  private pick(): void {
+    const ids = this.items().map((i) => i.id);
+    const shown = ids.filter((id) => this.inView.has(id));
+    if (shown.length) { this.active.set(shown[shown.length - 1]); return; }
+    const first = ids.length ? this.doc.getElementById(ids[0]) : null;
+    if (first && first.getBoundingClientRect().top >= this.offset()) this.active.set(ids[0]);
+    else if (!ids.includes(this.active())) this.active.set('');
   }
   ngOnDestroy(): void { this.observer?.disconnect(); }
 

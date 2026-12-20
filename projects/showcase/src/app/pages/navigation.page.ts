@@ -418,7 +418,7 @@ interface UiMenubarItem { label: string; value: string; disabled?: boolean; }'"
         selector="ui-anchor-nav"
         [api]="anchorApi"
         anchor="nav-anchor"
-        summary="Scrollspy for a long page: highlights the section in view (IntersectionObserver) and smooth-scrolls to it on click. items name element ids on the page; they are looked up once just after it renders, so sections added later are not watched. A section counts as in view when its top is between offset px from the top of the window and 35% of the way down. offset does not change where a click scrolls to: give the sections a matching scroll-margin-top. The demo below tracks the sections of this page; scroll and watch it."
+        summary="Scrollspy for a long page: highlights the section in view (IntersectionObserver) and smooth-scrolls to it on click. items name element ids on the page; they are looked up once just after it renders, so sections added later are not watched. A section counts as in view when its top is between offset px from the top of the window and 35% of the way down. The lowest section in that band is current; above the first section (on the page's hero) the first tab is current, and between sections the last one stays; a section that leaves the band is forgotten, so sections stacked while the page loads never leave the last tab lit (0.129.2). offset does not change where a click scrolls to: give the sections a matching scroll-margin-top. The demo below tracks the sections of this page; scroll and watch it."
         [shapes]="'interface UiAnchorItem { id: string; label: string; }'"
       >
         <doc-demo
