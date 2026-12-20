@@ -1585,7 +1585,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-person-card: [person-actions]', type: 'slot', default: '—', desc: 'Links or buttons at the bottom, lined up across a row.' },
     { name: 'ui-step-cards: columns · label', type: 'number · string', default: '5 · null', desc: 'Columns from 1100px; the list name.' },
     { name: 'ui-step-card: number · title', type: 'number | string · string (required)', default: '—', desc: 'The step number (also read before the title) and its title.' },
-    { name: 'ui-step-card: tag · tagTone', type: 'string · UiStatus', default: "null · 'primary'", desc: 'Who handles the step, and the tag colour.' },
+    { name: 'ui-step-card: tag · tagTone', type: 'string · UiStepCardTone', default: "null · 'primary'", desc: 'Who handles the step, and the tag colour.' },
     { name: 'ui-step-card: [step-actions]', type: 'slot', default: '—', desc: 'An action at the bottom of the card.' },
     { name: 'ui-date-tile: date · label', type: 'string (ISO) · string', default: '— · null', desc: 'The date; an accessible name (without it the tile is hidden from assistive technology).' },
     { name: 'ui-contact-list: items · heading', type: 'UiContactItem[] · string', default: '[] · null', desc: 'The numbers ({ label, value, href? }; href defaults to tel:) and a heading that names the list.' },
