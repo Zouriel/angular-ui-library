@@ -5,7 +5,7 @@ import { FbCanvas } from './builder-canvas';
 import { FbDnd } from './builder-dnd';
 import { createDefinition, createField, createGroup, indexDefinition } from './definition';
 import { UiFormBuilder } from './form-builder';
-import { UiFormRenderer } from './form-renderer';
+import { UiFormRenderer, type UiFbProgress } from './form-renderer';
 import type { UiFbElement, UiFbField, UiFbGroup, UiFormDefinition, UiFormSubmission } from './schema';
 
 const f = (id: string, type: UiFbField['type'], extra: Partial<UiFbField> = {}): UiFbField => ({ kind: 'field', id, type, key: id, label: id.toUpperCase(), ...extra });
@@ -152,9 +152,10 @@ describe('FbBuilderStore', () => {
 
 @Component({
   imports: [UiFormRenderer],
-  template: `<ui-form-renderer [definition]="def()" [values]="values()" [mode]="mode()" [locale]="locale()" [presentation]="presentation()" (presentationChange)="presentation.set($event)" (submitted)="got.push($event)" />`,
+  template: `<ui-form-renderer [definition]="def()" [values]="values()" [mode]="mode()" [locale]="locale()" [presentation]="presentation()" (presentationChange)="presentation.set($event)" (submitted)="got.push($event)" (progressChange)="progress.push($event)" />`,
 })
 class RendererHost {
+  progress: UiFbProgress[] = [];
   def = signal<UiFormDefinition>(form([]));
   values = signal<Record<string, unknown> | null>(null);
   mode = signal<'create' | 'edit' | 'view' | null>(null);
@@ -255,6 +256,45 @@ describe('UiFormRenderer', () => {
     host.presentation.set('one-question');
     fx.detectChanges();
     expect(el.querySelector('.ui-fr-question')).not.toBeNull();
+  });
+
+  it('hides its own "Question n of m" in one-question mode when settings.showProgress is false, and shows it by default', async () => {
+    const shown = await renderForm(form([f('a', 'text'), f('b', 'text')]));
+    shown.host.presentation.set('one-question');
+    shown.fx.detectChanges();
+    expect(shown.el.querySelector('.ui-fr-question .ui-fr-progress')).not.toBeNull();
+    const hidden = await renderForm(form([f('a', 'text'), f('b', 'text')], { settings: { showProgress: false } }));
+    hidden.host.presentation.set('one-question');
+    hidden.fx.detectChanges();
+    expect(hidden.el.querySelector('.ui-fr-question')).not.toBeNull();
+    expect(hidden.el.querySelector('.ui-fr-question .ui-fr-progress')).toBeNull();
+    expect(hidden.el.querySelector('.ui-fr-step')).toBeNull();
+  });
+
+  it('emits progressChange so a host stepper can follow the pages or the questions', async () => {
+    const twoPages = form([], { pages: [{ id: 'p1', elements: [f('a', 'text')] }, { id: 'p2', elements: [f('b', 'text'), f('c', 'text')] }] });
+    const { fx, el, host } = await renderForm(twoPages);
+    expect(host.progress.at(-1)).toEqual({ presentation: 'page', index: 0, total: 2, review: false });
+    (el.querySelector('button[type=submit]') as HTMLButtonElement).click();
+    await fx.whenStable();
+    fx.detectChanges();
+    expect(host.progress.at(-1)).toEqual({ presentation: 'page', index: 1, total: 2, review: false });
+    host.presentation.set('one-question');
+    fx.detectChanges();
+    await fx.whenStable();
+    expect(host.progress.at(-1)).toEqual({ presentation: 'one-question', index: 0, total: 3, review: false });
+    for (let i = 0; i < 3; i++) {
+      (el.querySelector('button[type=submit]') as HTMLButtonElement).click();
+      await fx.whenStable();
+      fx.detectChanges();
+    }
+    expect(el.querySelector('.ui-fr-review')).not.toBeNull();
+    expect(host.progress.at(-1)).toEqual({ presentation: 'one-question', index: 3, total: 3, review: true });
+    // One event per change, not one per render.
+    const count = host.progress.length;
+    fx.detectChanges();
+    await fx.whenStable();
+    expect(host.progress.length).toBe(count);
   });
 
   it('offers read-aloud in English and hides it for Dhivehi', async () => {

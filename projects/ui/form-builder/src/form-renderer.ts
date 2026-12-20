@@ -32,6 +32,17 @@ import { UI_FB_HTTP_SOURCES } from './http-sources';
 import { FB_ICONS } from './builder-icons';
 
 export type UiFbPresentation = 'page' | 'one-question';
+
+/**
+ * Where the person is, for a host's own stepper: the page on the path (`page`), or the question (`one-question`,
+ * where `index === total` with `review: true` is the review before submitting).
+ */
+export interface UiFbProgress {
+  presentation: UiFbPresentation;
+  index: number;
+  total: number;
+  review: boolean;
+}
 interface UiFbQuestion {
   elements: UiFbElement[];
   pageIndex: number;
@@ -88,10 +99,12 @@ const SPAN: Record<string, number> = { full: 12, 'two-thirds': 8, half: 6, third
           </section>
         } @else if (presentation() === 'one-question' && question(); as q) {
           <section class="ui-fr-question" #questionBlock [attr.aria-labelledby]="uid + '-question-title'">
-            <div class="ui-fr-progress">
-              <div class="ui-fr-progress-track"><span [style.width.%]="questionProgress()"></span></div>
-              <p class="ui-fr-step">{{ fmt(s().questionOf, { n: questionCursor() + 1, total: questions().length }) }}</p>
-            </div>
+            @if (def.settings?.showProgress !== false) {
+              <div class="ui-fr-progress">
+                <div class="ui-fr-progress-track"><span [style.width.%]="questionProgress()"></span></div>
+                <p class="ui-fr-step">{{ fmt(s().questionOf, { n: questionCursor() + 1, total: questions().length }) }}</p>
+              </div>
+            }
             <h3 class="ui-fr-question-title" [id]="uid + '-question-title'" #questionHeading tabindex="-1">{{ questionTitle(q) }}</h3>
             @if (!isDhivehi()) {
               <button type="button" class="ui-fr-read" uiReadAloud [for]="questionBlock" [lang]="activeLocale()">{{ s().readAloud }}</button>
@@ -402,6 +415,8 @@ export class UiFormRenderer {
   readonly valueChange = output<Record<string, unknown>>();
   readonly dirtyChange = output<boolean>();
   readonly presentationChange = output<UiFbPresentation>();
+  /** The page or question the person is on, after every move (and once at the start), so a host stepper can follow it. */
+  readonly progressChange = output<UiFbProgress>();
   readonly saveAndExit = output<void>();
   /** After `serverErrors` were applied: the ones that matched no field (empty when all did). */
   readonly serverErrorsUnmatched = output<UiFbServerErrorItem[]>();
@@ -531,6 +546,19 @@ export class UiFormRenderer {
           this.showSummary();
         }
       });
+    });
+    let lastProgress = '';
+    effect(() => {
+      const e = this.engine();
+      if (!e) return;
+      const presentation = this.presentation();
+      const progress: UiFbProgress = presentation === 'one-question'
+        ? { presentation, index: this.questionCursor(), total: this.questions().length, review: this.questionCursor() >= this.questions().length }
+        : { presentation, index: e.step(), total: e.path().length, review: false };
+      const key = JSON.stringify(progress);
+      if (key === lastProgress) return;
+      lastProgress = key;
+      untracked(() => this.progressChange.emit(progress));
     });
     let first = true;
     effect(() => {

@@ -372,6 +372,7 @@ update(id: string, s: UiFormSubmission) {
     { name: 'valueChange', type: 'Record<string, unknown>', default: '—', desc: 'The values as they would be saved, after every change.' },
     { name: 'dirtyChange', type: 'boolean', default: '—', desc: 'Whether the answers differ from what the form opened with.' },
     { name: 'presentationChange', type: "'page' | 'one-question'", default: '—', desc: 'The person chose the other presentation from the renderer switch link. The host decides whether to update presentation; the renderer keeps the same engine and values.' },
+    { name: 'progressChange', type: 'UiFbProgress', default: '—', desc: '{ presentation, index, total, review } once at the start and after every move: the page on the path, or in one-question mode the question (index === total with review: true on the review). With settings.showProgress false the renderer draws no progress of its own in either mode, so a host stepper can take its place.' },
     { name: 'saveAndExit', type: 'void', default: '—', desc: 'The optional Save and exit action was pressed.' },
     { name: 'cancelled', type: 'void', default: '—', desc: 'The Cancel button was pressed.' },
     { name: 'serverErrorsUnmatched', type: 'UiFbServerErrorItem[]', default: '—', desc: 'After serverErrors were applied: the { path, message } that matched no field (0.87.0).' },
