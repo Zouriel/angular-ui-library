@@ -12,6 +12,8 @@ import {
 } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import type { IconSvgObject } from '@hugeicons/angular';
+import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import { uiLogicalKey, injectUiStrings, UiTourAnchor } from '@zouriel/ui';
 import { UiScrollFade } from '@zouriel/ui/behaviors';
 
@@ -99,6 +101,7 @@ export class UiTab {
   selector: 'ui-tabs',
   imports: [HugeiconsIconComponent, UiTourAnchor, UiScrollFade],
   template: `
+    <div class="strip" [class.strip-only]="stripOnly()">
     <div
       class="tablist"
       [class.center]="align() === 'center'"
@@ -109,6 +112,7 @@ export class UiTab {
       role="tablist"
       [attr.aria-label]="labelText()"
       uiScrollFade
+      #fade="uiScrollFade"
       [uiScrollFadeSize]="32"
     >
       @if (appearance() === 'glow') {
@@ -177,6 +181,20 @@ export class UiTab {
         </button>
       }
     </div>
+    @if (scrollButtons() && appearance() !== 'pill' && align() !== 'fill') {
+      <!-- Pointer help only: keyboard users move with the arrow keys and the selected tab scrolls into view. -->
+      @if (fade.more().start) {
+        <button type="button" class="scroll-btn start" tabindex="-1" aria-hidden="true" (click)="scrollStrip(-1)">
+          <hugeicons-icon [icon]="startIcon" [size]="16" [strokeWidth]="1.8" />
+        </button>
+      }
+      @if (fade.more().end) {
+        <button type="button" class="scroll-btn end" tabindex="-1" aria-hidden="true" (click)="scrollStrip(1)">
+          <hugeicons-icon [icon]="endIcon" [size]="16" [strokeWidth]="1.8" />
+        </button>
+      }
+    }
+    </div>
     <ng-content />
   `,
   styles: `
@@ -201,6 +219,47 @@ export class UiTab {
     }
     .tablist::-webkit-scrollbar {
       display: none;
+    }
+    /* A strip cut off by the screen edge also gets a round button on each side with more tabs past it, so
+       it reads as "scrolls on" even where the fade alone looked like a tab cut mid-word. They sit over the
+       faded edge, centred on the tab row (the strip's bottom margin is left out). */
+    .strip {
+      position: relative;
+      display: flow-root;
+    }
+    .scroll-btn {
+      position: absolute;
+      top: 0;
+      bottom: var(--ui-space-4);
+      margin-block: auto;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      width: var(--ui-size-sm);
+      height: var(--ui-size-sm);
+      padding: 0;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-pill);
+      background: var(--ui-color-surface-raised);
+      color: var(--ui-color-text);
+      box-shadow: var(--ui-shadow-1);
+      cursor: pointer;
+    }
+    .strip.strip-only .scroll-btn {
+      bottom: 0;
+    }
+    .scroll-btn:hover {
+      background: var(--ui-color-surface-hover);
+    }
+    .scroll-btn.start {
+      inset-inline-start: 0;
+    }
+    .scroll-btn.end {
+      inset-inline-end: 0;
+    }
+    .scroll-btn:dir(rtl) hugeicons-icon {
+      transform: scaleX(-1);
     }
     /* Safe centering along the full-width bottom rule: auto inline margins split leftover room
        when tabs fit and collapse to 0 when they overflow, so tab 0 stays reachable by scroll. */
@@ -418,6 +477,10 @@ export class UiTabs {
   /** Default: the built-in `tabs` (Tabs), which follows the app's language. */
   label = input<string | undefined>(undefined);
   protected readonly labelText = computed(() => this.label() ?? this.strings.tabs);
+  /** Round buttons at an edge of a scrolling strip with more tabs past it (line and glow; pill tabs wrap). */
+  scrollButtons = input(true);
+  protected readonly startIcon = ArrowLeft01Icon;
+  protected readonly endIcon = ArrowRight01Icon;
   protected readonly stripOnly = signal(false);
   protected readonly glowX = signal(0);
   protected readonly glowWidth = signal(0);
@@ -458,6 +521,15 @@ export class UiTabs {
     if (!strip || !tab) return;
     if (strip.scrollWidth <= strip.clientWidth) return;
     tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /** Scrolls the strip most of its width towards its end (1) or start (-1), the right way round in RTL. */
+  protected scrollStrip(towards: 1 | -1): void {
+    const strip = this.host.nativeElement.querySelector<HTMLElement>('.tablist');
+    if (!strip) return;
+    const rtl = getComputedStyle(strip).direction === 'rtl';
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollBy({ left: towards * (rtl ? -1 : 1) * strip.clientWidth * 0.8, behavior: still ? 'auto' : 'smooth' });
   }
 
   protected select(i: number): void {

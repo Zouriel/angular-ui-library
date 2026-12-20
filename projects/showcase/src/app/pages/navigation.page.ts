@@ -155,7 +155,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
         selector="ui-tabs · ui-tab"
         [api]="tabsApi"
         anchor="nav-tabs"
-        summary="WAI-ARIA tabs with roving tabindex; ArrowLeft/Right, Home and End move and select (disabled tabs are skipped). selectedIndex is a two-way model. align='center' centres tabs while they fit; align='fill' gives each tab an equal share. appearance='glow' replaces both lines with a moving accent glow; appearance='pill' draws wrapped, full-radius queue filters. Leave every panel empty for a strip with no panel gap. Each ui-tab needs a label and may be disabled or carry a HugeIcons icon; with iconOnly the label stays as the accessible name and tooltip. Inactive panels stay in the DOM but hidden. When the strip scrolls, the selected tab is kept in view. A tab can show a count after its label with badge (nothing for 0), read out as badgeLabel when given (0.79.0)."
+        summary="WAI-ARIA tabs with roving tabindex; ArrowLeft/Right, Home and End move and select (disabled tabs are skipped). selectedIndex is a two-way model. align='center' centres tabs while they fit; align='fill' gives each tab an equal share. appearance='glow' replaces both lines with a moving accent glow; appearance='pill' draws wrapped, full-radius queue filters. A line or glow strip wider than its space scrolls sideways, fading each edge with more tabs past it and showing a round arrow button there (scrollButtons). Leave every panel empty for a strip with no panel gap. Each ui-tab needs a label and may be disabled or carry a HugeIcons icon; with iconOnly the label stays as the accessible name and tooltip. Inactive panels stay in the DOM but hidden. When the strip scrolls, the selected tab is kept in view. A tab can show a count after its label with badge (nothing for 0), read out as badgeLabel when given (0.79.0)."
       >
         <doc-demo
           lang="ts + html"
@@ -655,6 +655,12 @@ export class NavigationPage {
       desc: 'Two-way (`[(selectedIndex)]`). Index of the selected tab.',
     },
     { name: 'tabs: label', type: 'string', default: "'Tabs'", desc: 'tablist aria-label.' },
+    {
+      name: 'tabs: scrollButtons',
+      type: 'boolean',
+      default: 'true',
+      desc: 'When a line or glow strip is wider than its space it scrolls with a fade; this also shows a round arrow button on each edge with tabs past it (mirrored in RTL). The buttons are pointer help only: out of the tab order and hidden from screen readers, which move with the arrow keys.',
+    },
     {
       name: 'tabs: align',
       type: "'start' | 'center' | 'fill'",

@@ -1,5 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { UiScrollFade } from '@zouriel/ui/behaviors';
 import type { IconSvgObject } from '@hugeicons/angular';
 import { UiTab, UiTabs } from './tabs';
 
@@ -323,3 +325,69 @@ describe('ui-tabs pill hover', () => {
   });
 });
 
+
+@Component({
+  imports: [UiTabs, UiTab],
+  template: `
+    <ui-tabs label="Sections" [appearance]="appearance()" [scrollButtons]="buttons()">
+      <ui-tab label="Overview" />
+      <ui-tab label="Applications" />
+      <ui-tab label="Payments" />
+      <ui-tab label="Documents" />
+    </ui-tabs>
+  `,
+})
+class ScrollHost {
+  appearance = signal<'line' | 'glow' | 'pill'>('line');
+  buttons = signal(true);
+}
+
+describe('UiTabs scroll buttons', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(ScrollHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const fade = fixture.debugElement.query(By.directive(UiScrollFade)).injector.get(UiScrollFade);
+    const strip = el.querySelector('.tablist') as HTMLElement;
+    return { fixture, el, fade, strip };
+  }
+
+  it('shows a button only on an edge with tabs past it, and none while everything fits', () => {
+    const { fixture, el, fade } = setup();
+    expect(el.querySelectorAll('.scroll-btn').length).toBe(0);
+    fade.more.set({ start: false, end: true });
+    fixture.detectChanges();
+    expect(el.querySelector('.scroll-btn.end')).not.toBeNull();
+    expect(el.querySelector('.scroll-btn.start')).toBeNull();
+    fade.more.set({ start: true, end: true });
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.scroll-btn').length).toBe(2);
+  });
+
+  it('keeps the buttons out of the tab order and the accessibility tree, and scrolls the strip by most of its width', () => {
+    const { fixture, el, fade, strip } = setup();
+    fade.more.set({ start: true, end: true });
+    fixture.detectChanges();
+    const calls: ScrollToOptions[] = [];
+    strip.scrollBy = ((o: ScrollToOptions) => calls.push(o)) as typeof strip.scrollBy;
+    Object.defineProperty(strip, 'clientWidth', { value: 300 });
+    const end = el.querySelector('.scroll-btn.end') as HTMLButtonElement;
+    expect(end.getAttribute('tabindex')).toBe('-1');
+    expect(end.getAttribute('aria-hidden')).toBe('true');
+    end.click();
+    (el.querySelector('.scroll-btn.start') as HTMLButtonElement).click();
+    expect(calls.map((c) => c.left)).toEqual([240, -240]);
+  });
+
+  it('draws none for wrapping pill tabs or with scrollButtons off', () => {
+    const { fixture, el, fade } = setup();
+    fade.more.set({ start: true, end: true });
+    fixture.componentInstance.appearance.set('pill');
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.scroll-btn').length).toBe(0);
+    fixture.componentInstance.appearance.set('line');
+    fixture.componentInstance.buttons.set(false);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.scroll-btn').length).toBe(0);
+  });
+});
