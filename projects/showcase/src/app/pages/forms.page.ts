@@ -217,12 +217,15 @@ phone = new FormControl<string | null>('+9607771234');
       </doc-section>
 
       <doc-section name="Combobox" selector="ui-combobox" [api]="comboApi"
-        summary="Filterable autocomplete (CDK Overlay, WAI-ARIA combobox). Value type: string | null. Focus or click opens the list; type to filter by label; ArrowUp/Down move, Enter chooses, Escape, Tab or a click outside closes. Leaving the field puts the chosen label back, so typed text never becomes the value. Opening lists every option with the chosen one active; typing filters. fontPreview draws each option and the chosen value in the font it names, on every platform. With clearable (the default) a Clear button (aria-label Clear) shows while a value is chosen; it, or emptying the text and leaving the field, sets the value to null and keeps focus in the field. Name it with ui-form-field, or with label when there is no visible label." [shapes]="COMBO">
+        summary="Filterable autocomplete (CDK Overlay, WAI-ARIA combobox). Value type: string | null. Focus or click opens the list; type to filter by label; ArrowUp/Down move, Enter chooses, Escape, Tab or a click outside closes. Leaving the field puts the chosen label back, so typed text never becomes the value unless allowCreate is set: then the list ends with an Add “…” row, and choosing it (or leaving the field with that text) makes the trimmed text the value and emits (created); text equal to an option's label picks that option. Opening lists every option with the chosen one active; typing filters. fontPreview draws each option and the chosen value in the font it names, on every platform. With clearable (the default) a Clear button (aria-label Clear) shows while a value is chosen; it, or emptying the text and leaving the field, sets the value to null and keeps focus in the field. Name it with ui-form-field, or with label when there is no visible label." [shapes]="COMBO">
         <doc-demo code="<ui-combobox formControlName=&quot;country&quot; [options]=&quot;countries&quot; />">
           <ui-combobox formControlName="country" [options]="countries" />
         </doc-demo>
         <doc-demo code="<ui-combobox [options]=&quot;fonts&quot; [fontPreview]=&quot;true&quot; [(ngModel)]=&quot;font&quot; label=&quot;Font&quot; />">
           <ui-combobox [options]="fonts" [fontPreview]="true" [(ngModel)]="fontCombo" [ngModelOptions]="{ standalone: true }" label="Font" />
+        </doc-demo>
+        <doc-demo code="<ui-combobox [options]=&quot;tags&quot; [allowCreate]=&quot;true&quot; (created)=&quot;addTag($event)&quot; [(ngModel)]=&quot;tag&quot; label=&quot;Tag&quot; />">
+          <ui-combobox [options]="tagOptions()" [allowCreate]="true" (created)="addTag($event)" [(ngModel)]="tagCombo" [ngModelOptions]="{ standalone: true }" label="Tag" placeholder="Pick or type a new tag" />
         </doc-demo>
       </doc-section>
 
@@ -596,6 +599,11 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
   ];
   protected fontSel = 'Space Grotesk';
   protected fontCombo: string | null = 'Bricolage Grotesque';
+  protected readonly tagOptions = signal([{ label: 'Design', value: 'Design' }, { label: 'Research', value: 'Research' }]);
+  protected tagCombo: string | null = null;
+  protected addTag(tag: string): void {
+    this.tagOptions.update((tags) => [...tags, { label: tag, value: tag }]);
+  }
   protected readonly roles = [{ label: 'Engineer', value: 'eng' }, { label: 'Designer', value: 'design' }, { label: 'PM', value: 'pm' }];
   protected readonly plans = [{ label: 'Free', value: 'free' }, { label: 'Pro', value: 'pro' }, { label: 'Enterprise', value: 'ent' }];
   protected readonly interests = [{ label: 'Design', value: 'design' }, { label: 'Code', value: 'code' }, { label: 'Data', value: 'data' }];
@@ -734,6 +742,8 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'clearable', type: 'boolean', default: 'true', desc: 'Show a Clear button while a value is chosen (hidden when disabled), and clear the value when the text is emptied and the field is left. Off: leaving the field always restores the chosen label.' },
     { name: 'clear()', type: 'method', default: '—', desc: 'Set the value to null, notify the form and focus the field.' },
     { name: 'fontPreview', type: 'boolean', default: 'false', desc: 'Font picker: draw each option and the chosen value in the font it names (fontFamily, else the value).' },
+    { name: 'allowCreate', type: 'boolean', default: 'false', desc: 'Let typed text that matches no option become the value (an Add “…” row ends the list; leaving the field keeps the text). A value missing from options shows as its own label.' },
+    { name: '(created)', type: 'string', default: '—', desc: 'The trimmed text that became the value through allowCreate, so the host can add it to its options.' },
     ...this.common,
   ];
   protected readonly multiApi: ApiRow[] = [

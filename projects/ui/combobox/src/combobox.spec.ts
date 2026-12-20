@@ -191,3 +191,89 @@ describe('UiCombobox opening with a value', () => {
     expect(opts().map((o) => o.textContent!.trim())).toEqual(['Georgia']);
   });
 });
+
+@Component({
+  imports: [ReactiveFormsModule, UiCombobox],
+  template: `<ui-combobox [options]="options" [formControl]="category" [allowCreate]="allowCreate" (created)="made.push($event)" />`,
+})
+class CreateHost {
+  options: UiComboboxOption[] = [{ label: 'Roads', value: 'roads' }, { label: 'Parks', value: 'parks' }];
+  category = new FormControl<string | null>(null);
+  allowCreate = true;
+  made: string[] = [];
+}
+
+describe('UiCombobox allowCreate', () => {
+  async function setup(allowCreate = true) {
+    const f = TestBed.createComponent(CreateHost);
+    f.componentInstance.allowCreate = allowCreate;
+    f.detectChanges();
+    await f.whenStable();
+    const input = f.nativeElement.querySelector('ui-combobox input') as HTMLInputElement;
+    const type = async (text: string) => {
+      input.dispatchEvent(new FocusEvent('focus'));
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      f.detectChanges();
+      await f.whenStable();
+    };
+    const rows = () => [...document.querySelectorAll<HTMLElement>('.cdk-overlay-container .panel li')];
+    return { f, input, type, rows };
+  }
+
+  it('offers the typed text as a last Add row, and Enter on it makes it the value and emits created', async () => {
+    const { f, input, type, rows } = await setup();
+    await type('  Street lights ');
+    expect(rows().map((r) => r.textContent!.trim())).toEqual(['Add “Street lights”']);
+    expect(rows()[0].getAttribute('role')).toBe('option');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    f.detectChanges();
+    await f.whenStable();
+    expect(f.componentInstance.category.value).toBe('Street lights');
+    expect(f.componentInstance.made).toEqual(['Street lights']);
+    expect(input.value).toBe('Street lights');
+  });
+
+  it('lists matching options first, the Add row after them, reachable with the arrow keys', async () => {
+    const { f, input, type, rows } = await setup();
+    await type('ar');
+    expect(rows().map((r) => r.textContent!.trim())).toEqual(['Parks', 'Add “ar”']);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    f.detectChanges();
+    expect(rows()[1].classList.contains('active')).toBe(true);
+    expect(input.getAttribute('aria-activedescendant')).toBe(rows()[1].id);
+  });
+
+  it('picks an existing option instead of a duplicate when the text equals its label', async () => {
+    const { f, input, type, rows } = await setup();
+    await type('roads');
+    expect(rows().map((r) => r.textContent!.trim())).toEqual(['Roads']);
+    input.dispatchEvent(new FocusEvent('blur'));
+    await f.whenStable();
+    expect(f.componentInstance.category.value).toBe('roads');
+    expect(f.componentInstance.made).toEqual([]);
+  });
+
+  it('keeps new text when the field is left, and shows a value that is not among the options as its label', async () => {
+    const { f, input, type } = await setup();
+    await type('Drainage');
+    input.dispatchEvent(new FocusEvent('blur'));
+    await f.whenStable();
+    expect(f.componentInstance.category.value).toBe('Drainage');
+    expect(f.componentInstance.made).toEqual(['Drainage']);
+    f.componentInstance.category.setValue('Bus stops');
+    await f.whenStable();
+    expect(input.value).toBe('Bus stops');
+  });
+
+  it('without allowCreate offers no Add row and snaps back on leaving (the default)', async () => {
+    const { f, input, type, rows } = await setup(false);
+    await type('Drainage');
+    expect(rows().map((r) => r.textContent!.trim())).toEqual(['No results']);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    input.dispatchEvent(new FocusEvent('blur'));
+    await f.whenStable();
+    expect(f.componentInstance.category.value).toBeNull();
+    expect(f.componentInstance.made).toEqual([]);
+  });
+});

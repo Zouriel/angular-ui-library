@@ -1,7 +1,7 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, ElementRef, computed, effect, forwardRef, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, forwardRef, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { UI_CONFIG, uiFontStack, type UiSize, injectUiStrings } from '@zouriel/ui';
+import { UI_CONFIG, uiFontStack, uiFormatString, type UiSize, injectUiStrings } from '@zouriel/ui';
 
 let nextId = 0;
 
@@ -18,6 +18,11 @@ export interface UiComboboxOption {
  *
  * With `clearable` (the default) a chosen value can be removed: the Clear button next to the
  * chevron, or emptying the text and leaving the field, sets the value to null.
+ *
+ * With `allowCreate` the person can also keep text that matches no option (a new category): the list
+ * ends with an "Add “…”" row, and choosing it, or leaving the field with that text, sets the value to the
+ * trimmed text and emits `created`. Text equal to an option's label (any case) picks that option instead.
+ * A value that is not among the options shows as its own label.
  */
 @Component({
   selector: 'ui-combobox',
@@ -33,7 +38,7 @@ export interface UiComboboxOption {
         [attr.aria-invalid]="invalid() || null"
         aria-autocomplete="list"
         [attr.aria-controls]="listId"
-        [attr.aria-activedescendant]="open() && filtered().length ? listId + '-' + activeIndex() : null"
+        [attr.aria-activedescendant]="open() && rowCount() ? listId + '-' + activeIndex() : null"
         [attr.placeholder]="placeholderText()"
         [style.font-family]="selectedFont()"
         [value]="query()"
@@ -69,8 +74,18 @@ export interface UiComboboxOption {
             [style.font-family]="fontOf(opt)">
             {{ opt.label }}
           </li>
-        } @empty {
-          <li class="empty" role="presentation">No results</li>
+        }
+        @if (createText(); as text) {
+          <li
+            role="option"
+            [id]="listId + '-' + filtered().length"
+            class="opt create"
+            [class.active]="filtered().length === activeIndex()"
+            aria-selected="false"
+            (mousedown)="$event.preventDefault(); create(text)"
+            (mouseenter)="activeIndex.set(filtered().length)">{{ format(strings.comboboxCreate, { text }) }}</li>
+        } @else if (!filtered().length) {
+          <li class="empty" role="presentation">{{ strings.noResults }}</li>
         }
       </ul>
     </ng-template>
@@ -111,6 +126,7 @@ export interface UiComboboxOption {
     .opt.active { background: var(--ui-color-elevated-hover); }
     .opt[aria-selected="true"] { background: var(--ui-color-selected); font-weight: 600; }
     .opt.active[aria-selected="true"] { background: color-mix(in srgb, var(--ui-color-selected), var(--ui-color-elevated-hover)); }
+    .opt.create { color: var(--ui-color-primary); font-weight: var(--ui-font-weight-control); }
     .empty { padding: var(--ui-space-2); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
   `,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UiCombobox), multi: true }],
@@ -131,6 +147,11 @@ export class UiCombobox implements ControlValueAccessor {
   radius = input<boolean>(this.config.radius);
   /** Shows a Clear button while a value is chosen, and lets an emptied field clear the value on blur. */
   clearable = input(true);
+  /** Lets the person keep typed text that matches no option as the value (e.g. a new category). */
+  allowCreate = input(false);
+  /** The trimmed text that became the value through allowCreate (the host may add it to its options). */
+  created = output<string>();
+  protected readonly format = uiFormatString;
 
   protected readonly query = signal('');
   protected readonly selectedFont = computed(() => {
@@ -184,6 +205,19 @@ export class UiCombobox implements ControlValueAccessor {
     return this.options().filter((o) => o.label.toLowerCase().includes(q));
   });
 
+  /** With allowCreate: the typed text when it names no option (offered as the list's last row). */
+  protected readonly createText = computed(() => {
+    const text = this.query().trim();
+    if (!this.allowCreate() || !this.typed() || !text || this.optionLabelled(text)) return null;
+    return text;
+  });
+  protected readonly rowCount = computed(() => this.filtered().length + (this.createText() ? 1 : 0));
+
+  private optionLabelled(text: string): UiComboboxOption | undefined {
+    const t = text.trim().toLowerCase();
+    return this.options().find((o) => o.label.toLowerCase() === t);
+  }
+
   private onChange: (v: string | null) => void = () => {};
   protected onTouched: () => void = () => {};
 
@@ -201,7 +235,7 @@ export class UiCombobox implements ControlValueAccessor {
   writeValue(v: string | null): void {
     this.value.set(v ?? null);
     const match = this.options().find((o) => o.value === v);
-    this.query.set(match ? match.label : '');
+    this.query.set(match ? match.label : this.allowCreate() && v ? v : '');
   }
   registerOnChange(fn: (v: string | null) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
@@ -221,9 +255,9 @@ export class UiCombobox implements ControlValueAccessor {
 
   protected onKeydown(e: KeyboardEvent): void {
     const items = this.filtered();
-    if (e.key === 'ArrowDown') { e.preventDefault(); if (!this.open()) this.openPanel(); this.activeIndex.update((i) => Math.min(items.length - 1, i + 1)); this.revealActive(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (!this.open()) this.openPanel(); this.activeIndex.update((i) => Math.min(this.rowCount() - 1, i + 1)); this.revealActive(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); this.activeIndex.update((i) => Math.max(0, i - 1)); this.revealActive(); }
-    else if (e.key === 'Enter') { if (!this.open()) return; e.preventDefault(); const opt = items[this.activeIndex()]; if (opt) this.select(opt); }
+    else if (e.key === 'Enter') { if (!this.open()) return; e.preventDefault(); const opt = items[this.activeIndex()]; const text = this.createText(); if (opt) this.select(opt); else if (text) this.create(text); }
     else if (e.key === 'Escape' && this.open()) { e.preventDefault(); e.stopPropagation(); this.open.set(false); }
   }
 
@@ -232,6 +266,18 @@ export class UiCombobox implements ControlValueAccessor {
     this.query.set(opt.label);
     this.open.set(false);
     this.onChange(opt.value);
+  }
+
+  /** allowCreate: the typed text becomes the value (an option with that label is chosen instead). */
+  protected create(text: string): void {
+    const existing = this.optionLabelled(text);
+    if (existing) { this.select(existing); return; }
+    this.value.set(text);
+    this.query.set(text);
+    this.open.set(false);
+    this.typed.set(false);
+    this.onChange(text);
+    this.created.emit(text);
   }
 
   /** Clears the value (null), tells the form, and leaves focus in the field with the list closed. */
@@ -254,6 +300,14 @@ export class UiCombobox implements ControlValueAccessor {
     if (this.clearable() && !this.query().trim() && this.value() !== null) {
       this.value.set(null);
       this.onChange(null);
+      return;
+    }
+    // allowCreate: leaving with edited text keeps it (or the option it names) rather than snapping back.
+    if (this.allowCreate() && this.typed() && this.query().trim()) {
+      const text = this.query().trim();
+      const existing = this.optionLabelled(text);
+      if (existing) { if (existing.value !== this.value()) this.select(existing); else this.query.set(existing.label); }
+      else if (text !== this.value()) this.create(text);
       return;
     }
     // Restore the selected label if the typed query doesn't match a selection.

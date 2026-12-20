@@ -205,6 +205,8 @@ export interface UiStrings {
   noResults: string;
   /** Search input and combobox default placeholder. */
   searchPlaceholder: string;
+  /** ui-combobox with allowCreate: the list row that adds what was typed (`{text}`). */
+  comboboxCreate: string;
   /** ui-search-input: the submit button, and how many suggestions are listed (`{count}`). */
   searchSubmit: string;
   searchSuggestionCount: string;
@@ -615,6 +617,7 @@ export const defaultUiStrings: UiStrings = {
   commandPlaceholder: 'Type a command or search…',
   noResults: 'No results',
   searchPlaceholder: 'Search…',
+  comboboxCreate: 'Add “{text}”',
   searchSubmit: 'Search',
   searchSuggestionCount: '{count} suggestions',
   selectPlaceholder: 'Select…',
@@ -910,6 +913,7 @@ export const uiStringsDv: UiStrings = {
   commandPlaceholder: 'ކޮމާންޑެއް ލިޔޭ ނުވަތަ ހޯދާ…',
   noResults: 'އެއްވެސް އެއްޗެއް ނުފެނުނު',
   searchPlaceholder: 'ހޯދާ…',
+  comboboxCreate: '“{text}” އިތުރުކުރާ',
   searchSubmit: 'ހޯދާ',
   searchSuggestionCount: 'ހުށަހަޅުއްވުން {count}',
   selectPlaceholder: 'ހޮވާ…',
