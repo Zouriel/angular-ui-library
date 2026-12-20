@@ -146,11 +146,15 @@ lock(off: boolean) { off ? this.form.disable() : this.form.enable(); }">
       </doc-section>
 
       <doc-section name="Number input" selector="ui-number-input" [api]="numberApi"
-        summary="Numeric field with decrement and increment buttons side by side at its right end, each at least 24x24. Value type: number | null. A value is passed on while typing once it is in range; Enter or leaving the field clamps to min/max and rounds to precision. Focus selects the number. Give it a label to get a handle you drag sideways to scrub the value (Shift for 10x, Alt for 0.1x); project an svg with uiNumberLabel to show an icon there instead.">
+        summary="Numeric field with decrement and increment buttons side by side at its right end, each at least 24x24. Value type: number | null. A value is passed on while typing once it is in range; Enter or leaving the field clamps to min/max and rounds to precision. Focus selects the number. Give it a label to get a handle you drag sideways to scrub the value (Shift for 10x, Alt for 0.1x); project an svg with uiNumberLabel to show an icon there instead. appearance='stepper' is a quantity picker instead: − value + with full-height buttons (Decrease/Increase {label}) that switch off at min and max, the spin button keys on the number (arrows, PageUp/Down by ten steps, Home/End to min/max), mirrored in RTL; label is then its accessible name only.">
         <doc-demo code="<ui-number-input formControlName=&quot;age&quot; [min]=&quot;0&quot; [max]=&quot;120&quot; [step]=&quot;1&quot; />
 <ui-number-input formControlName=&quot;width&quot; label=&quot;W&quot; suffix=&quot;px&quot; [steppers]=&quot;false&quot; />">
           <ui-number-input formControlName="age" [min]="0" [max]="120" />
           <ui-number-input formControlName="width" label="W" suffix="px" [steppers]="false" />
+        </doc-demo>
+        <doc-demo code="<ui-number-input appearance=&quot;stepper&quot; label=&quot;Adults&quot; [min]=&quot;1&quot; [max]=&quot;10&quot; [(ngModel)]=&quot;adults&quot; />">
+          <ui-number-input appearance="stepper" label="Adults" [min]="1" [max]="10" [(ngModel)]="adultsCount" [ngModelOptions]="{ standalone: true }" />
+          <ui-number-input appearance="stepper" label="Children" [min]="0" [max]="10" [(ngModel)]="childrenCount" [ngModelOptions]="{ standalone: true }" />
         </doc-demo>
       </doc-section>
 
@@ -599,6 +603,8 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
   ];
   protected fontSel = 'Space Grotesk';
   protected fontCombo: string | null = 'Bricolage Grotesque';
+  protected adultsCount = 2;
+  protected childrenCount = 0;
   protected readonly tagOptions = signal([{ label: 'Design', value: 'Design' }, { label: 'Research', value: 'Research' }]);
   protected tagCombo: string | null = null;
   protected addTag(tag: string): void {
@@ -702,6 +708,7 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'suffix', type: 'string', default: "''", desc: 'Unit after the number, e.g. "px".' },
     { name: 'precision', type: 'number | null', default: 'null', desc: 'Decimal places kept; values are rounded to this.' },
     { name: 'steppers', type: 'boolean', default: 'true', desc: 'Show the decrement/increment buttons (side by side, 24px wide each).' },
+    { name: 'appearance', type: "'field' | 'stepper'", default: "'field'", desc: "'stepper': − value + buttons either side for quantities (steppers and the drag label are not used)." },
     { name: '[uiNumberLabel] (slot)', type: 'content', default: '—', desc: 'An icon (e.g. svg) shown in place of the text label; needs label or ariaLabel set.' },
     ...this.common,
   ];

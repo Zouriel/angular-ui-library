@@ -1,4 +1,4 @@
-import { Component, Directive, ElementRef, contentChild, effect, forwardRef, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, Directive, ElementRef, computed, contentChild, effect, forwardRef, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { UI_CONFIG, type UiSize, injectUiStrings, uiFormatString } from '@zouriel/ui';
 
@@ -9,12 +9,22 @@ import { UI_CONFIG, type UiSize, injectUiStrings, uiFormatString } from '@zourie
 @Directive({ selector: '[uiNumberLabel]', host: { class: 'ui-number-label' } })
 export class UiNumberLabel {}
 
-/** `ui-number-input` — numeric field with stepper buttons (CVA). */
+/**
+ * `ui-number-input` — numeric field with stepper buttons (CVA).
+ *
+ * `appearance="stepper"`: a quantity picker, − value + (e.g. adults and children on a booking). The buttons are
+ * full-height, labelled "Decrease/Increase {label}", and switch off at `min`/`max`; the field keeps the keyboard
+ * of a spin button (ArrowUp/Down, PageUp/Down by ten steps, Home/End to min/max). In right-to-left pages the row
+ * mirrors, so − stays at the start.
+ */
 @Component({
   selector: 'ui-number-input',
   template: `
-    <div class="wrap" [class.no-radius]="!radius()" [class.invalid]="invalid()" [attr.data-size]="size()">
-      @if (label() || labelIcon()) {
+    <div class="wrap" [class.no-radius]="!radius()" [class.invalid]="invalid()" [class.stepper]="isStepper()" [attr.data-size]="size()">
+      @if (isStepper()) {
+        <button type="button" class="step dec" [attr.aria-label]="format(strings.decrease, { label: ariaLabel() || label() || '' }).trim()"
+          [disabled]="disabled() || atMin()" (click)="bump(-step())"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      } @else if (label() || labelIcon()) {
         <span class="scrub" [class.active]="scrubbing()" [attr.title]="'Drag to change ' + (label() || ariaLabel())" aria-hidden="true"
           (pointerdown)="startScrub($event)">@if (labelIcon()) { <ng-content select="[uiNumberLabel]" /> } @else { {{ label() }} }</span>
       }
@@ -29,12 +39,16 @@ export class UiNumberLabel {}
         (input)="handleInput($event)"
         (change)="settle()"
         (keydown.enter)="settle()"
+        (keydown)="spinKey($event)"
         [attr.aria-label]="ariaLabel() || label() || null"
         (focus)="selectAll($event)"
         (mouseup)="keepSelection($event)"
         (blur)="settle(); onTouched()" />
       @if (suffix()) { <span class="suffix" aria-hidden="true">{{ suffix() }}</span> }
-      @if (steppers()) {
+      @if (isStepper()) {
+        <button type="button" class="step inc" [attr.aria-label]="format(strings.increase, { label: ariaLabel() || label() || '' }).trim()"
+          [disabled]="disabled() || atMax()" (click)="bump(step())"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      } @else if (steppers()) {
       <div class="steppers">
         <button type="button" tabindex="-1" [attr.aria-label]="format(strings.decrease, { label: ariaLabel() || label() || '' }).trim()" [disabled]="disabled()" (click)="bump(-step())"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" tabindex="-1" [attr.aria-label]="format(strings.increase, { label: ariaLabel() || label() || '' }).trim()" [disabled]="disabled()" (click)="bump(step())"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 7.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -82,6 +96,23 @@ export class UiNumberLabel {}
     .steppers button:first-child { border-inline-end: 1px solid var(--ui-color-border); }
     .steppers button:hover:not(:disabled) { background: var(--ui-color-surface-hover); color: var(--ui-color-text); }
     .steppers button:active:not(:disabled) { transform: scale(var(--ui-scale-press)); }
+
+    /* Stepper appearance: − value + in one bordered row, sized to its content; square buttons the field's height. */
+    .wrap.stepper { display: inline-flex; vertical-align: middle; }
+    .wrap.stepper .ui-number { flex: none; width: calc(4ch + 2 * var(--ui-space-2)); padding: 0 var(--ui-space-2); text-align: center; font-weight: var(--ui-font-weight-control); }
+    .step { flex: none; display: grid; place-items: center; box-sizing: border-box; width: var(--ui-field-size); padding: 0; border: none;
+      background: transparent; color: var(--ui-color-text); cursor: pointer; font: inherit;
+      transition: background var(--ui-motion-fast) var(--ui-ease-standard), color var(--ui-motion-fast) var(--ui-ease-standard); }
+    .step.dec { border-inline-end: 1px solid var(--ui-color-border); border-start-start-radius: inherit; border-end-start-radius: inherit; }
+    .step.inc { border-inline-start: 1px solid var(--ui-color-border); border-start-end-radius: inherit; border-end-end-radius: inherit; }
+    .step:hover:not(:disabled) { background: var(--ui-color-surface-hover); }
+    .step:active:not(:disabled) { transform: scale(var(--ui-scale-press)); }
+    .step:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ui-color-border-focus); }
+    .step:disabled { color: var(--ui-color-text-disabled); cursor: not-allowed; }
+    .wrap[data-size="sm"] .step { width: var(--ui-size-sm); }
+    .wrap[data-size="lg"] .step { width: var(--ui-size-lg); }
+    @media (pointer: coarse) { .step { min-width: var(--ui-size-touch); } .wrap.stepper { min-height: var(--ui-size-touch); } }
+    @media (prefers-reduced-motion: reduce) { .step { transition: none; } .step:active:not(:disabled) { transform: none; } }
   `,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UiNumberInput), multi: true }],
 })
@@ -107,6 +138,11 @@ export class UiNumberInput implements ControlValueAccessor {
   precision = input<number | null>(null);
   /** Show the up/down stepper buttons. */
   steppers = input(true);
+  /** `field` (default): a text field with small up/down buttons. `stepper`: − value + buttons either side, for quantities. */
+  appearance = input<'field' | 'stepper'>('field');
+  protected readonly isStepper = computed(() => this.appearance() === 'stepper');
+  protected readonly atMin = computed(() => { const v = this.value(), min = this.min(); return v !== null && min !== undefined && v <= min; });
+  protected readonly atMax = computed(() => { const v = this.value(), max = this.max(); return v !== null && max !== undefined && v >= max; });
 
   protected readonly scrubbing = signal(false);
   private scrubStart: { x: number; value: number } | null = null;
@@ -211,6 +247,21 @@ export class UiNumberInput implements ControlValueAccessor {
   }
 
   private justFocused = false;
+
+  /** Stepper appearance: the spin button keys, handled here so a step is always clamped and reported once. */
+  protected spinKey(e: KeyboardEvent): void {
+    if (!this.isStepper() || this.disabled()) return;
+    const step = this.step();
+    const min = this.min(), max = this.max();
+    if (e.key === 'ArrowUp') this.bump(step);
+    else if (e.key === 'ArrowDown') this.bump(-step);
+    else if (e.key === 'PageUp') this.bump(step * 10);
+    else if (e.key === 'PageDown') this.bump(-step * 10);
+    else if (e.key === 'Home' && min !== undefined) this.commit(min);
+    else if (e.key === 'End' && max !== undefined) this.commit(max);
+    else return;
+    e.preventDefault();
+  }
 
   protected bump(delta: number): void {
     this.commit((this.value() ?? 0) + delta);
