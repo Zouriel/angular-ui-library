@@ -90,4 +90,16 @@ describe('UiLanguageSwitch', () => {
     expect(f.componentInstance.value()).toBe('dv');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
+
+  it('draws a Thaana option in the Thaana font a theme sets for :lang(dv), one size up, not in the inherited Latin font', () => {
+    // `font: inherit` takes the host's resolved Latin family; reading --ui-font-default on the option itself picks up the
+    // theme's :lang(dv) value. jsdom does not cascade, so the rule is asserted from the component's own CSS.
+    const css = ((UiLanguageSwitch as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    const rule = css.match(/([^{}]*:lang\(dv\)[^{}]*)\{([^}]*)\}/);
+    expect(rule).not.toBeNull();
+    for (const option of ['.link-opt', '.seg-opt', '.menu-opt', '.menu-trigger']) expect(rule![1]).toContain(option);
+    expect(rule![2]).toContain('font-family: var(--ui-font-default)');
+    expect(rule![2]).toContain('font-size: var(--ui-font-size-md)');
+    expect(rule![2]).not.toMatch(/font-weight|color/);
+  });
 });

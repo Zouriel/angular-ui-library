@@ -166,6 +166,13 @@ const MENU_POSITIONS: ConnectedPosition[] = [
     .menu-opt:focus-visible { box-shadow: inset 0 0 0 2px var(--ui-color-border-focus); }
     .menu-opt.on { font-weight: var(--ui-font-weight-control); background: var(--ui-color-selected); }
 
+    /* A Thaana option (or the menu's current label) is drawn in the family the theme sets for :lang(dv), read on the
+       option itself: \`font: inherit\` would carry the host's Latin family, so Thaana fell back to a tiny, faint glyph.
+       Thaana reads smaller than Latin at the same size, so it takes the body size; weight and colour stay the same. */
+    .link-opt:lang(dv), .seg-opt:lang(dv), .menu-opt:lang(dv), .menu-trigger > span:lang(dv) {
+      font-family: var(--ui-font-default); font-size: var(--ui-font-size-md);
+    }
+
     @media (pointer: coarse) {
       .link-opt, .menu-trigger, .menu-opt { min-height: var(--ui-size-touch); }
     }
