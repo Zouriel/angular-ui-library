@@ -595,6 +595,10 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
               <ui-text variant="body">Header, body and footer.</ui-text>
               <ui-text variant="caption" card-footer>Updated 2m ago</ui-text>
             </ui-card>
+            <ui-card tone="subtle">
+              <ui-text variant="label" card-header>How it works (tone="subtle")</ui-text>
+              <ui-text variant="body">A tinted box without a border.</ui-text>
+            </ui-card>
             <ui-stat-card label="Revenue" value="$48.2k" delta="12%" trend="up">
               <hugeicons-icon stat-icon aria-hidden="true" [icon]="icons.money" [size]="16" [strokeWidth]="1.8" />
             </ui-stat-card>
@@ -1484,6 +1488,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-photo-grid variant / columns / label', type: "'row'|'bento'|'columns'|'mosaic' / 2|3|4 / string", default: "'row' / 4 / —", desc: 'Layout of the cards.' },
     { name: 'ui-help-band heading / text / src / alt / bridge', type: 'string / string / string / string / boolean', default: "— / null / null / '' / false", desc: 'The callout; [help-actions] slot.' },
     { name: 'ui-help-band layout', type: "'overlay' | 'split'", default: "'overlay'", desc: 'overlay: copy over the photo under a scrim. split: a light card, the photo beside the copy.' },
+    { name: 'ui-help-band [help-brand]', type: 'slot', default: '—', desc: 'A logo or mark at the top of the copy, above the eyebrow and heading (0.129.2).' },
     { name: 'ui-leader-block quote / name / role / src / alt / portraitLabel', type: 'string', default: '—', desc: 'The message; [leader-links] slot; other projected content (a paragraph, an office line) follows the quote.' },
     { name: 'ui-leader-block eyebrow', type: 'string', default: 'null', desc: 'A small upper-case line at the top of the text column (0.129.1).' },
     { name: 'ui-leader-block heading / headingLevel', type: "'eyebrow' | 'name' | null / 2|3|4", default: 'null / 2', desc: 'Which line is the heading. name sets the name large above the quote (a profile) instead of under it (0.129.1).' },
@@ -1507,6 +1512,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   ];
   protected readonly cardApi: ApiRow[] = [
     { name: 'card: padding', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: 'Padding of the header, body and footer.' },
+    { name: 'card: tone', type: "'default' | 'subtle'", default: "'default'", desc: 'subtle: the subtle tint without a border, for a side note or a how-it-works box (0.129.2). Ignored with glass.' },
     { name: 'card: gap', type: '0 | 1 | 2 | 3 | 4 | 6 | 8 | null', default: 'null', desc: 'Vertical spacing step between body children (enables flex column).' },
     { name: 'card: align', type: "'stretch' | 'start' | 'center' | 'end' | null", default: 'null', desc: 'Cross-axis body alignment (and text-align).' },
     { name: 'card: glass', type: 'boolean', default: 'UiConfig.glass', desc: 'Translucent, blurred surface.' },

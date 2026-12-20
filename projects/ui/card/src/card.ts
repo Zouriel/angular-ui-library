@@ -81,6 +81,7 @@ export type UiCardAlign = 'stretch' | 'start' | 'center' | 'end';
       [style.--_lq-url]="refractUrl()"
       [class.no-radius]="radius() === false"
       [class.radius-xl]="radius() === 'xl'"
+      [class.subtle]="tone() === 'subtle'"
       [class.interactive]="interactive() || pressable() || href() !== null"
       [class.disabled]="(interactive() || pressable()) && disabled()"
       [attr.data-pad]="padding()"
@@ -107,6 +108,7 @@ export type UiCardAlign = 'stretch' | 'start' | 'center' | 'end';
       [style.--_lq-url]="refractUrl()"
       [class.no-radius]="radius() === false"
       [class.radius-xl]="radius() === 'xl'"
+      [class.subtle]="tone() === 'subtle'"
       [class.interactive]="interactive() || pressable()"
       [class.disabled]="(interactive() || pressable()) && disabled()"
       [attr.data-pad]="padding()"
@@ -151,6 +153,8 @@ export type UiCardAlign = 'stretch' | 'start' | 'center' | 'end';
       font-family: var(--ui-font-default);
       line-height: 1.35;
     }
+    /* Subtle (0.129.2): a tinted panel without a border (a side note, a "how it works" box). */
+    .ui-card.subtle:not(.glass) { background: var(--ui-color-surface-subtle); border-color: transparent; }
     a.ui-card {
       color: inherit;
       text-decoration: none;
@@ -431,6 +435,8 @@ export type UiCardAlign = 'stretch' | 'start' | 'center' | 'end';
 export class UiCard {
   private config = inject(UI_CONFIG);
   padding = input<'sm' | 'md' | 'lg'>('md');
+  /** `default`: the surface with a border. `subtle`: the subtle tint without a border (ignored with glass). */
+  tone = input<'default' | 'subtle'>('default');
   /** Vertical spacing step between direct body children (enables flex column on the body). */
   gap = input<UiCardGap | null>(null);
   /** Cross-axis alignment of body children (enables flex column on the body). */

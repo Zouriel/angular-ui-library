@@ -9,6 +9,7 @@ let helpSeq = 0;
  * hub theme) so the card straddles the page and the footer below it.
  * `layout="split"` is the light variant for a feature in the page (e.g. an open consultation): a bordered
  * card with the photo at the start (on top on phones) and the copy beside it in the page's text colours.
+ * `[help-brand]` (0.129.2) puts a logo or mark at the top of the copy, above the eyebrow and the heading.
  *
  *   <ui-help-band eyebrow="Support" heading="Need help?" text="Call us or visit an office." src="/img/office.jpg" [bridge]="true">
  *     <ui-button help-actions href="/contact">Contact us</ui-button>
@@ -22,6 +23,7 @@ let helpSeq = 0;
       @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" [attr.loading]="loading()" [attr.fetchpriority]="loading() === 'eager' ? 'high' : null" decoding="async" /> }
       <span class="shade" aria-hidden="true"></span>
       <div class="copy">
+        <div class="brand"><ng-content select="[help-brand]" /></div>
         @if (eyebrow()) { <p class="eyebrow">{{ eyebrow() }}</p> }
         <h2 class="heading" [id]="id">{{ heading() }}</h2>
         @if (text()) { <p class="text">{{ text() }}</p> }
@@ -52,6 +54,9 @@ let helpSeq = 0;
     .text { margin: var(--ui-space-3) 0 var(--ui-space-5); color: color-mix(in srgb, var(--ui-media-on-scrim) 86%, transparent); }
     .actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); }
     .actions:empty { display: none; }
+    .brand { margin-block-end: var(--ui-space-4); }
+    .brand:empty { display: none; }
+    .brand ::ng-deep > img { display: block; height: 36px; width: auto; }
     :host([data-layout="split"]) .card {
       display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; min-height: 0;
       border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius-lg); background: var(--ui-color-surface);

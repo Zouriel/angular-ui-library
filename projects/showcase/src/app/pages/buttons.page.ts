@@ -477,11 +477,18 @@ async addBirthday() {   // from a (click)
       </doc-section>
 
       <doc-section name="Toggle button" selector="ui-toggle-button" [api]="toggleApi"
-        summary="Two-state button with aria-pressed. pressed is a two-way model, so bind [(pressed)]. It is not a form control (no ngModel). On coarse pointers the hit area grows to 44px tall. Projects its label as content.">
+        summary="Two-state button with aria-pressed. pressed is a two-way model, so bind [(pressed)]. It is not a form control (no ngModel). appearance=outline with shape=pill makes a filter chip (a ring in --ui-toggle-accent when on). On coarse pointers the hit area grows to 44px tall. Projects its label as content.">
         <doc-demo code="<ui-toggle-button [(pressed)]=&quot;bold&quot;>Bold</ui-toggle-button>">
           <div class="row items-center">
             <ui-toggle-button [(pressed)]="bold"><hugeicons-icon aria-hidden="true" [icon]="icons.bold" [size]="16" [strokeWidth]="1.8" />Bold</ui-toggle-button>
             <span class="muted">pressed: {{ bold() }}</span>
+          </div>
+        </doc-demo>
+        <doc-demo code="<ui-toggle-button appearance=&quot;outline&quot; shape=&quot;pill&quot; size=&quot;sm&quot; [(pressed)]=&quot;beaches&quot; style=&quot;--ui-toggle-accent: var(--ui-color-success)&quot;>Beaches</ui-toggle-button>">
+          <div class="row items-center">
+            <ui-toggle-button appearance="outline" shape="pill" size="sm" [pressed]="true">Places to see</ui-toggle-button>
+            <ui-toggle-button appearance="outline" shape="pill" size="sm" [pressed]="true" style="--ui-toggle-accent: var(--ui-color-success)">Beaches</ui-toggle-button>
+            <ui-toggle-button appearance="outline" shape="pill" size="sm">Getting around</ui-toggle-button>
           </div>
         </doc-demo>
       </doc-section>
@@ -837,6 +844,8 @@ export class ButtonsPage {
     { name: 'size', type: SIZE, default: "'md'", desc: 'Control height.' },
     { name: 'disabled', type: 'boolean', default: 'false', desc: 'Disable interaction.' },
     { name: 'radius', type: 'boolean', default: 'UiConfig.radius', desc: 'Rounded corners.' },
+    { name: 'appearance', type: "'solid' | 'outline'", default: "'solid'", desc: 'outline (0.129.2): a filter chip. On keeps the surface with a 2px ring in --ui-toggle-accent (primary by default; set it per chip); off has muted text.' },
+    { name: 'shape', type: "'default' | 'pill'", default: "'default'", desc: 'pill rounds it fully (0.129.2).' },
     { name: '(content)', type: 'slot', default: '—', desc: SLOT },
   ];
   protected readonly splitApi: ApiRow[] = [
