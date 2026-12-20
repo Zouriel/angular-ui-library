@@ -249,6 +249,8 @@
 
   /* A portal's colour for dots and labels; a theme sets it per [data-portal]. */
   --ui-portal-color: var(--ui-color-primary);
+  /* Words on a fill of the portal colour (ui-button variant="portal"); a theme whose portal colours are light sets it dark. */
+  --ui-portal-color-contrast: var(--ui-color-primary-contrast);
 }
 
 /* ── 2. Semantic defaults derived from the core tokens ─────────────────────

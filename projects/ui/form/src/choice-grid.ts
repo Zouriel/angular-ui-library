@@ -1,7 +1,7 @@
 import { Component, ElementRef, TemplateRef, computed, contentChild, forwardRef, inject, input, model, output, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { HugeiconsIconComponent } from '@hugeicons/angular';
+import { HugeiconsIconComponent, type IconSvgObject } from '@hugeicons/angular';
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { uiLogicalKey } from '@zouriel/ui';
 
@@ -21,6 +21,11 @@ export interface UiChoice {
   disabled?: boolean;
   /** Colours the tile (see UiChoiceTone). Left out, the tile looks as it always has. */
   tone?: UiChoiceTone;
+  /**
+   * A HugeIcons icon above the label of a compact tile (no `#tile` template), in the primary colour (0.129.0):
+   * a grid of kinds to pick from, such as the type of a problem to report.
+   */
+  icon?: IconSvgObject;
 }
 
 /** Context of the `#tile` template: the item, and whether it is chosen. */
@@ -38,6 +43,9 @@ export interface UiChoiceTileContext {
  * `align="center"` centres the words of compact tiles; a `tone` on an item colours its tile (a rating
  * scale from success to danger, say).
  *
+ * `columns` fixes the number of columns from 600px (two on phones, or one if `columns` is 1) instead of filling the
+ * row with tiles at least `minTile` wide.
+ *
  * `(picked)` fires on every choice, including choosing the selected tile again — for pickers where a
  * choice is an action (add this) rather than a setting.
  */
@@ -49,16 +57,17 @@ export interface UiChoiceTileContext {
     <div class="wrap" role="radiogroup" [attr.aria-label]="label()">
       @for (section of sections(); track section.group) {
         @if (section.group) { <p class="heading">{{ section.group }}</p> }
-        <div class="grid" [style.--ui-choice-min]="minTile()">
+        <div class="grid" [style.--ui-choice-min]="minTile()" [class.fixed]="!!columns()" [style.--ui-choice-cols]="columns()">
           @for (item of section.items; track item.value) {
             <button type="button" role="radio" class="tile" [class.on]="item.value === value()" [class.compact]="!tileTemplate()"
-              [class.center]="align() === 'center'" [class.toned]="!!item.tone" [attr.data-tone]="item.tone ?? null"
+              [class.center]="align() === 'center'" [class.toned]="!!item.tone" [class.with-icon]="!!item.icon && !tileTemplate()" [attr.data-tone]="item.tone ?? null"
               [attr.aria-checked]="item.value === value()" [attr.tabindex]="tabStop() === item.value ? 0 : -1"
               [disabled]="disabled() || item.disabled" [attr.data-value]="item.value"
               (click)="choose(item)" (keydown)="onKey($event, item)">
               @if (tileTemplate(); as t) {
                 <span class="art"><ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: item, selected: item.value === value() }" /></span>
               }
+              @if (item.icon && !tileTemplate()) { <hugeicons-icon class="icon" [icon]="item.icon" [size]="22" [strokeWidth]="1.6" aria-hidden="true" /> }
               <span class="label">{{ item.label }}</span>
               @if (item.description) { <span class="desc">{{ item.description }}</span> }
               @if (item.tone) { <span class="check" aria-hidden="true"><hugeicons-icon [icon]="tick" [size]="10" [strokeWidth]="2.5" /></span> }
@@ -73,6 +82,8 @@ export interface UiChoiceTileContext {
     .wrap { display: flex; flex-direction: column; gap: var(--ui-space-2); line-height: 1.35; }
     .heading { margin: var(--ui-space-2) 0 0; font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-color-text-muted); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ui-choice-min, 88px), 1fr)); gap: var(--ui-space-2); }
+    .grid.fixed { grid-template-columns: repeat(min(var(--ui-choice-cols), 2), minmax(0, 1fr)); }
+    @media (min-width: 600px) { .grid.fixed { grid-template-columns: repeat(var(--ui-choice-cols), minmax(0, 1fr)); } }
     .tile { display: flex; flex-direction: column; align-items: stretch; gap: var(--ui-space-1); min-width: 0; padding: var(--ui-space-2);
       border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); background: var(--ui-color-surface); color: var(--ui-color-text);
       font-family: var(--ui-font-default); text-align: center; cursor: pointer;
@@ -87,6 +98,10 @@ export interface UiChoiceTileContext {
     .art { display: flex; align-items: center; justify-content: center; aspect-ratio: 1.4; border-radius: calc(var(--ui-radius) - 2px);
       background: var(--ui-color-surface-subtle); overflow: hidden; }
     .label { font-size: var(--ui-font-size-sm); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+    .tile.with-icon { gap: var(--ui-space-2); padding: var(--ui-space-3); min-height: 5.5rem; }
+    .tile.with-icon .label { font-size: var(--ui-font-size-md); font-weight: 600; white-space: normal; }
+    .icon { display: block; color: var(--ui-color-primary); }
+    .tile.with-icon.center .icon { align-self: center; }
     .desc { font-size: var(--ui-font-size-sm); line-height: 1.3; color: var(--ui-color-text-muted); }
     /*
      * Tones: a light wash of the tone over the surface and a tone-tinted edge at rest, both stronger on
@@ -125,6 +140,8 @@ export class UiChoiceGrid implements ControlValueAccessor {
   label = input('Choices');
   /** Narrowest a tile may get. */
   minTile = input('88px');
+  /** A fixed number of columns from 600px (two on phones); null fills the row by `minTile`. */
+  columns = input<number | null>(null);
   /** `center` centres a compact tile's label and description, across and down (tiles with a `#tile` template are always centred). */
   align = input<UiChoiceAlign>('start');
   value = model<string | null>(null);

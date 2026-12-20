@@ -1,5 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import Bulb from '@hugeicons/core-free-icons/BulbIcon';
+import Road from '@hugeicons/core-free-icons/RoadIcon';
 import { UiChoiceGrid, type UiChoice } from './choice-grid';
 import { UiAnchorPicker, type UiAnchor } from './anchor-picker';
 
@@ -157,5 +159,48 @@ describe('UiAnchorPicker', () => {
     expect(f.componentInstance.anchor()).toEqual({ x: 0.5, y: 0 });
     dots[6].click();
     expect(f.componentInstance.anchor()).toEqual({ x: 0, y: 1 });
+  });
+});
+
+@Component({
+  imports: [UiChoiceGrid],
+  template: `<ui-choice-grid label="What is the problem?" [options]="options" [columns]="columns()" [(value)]="value" />`,
+})
+class IconHost {
+  options: UiChoice[] = [
+    { value: 'light', label: 'Streetlight not working', icon: Bulb },
+    { value: 'road', label: 'Pothole or road damage', icon: Road },
+    { value: 'other', label: 'Something else' },
+  ];
+  columns = signal<number | null>(3);
+  value = signal<string | null>(null);
+}
+
+describe('UiChoiceGrid icons and columns', () => {
+  it('draws an icon above the label of a tile that has one, decorative, and none on the others', () => {
+    const f = TestBed.createComponent(IconHost);
+    f.detectChanges();
+    const tiles = [...(f.nativeElement as HTMLElement).querySelectorAll('button.tile')] as HTMLButtonElement[];
+    expect(tiles.map((t) => t.querySelectorAll('hugeicons-icon.icon').length)).toEqual([1, 1, 0]);
+    expect(tiles[0].querySelector('hugeicons-icon.icon')!.getAttribute('aria-hidden')).toBe('true');
+    expect(tiles[0].classList.contains('with-icon')).toBe(true);
+    expect(tiles[2].classList.contains('with-icon')).toBe(false);
+    // The tile's name is still its label: the icon adds nothing to it.
+    expect(tiles[0].textContent!.trim()).toBe('Streetlight not working');
+    tiles[1].click();
+    f.detectChanges();
+    expect(f.componentInstance.value()).toBe('road');
+    expect(tiles[1].getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('columns fixes the grid (a class and the count as a custom property); null fills by minTile', () => {
+    const f = TestBed.createComponent(IconHost);
+    f.detectChanges();
+    const grid = (f.nativeElement as HTMLElement).querySelector('.grid') as HTMLElement;
+    expect(grid.classList.contains('fixed')).toBe(true);
+    expect(grid.style.getPropertyValue('--ui-choice-cols')).toBe('3');
+    f.componentInstance.columns.set(null);
+    f.detectChanges();
+    expect(grid.classList.contains('fixed')).toBe(false);
   });
 });

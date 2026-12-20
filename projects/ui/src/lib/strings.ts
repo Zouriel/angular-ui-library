@@ -268,6 +268,24 @@ export interface UiStrings {
   menu: string;
   /** ui-official-banner's disclosure button. */
   officialBannerVerify: string;
+  /** ui-deadline-row: days until the closing date (`{n}`, 2 or more). */
+  deadlineDaysLeft: string;
+  /** ui-deadline-row: one day until the closing date. */
+  deadlineOneDayLeft: string;
+  /** ui-deadline-row: the closing date is today. */
+  deadlineClosesToday: string;
+  /** ui-deadline-row: the closing date has passed. */
+  deadlineClosed: string;
+  /** ui-deadline-row: label before the closing date. */
+  deadlineCloses: string;
+  /** ui-deadline-row: label before the date it was published. */
+  deadlinePublished: string;
+  /** ui-checkbox-group with `max`: `{n}` of `{max}` chosen. */
+  checkboxCount: string;
+  /** ui-stepper variant="list" on phones: `{n}` of `{total}`. */
+  stepOfTotal: string;
+  /** ui-stepper variant="list" on phones: before the next step's name. */
+  stepNext: string;
   /** Context menu hint (Flutter). */
   showMenu: string;
   /** Drag-move default name (Flutter). */
@@ -649,6 +667,15 @@ export const defaultUiStrings: UiStrings = {
   addTag: 'Add tag…',
   menu: 'Menu',
   officialBannerVerify: 'How to verify',
+  deadlineDaysLeft: '{n} days left',
+  deadlineOneDayLeft: '1 day left',
+  deadlineClosesToday: 'Closes today',
+  deadlineClosed: 'Closed',
+  deadlineCloses: 'Closes',
+  deadlinePublished: 'Published',
+  checkboxCount: '{n} of {max} chosen',
+  stepOfTotal: 'Step {n} of {total}',
+  stepNext: 'Next:',
   showMenu: 'Show menu',
   move: 'Move',
   dragHint: 'Drag, or use the arrow keys',
@@ -945,6 +972,15 @@ export const uiStringsDv: UiStrings = {
   addTag: 'ޓެގެއް އިތުރުކުރޭ…',
   menu: 'މެނޫ',
   officialBannerVerify: 'ޔަގީންކުރާނެ ގޮތް',
+  deadlineDaysLeft: '{n} ދުވަސް ބާކީ',
+  deadlineOneDayLeft: '1 ދުވަސް ބާކީ',
+  deadlineClosesToday: 'މިއަދު ނިމޭ',
+  deadlineClosed: 'ނިމިއްޖެ',
+  deadlineCloses: 'ނިމޭނީ',
+  deadlinePublished: 'ޝާއިޢުކުރީ',
+  checkboxCount: '{max} ގެ ތެރެއިން {n} ހޮވިފައި',
+  stepOfTotal: '{total} ފިޔަވަޅުގެ ތެރެއިން {n}',
+  stepNext: 'ދެން:',
   showMenu: 'މެނޫ ދައްކާ',
   move: 'ތަން ބަދަލުކުރޭ',
   dragHint: 'ދަމާ، ނުވަތަ އެރޯ ކީތައް ބޭނުންކުރޭ',

@@ -93,3 +93,24 @@ describe('ui-button shape="circle"', () => {
   });
 });
 
+
+@Component({
+  imports: [UiButton],
+  template: `<div data-portal="x" style="--ui-portal-color: rgb(91, 75, 154); --ui-portal-color-contrast: rgb(255, 255, 255)"><ui-button variant="portal">Have your say</ui-button></div>`,
+})
+class PortalHost {}
+
+describe('button variant="portal"', () => {
+  it('fills with --ui-portal-color and writes in --ui-portal-color-contrast, hovering from the same pair', () => {
+    const f = TestBed.createComponent(PortalHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    const btn = el.querySelector('.ui-btn') as HTMLElement;
+    expect(btn.getAttribute('data-variant')).toBe('portal');
+    const css = ((UiButton as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n').replace(/\s+/g, ' ');
+    expect(css).toContain('background: var(--ui-portal-color); color: var(--ui-portal-color-contrast);');
+    expect(css).toContain('background: color-mix(in srgb, var(--ui-portal-color) 88%, var(--ui-portal-color-contrast));');
+    el.remove();
+  });
+});

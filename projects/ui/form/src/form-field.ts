@@ -16,7 +16,7 @@ const FIELD = 'input:not([type="hidden"]):not([type="button"]):not([type="submit
 @Component({
   selector: 'ui-form-field',
   template: `
-    <div class="ui-field" [class.invalid]="!!error()">
+    <div class="ui-field" [class.invalid]="!!error()" [class.hint-above]="hintPosition() === 'above'">
       <label class="field-label" #lbl>
         @if (label()) {
           <span class="lbl">
@@ -38,11 +38,23 @@ const FIELD = 'input:not([type="hidden"]):not([type="button"]):not([type="submit
     .req { color: var(--ui-color-danger); margin-inline-start: 2px; }
     .hint { font-family: var(--ui-font-default); font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
     .error { font-family: var(--ui-font-default); font-size: var(--ui-font-size-sm); color: var(--ui-color-danger); }
+    /* hintPosition="above": the label box gives its children to the field's column, so the hint can sit between
+       the label text and the control (the label element and its association stay). */
+    .hint-above .field-label { display: contents; }
+    .hint-above .lbl { order: 0; }
+    .hint-above .hint { order: 1; }
+    .hint-above .field-label ::ng-deep > :not(.lbl) { order: 2; }
+    .hint-above .error { order: 3; }
   `,
 })
 export class UiFormField {
   label = input<string>();
   hint = input<string>();
+  /**
+   * Where the hint sits (0.129.0): under the control (default), or `above` it, under the label, for a group whose
+   * rule the person should read first ("Choose up to three").
+   */
+  hintPosition = input<'below' | 'above'>('below');
   error = input<string>();
   required = input(false);
 

@@ -1,6 +1,6 @@
 import { Component, computed, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { injectUiStrings } from '@zouriel/ui';
+import { injectUiStrings, uiFormatString } from '@zouriel/ui';
 
 export interface UiCheckboxOption {
   label: string;
@@ -19,7 +19,7 @@ export interface UiCheckboxOption {
   selector: 'ui-checkbox-group',
   template: `
     <div class="grp" role="group" [attr.aria-label]="label()" [class.row]="orientation() === 'horizontal'">
-      @if (selectAll() && options().length) {
+      @if (selectAll() && !max() && options().length) {
         <label class="opt all" [class.disabled]="disabled()">
           <input type="checkbox" class="native"
                  [checked]="allSelected()"
@@ -34,10 +34,10 @@ export interface UiCheckboxOption {
         </label>
       }
       @for (opt of options(); track opt.value) {
-        <label class="opt" [class.disabled]="disabled() || opt.disabled">
+        <label class="opt" [class.disabled]="disabled() || opt.disabled || (atMax() && !selected().has(opt.value))">
           <input type="checkbox" class="native"
                  [checked]="selected().has(opt.value)"
-                 [disabled]="disabled() || !!opt.disabled"
+                 [disabled]="disabled() || !!opt.disabled || (atMax() && !selected().has(opt.value))"
                  (change)="toggle(opt.value)" (blur)="onTouched()" />
           <span class="box" aria-hidden="true">
             <svg viewBox="0 0 16 16" class="tick"><path d="M3 8.5l3 3 7-7" /></svg>
@@ -45,6 +45,7 @@ export interface UiCheckboxOption {
           <span class="text">{{ opt.label }}</span>
         </label>
       }
+      @if (max()) { <p class="count" aria-live="polite">{{ countText() }}</p> }
     </div>
   `,
   styles: `
@@ -66,6 +67,7 @@ export interface UiCheckboxOption {
     .opt.all { font-weight: 600; }
     .grp:not(.row) .opt.all { padding-bottom: var(--ui-space-2); border-bottom: 1px solid var(--ui-color-border); }
     .grp.row .opt.all { padding-inline-end: var(--ui-space-4); border-inline-end: 1px solid var(--ui-color-border); }
+    .count { margin: 0; font-family: var(--ui-font-default); font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
     .dash { display: none; width: 9px; height: 2px; border-radius: 1px; background: var(--ui-color-primary-contrast); }
     /* Partial selection reads as a dash, not a tick — "some" must not look like "all". */
     .native:indeterminate + .box { background: var(--ui-color-primary); border-color: var(--ui-color-primary); }
@@ -83,6 +85,17 @@ export class UiCheckboxGroup implements ControlValueAccessor {
   selectAll = input(false);
   /** Default: the built-in `selectAll` (Select all), which follows the app's language. */
   selectAllLabel = input<string | undefined>(undefined);
+  /**
+   * The most options a person may tick ("choose up to three", 0.129.0). At the limit the others are disabled until
+   * one is cleared, and a polite line says how many are chosen. The master row is not shown with a limit.
+   */
+  max = input<number | null>(null);
+  protected readonly atMax = computed(() => {
+    const max = this.max();
+    return !!max && this.selected().size >= max;
+  });
+  protected readonly countText = computed(() =>
+    uiFormatString(this.strings.checkboxCount, { n: this.selected().size, max: this.max() ?? 0 }));
   protected readonly selectAllLabelText = computed(() => this.selectAllLabel() ?? this.strings.selectAll);
 
   protected readonly selected = signal<Set<string>>(new Set());

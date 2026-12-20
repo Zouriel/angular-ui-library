@@ -65,3 +65,34 @@ describe('UiInput inputId', () => {
     expect((root.querySelector('label') as HTMLLabelElement).control).toBe(field);
   });
 });
+
+@Component({
+  imports: [UiFormField, UiInput],
+  template: `
+    <ui-form-field class="above" label="Priorities" hint="Choose up to three." hintPosition="above"><ui-input /></ui-form-field>
+    <ui-form-field class="below" label="Name" hint="As on your ID card."><ui-input /></ui-form-field>
+  `,
+})
+class HintHost {}
+
+describe('UiFormField hintPosition', () => {
+  it('above: the hint is ordered between the label text and the control; below (default) keeps it after the control', () => {
+    const f = TestBed.createComponent(HintHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    const above = el.querySelector('.above .ui-field') as HTMLElement;
+    expect(above.classList.contains('hint-above')).toBe(true);
+    expect(getComputedStyle(above.querySelector('.field-label')!).display).toBe('contents');
+    const order = (sel: string) => Number(getComputedStyle(above.querySelector(sel)!).order);
+    expect(order('.lbl')).toBeLessThan(order('.hint'));
+    expect(order('.hint')).toBeLessThan(order('ui-input'));
+    // The label still names the field.
+    const input = above.querySelector('input')!;
+    expect(above.querySelector('label')!.getAttribute('for')).toBe(input.id);
+    const below = el.querySelector('.below .ui-field') as HTMLElement;
+    expect(below.classList.contains('hint-above')).toBe(false);
+    expect(getComputedStyle(below.querySelector('.field-label')!).display).not.toBe('contents');
+    el.remove();
+  });
+});

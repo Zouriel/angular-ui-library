@@ -16,3 +16,5 @@ export * from './project-card';
 export * from './goal-list';
 export * from './news-card';
 export * from './photo-list';
+export * from './person-card';
+export * from './step-card';

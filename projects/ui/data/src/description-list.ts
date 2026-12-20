@@ -11,6 +11,11 @@ export interface UiDescriptionItem {
    * otherwise a button that emits `(action)`. Its accessible name adds the term ("Change plot number").
    */
   action?: { label?: string; href?: string };
+  /**
+   * The sum of the rows above it (0.129.0): term and detail in bold with a heavier rule above, as the total line
+   * of a fee table. Usually the last item.
+   */
+  total?: boolean;
 }
 
 /** `ui-description-list` — key/value pairs (a semantic `<dl>`). */
@@ -19,7 +24,7 @@ export interface UiDescriptionItem {
   template: `
     <dl class="ui-dl" [class.row]="layout() === 'row'" [class.ruled]="ruled()" [class.end]="detailAlign() === 'end'">
       @for (item of items(); track $index) {
-        <div class="pair" [class.has-action]="!!item.action">
+        <div class="pair" [class.has-action]="!!item.action" [class.total]="!!item.total">
           <dt>{{ item.term }}</dt>
           <dd [attr.dir]="item.ltr ? 'ltr' : null" [class.ltr]="item.ltr">{{ item.detail }}</dd>
           @if (item.action; as act) {
@@ -51,6 +56,9 @@ export interface UiDescriptionItem {
        than the detail aligning its text, so an LTR-isolated amount still lands at the row end in RTL. */
     .ui-dl.row.end dt { flex: 1 1 auto; }
     .ui-dl.row.end dd:not(.act) { flex: 0 1 auto; }
+    .pair.total dt, .pair.total dd { font-weight: 700; color: var(--ui-color-text); font-size: var(--ui-font-size-md); }
+    .pair.total { border-block-start: 2px solid var(--ui-color-text); padding-block-start: var(--ui-space-3); }
+    .ui-dl.ruled .pair.total { border-block-start-width: 2px; border-block-start-style: solid; border-block-start-color: var(--ui-color-text); margin-block-start: -1px; }
     .act { flex: none; }
     .act a, .act button {
       font: inherit; font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-color-primary);

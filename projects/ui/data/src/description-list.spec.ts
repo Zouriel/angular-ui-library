@@ -40,6 +40,23 @@ describe('UiDescriptionList actions', () => {
     el.remove();
   });
 
+  it('draws a total row in bold with a heavier rule above; other rows stay as they were', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.items.set([
+      { term: 'Base fee', detail: 'MVR 750.00', ltr: true },
+      { term: 'Total', detail: 'MVR 1,578.00', ltr: true, total: true },
+    ]);
+    fixture.detectChanges();
+    const [base, total] = [...el.querySelectorAll('.pair')] as HTMLElement[];
+    expect(base.classList.contains('total')).toBe(false);
+    expect(total.classList.contains('total')).toBe(true);
+    expect(getComputedStyle(total.querySelector('dt')!).fontWeight).toBe('700');
+    expect(getComputedStyle(base.querySelector('dt')!).fontWeight).not.toBe('700');
+    const css = ((UiDescriptionList as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join(' ').replace(/\s+/g, ' ');
+    expect(css).toMatch(/\.pair\.total[^{]*\{ border-block-start: 2px solid var\(--ui-color-text\);/);
+    el.remove();
+  });
+
   it('isolates LTR details only when asked', () => {
     const { el } = setup();
     const details = [...el.querySelectorAll('dd:not(.act)')];

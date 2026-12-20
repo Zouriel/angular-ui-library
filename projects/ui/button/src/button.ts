@@ -3,7 +3,7 @@ import { Component, HostAttributeToken, computed, inject, input } from '@angular
 import { UI_CONFIG, injectUiLinkNavigator, uiFollowLink, type UiSize, type UiButtonSize, type UiTier } from '@zouriel/ui';
 import { UiShutterLoader } from '@zouriel/ui/shutter-loader';
 
-export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'link' | 'destructive' | 'brand' | 'accent';
+export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'link' | 'destructive' | 'brand' | 'accent' | 'portal';
 
 /**
  * `ui-button` — the action primitive. Wires `glass`/`radius` to the global
@@ -139,6 +139,11 @@ export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'l
     /* The theme's accent (maldives: the coral CTA). Falls back to secondary in themes without one. */
     .ui-btn[data-variant="accent"] { background: var(--ui-color-accent); color: var(--ui-color-accent-contrast); border-color: transparent; }
     .ui-btn[data-variant="accent"]:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-color-accent) 88%, var(--ui-color-accent-contrast)); }
+    /* The colour of the part of the site it sits in (0.129.0): --ui-portal-color, which a theme sets per [data-portal]
+       (the primary colour elsewhere), with --ui-portal-color-contrast for the words. */
+    .ui-btn[data-variant="portal"] { background: var(--ui-portal-color); color: var(--ui-portal-color-contrast); border-color: transparent; }
+    .ui-btn[data-variant="portal"]:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-portal-color) 88%, var(--ui-portal-color-contrast)); }
+    .ui-btn[data-variant="portal"]:active:not(:disabled) { background: color-mix(in srgb, var(--ui-portal-color) 80%, var(--ui-portal-color-contrast)); }
     .ui-btn[data-variant="outline"] { background: transparent; }
     .ui-btn[data-variant="destructive"] { background: var(--ui-color-danger); color: var(--ui-color-danger-contrast); border-color: transparent; }
     .ui-btn[data-variant="destructive"]:hover:not(:disabled) { background: var(--ui-color-danger-hover); }
