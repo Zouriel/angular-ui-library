@@ -12,7 +12,7 @@ import { UiDrawer, UiDrawerSide } from './drawer';
   imports: [UiDrawer],
   template: `
     <div [attr.dir]="dir()">
-      <ui-drawer [(open)]="open" [side]="side()" title="Chats">
+      <ui-drawer [(open)]="open" [side]="side()" [size]="size()" title="Chats">
         @if (parts()) { <button id="new" drawer-header type="button">New chat</button> }
         @for (i of rows; track i) { <button class="row" type="button">Chat {{ i }}</button> }
         @if (parts()) { <div drawer-footer><button id="visits" type="button">My nurse visits</button></div> }
@@ -25,6 +25,7 @@ class Host {
   readonly side = signal<UiDrawerSide>('left');
   readonly parts = signal(true);
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
+  readonly size = signal<'default' | 'full'>('default');
   readonly rows = Array.from({ length: 60 }, (_, i) => i + 1);
 }
 
@@ -53,6 +54,19 @@ describe('UiDrawer header and footer', () => {
     scrollTo(0);
     return scrollTo;
   }
+
+  it('size="full" covers the screen for a side drawer only; the default keeps its width', async () => {
+    const { f, panel } = await make();
+    expect(panel.classList.contains('full')).toBe(false);
+    f.componentInstance.size.set('full');
+    f.detectChanges();
+    expect(panel.classList.contains('full')).toBe(true);
+    f.componentInstance.side.set('bottom');
+    f.detectChanges();
+    expect(panel.classList.contains('full')).toBe(false);
+    const css = ((UiDrawer as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join(' ').replace(/\s+/g, ' ');
+    expect(css).toMatch(/\.panel\.full[^{]*\{ inset: 0; width: auto;/);
+  });
 
   it('puts the header and footer outside the body, which is the only part that scrolls', async () => {
     const { panel, q } = await make();

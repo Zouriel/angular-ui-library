@@ -12,7 +12,8 @@ import { UiFooter, type UiFooterColumn, type UiFooterContact, type UiFooterConta
       contactsTitle="In an emergency"
       legal="© 2026 Addu City Council"
       label="Site footer"
-      [size]="size()">
+      [size]="size()"
+      [phoneColumns]="phoneColumns()">
       <div footer-brand id="brand">Addu City</div>
       <div footer-aside id="aside">Subscribe</div>
       <div footer-legal id="legal-links">Privacy</div>
@@ -38,6 +39,7 @@ class FooterHost {
     { label: 'Hotline', value: '+960 688 5000' },
   ]);
   size = signal<'sm' | 'md' | 'lg' | 'xl' | 'full'>('xl');
+  phoneColumns = signal<'accordion' | 'open'>('accordion');
 }
 
 describe('UiFooter', () => {
@@ -125,6 +127,24 @@ describe('UiFooter', () => {
     expect(getComputedStyle(lists[0]).display).toBe('flex');
     expect(lists[1].hasAttribute('hidden')).toBe(true);
     el.remove();
+  });
+
+  it('phoneColumns="open": under 600px the columns stay open with their headings, two to a row', () => {
+    narrow = true;
+    const f = TestBed.createComponent(FooterHost);
+    f.componentInstance.phoneColumns.set('open');
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('button.col-toggle').length).toBe(0);
+    expect(Array.from(el.querySelectorAll('h3.col-title')).map((h) => h.textContent)).toEqual(['Services', 'Council']);
+    const columns = el.querySelector('.columns') as HTMLElement;
+    expect(columns.classList).toContain('open-pairs');
+    expect(columns.classList).not.toContain('accordion');
+    expect(Array.from(el.querySelectorAll('.columns ul')).every((ul) => !ul.hasAttribute('hidden'))).toBe(true);
+    // Back to the default, the same narrow footer folds again.
+    f.componentInstance.phoneColumns.set('accordion');
+    f.detectChanges();
+    expect(el.querySelectorAll('button.col-toggle').length).toBe(2);
   });
 
   it('renders the site-footer extras: social row, contact rows, legal links, stripe and brand column', () => {

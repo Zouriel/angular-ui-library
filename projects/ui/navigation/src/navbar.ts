@@ -28,6 +28,8 @@ import { observeFit } from './fit';
  * - `menu`: below 64rem the links hide and a menu button opens a drawer from the end side (focus
  *   trapped, Escape and the scrim close it) with the `[navbar-drawer]` content. Links in the drawer
  *   close it when followed.
+ * - `menuLayout="fullscreen"` (with `menu`, 0.129.0): the menu covers the whole screen instead of sliding in a
+ *   side drawer; pair it with `ui-nav-rows` for large rows with chevrons.
  * - `menuWhen="overflow"` (with `menu`, 0.128.10): instead of the fixed 64rem switch, the bar is the full
  *   one-line bar while the brand, every link (never wrapped) and the actions fit, and the menu otherwise,
  *   measured live, so wider labels (another language) switch it sooner. No half state between the two.
@@ -82,7 +84,7 @@ import { observeFit } from './fit';
       </div>
     </nav>
     @if (menu()) {
-      <ui-drawer [(open)]="menuOpen" side="end" [title]="menuLabel() || strings.menu">
+      <ui-drawer [(open)]="menuOpen" side="end" [size]="menuLayout() === 'fullscreen' ? 'full' : 'default'" [title]="menuLabel() || strings.menu">
         <div class="drawer-body" (click)="closeOnLink($event)"><ng-content select="[navbar-drawer]" /></div>
       </ui-drawer>
     }
@@ -229,6 +231,8 @@ export class UiNavbar {
   width = input<'full' | 'page'>('full');
   /** A menu button and drawer below 64rem, holding the `[navbar-drawer]` content. */
   menu = input(false);
+  /** With `menu`: `drawer` (default) slides in from the end side; `fullscreen` covers the whole screen. */
+  menuLayout = input<'drawer' | 'fullscreen'>('drawer');
   /** The menu button's name and the drawer's title (default: the library's "Menu"). */
   menuLabel = input<string>();
   /** `start` (default): the links follow the brand. `end`: they sit at the far side, next to the actions (mirrored in RTL). */

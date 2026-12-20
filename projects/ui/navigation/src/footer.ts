@@ -43,7 +43,7 @@ let footerSeq = 0;
 
 /**
  * `ui-footer` — site footer (`contentinfo` landmark) with brand/aside slots, responsive link columns
- * (accordion closed by default under 600px), emergency/key contacts as LTR `tel:` links, and legal row.
+ * (accordion closed by default under 600px, or open two to a row with `phoneColumns="open"`), emergency/key contacts as LTR `tel:` links, and legal row.
  * Reads only semantic tokens so it takes its look from the surrounding theme or `ui-theme-provider`.
  */
 @Component({
@@ -68,7 +68,7 @@ let footerSeq = 0;
         </div>
 
         @if (columns().length) {
-          <div class="columns" [class.accordion]="compact()">
+          <div class="columns" [class.accordion]="compact()" [class.open-pairs]="phoneColumns() === 'open'">
             @for (col of columns(); track col.title; let i = $index) {
               <nav class="col" [attr.aria-label]="col.title">
                 @if (compact()) {
@@ -229,6 +229,10 @@ let footerSeq = 0;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: var(--ui-space-6);
+    }
+    /* phoneColumns="open": under 600px the columns stay open, two to a row. */
+    @media (max-width: 599px) {
+      .columns.open-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-6) var(--ui-space-4); }
     }
     .columns.accordion {
       display: flex;
@@ -396,7 +400,13 @@ export class UiFooter {
   stripe = input<boolean>(false);
 
   protected readonly arrowIcon = ArrowDown01Icon;
-  protected readonly compact = signal(false);
+  /**
+   * The link columns under 600px: `accordion` (default) folds each into a button that opens it; `open` (0.129.0)
+   * keeps them open, two to a row.
+   */
+  phoneColumns = input<'accordion' | 'open'>('accordion');
+  private readonly narrow = signal(false);
+  protected readonly compact = computed(() => this.narrow() && this.phoneColumns() === 'accordion');
   private readonly openCols = signal<ReadonlySet<number>>(new Set());
   private readonly idPrefix = `ui-footer-${footerSeq++}`;
   private readonly navigator = injectUiLinkNavigator();
@@ -406,7 +416,7 @@ export class UiFooter {
     if (!isPlatformBrowser(this.platformId) || typeof window.matchMedia !== 'function') return;
     effect((onCleanup) => {
       const mql = window.matchMedia('(max-width: 599px)');
-      const apply = () => this.compact.set(mql.matches);
+      const apply = () => this.narrow.set(mql.matches);
       apply();
       mql.addEventListener('change', apply);
       onCleanup(() => mql.removeEventListener('change', apply));

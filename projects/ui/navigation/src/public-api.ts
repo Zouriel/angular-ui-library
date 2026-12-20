@@ -8,3 +8,5 @@ export * from './side-nav';
 export * from './footer';
 export * from './language-switch';
 export * from './official-banner';
+export * from './pill-links';
+export * from './nav-rows';

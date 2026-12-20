@@ -1,4 +1,5 @@
-import { Component, Directive, ElementRef, NgZone, OnDestroy, TemplateRef, afterNextRender, computed, contentChild, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, Directive, ElementRef, NgZone, OnDestroy, TemplateRef, afterNextRender, computed, contentChild, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { injectUiStrings, uiFormatString } from '@zouriel/ui';
 import { NgTemplateOutlet } from '@angular/common';
 import { UiScrollFade } from '@zouriel/ui/behaviors';
 
@@ -38,12 +39,39 @@ export class UiStepBody {
  * - `variant`: `default` (numbered markers with labels) or `dots` (small dots only, labels kept
  *   for screen readers and as tooltips): a compact progress strip.
  * - `tone`: the colour of finished and active steps, `primary` (default) or `success`.
+ * - `variant="list"` (0.129.0): the step list beside a long form (a wizard): one row per step, finished ones with a
+ *   tick in the success colour, the current one on a tinted pill, later ones muted. Steps up to `reachable` (other
+ *   than the current one) are buttons that emit `stepSelect` with their index, so a person can go back. Under 1024px
+ *   the list gives way to one line, "Step 2 of 6 · Next: Plot", over a progress bar.
  */
 @Component({
   selector: 'ui-stepper',
   imports: [NgTemplateOutlet, UiScrollFade],
   host: { '[attr.data-orientation]': 'direction()', '[attr.data-variant]': 'variant()', '[attr.data-tone]': 'tone()' },
   template: `
+    @if (variant() === 'list') {
+      <div class="compact">
+        <p class="compact-text"><b>{{ stepOf() }}</b>@if (nextLabel()) { <span>{{ strings.stepNext }} {{ nextLabel() }}</span> }</p>
+        <span class="compact-bar" aria-hidden="true"><i [style.inline-size.%]="percent()"></i></span>
+      </div>
+      <ol class="list" [attr.aria-label]="label() || null">
+        @for (step of steps(); track $index; let i = $index) {
+          <li class="item" [class.done]="i < active()" [class.active]="i === active()" [attr.aria-current]="i === active() ? 'step' : null">
+            @if (i !== active() && i <= reachable()) {
+              <button type="button" class="row" (click)="stepSelect.emit(i)"><ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: step, i }" /></button>
+            } @else {
+              <span class="row"><ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: step, i }" /></span>
+            }
+          </li>
+        }
+      </ol>
+      <ng-template #rowTpl let-step let-i="i">
+        <span class="marker" aria-hidden="true">
+          @if (i < active()) { <svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> } @else { {{ i + 1 }} }
+        </span>
+        <span class="label">{{ step.label }}</span>
+      </ng-template>
+    } @else {
     <ol class="ui-stepper" uiScrollFade [attr.aria-label]="label() || null">
       @for (step of steps(); track $index; let i = $index, last = $last) {
         <li class="step" [class.done]="i < active()" [class.active]="i === active()" [attr.aria-current]="i === active() ? 'step' : null"
@@ -67,6 +95,7 @@ export class UiStepBody {
         </li>
       }
     </ol>
+    }
   `,
   styles: `
     :host { display: block; --ui-step-tone: var(--ui-color-primary); --ui-step-tone-contrast: var(--ui-color-primary-contrast); }
@@ -123,13 +152,52 @@ export class UiStepBody {
     :host([data-variant="dots"][data-orientation="vertical"]) .step:has(+ .step.active) .bar { margin: 0; }
     :host([data-variant="dots"][data-orientation="vertical"]) .step.active .bar { top: 20px; }
     :host([data-variant="dots"][data-orientation="vertical"]) .step:has(+ .step.active) .bar { bottom: 10px; }
+
+    /* List: a wizard's step list (from 1024px), a one-line progress under it. */
+    .list { display: none; margin: 0; padding: 0; list-style: none; font-family: var(--ui-font-default); line-height: 1.35; }
+    .item { display: block; }
+    .row { display: flex; align-items: center; gap: var(--ui-space-3); inline-size: 100%; box-sizing: border-box; min-height: var(--ui-size-touch);
+      padding: var(--ui-space-1) var(--ui-space-3); border: 0; border-radius: var(--ui-radius); background: transparent;
+      font: inherit; font-weight: 500; text-align: start; color: var(--ui-color-text-secondary); }
+    button.row { cursor: pointer; }
+    button.row:hover { background: var(--ui-color-surface-hover); }
+    button.row:hover .label { text-decoration: underline; text-underline-offset: 3px; }
+    button.row:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
+    .item.done .row { color: var(--ui-color-text); }
+    .item.done .marker { background: var(--ui-color-success); border-color: transparent; color: var(--ui-color-success-contrast); }
+    .item.active .row { background: color-mix(in srgb, var(--ui-step-tone) 12%, transparent); color: var(--ui-step-tone); font-weight: 600; }
+    .item.active .marker { background: var(--ui-step-tone); border-color: transparent; color: var(--ui-step-tone-contrast); }
+    :host([data-variant="list"]) .marker { width: 26px; height: 26px; }
+    :host([data-variant="list"]) .label { font-size: var(--ui-font-size-md); color: inherit; font-weight: inherit; }
+    .compact { font-family: var(--ui-font-default); }
+    .compact-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ui-space-1) var(--ui-space-3); margin: 0 0 var(--ui-space-2);
+      font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
+    .compact-text b { color: var(--ui-color-text); font-weight: 600; }
+    .compact-bar { display: block; block-size: 6px; border-radius: var(--ui-radius-pill); background: var(--ui-color-surface-subtle); overflow: hidden; }
+    .compact-bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--ui-step-tone); }
+    @media (min-width: 1024px) {
+      .list { display: grid; gap: 2px; }
+      .compact { display: none; }
+    }
   `,
 })
 export class UiStepper implements OnDestroy {
   steps = input<UiStep[]>([]);
   active = input(0);
   orientation = input<'horizontal' | 'vertical'>('horizontal');
-  variant = input<'default' | 'dots'>('default');
+  variant = input<'default' | 'dots' | 'list'>('default');
+  /** `list` only: the last step a person may go back (or on) to; steps up to it are buttons. -1: none. */
+  reachable = input(-1);
+  /** `list` only: the index of a reachable step that was chosen. */
+  readonly stepSelect = output<number>();
+  protected readonly strings = injectUiStrings();
+  protected readonly stepOf = computed(() =>
+    uiFormatString(this.strings.stepOfTotal, { n: Math.min(this.active() + 1, this.steps().length), total: this.steps().length }));
+  protected readonly nextLabel = computed(() => this.steps()[this.active() + 1]?.label ?? '');
+  protected readonly percent = computed(() => {
+    const total = this.steps().length;
+    return total ? Math.round((Math.min(this.active() + 1, total) / total) * 100) : 0;
+  });
   tone = input<'primary' | 'success'>('primary');
   /** An accessible name for the list of steps. */
   label = input('');

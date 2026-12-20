@@ -6,7 +6,7 @@ import { UiNavbar } from './navbar';
 @Component({
   imports: [UiNavbar],
   template: `
-    <ui-navbar [overlay]="overlay()" [menu]="menu()" [navCase]="navCase()" [width]="width()" [linksAlign]="linksAlign()" [(menuOpen)]="open" label="Main">
+    <ui-navbar [overlay]="overlay()" [menu]="menu()" [navCase]="navCase()" [width]="width()" [linksAlign]="linksAlign()" [menuLayout]="menuLayout()" [(menuOpen)]="open" label="Main">
       <a navbar-brand href="/">City</a>
       <a href="/services" aria-current="page">Services</a>
       <a href="/news">News</a>
@@ -22,6 +22,7 @@ class Host {
   width = signal<'full' | 'page'>('full');
   open = signal(false);
   linksAlign = signal<'start' | 'end'>('start');
+  menuLayout = signal<'drawer' | 'fullscreen'>('drawer');
 }
 
 /** The compiled styles without Angular's encapsulation attributes, whitespace collapsed. */
@@ -112,6 +113,18 @@ describe('ui-navbar', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(nav().classList.contains('transparent')).toBe(false);
     expect(document.querySelector('#drawer-link')).not.toBeNull();
+  });
+
+  it('menuLayout="fullscreen": the menu covers the whole screen; the default stays a side drawer', () => {
+    const { f, el } = setup((h) => h.menu.set(true));
+    (el.querySelector('.menu-btn') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(document.querySelector('.panel')!.classList.contains('full')).toBe(false);
+    f.componentInstance.menuLayout.set('fullscreen');
+    f.detectChanges();
+    const panel = document.querySelector('.panel') as HTMLElement;
+    expect(panel.classList.contains('full')).toBe(true);
+    expect(panel.querySelector('#drawer-link')).not.toBeNull();
   });
 
   it('menu: a followed link in the drawer closes it; a button in the drawer does not', () => {

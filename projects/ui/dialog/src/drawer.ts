@@ -51,6 +51,7 @@ let drawerSeq = 0;
         [style.--ui-drawer-room.px]="side() === 'bottom' && keyboard() ? visible() : null"
         [class.on-keyboard]="side() === 'bottom' && keyboard() > 0"
         [class.fit-content]="fit() === 'content'"
+        [class.full]="size() === 'full' && side() !== 'bottom'"
         (touchstart)="dragStart($event)"
         (touchmove)="dragMove($event)"
         (touchend)="dragEnd()"
@@ -140,6 +141,12 @@ let drawerSeq = 0;
                   transform var(--ui-motion-fast) var(--ui-ease-standard);
     }
     .x:hover { background: var(--ui-color-surface-hover); color: var(--ui-color-text); }
+    /* size="full": a side drawer that covers the whole screen (a phone site's menu): no edge, no radius, no
+       shadow, a larger title and a round outlined close button. */
+    .panel.full { inset: 0; width: auto; border: none; border-radius: 0; box-shadow: none; }
+    .panel.full .title { font-size: var(--ui-font-size-lg); }
+    .panel.full .x { width: var(--ui-size-lg); height: var(--ui-size-lg); margin: 0; border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-pill); color: var(--ui-color-text); font-size: calc(18px * var(--ui-font-scale)); }
     .x:active { transform: scale(var(--ui-scale-press)); }
     .x:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     /* Touch-only hit-slop: the visible box stays compact on desktop. */
@@ -177,6 +184,8 @@ export class UiDrawer {
   /** `fixed` (default: up to 320px tall) or `content` (0.61.0): a top or bottom drawer as tall as its
    *  content, up to 90% of the room; the body scrolls only past that. Side drawers ignore it. */
   fit = input<'fixed' | 'content'>('fixed');
+  /** `full` (0.129.0): a side drawer covers the whole screen, edge to edge, e.g. a phone site's menu. Ignored for `bottom`. */
+  size = input<'default' | 'full'>('default');
   /** The accessible name when there is no `title` (an action sheet). */
   ariaLabel = input<string>();
   protected readonly labelId = `ui-drawer-${drawerSeq++}`;
