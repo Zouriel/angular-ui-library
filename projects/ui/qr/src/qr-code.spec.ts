@@ -44,6 +44,14 @@ describe('ui-qr-code', () => {
     expect(cap.getAttribute('dir')).toBe('ltr');
   });
 
+  it('sets the caption in the body font, like the text around it, with even-width digits', () => {
+    const css = ((UiQrCode as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    const rule = css.match(/\.qr-caption[^{]*\{([^}]*)\}/)?.[1] ?? '';
+    expect(rule).toContain('font-family: var(--ui-font-default)');
+    expect(rule).not.toContain('--ui-font-mono');
+    expect(rule).toContain('font-variant-numeric: tabular-nums');
+  });
+
   it('never allows quiet zone margin below 4 modules', () => {
     const f = TestBed.createComponent(Host);
     f.componentInstance.value.set('HELLO');

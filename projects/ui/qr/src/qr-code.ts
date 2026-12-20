@@ -59,8 +59,10 @@ import { uiQrMatrix, type UiQrErrorCorrection } from './qr-matrix';
     .qr-fg {
       fill: var(--ui-qr-dark);
     }
+    /* The code under the QR is read and typed like any other text, so it takes the body font (digits even-width). */
     .qr-caption {
-      font-family: var(--ui-font-mono);
+      font-family: var(--ui-font-default);
+      font-variant-numeric: tabular-nums;
       font-size: var(--ui-font-size-sm);
       color: var(--ui-color-text);
       user-select: text;

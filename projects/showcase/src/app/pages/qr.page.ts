@@ -174,7 +174,7 @@ export class QrPage {
     { name: 'level', type: "'L' | 'M' | 'Q' | 'H'", default: "'M'", desc: 'Error correction level. Use Q for printed codes.' },
     { name: 'margin', type: 'number', default: '4', desc: 'Quiet zone in modules (never below 4).' },
     { name: 'label', type: 'string', default: 'strings.qrCode', desc: 'Accessible name on the SVG.' },
-    { name: 'caption', type: 'string', default: '—', desc: 'Selectable monospace LTR text shown under the code.' },
+    { name: 'caption', type: 'string', default: '—', desc: 'Selectable LTR text shown under the code, in the body font with even-width digits.' },
     { name: 'toDataUrl(type?)', type: "('png' | 'svg') => Promise<string>", default: "'png'", desc: 'Serializes the QR code as a data URL.' },
     { name: 'toBlob(type?)', type: "('png' | 'svg') => Promise<Blob>", default: "'png'", desc: 'Serializes the QR code as a Blob.' },
   ];
