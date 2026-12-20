@@ -168,7 +168,12 @@ export interface UiWfRecord {
   tasks: UiWfTask[];
   instances: UiWfInstance[];
   manual: { key: string; label: string; form: UiFormDefinition | null }[];
-  states: { key: string; label: string; category: string; tone: string | null }[];
+  /**
+   * The lifecycle's states in order. `next` (newer engines): the keys of the states its transitions lead to, so
+   * the panel can tell a detour (a state that only leads back, such as "More information needed") from a step
+   * still to come. Without it the panel goes by order and tone alone.
+   */
+  states: { key: string; label: string; category: string; tone: string | null; next?: string[] }[];
   /** Starting the workflow over, when this person may and it would change something (else null). */
   reset?: { label: string; to: string; toLabel: string; confirm: string | null; form: UiFormDefinition | null; comment?: UiWfRemarks } | null;
 }

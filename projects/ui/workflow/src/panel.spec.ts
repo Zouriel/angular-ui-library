@@ -114,6 +114,41 @@ describe('wfPanelPath', () => {
     expect(keys(p)).toEqual(['draft', 'in_review', 'published']);
   });
 
+  it('leaves a detour off the way forward until the record is there: a state whose moves only lead back (or end it)', () => {
+    // A permit lifecycle: "More information needed" is reached from review and only goes back to it; Expired only
+    // goes back to Issued or ends the permit. Neither is a step still to come.
+    const permitStates = [
+      { key: 'applied', label: 'Applied', category: 'initial', tone: 'neutral', next: ['in_review', 'action_needed'] },
+      { key: 'in_review', label: 'In review', category: 'active', tone: 'info', next: ['action_needed', 'site_review', 'approved', 'refused'] },
+      { key: 'action_needed', label: 'More information needed', category: 'active', tone: 'warning', next: ['in_review'] },
+      { key: 'site_review', label: 'Site review', category: 'active', tone: 'info', next: ['action_needed', 'approved', 'refused'] },
+      { key: 'approved', label: 'Approved', category: 'active', tone: 'success', next: ['issued'] },
+      { key: 'refused', label: 'Refused', category: 'terminal', tone: 'danger', next: [] },
+      { key: 'issued', label: 'Issued', category: 'active', tone: 'success', next: ['expired', 'revoked', 'closed'] },
+      { key: 'expired', label: 'Expired', category: 'active', tone: 'warning', next: ['issued', 'revoked', 'closed'] },
+      { key: 'revoked', label: 'Revoked', category: 'terminal', tone: 'danger', next: [] },
+      { key: 'closed', label: 'Closed', category: 'terminal', tone: 'neutral', next: [] },
+    ];
+    const h = [entry('created', 'applied'), entry('transitioned', 'in_review', 'applied')];
+    const ahead = wfPanelPath(record('in_review', { states: permitStates, stateLabel: 'In review' }), h);
+    expect(keys(ahead)).toEqual(['applied', 'in_review', 'site_review', 'approved', 'issued']);
+    // Reached, the detour shows where the record went.
+    const detour = wfPanelPath(record('action_needed', { states: permitStates, stateLabel: 'More information needed' }),
+      [...h, entry('transitioned', 'action_needed', 'in_review')]);
+    expect(keys(detour)).toEqual(['applied', 'in_review', 'action_needed', 'site_review', 'approved', 'issued']);
+    expect(detour.active).toBe(2);
+    // A state whose moves only end the record (Approved → Closed in a case lifecycle) is still on the way forward.
+    const caseLike = [
+      { key: 'in_review', label: 'In review', category: 'initial', tone: 'info', next: ['approved'] },
+      { key: 'approved', label: 'Approved', category: 'active', tone: 'success', next: ['closed'] },
+      { key: 'closed', label: 'Closed', category: 'terminal', tone: 'neutral', next: [] },
+    ];
+    expect(keys(wfPanelPath(record('in_review', { states: caseLike, stateLabel: 'In review' }), []))).toEqual(['in_review', 'approved']);
+    // An engine that sends no moves per state keeps the order-only path.
+    const noMoves = permitStates.map(({ next: _, ...rest }) => rest);
+    expect(keys(wfPanelPath(record('in_review', { states: noMoves, stateLabel: 'In review' }), h))).toContain('action_needed');
+  });
+
   it('a record without history yet starts at its current state', () => {
     const p = wfPanelPath(record('Draft'), []);
     expect(keys(p)).toEqual(['Draft', 'Submitted', 'Review', 'Approved']);

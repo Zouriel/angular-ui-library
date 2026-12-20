@@ -74,8 +74,24 @@ export function wfPanelPath(r: UiWfRecord, history: readonly UiWfAuditEntry[]): 
   const finished = r.states.find((s) => s.key === r.state)?.category === 'terminal';
   // Ahead lies only the way forward: an outcome the record may end in is not a step still to come, so it is
   // left out until the record is there (then `visit(r.state)` above puts it back).
-  if (!finished) for (const s of r.states) if (!byKey.has(s.key) && !wfPanelOutcome(s)) visit(s.key);
+  if (!finished) for (const s of r.states) if (!byKey.has(s.key) && !wfPanelOutcome(s) && !wfPanelDetour(s, r.states)) visit(s.key);
   return { steps, active: Math.max(0, active), earlier };
+}
+
+/**
+ * Whether a state is a detour off the way forward: every move out of it goes back to a state earlier in the
+ * lifecycle or ends the record, and at least one goes back ("More information needed" → back to review; an
+ * expired permit → renewed or closed). Like an outcome it shows only once the record is there. Needs the moves
+ * per state (`next`); without them nothing is a detour. A state whose moves only end the record (Approved →
+ * Closed) is still a step on the way.
+ */
+function wfPanelDetour(state: UiWfRecord['states'][number], states: UiWfRecord['states']): boolean {
+  if (!state.next?.length) return false;
+  const at = (key: string) => states.findIndex((s) => s.key === key);
+  const here = at(state.key);
+  const back = (key: string) => { const i = at(key); return i >= 0 && i < here; };
+  const ends = (key: string) => { const s = states.find((o) => o.key === key); return !!s && (s.category === 'terminal' || wfPanelOutcome(s)); };
+  return state.next.some(back) && state.next.every((key) => back(key) || ends(key));
 }
 
 /**
