@@ -51,7 +51,10 @@ export class UiNumberLabel {}
     .wrap.no-radius { border-radius: 0; }
     .wrap.invalid { border-color: var(--ui-color-danger); }
     .wrap.invalid:focus-within { box-shadow: 0 0 0 2px var(--ui-color-bg), 0 0 0 4px var(--ui-color-danger); }
-    .wrap:has(.ui-number:disabled) { opacity: .5; cursor: not-allowed; }
+    /* Disabled or locked: the value keeps the text colour on a filled, read-only ground (fading it made a locked answer look empty). */
+    .wrap:has(.ui-number:disabled) { background: var(--ui-color-neutral-subtle); cursor: not-allowed; }
+    .ui-number:disabled { opacity: 1; color: var(--ui-color-text); -webkit-text-fill-color: var(--ui-color-text); }
+    .wrap:has(.ui-number:disabled) .steppers { opacity: .5; }
     .wrap:has(.ui-number:disabled) .scrub, .ui-number:disabled { cursor: not-allowed; }
     .ui-number {
       flex: 1; min-width: 0; appearance: textfield; -moz-appearance: textfield;

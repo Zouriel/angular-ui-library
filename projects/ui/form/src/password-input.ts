@@ -41,7 +41,10 @@ import { UI_CONFIG, type UiSize, injectUiStrings } from '@zouriel/ui';
     .wrap.no-radius { border-radius: 0; }
     .wrap.invalid { border-color: var(--ui-color-danger); }
     .wrap.invalid:focus-within { box-shadow: 0 0 0 2px var(--ui-color-bg), 0 0 0 4px var(--ui-color-danger); }
-    .wrap:has(.ui-pw:disabled) { opacity: .5; cursor: not-allowed; }
+    /* Disabled or locked: the value keeps the text colour on a filled, read-only ground (fading it made a locked answer look empty). */
+    .wrap:has(.ui-pw:disabled) { background: var(--ui-color-neutral-subtle); cursor: not-allowed; }
+    .ui-pw:disabled { opacity: 1; color: var(--ui-color-text); -webkit-text-fill-color: var(--ui-color-text); }
+    .wrap:has(.ui-pw:disabled) .toggle { opacity: .5; }
     .ui-pw { flex: 1; min-width: 0; height: 100%; box-sizing: border-box; padding: 0 var(--ui-space-3); border: none; background: transparent;
       color: var(--ui-color-text); font-family: var(--ui-font-default); font-size: var(--ui-font-size-md); outline: none; }
     .ui-pw::placeholder { color: var(--ui-color-text-muted); }

@@ -68,7 +68,8 @@ import { uiNativeDir, uiSlotControlTakes, uiResolvedDir, type UiTextDir } from '
     }
     .ui-input::placeholder { color: var(--ui-color-text-muted); }
     .ui-input:focus-visible { outline: none; border-color: var(--ui-color-primary); box-shadow: var(--ui-focus-ring); }
-    .ui-input:disabled { opacity: .5; cursor: not-allowed; }
+    /* Disabled or locked: the value keeps the text colour on a filled, read-only ground (fading it made a locked answer look empty). */
+    .ui-input:disabled { opacity: 1; background: var(--ui-color-neutral-subtle); color: var(--ui-color-text); -webkit-text-fill-color: var(--ui-color-text); cursor: not-allowed; }
     .ui-input.no-radius { border-radius: 0; }
     .ui-input[data-size="sm"] { height: var(--ui-size-sm); font-size: var(--ui-font-size-sm); }
     .ui-input[data-size="lg"] { height: var(--ui-size-lg); font-size: var(--ui-font-size-lg); }

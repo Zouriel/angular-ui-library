@@ -77,7 +77,8 @@ import { uiNativeDir, uiSlotControlTakes, uiResolvedDir, type UiTextDir } from '
     }
     .ui-textarea::placeholder { color: var(--ui-color-text-muted); }
     .ui-textarea:focus-visible { outline: none; border-color: var(--ui-color-primary); box-shadow: var(--ui-focus-ring); }
-    .ui-textarea:disabled { opacity: .5; cursor: not-allowed; }
+    /* Disabled or locked: the value keeps the text colour on a filled, read-only ground (fading it made a locked answer look empty). */
+    .ui-textarea:disabled { opacity: 1; background: var(--ui-color-neutral-subtle); color: var(--ui-color-text); -webkit-text-fill-color: var(--ui-color-text); cursor: not-allowed; }
     .ui-textarea[data-size="sm"] { font-size: var(--ui-font-size-sm); padding: var(--ui-space-1) var(--ui-space-3); }
     .ui-textarea[data-size="lg"] { font-size: var(--ui-font-size-lg); }
     .ui-textarea.no-radius { border-radius: 0; }

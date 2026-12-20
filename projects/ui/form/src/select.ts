@@ -61,7 +61,8 @@ export interface UiSelectOption {
       transition: border-color var(--ui-motion-base) var(--ui-ease-standard), box-shadow var(--ui-motion-base) var(--ui-ease-standard);
     }
     .ui-select:focus-visible { outline: none; border-color: var(--ui-color-primary); box-shadow: var(--ui-focus-ring); }
-    .ui-select:disabled { opacity: .5; cursor: not-allowed; }
+    /* Disabled or locked: the value keeps the text colour on a filled, read-only ground (fading it made a locked answer look empty). */
+    .ui-select:disabled { opacity: 1; background: var(--ui-color-neutral-subtle); color: var(--ui-color-text); -webkit-text-fill-color: var(--ui-color-text); cursor: not-allowed; }
     .wrap.no-radius .ui-select { border-radius: 0; }
     .wrap[data-size="sm"] .ui-select { height: var(--ui-size-sm); font-size: var(--ui-font-size-sm); }
     .wrap[data-size="lg"] .ui-select { height: var(--ui-size-lg); font-size: var(--ui-font-size-lg); }

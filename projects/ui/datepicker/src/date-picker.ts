@@ -140,7 +140,8 @@ function iso(y: number, m: number, d: number): string {
       transition: border-color var(--ui-motion-base) var(--ui-ease-standard), box-shadow var(--ui-motion-base) var(--ui-ease-standard); }
     .ui-date:focus-visible { border-color: var(--ui-color-primary); box-shadow: var(--ui-focus-ring); }
     .ui-date::placeholder { color: var(--ui-color-text-muted); }
-    .ui-date:disabled { opacity: .5; cursor: not-allowed; }
+    /* Disabled or locked: the value keeps the text colour on a filled, read-only ground (fading it made a locked answer look empty). */
+    .ui-date:disabled { opacity: 1; background: var(--ui-color-neutral-subtle); color: var(--ui-color-text); -webkit-text-fill-color: var(--ui-color-text); cursor: not-allowed; }
     .ui-date[aria-invalid="true"] { border-color: var(--ui-color-danger); }
     .ui-date[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 2px var(--ui-color-bg), 0 0 0 4px var(--ui-color-danger); }
     .wrap:has(.ui-date:disabled) .cal { opacity: .5; }

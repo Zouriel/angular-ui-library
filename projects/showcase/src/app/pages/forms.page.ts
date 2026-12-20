@@ -100,7 +100,7 @@ lock(off: boolean) { off ? this.form.disable() : this.form.enable(); }">
       </doc-section>
 
       <doc-section name="Input" selector="ui-input" [api]="inputApi"
-        summary="Single-line text field. Value type: string. autocomplete and name pass straight to the native input, so browsers can autofill.">
+        summary="Single-line text field. Value type: string. autocomplete and name pass straight to the native input, so browsers can autofill. Disabled (a locked or prefilled answer) keeps the value in the text colour on a filled, read-only ground, so it never reads as empty; textarea, number, password, select and date picker do the same.">
         <doc-demo code="<ui-input formControlName=&quot;name&quot; placeholder=&quot;Ada&quot; size=&quot;md&quot; />">
           <ui-input formControlName="name" placeholder="Full name" />
         </doc-demo>
