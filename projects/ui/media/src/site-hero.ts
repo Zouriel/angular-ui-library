@@ -114,7 +114,8 @@ let heroSeq = 0;
     }
 
     /* Narrow copy: one column of about 640px at the start side. */
-    :host([data-copy="narrow"]) .inner > * { max-width: 640px; }
+    /* ::ng-deep so projected children (a row of links) are held too, not only the hero's own title and lede. */
+    :host([data-copy="narrow"]) .inner ::ng-deep > * { max-width: 640px; }
     :host([data-copy="narrow"]) .lede { max-width: 32em; }
 
     @media (forced-colors: active) { .shade { background: Canvas; opacity: 0.6; } }

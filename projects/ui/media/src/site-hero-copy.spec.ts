@@ -21,6 +21,9 @@ describe('ui-site-hero copy width', () => {
     f.detectChanges();
     expect(hero.getAttribute('data-copy')).toBe('narrow');
     const styles = ((UiSiteHero as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n').replace(/\[_ng(host|content)-%COMP%\]/g, '').replace(/["']/g, '').replace(/\s+/g, ' ');
+    // Projected content (the row of links) is held to the column too, not only the hero's own heading.
+    const nav = hero.querySelector('nav') as HTMLElement;
+    expect(getComputedStyle(nav).maxWidth).toBe('640px');
     expect(styles).toMatch(/data-copy=narrow\]\s*\.inner\s*>\s*\*\s*\{[^}]*max-width: 640px/);
   });
 });
