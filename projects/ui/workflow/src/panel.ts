@@ -301,6 +301,10 @@ const RUNS_POLL_MS = 15_000;
             <span class="rail-mini" aria-hidden="true">{{ path().active + 1 }}/{{ path().steps.length }}</span>
           }
         </button>
+        @if (edge() !== 'bottom' && path().steps[path().active]?.label; as now) {
+          <!-- The dots' words, beside a side rail while it has keyboard focus (hovering opens the labelled drawer). -->
+          <span class="rail-tip" aria-hidden="true" [attr.data-edge]="edge()">{{ now }} · {{ path().active + 1 }}/{{ path().steps.length }}</span>
+        }
         <ui-drawer [open]="open()" (openChange)="open.set($event)" [side]="edge()" [title]="title()" [modal]="!hoverOpened() && !revealed()"
           (panelEnter)="hoverIn()" (panelLeave)="hoverOut()">
           <div class="in-drawer">
@@ -400,6 +404,15 @@ const RUNS_POLL_MS = 15_000;
     .rail:is([data-edge="right"], [data-edge="left"]) ui-stepper { flex: none; }
     .rail[data-edge="right"] { right: var(--ui-space-1); }
     .rail[data-edge="left"] { left: var(--ui-space-1); }
+    /* A side rail's dots have no words of their own: with keyboard focus the current state and "n/m" show
+       beside it, towards the page (a mouse gets the labelled drawer on hover; screen readers the rail's label). */
+    .rail-tip { display: none; position: fixed; z-index: var(--ui-z-docked); top: calc(50% + var(--ui-drawer-inset-top, 0px) / 2); transform: translateY(-50%);
+      max-width: 24ch; padding: var(--ui-space-1) var(--ui-space-2); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius-sm);
+      background: var(--ui-color-surface-raised, var(--ui-color-surface)); box-shadow: var(--ui-shadow-1); color: var(--ui-color-text);
+      font-size: calc(12px * var(--ui-font-scale)); font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    .rail-tip[data-edge="right"] { right: calc(var(--ui-wf-rail-size) + var(--ui-space-1)); }
+    .rail-tip[data-edge="left"] { left: calc(var(--ui-wf-rail-size) + var(--ui-space-1)); }
+    .rail:focus-visible + .rail-tip { display: block; }
     /* Phones: no room for a rail beside the content. The side rail becomes a small round button in the corner
        above any chat launcher (--ui-chat-clearance), showing "step of steps"; it opens the same drawer. */
     @media (max-width: 600px) {
@@ -409,6 +422,7 @@ const RUNS_POLL_MS = 15_000;
       .rail[data-edge="left"] { left: var(--ui-space-4); }
       .rail:is([data-edge="right"], [data-edge="left"]) ui-stepper { display: none; }
       .rail:is([data-edge="right"], [data-edge="left"]) .rail-mini { display: inline; }
+      .rail:focus-visible + .rail-tip { display: none; }
     }
   `],
 })

@@ -488,7 +488,7 @@ export class WorkflowSettingsPage {
   protected readonly panelApi: ApiRow[] = [
     { name: 'entity', type: 'string', default: 'required', desc: 'The record type key, as registered.' },
     { name: 'entityId', type: 'string', default: 'required', desc: 'The record id.' },
-    { name: 'layout', type: "'vertical' | 'horizontal' | 'compact' | 'side-drawer' | 'bottom-drawer'", default: "'vertical'", desc: 'How it sits on the page; compact suits a side column or details card.' },
+    { name: 'layout', type: "'vertical' | 'horizontal' | 'compact' | 'side-drawer' | 'bottom-drawer'", default: "'vertical'", desc: 'How it sits on the page; compact suits a side column or details card. A side-drawer rail is only dots (its name is its label and tooltip, and the current state shows beside it while it has keyboard focus), so where a page has room for the states in words use vertical, horizontal or compact.' },
     { name: 'side', type: "'right' | 'left'", default: "'right'", desc: 'Which edge the side drawer opens from.' },
     { name: 'title', type: 'string', default: "'Workflow'", desc: 'The heading (and the drawer title).' },
     { name: 'showHistory', type: 'boolean', default: 'true', desc: 'Show what happened in each state (the latest 500 entries; what came before a reset is grouped apart).' },

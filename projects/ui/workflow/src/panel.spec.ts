@@ -307,6 +307,19 @@ describe('UiWorkflowPanel', () => {
     expect(fixture.componentInstance.open()).toBe(true);
   });
 
+  it('side drawer: names the current state and step beside the rail while it has keyboard focus, not as sideways text', async () => {
+    const { el } = await render('side-drawer');
+    const tip = el.querySelector<HTMLElement>('.rail + .rail-tip')!;
+    expect(tip).not.toBeNull();
+    expect(tip.textContent!.trim()).toBe('Submitted · 2/4');
+    expect(tip.getAttribute('aria-hidden')).toBe('true');
+    const css = ((UiWorkflowPanel as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n').replace(/\s+/g, ' ');
+    expect(css).toMatch(/\.rail[^{,]*:focus-visible ?\+ ?\.rail-tip[^{]*\{ ?display: block/);
+    // The bottom rail names its state in itself, so it has no tip.
+    const bottom = await render('bottom-drawer');
+    expect(bottom.el.querySelector('.rail-tip')).toBeNull();
+  });
+
   it('a tap or click on the rail opens the drawer, and again closes it', async () => {
     const { fixture, el } = await render('side-drawer');
     const rail = el.querySelector<HTMLButtonElement>('.rail')!;
