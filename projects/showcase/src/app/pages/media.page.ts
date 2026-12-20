@@ -168,13 +168,17 @@ function grad(a: string, b: string): string {
 </ui-site-hero>
 <ui-site-hero size="section" src="/img/hall.jpg" heading="Your council">
   <ui-breadcrumbs hero-breadcrumbs [items]="crumbs" />
-</ui-site-hero>'>
+</ui-site-hero>
+<ui-site-hero copy="narrow" src="/img/road.jpg" heading="Open. Simple. Close to home." />'>
           <div class="site-hero-demos">
             <ui-site-hero [src]="coverPicture" heading="Services for residents" lede="Pay, apply and report online." eyebrow="City council" [overlap]="true">
               <ui-search-input hero-search label="Search services" [submit]="true" />
               <span hero-caption>The harbour at dawn</span>
             </ui-site-hero>
             <ui-site-hero size="section" [src]="coverPicture" heading="Your council" lede="Members, meetings and decisions." />
+            <ui-site-hero copy="narrow" [src]="coverPicture" heading="Open. Simple. Close to home." lede="Everything the council does for you, in one place.">
+              <ui-search-input hero-search label="Search services" [submit]="true" />
+            </ui-site-hero>
           </div>
         </doc-demo>
       </doc-section>
@@ -460,6 +464,7 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
     { name: 'alt', type: 'string', default: "''", desc: 'Alternative text; empty marks the picture decorative.' },
     { name: 'focal', type: 'string', default: "'50% 50%'", desc: 'object-position of the picture.' },
     { name: 'size', type: "'home' | 'section'", default: "'home'", desc: 'home: tall, bottom-aligned (400/520/620px); section: 250/430px, centred from 64rem.' },
+    { name: 'copy', type: "'wide' | 'narrow'", default: "'wide'", desc: 'narrow: the heading, lede, search and projected content held to a ~640px column at the start side (0.129.1).' },
     { name: 'overlap', type: 'boolean', default: 'false', desc: 'Room at the bottom (--ui-site-hero-overlap 44/64px) for a panel over the photo.' },
     { name: 'headingId', type: 'string', default: 'generated', desc: 'Id of the h1.' },
     { name: '[hero-search] [hero-caption] [hero-breadcrumbs]', type: 'slots', default: '—', desc: 'Search under the text; caption at the inline end (64rem+); breadcrumbs above the heading.' },

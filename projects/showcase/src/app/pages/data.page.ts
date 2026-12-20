@@ -279,6 +279,15 @@ channels = computed<UiMessengerChannel[]>(() => [
             </ui-list-item>
           </ui-list>
         </doc-demo>
+        <doc-demo code='<ui-list [ruled]="true">
+  <ui-list-item title="Harbour works begin" hint="12 March · Works" />
+</ui-list>'>
+          <ui-list [ruled]="true">
+            <ui-list-item title="Harbour works begin" hint="12 March · Works" />
+            <ui-list-item title="New bus timetable from Monday" hint="9 March · Transport" />
+            <ui-list-item title="Library opens late on Thursdays" hint="2 March · Community" />
+          </ui-list>
+        </doc-demo>
       </doc-section>
 
       <doc-section name="Tree" selector="ui-tree" [api]="treeApi" [outputs]="treeOut"
@@ -444,6 +453,12 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
 <ui-leader-block quote="…" name="A. Name" role="Mayor" portraitLabel="Photo to come">
   <div leader-links><ui-button variant="outline" shape="pill" href="/council">The council</ui-button></div>
 </ui-leader-block>
+<ui-leader-block size="compact" eyebrow="Our vision" heading="eyebrow" quote="…" name="A. Name" role="Mayor" />
+<ui-leader-block eyebrow="Mayor of the city" heading="name" quote="…" name="A. Name">
+  <p>The mayor chairs council meetings.</p>
+  <div leader-links><ui-button href="/contact">Contact the mayor&#39;s office</ui-button></div>
+</ui-leader-block>
+<ui-leader-block size="small" eyebrow="Mayor of the city" heading="name" [headingLevel]="3" quote="…" name="A. Name"><p>Office: City hall</p></ui-leader-block>
 <ui-photo-grid variant="columns" [columns]="4" label="Areas">
   <ui-photo-card layout="stacked" href="/north" src="/img/north.jpg" title="North ward" description="The harbour and the market." linkLabel="North ward office" />
 </ui-photo-grid>
@@ -473,10 +488,25 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-leader-block quote="A city that works for everyone who lives here." name="A. Name" role="Mayor" portraitLabel="Photo to come">
               <div leader-links><ui-button variant="outline" shape="pill" size="sm" href="/data">The council</ui-button><ui-button variant="outline" shape="pill" size="sm" href="/data">Decisions</ui-button></div>
             </ui-leader-block>
+            <ui-leader-block size="compact" eyebrow="Our vision" heading="eyebrow" quote="A city that works for everyone who lives here." name="A. Name" role="Mayor" portraitLabel="Photo to come">
+              <div leader-links><a href="/data">Meet the council</a></div>
+            </ui-leader-block>
+            <ui-leader-block eyebrow="Mayor of the city" heading="name" quote="A city that works for everyone who lives here." name="A. Name" portraitLabel="Photo to come">
+              <p>The mayor chairs council meetings and leads the city's staff.</p>
+              <div leader-links><ui-button variant="primary" href="/data">Contact the mayor's office</ui-button><ui-button variant="secondary" href="/data">Our goals</ui-button></div>
+            </ui-leader-block>
+            <ui-leader-block size="small" eyebrow="Mayor of the city" heading="name" [headingLevel]="3" quote="A city that works for everyone who lives here." name="A. Name" portraitLabel="Photo to come">
+              <p>Office: City hall</p>
+            </ui-leader-block>
             <ui-photo-grid variant="columns" [columns]="3" label="Areas">
               <ui-photo-card layout="stacked" href="/data" title="North ward" description="The harbour, the market and the main school." linkLabel="North ward office" />
               <ui-photo-card layout="stacked" href="/data" title="South ward" description="Quiet lanes along the coast road." linkLabel="South ward office" />
               <ui-photo-card layout="stacked" href="/data" title="East ward" description="Sports grounds and the community centre." linkLabel="East ward office" />
+            </ui-photo-grid>
+            <ui-photo-grid variant="row" label="Places">
+              <ui-photo-card size="tall" href="/data" kicker="Nature" title="Reefs and lagoons" description="Snorkel from the shore." />
+              <ui-photo-card size="tall" href="/data" kicker="Heritage" title="The old town" description="Lanes, mosques and the market." />
+              <ui-photo-card size="tall" href="/data" kicker="Getting around" title="Cycle the coast road" description="Flat, quiet and 14 km long." />
             </ui-photo-grid>
             <ui-photo-grid variant="columns" [columns]="4" label="Projects">
               <ui-project-card title="Harbour works" href="/data" tag="North ward" stage="Building" [progress]="45" progressText="complete" />
@@ -511,7 +541,7 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
       </doc-section>
 
       <doc-section name="Goal list" selector="ui-goal-list · ui-goal"
-        summary="A responsive list of numbered goals with an optional heading, description and icon tile. columns=2|3|4 (default 4) sets the row on wide screens; ruled=false drops the hairline above, for a few numbered points inside running text.">
+        summary="A responsive list of numbered goals with an optional heading, description and icon tile. columns=2|3|4 (default 4) sets the row on wide screens; ruled=false drops the hairline above, for a few numbered points inside running text. layout=inline (0.129.1) puts each number beside its goal on one line with a hairline above every row.">
         <doc-demo code='<ui-goal-list heading="Eight goals for the city">
   <ui-goal [number]="1" title="Clean energy" />
   <ui-goal [number]="2" title="Good schools" />
@@ -528,6 +558,16 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-goal [number]="1" title="Everyday services" description="Permits and certificates" />
             <ui-goal [number]="2" title="A city that works" description="Roads, drainage and lighting" />
             <ui-goal [number]="3" title="A voice for everyone" description="Meetings and published decisions" />
+          </ui-goal-list>
+        </doc-demo>
+        <doc-demo code='<ui-goal-list heading="Eight goals for the city" [columns]="2" layout="inline">
+  <ui-goal [number]="1" title="Employment for all" />
+</ui-goal-list>'>
+          <ui-goal-list heading="Eight goals for the city" [columns]="2" layout="inline">
+            <ui-goal [number]="1" title="Employment for all" />
+            <ui-goal [number]="2" title="Clean energy" />
+            <ui-goal [number]="3" title="Good schools" />
+            <ui-goal [number]="4" title="Safe streets" />
           </ui-goal-list>
         </doc-demo>
       </doc-section>
@@ -827,6 +867,7 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
         <doc-demo code='<ui-person-card role="Councillor · North ward" name="A. Name" place="North ward office">
   <ui-link person-actions href="/contact">Get in touch</ui-link>
 </ui-person-card>
+<ui-person-card layout="row" role="Councillor · North ward" name="A. Name" place="North ward office" />
 <ui-step-cards><ui-step-card [number]="1" title="Find a plot" tag="City council">…</ui-step-card></ui-step-cards>
 <ui-date-tile date="2026-12-20" />
 <ui-contact-list heading="In an emergency" [items]="numbers" />
@@ -836,6 +877,10 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
               <ui-person-card role="Deputy mayor · City-wide" name="Name to be added" place="City hall"><a person-actions href="/data">Get in touch</a></ui-person-card>
               <ui-person-card role="Councillor · North ward" name="Name to be added" place="North ward office"><a person-actions href="/data">Get in touch</a></ui-person-card>
               <ui-person-card role="Councillor · Harbour and old town" name="Name to be added" place="Harbour ward office, beside the market"><a person-actions href="/data">Get in touch</a></ui-person-card>
+            </div>
+            <div class="people-grid">
+              <ui-person-card layout="row" role="Deputy mayor · City-wide" name="Name to be added" place="City hall" />
+              <ui-person-card layout="row" role="Councillor · North ward" name="Name to be added" place="North ward office" />
             </div>
             <ui-step-cards label="Open a guesthouse" [columns]="4">
               <ui-step-card [number]="1" title="Find a plot" tag="City council"><p>Your land must be marked for a guesthouse in the land use plan.</p><a step-actions href="/data">See the plots</a></ui-step-card>
@@ -1374,6 +1419,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   protected readonly openLabel = (r: Record<string, unknown>) => `Open ${r['name']}`;
   protected readonly listApi: ApiRow[] = [
     { name: 'list: bordered', type: 'boolean', default: 'false', desc: 'Outer border + row dividers.' },
+    { name: 'list: ruled', type: 'boolean', default: 'false', desc: 'Hairlines above, between and under the rows, no box; rows flush with the text column (0.129.1). Ignored with bordered.' },
     { name: 'item: title', type: 'string | null', default: 'null', desc: 'Structured medium-weight row title.' },
     { name: 'item: hint', type: 'string | null', default: 'null', desc: 'Muted single-line ellipsized description below the title.' },
     { name: 'item: interactive', type: 'boolean', default: 'false', desc: 'Render the row as a button.' },
@@ -1434,11 +1480,14 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-photo-card description / kicker', type: 'string', default: 'null', desc: 'A line under the title; a small line at the top.' },
     { name: 'ui-photo-card src / alt / focal', type: 'string', default: "null / '' / '50% 50%'", desc: 'Lazy picture; decorative unless alt.' },
     { name: 'ui-photo-card layout / linkLabel', type: "'overlay' | 'stacked' / string", default: "'overlay' / null", desc: 'overlay: text on the photo under a scrim. stacked: the photo on top of a bordered card, the text under it and a link line at the bottom.' },
-    { name: 'ui-photo-card size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", desc: 'Height; bento span 2 / 3 / 4 / 6.' },
+    { name: 'ui-photo-card size', type: "'sm' | 'md' | 'lg' | 'xl' | 'tall'", default: "'md'", desc: 'Height; bento span 2 / 3 / 4 / 6. tall: a 4:5 portrait card, at least 360px, a larger title (0.129.1).' },
     { name: 'ui-photo-grid variant / columns / label', type: "'row'|'bento'|'columns'|'mosaic' / 2|3|4 / string", default: "'row' / 4 / —", desc: 'Layout of the cards.' },
     { name: 'ui-help-band heading / text / src / alt / bridge', type: 'string / string / string / string / boolean', default: "— / null / null / '' / false", desc: 'The callout; [help-actions] slot.' },
     { name: 'ui-help-band layout', type: "'overlay' | 'split'", default: "'overlay'", desc: 'overlay: copy over the photo under a scrim. split: a light card, the photo beside the copy.' },
-    { name: 'ui-leader-block quote / name / role / src / alt / portraitLabel', type: 'string', default: '—', desc: 'The message; [leader-links] slot.' },
+    { name: 'ui-leader-block quote / name / role / src / alt / portraitLabel', type: 'string', default: '—', desc: 'The message; [leader-links] slot; other projected content (a paragraph, an office line) follows the quote.' },
+    { name: 'ui-leader-block eyebrow', type: 'string', default: 'null', desc: 'A small upper-case line at the top of the text column (0.129.1).' },
+    { name: 'ui-leader-block heading / headingLevel', type: "'eyebrow' | 'name' | null / 2|3|4", default: 'null / 2', desc: 'Which line is the heading. name sets the name large above the quote (a profile) instead of under it (0.129.1).' },
+    { name: 'ui-leader-block size', type: "'default' | 'compact' | 'small'", default: "'default'", desc: 'compact: a 190/220px portrait and a smaller quote for a card sharing its row; on phones a 132px portrait beside the eyebrow and the name, the quote under them. small: a member card, a 92/120/150px portrait beside the text at every width (0.129.1).' },
     { name: 'ui-project-card title / href / src / alt / tag / stage', type: 'string', default: '—', desc: 'The project; a link with href.' },
     { name: 'ui-project-card progress / progressText / progressLabel', type: 'number|null / string / string', default: "null / '' / title", desc: 'The bar, the word after the percentage, the bar name.' },
   ];
@@ -1583,6 +1632,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-person-card: name · role · place', type: 'string', default: '—', desc: 'The heading, the role line in small capitals and the office line.' },
     { name: 'ui-person-card: src · alt', type: 'string', default: 'null', desc: 'A portrait; without it a placeholder with a person icon.' },
     { name: 'ui-person-card: [person-actions]', type: 'slot', default: '—', desc: 'Links or buttons at the bottom, lined up across a row.' },
+    { name: 'ui-person-card: layout', type: "'card' | 'row'", default: "'card'", desc: 'row: a compact member row, a small round portrait beside the name, role and office (0.129.1).' },
     { name: 'ui-step-cards: columns · label', type: 'number · string', default: '5 · null', desc: 'Columns from 1100px; the list name.' },
     { name: 'ui-step-card: number · title', type: 'number | string · string (required)', default: '—', desc: 'The step number (also read before the title) and its title.' },
     { name: 'ui-step-card: tag · tagTone', type: 'string · UiStepCardTone', default: "null · 'primary'", desc: 'Who handles the step, and the tag colour.' },
