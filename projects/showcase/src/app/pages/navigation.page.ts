@@ -8,6 +8,9 @@ import DashboardSquare01Icon from '@hugeicons/core-free-icons/DashboardSquare01I
 import Analytics01Icon from '@hugeicons/core-free-icons/Analytics01Icon';
 import Settings01Icon from '@hugeicons/core-free-icons/Settings01Icon';
 import CreditCardIcon from '@hugeicons/core-free-icons/CreditCardIcon';
+import Flag01Icon from '@hugeicons/core-free-icons/Flag01Icon';
+import Invoice01Icon from '@hugeicons/core-free-icons/Invoice01Icon';
+import File01Icon from '@hugeicons/core-free-icons/File01Icon';
 import { uiStringsDv } from '@zouriel/ui';
 import { UiText } from '@zouriel/ui/text';
 import { UiButton } from '@zouriel/ui/button';
@@ -24,6 +27,10 @@ import {
   UiAnchorNav,
   UiFooter,
   UiLanguageSwitch,
+  UiPillLinks,
+  UiPillLink,
+  UiNavRows,
+  UiNavRow,
   type UiBreadcrumb,
   type UiBottomNavItem,
   type UiSideNavGroup,
@@ -58,6 +65,10 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
     UiAnchorNav,
     UiFooter,
     UiLanguageSwitch,
+    UiPillLinks,
+    UiPillLink,
+    UiNavRows,
+    UiNavRow,
     UiTabs,
     UiTab,
     DocPage,
@@ -302,6 +313,77 @@ interface UiSideNavItem { label: string; value: string; icon?: string | IconSvgO
           </div>
         </doc-demo>
       </doc-section>
+      <doc-section
+        name="Step list"
+        selector='ui-stepper variant="list"'
+        [api]="stepListApi"
+        [outputs]="stepListOut"
+        anchor="nav-step-list"
+        summary='The step list beside a long form (a wizard), from 1024px: one row per step, finished steps with a tick in the success colour, the current one on a tinted pill (aria-current="step"), later ones muted. Steps up to reachable, other than the current one, are buttons that emit stepSelect with their index, so a person can go back to a step. Under 1024px the list gives way to one line, "Step 2 of 4 · Next: Project details", over a progress bar (words from the library strings, Dhivehi included). Narrow the window to see it.'
+      >
+        <doc-demo code='<ui-stepper variant="list" [steps]="steps" [active]="step" [reachable]="furthest" label="Application steps" (stepSelect)="step = $event" />'>
+          <div class="step-list-demo">
+            <ui-stepper variant="list" [steps]="wizardSteps" [active]="wizardStep()" [reachable]="wizardFurthest()" label="Application steps"
+              (stepSelect)="wizardStep.set($event)" />
+            <div class="row">
+              <ui-button size="sm" (click)="wizardNext()">Next step</ui-button>
+            </div>
+          </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section
+        name="Pill links"
+        selector="ui-pill-links · ui-pill-link"
+        [api]="pillLinksApi"
+        anchor="nav-pill-links"
+        summary='A short row of quick links as pills under a word such as "Popular": the most used tasks inside a photo hero, under its search. One navigation landmark named by that word; each pill is a real link (handed to the app link navigator), with an optional icon. emphasis makes one pill the way onward ("All services"): filled, with an arrow that points the reading way. From 600px the pills wrap; on phones they are one row that swipes sideways to the screen edges, fading where more pills are past the edge. appearance="media" (default) is for a photo under a scrim (see-through white pills, the emphasised one solid white); appearance="surface" is for the page.'
+      >
+        <doc-demo code='<ui-pill-links label="Popular">
+  <ui-pill-link href="/report" [icon]="flagIcon" label="Report a problem" />
+  <ui-pill-link href="/pay" [icon]="billIcon" label="Pay a bill" />
+  <ui-pill-link href="/services" label="All services" [emphasis]="true" />
+</ui-pill-links>'>
+          <div class="demo-stack">
+            <div class="pill-photo">
+              <ui-pill-links label="Popular">
+                <ui-pill-link href="/navigation" [icon]="flagIcon" label="Report a problem" />
+                <ui-pill-link href="/navigation" [icon]="billIcon" label="Pay a bill or fee" />
+                <ui-pill-link href="/navigation" [icon]="fileIcon" label="Get a certificate" />
+                <ui-pill-link href="/navigation" label="Track an application" />
+                <ui-pill-link href="/navigation" label="All services" [emphasis]="true" />
+              </ui-pill-links>
+            </div>
+            <ui-pill-links label="Popular" appearance="surface">
+              <ui-pill-link href="/navigation" [icon]="flagIcon" label="Report a problem" />
+              <ui-pill-link href="/navigation" [icon]="billIcon" label="Pay a bill or fee" />
+              <ui-pill-link href="/navigation" label="All services" [emphasis]="true" />
+            </ui-pill-links>
+          </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section
+        name="Nav rows"
+        selector="ui-nav-rows · ui-nav-row"
+        [api]="navRowsApi"
+        anchor="nav-rows"
+        summary='A site&apos;s main sections as large rows with chevrons between hairlines: the top of a phone menu (ui-navbar menuLayout="fullscreen"), above smaller task tiles and links. The open page is marked aria-current="page" and drawn in the primary colour, from current or from the app link navigator. The chevron points the reading way.'
+      >
+        <doc-demo code='<ui-nav-rows label="Sections">
+  <ui-nav-row href="/services" label="Services" [current]="true" />
+  <ui-nav-row href="/report" label="Report a problem" />
+</ui-nav-rows>'>
+          <div class="nav-rows-demo">
+            <ui-nav-rows label="Sections">
+              <ui-nav-row href="/navigation" label="Services" [current]="true" />
+              <ui-nav-row href="/navigation" label="Report a problem" />
+              <ui-nav-row href="/navigation" label="Have your say" />
+              <ui-nav-row href="/navigation" label="News" />
+            </ui-nav-rows>
+          </div>
+        </doc-demo>
+      </doc-section>
 
       <doc-section
         name="Menubar"
@@ -458,6 +540,8 @@ interface UiFooterContact { label: string; value: string; href?: string; }'"
     </doc-page>
   `,
   styles: `
+    .pill-photo { padding: var(--ui-space-8) var(--ui-space-5); border-radius: var(--ui-radius); background: var(--ui-scrim-hero), var(--ui-gradient-hero); --ui-page-gutter: var(--ui-space-5); overflow: hidden; }
+    .nav-rows-demo, .step-list-demo { max-width: 420px; display: flex; flex-direction: column; gap: var(--ui-space-4); }
     .overlay-demo { position: relative; border-radius: var(--ui-radius); overflow: hidden; }
     .overlay-hero { min-height: 220px; display: flex; align-items: flex-end; padding: calc(var(--ui-navbar-height) + var(--ui-space-6)) var(--ui-space-5) var(--ui-space-6); background: var(--ui-scrim-hero), var(--ui-gradient-hero); }
     .step-note {
@@ -612,6 +696,7 @@ export class NavigationPage {
     { name: '[banner-details]', type: 'slot', default: '—', desc: 'The advice the disclosure opens (two columns from 44rem).' },
   ];
   protected readonly navbarApi: ApiRow[] = [
+    { name: 'menuLayout', type: "'drawer' | 'fullscreen'", default: "'drawer'", desc: 'With menu: a side drawer, or a menu that covers the whole screen (0.129.0); pair it with ui-nav-rows.' },
     { name: 'overlay', type: 'boolean', default: 'false', desc: 'Lie over the hero (takes no room: --ui-navbar-height), transparent with white text until the page scrolls past overlayThreshold or the menu opens; solid under prefers-reduced-transparency and forced colours.' },
     { name: 'overlayThreshold', type: 'number', default: '24', desc: 'Pixels of scroll before an overlay bar turns solid.' },
     { name: 'navCase', type: "'none' | 'upper'", default: "'none'", desc: 'upper: links in small upper case with --ui-nav-letter-spacing and --ui-nav-font-size (none in Dhivehi). Links are not underlined until hovered; the aria-current="page" link is.' },
@@ -759,6 +844,45 @@ export class NavigationPage {
     { name: 'siblings', type: 'number', default: '1', desc: 'Pages shown around current.' },
     { name: 'label', type: 'string', default: "'Pagination'", desc: 'nav aria-label.' },
   ];
+  protected readonly flagIcon = Flag01Icon;
+  protected readonly billIcon = Invoice01Icon;
+  protected readonly fileIcon = File01Icon;
+  protected readonly wizardSteps: UiStep[] = [
+    { label: 'Applicant' }, { label: 'Plot' }, { label: 'Project details' }, { label: 'Documents' }, { label: 'Fees and payment' }, { label: 'Check and submit' },
+  ];
+  protected readonly wizardStep = signal(1);
+  protected readonly wizardFurthest = signal(1);
+  protected wizardNext(): void {
+    const next = this.wizardStep() >= this.wizardSteps.length - 1 ? 0 : this.wizardStep() + 1;
+    this.wizardStep.set(next);
+    this.wizardFurthest.set(next === 0 ? 0 : Math.max(this.wizardFurthest(), next));
+  }
+  protected readonly stepListApi: ApiRow[] = [
+    { name: 'variant', type: "'list'", default: "'default'", desc: 'The wizard step list (from 1024px) and the one-line progress under it.' },
+    { name: 'steps', type: 'UiStep[]', default: '[]', desc: 'Ordered steps.' },
+    { name: 'active', type: 'number', default: '0', desc: 'The current step.' },
+    { name: 'reachable', type: 'number', default: '-1', desc: 'The last step a person may choose; steps up to it, other than the current one, are buttons.' },
+    { name: 'label', type: 'string', default: "''", desc: 'The list name.' },
+  ];
+  protected readonly stepListOut: ApiRow[] = [
+    { name: 'stepSelect', type: 'number', default: '', desc: 'The index of a reachable step that was chosen.' },
+  ];
+  protected readonly pillLinksApi: ApiRow[] = [
+    { name: 'label', type: 'string', default: 'null', desc: 'ui-pill-links: the word before the pills ("Popular"); names the landmark.' },
+    { name: 'ariaLabel', type: 'string', default: 'null', desc: 'ui-pill-links: the landmark name when there is no visible label.' },
+    { name: 'appearance', type: "'media' | 'surface'", default: "'media'", desc: 'ui-pill-links: over a photo (white, see-through) or on the page.' },
+    { name: 'href', type: 'string (required)', default: '—', desc: 'ui-pill-link: where it goes.' },
+    { name: 'label', type: 'string (required)', default: '—', desc: 'ui-pill-link: its text.' },
+    { name: 'icon', type: 'IconSvgObject', default: 'null', desc: 'ui-pill-link: a HugeIcons icon before the text (decorative).' },
+    { name: 'emphasis', type: 'boolean', default: 'false', desc: 'ui-pill-link: the way onward, filled with an arrow.' },
+    { name: 'target', type: 'string', default: 'null', desc: 'ui-pill-link: the link target.' },
+  ];
+  protected readonly navRowsApi: ApiRow[] = [
+    { name: 'label', type: 'string', default: 'null', desc: 'ui-nav-rows: the navigation landmark name.' },
+    { name: 'href', type: 'string (required)', default: '—', desc: 'ui-nav-row: where it goes.' },
+    { name: 'label', type: 'string (required)', default: '—', desc: 'ui-nav-row: its text.' },
+    { name: 'current', type: 'boolean | null', default: 'null', desc: 'ui-nav-row: marks the open page; null asks the app link navigator.' },
+  ];
   protected readonly stepApi: ApiRow[] = [
     { name: 'steps', type: 'UiStep[]', default: '[]', desc: 'Ordered steps.' },
     {
@@ -876,6 +1000,7 @@ export class NavigationPage {
     },
   ];
   protected readonly footerApi: ApiRow[] = [
+    { name: 'phoneColumns', type: "'accordion' | 'open'", default: "'accordion'", desc: 'Under 600px: fold each column into a button (accordion), or keep them open two to a row (open, 0.129.0).' },
     {
       name: 'columns',
       type: 'UiFooterColumn[]',

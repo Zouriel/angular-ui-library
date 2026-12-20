@@ -3,6 +3,12 @@ import { HugeiconsIconComponent } from '@hugeicons/angular';
 import Attachment01Icon from '@hugeicons/core-free-icons/Attachment01Icon';
 import SentIcon from '@hugeicons/core-free-icons/SentIcon';
 import Mail01Icon from '@hugeicons/core-free-icons/Mail01Icon';
+import BulbIcon from '@hugeicons/core-free-icons/BulbIcon';
+import RoadIcon from '@hugeicons/core-free-icons/RoadIcon';
+import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
+import Tree06Icon from '@hugeicons/core-free-icons/Tree06Icon';
+import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
+import Alert02Icon from '@hugeicons/core-free-icons/Alert02Icon';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   UiFormField, UiInput, UiTextarea, UiCheckbox, UiSwitch, UiRadioGroup, UiSelect,
@@ -26,6 +32,7 @@ const CHOICE = `interface UiChoice {
   group?: string;         // tiles with the same group sit under that heading
   disabled?: boolean;
   tone?: UiChoiceTone;    // colours the tile: tinted at rest, its tone, subtle fill and a tick when chosen
+  icon?: IconSvgObject;   // a HugeIcons icon above the label of a compact tile
 }
 type UiChoiceTone = 'primary' | 'success' | 'info' | 'warning' | 'danger' | 'neutral';
 type UiChoiceAlign = 'start' | 'center';
@@ -95,6 +102,11 @@ lock(off: boolean) { off ? this.form.disable() : this.form.enable(); }">
 </ui-form-field>">
           <ui-form-field label="Email" [required]="true" [error]="emailError()" hint="Work address">
             <ui-input type="email" formControlName="email" autocomplete="email" [invalid]="!!emailError()" placeholder="you@example.com" />
+          </ui-form-field>
+        </doc-demo>
+        <doc-demo title="Hint above the control" code='<ui-form-field label="Your town" hint="As on your ID card." hintPosition="above"><ui-input /></ui-form-field>'>
+          <ui-form-field label="Your town" hint="As on your ID card." hintPosition="above">
+            <ui-input placeholder="Town" />
           </ui-form-field>
         </doc-demo>
       </doc-section>
@@ -285,6 +297,9 @@ phone = new FormControl<string | null>('+9607771234');
         <doc-demo code="<ui-checkbox-group formControlName=&quot;tags&quot; orientation=&quot;horizontal&quot; [options]=&quot;interests&quot; />">
           <ui-checkbox-group formControlName="tags" orientation="horizontal" [options]="interests" />
         </doc-demo>
+        <doc-demo title="Choose up to three" code='<ui-checkbox-group label="What matters most?" [options]="priorities" [max]="3" />'>
+          <ui-checkbox-group label="What matters most?" [options]="priorities" [max]="3" />
+        </doc-demo>
       </doc-section>
 
       <doc-section name="Slider" selector="ui-slider" [api]="sliderApi"
@@ -427,6 +442,10 @@ phone = new FormControl<string | null>('+9607771234');
           <ui-choice-grid [options]="scale" [(value)]="satisfaction" label="How satisfied are you?" align="center" minTile="104px" />
           <span class="muted">value: {{ satisfaction() ?? '—' }}</span>
         </doc-demo>
+        <doc-demo title="Icons and fixed columns: what kind of problem" code='<ui-choice-grid [options]="kinds" [columns]="3" [(value)]="kind" label="What is the problem?" />'>
+          <ui-choice-grid [options]="problemKinds" [columns]="3" [(value)]="problemKind" label="What is the problem?" />
+          <span class="muted">value: {{ problemKind() ?? '—' }}</span>
+        </doc-demo>
       </doc-section>
 
       <doc-section name="Handle field" selector="ui-handle-field" [api]="handleApi" [outputs]="handleOut" [shapes]="HANDLE"
@@ -566,6 +585,8 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'minTile', type: 'string', default: "'88px'", desc: 'Narrowest a tile may get (CSS length).' },
     { name: 'align', type: "'start' | 'center'", default: "'start'", desc: 'center centres the label and description of compact tiles across and down, so tiles with different line counts in a row look even. Tiles with a #tile picture are always centred.' },
     { name: 'UiChoice.tone', type: "'primary' | 'success' | 'info' | 'warning' | 'danger' | 'neutral'", default: '—', desc: "Colours one tile: a light wash of the tone and a tinted edge at rest, stronger on hover; chosen, the tone's border, its -subtle fill and a tick in the corner. Text stays AA in every theme. Left out, the tile looks as before." },
+    { name: 'columns', type: 'number | null', default: 'null', desc: 'A fixed number of columns from 600px (two on phones); null fills the row with tiles at least minTile wide.' },
+    { name: 'UiChoice.icon', type: 'IconSvgObject', default: '—', desc: 'A HugeIcons icon above the label of a compact tile, in the primary colour (decorative).' },
     { name: '#tile', type: 'slot (ng-template)', default: '—', desc: 'Picture above each label; context is UiChoiceTileContext.' },
   ];
   protected readonly choiceOut: ApiRow[] = [
@@ -612,6 +633,19 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
   }
   protected readonly roles = [{ label: 'Engineer', value: 'eng' }, { label: 'Designer', value: 'design' }, { label: 'PM', value: 'pm' }];
   protected readonly plans = [{ label: 'Free', value: 'free' }, { label: 'Pro', value: 'pro' }, { label: 'Enterprise', value: 'ent' }];
+  protected readonly priorities = [
+    { label: 'Roads and drainage', value: 'roads' }, { label: 'Schools', value: 'schools' }, { label: 'Parks and sport', value: 'parks' },
+    { label: 'Harbours', value: 'harbours' }, { label: 'Waste', value: 'waste' }, { label: 'Street lighting', value: 'lights' },
+  ];
+  protected readonly problemKinds: UiChoice[] = [
+    { value: 'light', label: 'Streetlight not working', icon: BulbIcon },
+    { value: 'road', label: 'Pothole or road damage', icon: RoadIcon },
+    { value: 'waste', label: 'Missed waste collection', icon: Delete02Icon },
+    { value: 'tree', label: 'Fallen tree or branch', icon: Tree06Icon },
+    { value: 'noise', label: 'Noise or nuisance', icon: VolumeHighIcon },
+    { value: 'storm', label: 'Storm damage', icon: Alert02Icon },
+  ];
+  protected readonly problemKind = signal<string | null>(null);
   protected readonly interests = [{ label: 'Design', value: 'design' }, { label: 'Code', value: 'code' }, { label: 'Data', value: 'data' }];
   protected readonly countries = [
     { label: 'Australia', value: 'au' }, { label: 'Canada', value: 'ca' }, { label: 'Germany', value: 'de' },
@@ -643,6 +677,7 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'radius', type: 'boolean', default: 'UiConfig.radius', desc: 'Rounded corners.' },
   ];
   protected readonly fieldApi: ApiRow[] = [
+    { name: 'hintPosition', type: "'below' | 'above'", default: "'below'", desc: 'Where the hint sits: under the control, or above it under the label (a rule to read first, such as Choose up to three).' },
     { name: 'label', type: 'string', default: '—', desc: 'Field label.' },
     { name: 'hint', type: 'string', default: '—', desc: 'Helper text (hidden when error set).' },
     { name: 'error', type: 'string', default: '—', desc: 'Error message (role=alert).' },
@@ -792,6 +827,7 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'", desc: 'Layout.' },
     { name: 'selectAll', type: 'boolean', default: 'false', desc: 'Add a master checkbox for every enabled option.' },
     { name: 'selectAllLabel', type: 'string', default: "'Select all'", desc: 'Label of the master checkbox.' },
+    { name: 'max', type: 'number | null', default: 'null', desc: 'The most options a person may tick; at the limit the others are disabled and a polite line says "2 of 3 chosen". No master row with a limit.' },
   ];
   protected readonly sliderApi: ApiRow[] = [
     { name: 'min', type: 'number', default: '0', desc: 'Minimum value.' },

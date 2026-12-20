@@ -635,6 +635,7 @@ interface UiToastPromiseStates<T> {
   protected readonly drawerApi: ApiRow[] = [
     { name: 'open', type: 'boolean', default: 'false', desc: 'Two-way (`[(open)]`). Whether the drawer is showing.' },
     { name: 'side', type: "UiDrawerSide: 'start' | 'end' | 'left' | 'right' | 'top' | 'bottom'", default: "'right'", desc: 'Edge it slides in from. start / end follow the text direction (0.46.0): start is the right in RTL.' },
+    { name: 'size', type: "'default' | 'full'", default: "'default'", desc: 'full (0.129.0): a side drawer covers the whole screen, edge to edge, with a round close button (a phone site menu). Ignored for bottom.' },
     { name: 'title', type: 'string', default: 'undefined', desc: 'Header title, also the accessible name. Without it there is no header or close button.' },
     { name: 'closeOnBackdrop', type: 'boolean', default: 'true', desc: 'Click backdrop to close.' },
     { name: 'closeOnEscape', type: 'boolean', default: 'true', desc: 'Esc to close.' },

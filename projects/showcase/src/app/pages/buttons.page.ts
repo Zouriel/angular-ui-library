@@ -142,13 +142,14 @@ export class DemoGoogleAuthorization {
 
       <doc-section name="Button" selector="ui-button" [api]="buttonApi"
         shapes="// exported from @zouriel/ui/button; the variant input of every button here takes it
-type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'link' | 'destructive' | 'brand' | 'accent';"
+type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'link' | 'destructive' | 'brand' | 'accent' | 'portal';"
         summary="Eight variants, four sizes (xl is 56px, for the one big action on a phone screen), loading and block states. Brand is a pill with the theme's --ui-gradient-brand fill; keep it for the one action per view that should stand out. Accent fills with the theme's --ui-color-accent (the coral call to action in maldives; secondary in themes without an accent of their own). Loading shows a spinner, sets aria-busy and disables the button. Glass is opt-in (buttons are solid by default). The link variant is sized to its text but never smaller than 24x24. On coarse pointers the hit area grows to 44px tall. Projects its label as content.">
         <doc-demo code="<ui-button variant=&quot;primary&quot;>Primary</ui-button>
 <ui-button variant=&quot;outline&quot; size=&quot;sm&quot;>Outline</ui-button>
 <ui-button variant=&quot;destructive&quot;>Delete</ui-button>
 <ui-button variant=&quot;brand&quot;>Get started</ui-button>
 <ui-button variant=&quot;accent&quot;>Get guidance</ui-button>
+<ui-button variant=&quot;portal&quot;>Have your say</ui-button> <!-- --ui-portal-color of the [data-portal] around it -->
 <ui-button type=&quot;submit&quot; [loading]=&quot;true&quot;>Saving</ui-button>
 <ui-button [block]=&quot;true&quot;>Full width</ui-button>
 <ui-button size=&quot;xl&quot;>Start visit</ui-button>">
@@ -158,6 +159,7 @@ type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'link' | 
             <ui-button variant="outline">Outline</ui-button>
             <ui-button variant="destructive">Delete</ui-button>
             <ui-button variant="brand">Get started</ui-button>
+            <span data-portal="demo" style="--ui-portal-color: #5b4b9a; --ui-portal-color-contrast: #ffffff"><ui-button variant="portal">Have your say</ui-button></span>
             <ui-button variant="accent">Get guidance</ui-button>
           </div>
           <!-- The borderless variants get their own row: wrapped to the start of a line they read as stray text. -->
@@ -777,7 +779,7 @@ export class ButtonsPage {
     { name: 'current', type: 'boolean | null', default: 'null', desc: 'With href: the page it opens is the one shown, aria-current=page and a selected look; null asks the navigator (isCurrent).' },
     { name: 'ariaLabel', type: 'string', default: '—', desc: 'Accessible name for the inner native control when its text does not say enough (a plain aria-label="…" works too). Never put it on the wrapper.' },
     { name: 'ariaDescribedby', type: 'string | undefined', default: 'undefined', desc: 'Forwarded to aria-describedby on the inner native control.' },
-    { name: 'variant', type: VARIANT, default: "'primary'", desc: 'Visual style.' },
+    { name: 'variant', type: VARIANT, default: "'primary'", desc: 'Visual style. portal (0.129.0) fills with --ui-portal-color (set per [data-portal] by a theme) and writes in --ui-portal-color-contrast.' },
     { name: 'tier', type: "'gold' | 'platinum' | 'premium' | null", default: 'null', desc: "A plan tier's metal: its sheen, contrast label, edge and focus ring; platinum catches a sweep of light on hover. Wins over variant. See Plans." },
     { name: 'size', type: BUTTON_SIZE, default: "'md'", desc: 'Control height & font size; xl is 56px.' },
     { name: 'type', type: "'button' | 'submit' | 'reset'", default: "'button'", desc: 'Native button type.' },

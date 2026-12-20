@@ -30,16 +30,17 @@ import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import { UiText, UiLtr } from '@zouriel/ui/text';
 import { UiCell, UiTable, type UiColumn, type UiRowAction } from '@zouriel/ui/table';
 import { UiContactChannels, UiMessengerButton, type UiEmailStatus, type UiMessengerApp, type UiMessengerChannel, type UiSendStatus } from '@zouriel/ui/messenger';
-import { UiList, UiListItem, UiLinkRow, UiLinkRows, UiMetaLine, type UiLinkRowMeta } from '@zouriel/ui/list';
+import { UiList, UiListItem, UiLinkRow, UiLinkRows, UiMetaLine, UiDeadlineList, UiDeadlineRow, type UiLinkRowMeta } from '@zouriel/ui/list';
 import { UiTopicFilter, type UiTopicFilterItem } from '@zouriel/ui/filter';
-import { UiFacts, type UiFact } from '@zouriel/ui/data';
+import { UiThemeProvider } from '@zouriel/ui/theme';
+import { UiFacts, UiDateTile, UiContactList, type UiFact, type UiContactItem } from '@zouriel/ui/data';
 import { UiDatePipe } from '@zouriel/ui/datepicker';
 import Clock02Icon from '@hugeicons/core-free-icons/Clock02Icon';
 import UserCheck01Icon from '@hugeicons/core-free-icons/UserCheck01Icon';
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
 import { UiAccordion, UiAccordionItem, UiAccordionLinks, type UiAccordionLink } from '@zouriel/ui/accordion';
 import { UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge, type UiAvatarCrop } from '@zouriel/ui/badge';
-import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiFigureBand, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard, UiGlassBackdrop, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
+import { UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiFigureBand, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard, UiGlassBackdrop, UiPersonCard, UiStepCards, UiStepCard, type UiFeatureLayout, type UiFeatureSize } from '@zouriel/ui/card';
 import { UiInput } from '@zouriel/ui/form';
 import { UiButton, UiIconButton, UiSegmented } from '@zouriel/ui/button';
 import {
@@ -56,7 +57,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
 @Component({
   selector: 'page-data',
   imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiFigureBand, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard,
-    UiText, UiLtr, UiDatePipe, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiMetaLine, UiTopicFilter, UiFacts, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
+    UiText, UiLtr, UiDatePipe, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiMetaLine, UiDeadlineList, UiDeadlineRow, UiTopicFilter, UiFacts, UiThemeProvider, UiDateTile, UiContactList, UiPersonCard, UiStepCards, UiStepCard, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
     UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
   template: `
@@ -796,8 +797,8 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
       </doc-section>
 
       <doc-section name="Description list" selector="ui-description-list" [api]="dlApi"
-        summary="Term and detail pairs in a semantic dl. row puts each term beside its detail; stacked puts the term above. detailAlign=end puts a row's detail at the end so amounts line up (a fee table)."
-        [shapes]="'interface UiDescriptionItem { term: string; detail: string; ltr?: boolean; action?: { label?: string; href?: string }; }'">
+        summary="Term and detail pairs in a semantic dl. row puts each term beside its detail; stacked puts the term above. detailAlign=end puts a row's detail at the end so amounts line up (a fee table). total on an item draws it as the sum of the rows above: term and detail in bold over a heavier rule."
+        [shapes]="'interface UiDescriptionItem { term: string; detail: string; ltr?: boolean; action?: { label?: string; href?: string }; total?: boolean; }'">
         <doc-demo code="<ui-description-list [items]=&quot;items&quot; layout=&quot;row&quot; />
 <ui-description-list [items]=&quot;items&quot; layout=&quot;stacked&quot; />
 <ui-description-list [items]=&quot;fees&quot; [ruled]=&quot;true&quot; detailAlign=&quot;end&quot; />">
@@ -817,6 +818,72 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-description-list [ruled]="true" [items]="checkAnswers" (action)="checkChanged.set($event.term)" />
             <p>Last change asked for: {{ checkChanged() || 'none' }}</p>
             <p dir="rtl">ރިފަރެންސް <span uiLtr>LR-2026-0042</span> · {{ '2026-12-31' | uiDate }}</p>
+          </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="People, steps, dates and numbers" selector="ui-person-card · ui-step-cards · ui-step-card · ui-date-tile · ui-contact-list · ui-figure-row variant=inline" [api]="civicApi"
+        summary='Pieces of a public body&apos;s pages. ui-person-card: a member (portrait or a placeholder until a photo exists, role in small capitals, name as the heading, office line) with [person-actions] at the bottom, lined up across a row. ui-step-cards: an ordered row of ui-step-card (number in a filled circle, a tag naming who handles the step, title, text, [step-actions] at the bottom), 1 / 2 / 3 / columns across at 0 / 600 / 900 / 1100px. ui-date-tile: a date as a month over a large day (decorative unless label is given). ui-contact-list: key numbers as left-to-right tel: links; inside a dark ui-theme-provider it is the dark "In an emergency" box. ui-figure-row variant="inline": a few figures side by side from the start edge, without hairlines; valueTone="portal" colours a number with --ui-portal-color.'>
+        <doc-demo code='<ui-person-card role="Councillor · North ward" name="A. Name" place="North ward office">
+  <ui-link person-actions href="/contact">Get in touch</ui-link>
+</ui-person-card>
+<ui-step-cards><ui-step-card [number]="1" title="Find a plot" tag="City council">…</ui-step-card></ui-step-cards>
+<ui-date-tile date="2026-12-20" />
+<ui-contact-list heading="In an emergency" [items]="numbers" />
+<ui-figure-row variant="inline"><ui-figure value="12" label="days left" valueTone="portal" /></ui-figure-row>'>
+          <div class="demo-stack">
+            <div class="people-grid">
+              <ui-person-card role="Deputy mayor · City-wide" name="Name to be added" place="City hall"><a person-actions href="/data">Get in touch</a></ui-person-card>
+              <ui-person-card role="Councillor · North ward" name="Name to be added" place="North ward office"><a person-actions href="/data">Get in touch</a></ui-person-card>
+              <ui-person-card role="Councillor · Harbour and old town" name="Name to be added" place="Harbour ward office, beside the market"><a person-actions href="/data">Get in touch</a></ui-person-card>
+            </div>
+            <ui-step-cards label="Open a guesthouse" [columns]="4">
+              <ui-step-card [number]="1" title="Find a plot" tag="City council"><p>Your land must be marked for a guesthouse in the land use plan.</p><a step-actions href="/data">See the plots</a></ui-step-card>
+              <ui-step-card [number]="2" title="Get the land-use letter" tag="City council"><p>We confirm the plot is marked for a guesthouse.</p><a step-actions href="/data">Request the letter</a></ui-step-card>
+              <ui-step-card [number]="3" title="Register the business" tag="Ministry" tagTone="info"><p>Apply for an operating licence on the national portal.</p></ui-step-card>
+              <ui-step-card [number]="4" title="Register for tax" tag="Tax office" tagTone="success"><p>Register from the date of your licence.</p></ui-step-card>
+            </ui-step-cards>
+            <div class="civic-row">
+              <div class="meeting"><ui-date-tile date="2026-12-20" /><div><b>Next public meeting</b><p>Sunday 20 December 2026, 10:00, City hall</p></div></div>
+              <ui-theme-provider theme="dark"><ui-card><ui-contact-list heading="In an emergency" [items]="emergencyNumbers" /></ui-card></ui-theme-provider>
+              <ui-figure-row variant="inline" label="This consultation">
+                <ui-figure value="12" label="days left" valueTone="primary" />
+                <ui-figure value="1,284" label="responses so far" />
+              </ui-figure-row>
+            </div>
+          </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Deadline list" selector="ui-deadline-list · ui-deadline-row" [api]="deadlineApi"
+        summary='Notices with a closing date (vacancies, tenders, calls for bids): a type label in its tone, the title, a meta line, the date it was published, an amount, and the closing date with the days left, worked out from closes and today ("2 days left", "1 day left", "Closes today", "Closed"). Within soonDays the countdown turns the danger colour; closed rows are muted. Dates and words follow the language (Dhivehi month names included). layout="expand" opens a row in place (a native disclosure; [(open)] to open one from the address) to show its details and actions; layout="link" makes each row one link, in columns from 768px, for a short list on a home page.'>
+        <doc-demo code='<ui-deadline-list label="Open notices">
+  <ui-deadline-row type="Job" title="Civil engineer" meta="Planning section · JOB-2026-41"
+    closes="2026-12-22" published="2026-12-03" amount="18,500 a month">
+    <p>What the job is…</p>
+    <ui-button href="/jobs/41/apply">Apply online</ui-button>
+  </ui-deadline-row>
+</ui-deadline-list>'>
+          <div class="demo-stack">
+            <ui-deadline-list label="Open notices">
+              <ui-deadline-row type="Job" title="Civil engineer" meta="Planning section · JOB-2026-41" closes="2026-12-22" published="2026-12-03"
+                amount="18,500 a month" today="2026-12-20" [open]="true">
+                <p class="deadline-body">Designs and supervises roads, drainage and coastal works. A degree in civil engineering and three years of site work.</p>
+                <ui-button size="sm" href="/data">Apply online</ui-button>
+              </ui-deadline-row>
+              <ui-deadline-row type="Tender" typeTone="warning" title="Supply of streetlight fittings" meta="Goods contract · TDR-2026-121" closes="2027-01-08"
+                published="2026-12-09" today="2026-12-20">
+                <p class="deadline-body">420 LED fittings with poles and brackets. Sealed bids by the closing date.</p>
+              </ui-deadline-row>
+              <ui-deadline-row type="Lease" typeTone="success" title="Kiosk spaces in the beach park" meta="4 kiosks · IFB-2026-11" closes="2026-12-01"
+                published="2026-11-10" today="2026-12-20" />
+            </ui-deadline-list>
+            <ui-deadline-list label="Latest notices">
+              <ui-deadline-row layout="link" href="/data" type="Job" title="Customer service officer" meta="Town office" amountLabel="Salary" amount="9,800 a month"
+                closes="2026-12-28" published="2026-12-06" today="2026-12-20" />
+              <ui-deadline-row layout="link" href="/data" type="Tender" typeTone="warning" title="Road resurfacing" meta="Works contract · 3.2 km" amountLabel="Bid security" amount="8,000"
+                closes="2026-12-20" published="2026-12-01" today="2026-12-20" />
+            </ui-deadline-list>
           </div>
         </doc-demo>
       </doc-section>
@@ -940,6 +1007,11 @@ events: UiTimelineItem[] = [
     </doc-page>
   `,
   styles: `
+    .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--ui-space-3); }
+    .civic-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--ui-space-5); align-items: start; }
+    .meeting { display: flex; gap: var(--ui-space-3); align-items: center; }
+    .meeting p { margin: var(--ui-space-1) 0 0; color: var(--ui-color-text-secondary); }
+    .deadline-body { margin: 0 0 var(--ui-space-3); color: var(--ui-color-text-secondary); }
     .demo-stack { display: flex; flex-direction: column; gap: var(--ui-space-6); }
     .task-demo { display: grid; gap: var(--ui-space-5); }
     .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
@@ -1504,6 +1576,37 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: '[uiLtr]', type: 'directive', default: '—', desc: 'dir=ltr + unicode-bidi isolate on any element (@zouriel/ui/text).' },
     { name: 'uiDate', type: 'pipe (value, short = false)', default: '—', desc: 'ISO date, date-time or Date as words in the language in effect (@zouriel/ui/datepicker).' },
   ];
+  protected readonly emergencyNumbers: UiContactItem[] = [
+    { label: 'Police', value: '119' }, { label: 'Ambulance', value: '102' }, { label: 'Fire and rescue', value: '118' },
+  ];
+  protected readonly civicApi: ApiRow[] = [
+    { name: 'ui-person-card: name · role · place', type: 'string', default: '—', desc: 'The heading, the role line in small capitals and the office line.' },
+    { name: 'ui-person-card: src · alt', type: 'string', default: 'null', desc: 'A portrait; without it a placeholder with a person icon.' },
+    { name: 'ui-person-card: [person-actions]', type: 'slot', default: '—', desc: 'Links or buttons at the bottom, lined up across a row.' },
+    { name: 'ui-step-cards: columns · label', type: 'number · string', default: '5 · null', desc: 'Columns from 1100px; the list name.' },
+    { name: 'ui-step-card: number · title', type: 'number | string · string (required)', default: '—', desc: 'The step number (also read before the title) and its title.' },
+    { name: 'ui-step-card: tag · tagTone', type: 'string · UiStatus', default: "null · 'primary'", desc: 'Who handles the step, and the tag colour.' },
+    { name: 'ui-step-card: [step-actions]', type: 'slot', default: '—', desc: 'An action at the bottom of the card.' },
+    { name: 'ui-date-tile: date · label', type: 'string (ISO) · string', default: '— · null', desc: 'The date; an accessible name (without it the tile is hidden from assistive technology).' },
+    { name: 'ui-contact-list: items · heading', type: 'UiContactItem[] · string', default: '[] · null', desc: 'The numbers ({ label, value, href? }; href defaults to tel:) and a heading that names the list.' },
+    { name: 'ui-figure-row: variant', type: "'strip' | 'inline'", default: "'strip'", desc: 'inline: figures side by side from the start edge, no hairlines.' },
+    { name: 'ui-figure: valueTone', type: "'default' | 'primary' | 'portal'", default: "'default'", desc: 'The colour of the number.' },
+  ];
+  protected readonly deadlineApi: ApiRow[] = [
+    { name: 'title', type: 'string (required)', default: '—', desc: 'The notice.' },
+    { name: 'closes', type: 'string (required)', default: '—', desc: 'The closing date, ISO YYYY-MM-DD.' },
+    { name: 'type', type: 'string', default: 'null', desc: 'The kind of notice ("Job"), above the title.' },
+    { name: 'typeTone', type: "'primary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral'", default: "'primary'", desc: 'The colour of the type label.' },
+    { name: 'meta', type: 'string', default: 'null', desc: 'A line under the title: who it is for and its reference.' },
+    { name: 'published', type: 'string', default: 'null', desc: 'The date it was published, ISO.' },
+    { name: 'amount · amountLabel', type: 'string', default: 'null', desc: 'A money figure or terms, and its label (shown in the link layout).' },
+    { name: 'layout', type: "'expand' | 'link'", default: "'expand'", desc: 'Opens in place (projected details), or one link per row (href).' },
+    { name: 'href', type: 'string', default: 'null', desc: 'Where a link row goes (handed to the app link navigator).' },
+    { name: 'open', type: 'model<boolean>', default: 'false', desc: 'Whether an expand row is open.' },
+    { name: 'today', type: 'string', default: 'the device day', desc: 'Today, ISO; give the server day to match its idea of open.' },
+    { name: 'soonDays', type: 'number', default: '7', desc: 'Days before closing that the countdown turns the danger colour.' },
+    { name: 'label', type: 'string', default: 'null', desc: 'ui-deadline-list: the list name.' },
+  ];
   protected readonly dlApi: ApiRow[] = [
     { name: 'items', type: 'UiDescriptionItem[]', default: '[]', desc: 'Term/detail pairs.' },
     { name: 'layout', type: "'stacked' | 'row'", default: "'row'", desc: 'Term beside (row) or above (stacked) its detail.' },
@@ -1513,7 +1616,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   protected readonly feeRows: UiDescriptionItem[] = [
     { term: 'Base fee', detail: 'USD 75.00', ltr: true },
     { term: 'Floor area, 184 m²', detail: 'USD 82.80', ltr: true },
-    { term: 'Total', detail: 'USD 157.80', ltr: true },
+    { term: 'Total', detail: 'USD 157.80', ltr: true, total: true },
   ];
   protected readonly widgetOpen = signal(false);
   protected readonly widgetLauncher = signal<UiChatLauncher>('floating');
