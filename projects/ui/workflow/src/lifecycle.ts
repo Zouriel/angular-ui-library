@@ -49,8 +49,9 @@ interface DrawnEdge {
     </div>
 
     @if (view() === 'diagram') {
-      <!-- Fitting stops at 80%, where the cards stay readable; a wider diagram scrolls (the minimap shows the rest). -->
-      <ui-canvas-viewport class="vp" [fitMinZoom]="0.55" [contentWidth]="frame().width" [contentHeight]="frame().height" [minimap]="true" [minimapItems]="minimap()"
+      <!-- Fitting stops at 85%, where the state names stay at 11px or more; a wider diagram opens at its start state and
+           scrolls (the minimap shows the rest, the fit button shows it all). 55% drew ~6px text on a mostly empty canvas. -->
+      <ui-canvas-viewport class="vp" [fitMinZoom]="0.85" [contentWidth]="frame().width" [contentHeight]="frame().height" [minimap]="true" [minimapItems]="minimap()"
         label="Lifecycle diagram" (backgroundClick)="background()">
         <svg class="edges" [attr.width]="frame().width" [attr.height]="frame().height" aria-hidden="true">
           <defs>

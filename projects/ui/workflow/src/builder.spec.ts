@@ -255,12 +255,14 @@ describe('Lifecycle editors', () => {
     expect((f.componentInstance as unknown as { lists(): { label: string }[] }).lists().map((l) => l.label)).toEqual(['On entering', 'On leaving']);
   });
 
-  it('fits a wide diagram on first paint further out than before, so its outgoing arrows stay on the canvas', () => {
+  it('opens a wide diagram at a readable zoom (state names 11px or more), never fitting it down to unreadable text', () => {
     storeWith(life());
     const f = TestBed.createComponent(WfLifecycleCanvas);
     f.detectChanges();
     const viewport = f.debugElement.query((d) => d.name === 'ui-canvas-viewport').componentInstance as { fitMinZoom(): number };
-    expect(viewport.fitMinZoom()).toBe(0.55);
+    expect(viewport.fitMinZoom()).toBe(0.85);
+    // The state name (13px) stays at the library's 11px floor at that zoom.
+    expect(13 * viewport.fitMinZoom()).toBeGreaterThanOrEqual(11);
   });
 
   it('draws a move back to the same state as a loop with its label, and says where a restricted reset is offered', () => {
