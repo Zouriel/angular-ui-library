@@ -11,10 +11,12 @@ import { UiIconTile } from './icon-tile';
  *
  * `columns` sets how many goals share a row on wide screens (2 from 600px either way); `ruled="false"` drops the
  * hairline above, for a short numbered list inside running text (three points under an introduction).
+ * `layout="inline"` (0.129.1) sets each number beside its goal on one line ("01  Employment for all"), with a
+ * hairline above every row instead of one above the list.
  */
 @Component({
   selector: 'ui-goal-list',
-  host: { '[attr.data-columns]': 'columns()', '[attr.data-ruled]': 'ruled()' },
+  host: { '[attr.data-columns]': 'columns()', '[attr.data-ruled]': 'ruled()', '[attr.data-layout]': 'layout()' },
   template: `
     @if (heading()) {
       @switch (headingLevel()) {
@@ -35,6 +37,15 @@ import { UiIconTile } from './icon-tile';
       :host([data-columns="4"]) .items { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     :host([data-ruled="false"]) { border-block-start: 0; padding-block-start: 0; }
+    :host([data-layout="inline"]) { border-block-start: 0; padding-block-start: 0; }
+    :host([data-layout="inline"]) .heading { margin-block-end: var(--ui-space-2); }
+    :host([data-layout="inline"]) .items { row-gap: 0; }
+    :host([data-layout="inline"]) ::ng-deep > .items > ui-goal { padding-block: var(--ui-space-3); border-block-start: 1px solid var(--ui-color-border); }
+    :host([data-layout="inline"][data-ruled="false"]) ::ng-deep > .items > ui-goal { border-block-start: 0; }
+    :host([data-layout="inline"]) ::ng-deep > .items > ui-goal > .goal-text {
+      display: grid; grid-template-columns: 2em minmax(0, 1fr); column-gap: var(--ui-space-2); align-items: baseline; }
+    :host([data-layout="inline"]) ::ng-deep > .items > ui-goal .number { font-style: normal; font-weight: 600; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+    :host([data-layout="inline"]) ::ng-deep > .items > ui-goal .description { grid-column: 2; }
   `,
 })
 export class UiGoalList {
@@ -42,6 +53,8 @@ export class UiGoalList {
   readonly headingLevel = input<2 | 3 | 4>(3);
   readonly columns = input<2 | 3 | 4>(4);
   readonly ruled = input(true);
+  /** `stacked` (default): the number above the goal; `inline`: beside it, a hairline above every row. */
+  readonly layout = input<'stacked' | 'inline'>('stacked');
 }
 
 @Component({
@@ -50,7 +63,7 @@ export class UiGoalList {
   host: { role: 'listitem' },
   template: `
     @if (icon()) { <ui-icon-tile [icon]="icon()!" size="sm" /> }
-    <div>
+    <div class="goal-text">
       <span class="number"><bdi dir="ltr">{{ number().toString().padStart(2, '0') }}</bdi></span>
       <span class="title">{{ title() }}</span>
       @if (description()) { <span class="description">{{ description() }}</span> }

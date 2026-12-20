@@ -1,19 +1,28 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 
-/** `ui-list` — semantic list container. Project `ui-list-item` children. */
+/**
+ * `ui-list` — semantic list container. Project `ui-list-item` children.
+ * `bordered`: a boxed list (outer border, radius, rules between rows). `ruled` (0.129.1): hairlines above, between
+ * and under the rows, with no box, the rows flush with the text column (a list of articles on a page).
+ */
 @Component({
   selector: 'ui-list',
-  template: `<div class="ui-list" [class.bordered]="bordered()" role="list"><ng-content /></div>`,
+  template: `<div class="ui-list" [class.bordered]="bordered()" [class.ruled]="ruled() && !bordered()" role="list"><ng-content /></div>`,
   styles: `
     :host { display: block; }
     .ui-list { display: flex; flex-direction: column; font-family: var(--ui-font-default); line-height: 1.35; }
     .ui-list.bordered { border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); overflow: hidden; }
     .ui-list.bordered ::ng-deep ui-list-item:not(:last-child) .ui-list-item { border-bottom: 1px solid var(--ui-color-border); }
+    .ui-list.ruled { border-block: 1px solid var(--ui-color-border); }
+    .ui-list.ruled ::ng-deep ui-list-item:not(:last-child) .ui-list-item { border-bottom: 1px solid var(--ui-color-border); }
+    .ui-list.ruled ::ng-deep .ui-list-item { padding: var(--ui-space-4) 0; }
   `,
 })
 export class UiList {
   bordered = input(false);
+  /** Hairlines above, between and under the rows, no box (ignored with `bordered`). */
+  ruled = input(false);
 }
 
 /** `ui-list-item` — a row in `ui-list`. Optional `[item-leading]` / `[item-trailing]` slots. */

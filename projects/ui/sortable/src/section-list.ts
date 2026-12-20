@@ -1,4 +1,4 @@
-import { Component, ElementRef, Injector, afterNextRender, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, ElementRef, computed, Injector, afterNextRender, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { CdkDrag, CdkDragHandle, CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { HugeiconsIconComponent, type IconSvgObject } from '@hugeicons/angular';
 import DragDropVerticalIcon from '@hugeicons/core-free-icons/DragDropVerticalIcon';
@@ -59,9 +59,9 @@ export function uiReorderKeepingLocked(items: readonly UiSectionListItem[], from
       cdkDropList cdkDropListLockAxis="y" [cdkDropListSortPredicate]="canTake" (cdkDropListDropped)="dropped($event)">
       @for (item of order(); track item.id) {
         <div class="row" role="listitem" cdkDrag cdkDragPreviewContainer="parent" [cdkDragDisabled]="!!item.locked"
-          [class.is-hidden]="item.hidden" [attr.data-id]="item.id">
+          [class.is-hidden]="item.hidden" [class.static]="!reorderable()" [attr.data-id]="item.id">
           @if (item.locked) {
-            <span class="handle-space" aria-hidden="true"></span>
+            @if (reorderable()) { <span class="handle-space" aria-hidden="true"></span> }
           } @else {
             <button type="button" class="handle" cdkDragHandle [attr.aria-label]="moveLabel() + ' ' + item.label"
               (keydown)="onKey($event, item)">
@@ -112,6 +112,7 @@ export function uiReorderKeepingLocked(items: readonly UiSectionListItem[], from
       border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius);
     }
     .list.no-radius .row { border-radius: 0; }
+    .row.static { padding-inline-start: var(--ui-space-3); }
     .handle, .handle-space { flex: none; width: var(--ui-size-touch); height: var(--ui-size-touch); }
     .handle {
       display: inline-flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: var(--ui-radius);
@@ -174,6 +175,8 @@ export class UiSectionList {
   /** What is shown: `items`, until the user moves or hides something (then until `items` changes). */
   protected readonly order = linkedSignal(() => this.items());
   protected readonly announcement = signal('');
+  /** A list where every row is locked is never reordered, so it keeps no empty handle gutter. */
+  protected readonly reorderable = computed(() => this.order().some((i) => !i.locked));
 
   /** CDK may not put the dragged row into a locked row's slot. */
   protected readonly canTake = (index: number): boolean => !this.order()[index]?.locked;

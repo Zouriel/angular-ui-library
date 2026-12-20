@@ -65,6 +65,19 @@ describe('UiSectionList', () => {
     expect(btn('Edit Cover')).not.toBeNull();
   });
 
+  it('keeps a handle gutter on locked rows beside movable ones, and none when every row is locked', () => {
+    const { f, host } = render();
+    expect(f.nativeElement.querySelector('.row[data-id="cover"] .handle-space')).not.toBeNull();
+    expect(f.nativeElement.querySelector('.row.static')).toBeNull();
+    host.items.set([
+      { id: 'a', label: 'A', locked: true },
+      { id: 'b', label: 'B', locked: true },
+    ]);
+    f.detectChanges();
+    expect(f.nativeElement.querySelectorAll('.handle-space').length).toBe(0);
+    expect(f.nativeElement.querySelectorAll('.row.static').length).toBe(2);
+  });
+
   it('shows the Hidden badge only on hidden rows', () => {
     const { f } = render();
     const badges = Array.from(f.nativeElement.querySelectorAll('.row ui-badge')).map((b) => (b as HTMLElement).closest('.row')!.getAttribute('data-id'));

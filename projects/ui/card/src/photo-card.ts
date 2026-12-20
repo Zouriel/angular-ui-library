@@ -10,6 +10,8 @@ import { UI_PHOTO_LIST } from './photo-list';
  * `layout="stacked"` (0.127.0) puts the picture on top of a bordered card and the text under it, in the
  * page's colours, with an optional `linkLabel` line at the bottom (a district card: photo, name, a line,
  * "Hithadhoo Town Office"); the bottoms line up across a row.
+ * `size="tall"` (0.129.1) is a portrait card (a destination in a row of three): 4:5, at least 360px high, with a
+ * larger title from 48rem; on a phone's swipe row it keeps the same shape.
  *
  *   <ui-photo-grid variant="row">
  *     <ui-photo-card href="/services" src="/img/street.jpg" title="Council services" description="Permits, payments, certificates" />
@@ -38,6 +40,8 @@ import { UI_PHOTO_LIST } from './photo-list';
     :host([data-size="sm"]) { --ui-photo-card-height: 160px; }
     :host([data-size="lg"]) { --ui-photo-card-height: 240px; }
     :host([data-size="xl"]) { --ui-photo-card-height: 210px; }
+    :host([data-size="tall"]) { --ui-photo-card-height: 360px; }
+    :host([data-size="tall"]) .card { aspect-ratio: 4 / 5; height: auto; }
     @media (min-width: 48rem) {
       :host([data-size="md"]) { --ui-photo-card-height: 240px; }
       :host([data-size="sm"]) { --ui-photo-card-height: 260px; }
@@ -61,6 +65,7 @@ import { UI_PHOTO_LIST } from './photo-list';
     @media (min-width: 48rem) {
       .copy { padding: var(--ui-space-5) var(--ui-space-6); }
       :host([data-size="xl"]) .title, :host([data-size="lg"]) .title { font-size: var(--ui-font-size-h2); }
+      :host([data-size="tall"]) .title { font-size: var(--ui-font-size-h3); }
     }
     /* Stacked: the photo on top of a bordered card, the text under it in the page's colours. */
     :host([data-layout="stacked"]) .card {
@@ -106,7 +111,7 @@ export class UiPhotoCard {
   readonly alt = input('');
   readonly focal = input('50% 50%');
   /** Height, and the span in a bento grid. */
-  readonly size = input<'sm' | 'md' | 'lg' | 'xl'>('md');
+  readonly size = input<'sm' | 'md' | 'lg' | 'xl' | 'tall'>('md');
   readonly target = input<string | null>(null);
   /** `overlay` (default): text on the photo under a scrim. `stacked`: photo on top, text under it (0.127.0). */
   readonly layout = input<'overlay' | 'stacked'>('overlay');

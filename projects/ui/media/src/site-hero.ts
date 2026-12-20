@@ -14,6 +14,9 @@ let heroSeq = 0;
  * - `size="section"`: shorter, for a section's landing page, `[hero-breadcrumbs]` above the heading;
  *   centred from 64rem.
  *
+ * `copy="narrow"` (0.129.1) holds the heading, lede, search and anything projected to a ~640px column on the start
+ * side (a two-line heading over a row of links that wraps), instead of the page width.
+ *
  * The picture is decorative unless `alt` is given. It loads eagerly with high priority (it is the
  * largest thing on the page); give `srcset`/`sizes` so phones fetch a small file.
  *
@@ -28,6 +31,7 @@ let heroSeq = 0;
     '[attr.data-size]': 'size()',
     '[class.overlap]': 'overlap()',
     '[class.no-image]': '!src()',
+    '[attr.data-copy]': 'copy()',
   },
   template: `
     <section class="hero" [attr.aria-labelledby]="headingId()">
@@ -109,6 +113,10 @@ let heroSeq = 0;
       :host([data-size="section"]) .lede { font-size: var(--ui-font-size-lead); }
     }
 
+    /* Narrow copy: one column of about 640px at the start side. */
+    :host([data-copy="narrow"]) .inner > * { max-width: 640px; }
+    :host([data-copy="narrow"]) .lede { max-width: 32em; }
+
     @media (forced-colors: active) { .shade { background: Canvas; opacity: 0.6; } }
   `,
 })
@@ -130,6 +138,8 @@ export class UiSiteHero {
   readonly eyebrow = input<string | null | undefined>(null);
   /** `home`: tall, bottom-aligned, with search; `section`: shorter, centred from 64rem. */
   readonly size = input<'home' | 'section'>('home');
+  /** `wide` (default): the copy may span the page; `narrow`: held to a ~640px column at the start side. */
+  readonly copy = input<'wide' | 'narrow'>('wide');
   /** Leave room at the bottom for a panel that overlaps the photo (`--ui-site-hero-overlap`). */
   readonly overlap = input(false);
   /** Id of the heading (the section is labelled by it). */

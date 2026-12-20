@@ -9,6 +9,9 @@ import Building03Icon from '@hugeicons/core-free-icons/Building03Icon';
  * with a building icon (their office), and actions at the bottom (`[person-actions]`, e.g. a "Get in touch" link),
  * which line up across a row of cards. Put the cards in a `ui-grid` or any grid; each fills its row's height.
  *
+ * `layout="row"` (0.129.1) is a compact member row for a list beside other content: a small round portrait (or the
+ * person icon) beside the name, the role line and the place line (in the link colour), the actions under them.
+ *
  *   <ui-person-card role="Councillor · North ward" name="A. Name" place="North ward office">
  *     <ui-link person-actions href="/contact">Get in touch</ui-link>
  *   </ui-person-card>
@@ -16,6 +19,7 @@ import Building03Icon from '@hugeicons/core-free-icons/Building03Icon';
 @Component({
   selector: 'ui-person-card',
   imports: [HugeiconsIconComponent],
+  host: { '[attr.data-layout]': 'layout()' },
   template: `
     <article class="card" [attr.aria-labelledby]="id">
       <div class="portrait">
@@ -25,7 +29,7 @@ import Building03Icon from '@hugeicons/core-free-icons/Building03Icon';
           <hugeicons-icon
             class="placeholder"
             [icon]="userIcon"
-            [size]="28"
+            [size]="layout() === 'row' ? 20 : 28"
             [strokeWidth]="1.4"
             aria-hidden="true"
           />
@@ -124,6 +128,44 @@ import Building03Icon from '@hugeicons/core-free-icons/Building03Icon';
     .actions:empty {
       display: none;
     }
+    /* Row: a compact member row; the name before the role. */
+    :host([data-layout='row']) .card {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--ui-space-3);
+      padding: var(--ui-space-3) var(--ui-space-4);
+      border-radius: var(--ui-radius);
+    }
+    :host([data-layout='row']) .portrait {
+      flex: none;
+      inline-size: 44px;
+      block-size: 44px;
+      aspect-ratio: auto;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    :host([data-layout='row']) .body {
+      padding: 0;
+      gap: 2px;
+      min-width: 0;
+    }
+    :host([data-layout='row']) .name {
+      order: -1;
+      font-family: var(--ui-font-default);
+      font-size: var(--ui-font-size-md);
+    }
+    :host([data-layout='row']) .role {
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    :host([data-layout='row']) .place {
+      margin: 0;
+      color: var(--ui-color-primary);
+    }
+    :host([data-layout='row']) .actions {
+      padding-block-start: var(--ui-space-1);
+    }
   `,
 })
 export class UiPersonCard {
@@ -138,6 +180,8 @@ export class UiPersonCard {
   /** A portrait; without it a placeholder with a person icon. */
   readonly src = input<string | null | undefined>(null);
   readonly alt = input('');
+  /** `card` (default): portrait on top; `row`: a compact row with a small round portrait. */
+  readonly layout = input<'card' | 'row'>('card');
 }
 
 let seq = 0;
