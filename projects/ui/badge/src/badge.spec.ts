@@ -54,4 +54,13 @@ describe('UiBadge tier', () => {
     expect(css()).toContain('var(--ui-color-info-subtle)');
     expect(css()).toContain('var(--ui-color-neutral-subtle)');
   });
+
+  it('fills the solid neutral badge like the other solid tones, with full-strength text, never an outlined white pill', () => {
+    expect(pill({}).getAttribute('data-appearance')).toBe('solid');
+    const solidNeutral = css().match(/\.ui-badge\[data-appearance=["']?solid["']?\]\[data-tone=["']?neutral["']?\][^{]*\{([^}]*)\}/)?.[1] ?? '';
+    expect(solidNeutral).toContain('background: var(--ui-color-neutral-subtle)');
+    // --ui-color-text on --ui-color-neutral-subtle is held at 4.5:1 in every theme by the style contract.
+    expect(solidNeutral).toContain('color: var(--ui-color-text)');
+    expect(solidNeutral).toContain('border-color: transparent');
+  });
 });

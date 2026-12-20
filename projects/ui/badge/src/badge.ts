@@ -31,6 +31,9 @@ export type UiBadgeAppearance = 'solid' | 'soft';
     }
     .ui-badge.dot { width: 8px; height: 8px; min-height: 0; padding: 0; }
     .ui-badge { --ui-color-icon: currentColor; }
+    /* Solid neutral is filled like the other solid tones: it was the outlined surface pill, so a
+       neutral status beside filled ones looked like a different kind of element. */
+    .ui-badge[data-appearance="solid"][data-tone="neutral"] { background: var(--ui-color-neutral-subtle); color: var(--ui-color-text); border-color: transparent; }
     .ui-badge[data-tone="primary"] { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); border-color: transparent; }
     .ui-badge[data-tone="success"] { background: var(--ui-color-success); color: var(--ui-color-success-contrast); border-color: transparent; }
     .ui-badge[data-tone="warning"] { background: var(--ui-color-warning); color: var(--ui-color-warning-contrast); border-color: transparent; }
