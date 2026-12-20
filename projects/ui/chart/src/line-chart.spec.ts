@@ -102,6 +102,36 @@ describe('UiLineChart', () => {
     expect(root.querySelectorAll('.sr table thead th').length).toBe(5);
   });
 
+  it('keeps coincident series visible: markers side by side, the later line dashed over the earlier one', () => {
+    const { root, fixture } = setup((h) => {
+      h.series.set([
+        { name: 'Closed', values: [3, 5, 2, 4] },
+        { name: 'Opened', values: [3, 5, 2, 4] },
+        { name: 'Pending', values: [1, 2, 3, 6] },
+      ]);
+    });
+    const marker = (band: number, s: number) =>
+      root.querySelectorAll<HTMLElement>('.band')[band].querySelector<HTMLElement>(`.marker[data-s="${s}"]`)!;
+    // The two equal points sit apart, centred on the category; a point alone stays centred.
+    expect(marker(0, 0).style.left).toBe('calc(50% - 5px)');
+    expect(marker(0, 1).style.left).toBe('calc(50% + 5px)');
+    expect(marker(0, 2).style.left).toBe('50%');
+    const line = (s: number) => [...root.querySelectorAll<SVGPathElement>(`path.line[data-s="${s}"]`)];
+    expect(line(0).every((p) => !p.classList.contains('dashed'))).toBe(true);
+    expect(line(1).every((p) => p.classList.contains('dashed'))).toBe(true);
+    expect(line(2).every((p) => !p.classList.contains('dashed'))).toBe(true);
+    const css = ((UiLineChart as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/\.line\.dashed[^{]*\{[^}]*stroke-dasharray/);
+    // Separate series again: nothing moves or dashes.
+    fixture.componentInstance.series.set([
+      { name: 'Closed', values: [3, 5, 2, 4] },
+      { name: 'Opened', values: [4, 6, 3, 5] },
+    ]);
+    fixture.detectChanges();
+    expect(marker(0, 0).style.left).toBe('50%');
+    expect(line(1).some((p) => p.classList.contains('dashed'))).toBe(false);
+  });
+
   it('draws one round marker for every series with markers="circle", legend included', () => {
     const { root } = setup((h) => {
       h.markers.set('circle');

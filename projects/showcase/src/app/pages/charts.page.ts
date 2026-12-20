@@ -59,7 +59,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
       <doc-section name="Line chart" selector="ui-line-chart" [api]="lineApi" [outputs]="outputs"
         shapes="interface UiChartSeries { name: string; values: (number | null)[]; color?: string; }"
-        summary="One to four series over categories, with distinct marker shapes (circle, square, triangle, diamond) so colour is never the only difference. A null value creates a gap in the line. curve='smooth' uses monotone interpolation that never overshoots; area='true' fills under a single series at 12%; baseline='auto' fits a floating axis and prints its range in the caption.">
+        summary="One to four series over categories, with distinct marker shapes (circle, square, triangle, diamond) so colour is never the only difference. Series with the same values stay visible: equal points at a category sit side by side, and a line that runs on top of an earlier one is dashed so the one under it shows through. A null value creates a gap in the line. curve='smooth' uses monotone interpolation that never overshoots; area='true' fills under a single series at 12%; baseline='auto' fits a floating axis and prints its range in the caption.">
         <doc-demo code="<ui-line-chart ariaLabel=&quot;Monthly occupancy&quot; [categories]=&quot;months&quot;
   [series]=&quot;occupancy&quot; [area]=&quot;true&quot; curve=&quot;smooth&quot; baseline=&quot;auto&quot; />">
           <ui-text variant="label">Monthly occupancy (%)</ui-text>

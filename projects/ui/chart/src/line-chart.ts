@@ -30,6 +30,8 @@ interface PlotPoint {
   text: string;
   color: string;
   yPct: number;
+  /** The marker's left: the category's centre, moved aside when other series have the same value here. */
+  left: string;
 }
 
 interface Band {
@@ -44,6 +46,8 @@ interface SegmentPath {
   color: string;
   line: string;
   area: string | null;
+  /** Drawn dashed: it runs on top of an earlier series somewhere, which would hide it. */
+  dashed: boolean;
 }
 
 /** The most series one line chart draws; more than this are not drawn (they stay in the table). */
@@ -157,7 +161,7 @@ let nextId = 0;
                   @if (seg.area) {
                     <path class="area" [attr.data-s]="seg.key" [attr.d]="seg.area" [style.fill]="seg.color" />
                   }
-                  <path class="line" [attr.data-s]="seg.key" [attr.d]="seg.line" [style.stroke]="seg.color" vector-effect="non-scaling-stroke" />
+                  <path class="line" [class.dashed]="seg.dashed" [attr.data-s]="seg.key" [attr.d]="seg.line" [style.stroke]="seg.color" vector-effect="non-scaling-stroke" />
                 }
               </svg>
             }
@@ -166,7 +170,7 @@ let nextId = 0;
                 <div class="band" [attr.data-index]="b.index" [class.active]="active() === b.index" [class.selected]="selectedIndex() === b.index"
                   (pointerenter)="onEnter(b.index, $event)" (pointermove)="onEnter(b.index, $event)" (click)="onPick(b.index)">
                   @for (pt of b.points; track pt.key) {
-                    <svg class="marker" viewBox="0 0 12 12" [attr.data-s]="pt.key" [style.color]="pt.color" [style.bottom.%]="pt.yPct">
+                    <svg class="marker" viewBox="0 0 12 12" [attr.data-s]="pt.key" [style.color]="pt.color" [style.bottom.%]="pt.yPct" [style.left]="pt.left">
                       @switch (shapeOf(pt.key)) {
                         @case (0) { <circle cx="6" cy="6" r="4" fill="currentColor" /> }
                         @case (1) { <rect x="2" y="2" width="8" height="8" rx="1" fill="currentColor" /> }
@@ -249,6 +253,8 @@ let nextId = 0;
     .lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
     .lines.rtl { transform: scaleX(-1); }
     .line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    /* A series that runs over an earlier one is dashed, so the line under it shows through the gaps. */
+    .line.dashed { stroke-dasharray: 6 6; stroke-linecap: butt; }
     .area { opacity: 0.12; stroke: none; }
 
     .bands { position: absolute; inset: 0; display: flex; z-index: 2; }
@@ -422,8 +428,13 @@ export class UiLineChart {
     const baseY = (1 - (baseVal - min) / span) * 1000;
     const out: SegmentPath[] = [];
 
+    const same = (a: number | null | undefined, b: number | null | undefined) =>
+      typeof a === 'number' && Number.isFinite(a) && a === b;
     drawn.forEach((s, key) => {
       const color = this.colorOf(key);
+      // On top of an earlier series for at least one stretch between two categories.
+      const dashed = drawn.slice(0, key).some((earlier) =>
+        s.values.some((v, i) => i + 1 < n && same(v, earlier.values[i]) && same(s.values[i + 1], earlier.values[i + 1])));
       let run: UiLinePoint[] = [];
       const flush = () => {
         if (run.length >= 2) {
@@ -431,7 +442,7 @@ export class UiLineChart {
           const area = showArea
             ? `${line} L ${run[run.length - 1].x.toFixed(2)} ${baseY.toFixed(2)} L ${run[0].x.toFixed(2)} ${baseY.toFixed(2)} Z`
             : null;
-          out.push({ key, color, line, area });
+          out.push({ key, color, line, area, dashed });
         }
         run = [];
       };
@@ -466,9 +477,17 @@ export class UiLineChart {
             text: this.fmt(v),
             color: this.colorOf(key),
             yPct: ((v - min) / span) * 100,
+            left: '50%',
           });
         }
       });
+      // Equal values at one category would stack their markers into one: set them side by side, 10px apart.
+      for (const p of points) {
+        const group = points.filter((o) => o.value === p.value);
+        if (group.length < 2) continue;
+        const dx = (group.indexOf(p) - (group.length - 1) / 2) * 10;
+        p.left = dx === 0 ? '50%' : `calc(50% ${dx < 0 ? '-' : '+'} ${Math.abs(dx)}px)`;
+      }
       const summary = points.length
         ? points.map((p) => (drawn.length > 1 ? `${drawn[p.key].name} ${p.text}` : p.text)).join(', ')
         : '—';
