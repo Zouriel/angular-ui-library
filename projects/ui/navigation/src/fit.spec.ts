@@ -38,7 +38,9 @@ const widthOf = (el: Element): number => {
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) { return { width: widthOf(this) } as DOMRect; });
+  // On HTMLElement.prototype, not Element.prototype: another spec's restored HTMLElement spy leaves an own
+  // getBoundingClientRect there, which shadowed an Element spy, so these widths read 0 in some test orders.
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) { return { width: widthOf(this) } as DOMRect; });
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
     return this.matches('.ui-navbar') ? barWidth : this.matches('.row') ? rowWidth : 0;
   });
@@ -47,7 +49,7 @@ beforeEach(() => {
   vi.spyOn(window, 'getComputedStyle').mockImplementation(
     (el: Element) => ({ paddingInlineStart: '0px', paddingInlineEnd: '0px', columnGap: '0px', display: el.matches('.menu-btn') ? 'none' : 'flex' }) as CSSStyleDeclaration,
   );
-  vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) { return this.matches('ul') ? 300 : 0; });
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) { return this.matches('ul') ? 300 : 0; });
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
