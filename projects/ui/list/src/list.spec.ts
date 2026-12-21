@@ -6,7 +6,7 @@ import { UiListItem } from './list';
 @Component({
   imports: [UiListItem],
   template: `
-    <ui-list-item [title]="title()" [hint]="hint()">
+    <ui-list-item [title]="title()" [hint]="hint()" [hintWrap]="hintWrap()">
       @if (projected()) { <span class="custom-body">{{ projected() }}</span> }
       @if (slotHint()) { <span item-hint>{{ slotHint() }}</span> }
     </ui-list-item>
@@ -15,6 +15,7 @@ import { UiListItem } from './list';
 class RowHost {
   title = signal<string | null>(null);
   hint = signal<string | null>(null);
+  hintWrap = signal(false);
   projected = signal<string | null>(null);
   slotHint = signal<string | null>(null);
 }
@@ -50,6 +51,18 @@ describe('UiListItem slots', () => {
     expect(rule('title')).toMatch(/font-weight: 500/);
     expect(rule('hint')).toMatch(/text-overflow: ellipsis/);
     expect(rule('hint')).toMatch(/var\(--ui-color-text-muted\)/);
+  });
+
+  it('wraps the whole hint with hintWrap, and keeps one ellipsized line without it', () => {
+    const fixture = TestBed.createComponent(RowHost);
+    fixture.componentInstance.hint.set('Only if you are not the owner: a signed letter from the plot owner.');
+    fixture.detectChanges();
+    const hint = () => (fixture.nativeElement as HTMLElement).querySelector('.hint')!;
+    expect(hint().classList).not.toContain('wrap');
+    fixture.componentInstance.hintWrap.set(true);
+    fixture.detectChanges();
+    expect(hint().classList).toContain('wrap');
+    expect(css).toMatch(/\.hint\.wrap\[[^\]]*\] \{ white-space: normal; overflow-wrap: anywhere; overflow: visible; \}/);
   });
 
   it('projects [item-hint] slot and preserves default content without title/hint', () => {

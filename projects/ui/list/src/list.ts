@@ -55,9 +55,9 @@ export class UiList {
         }
         <ng-content />
         @if (hint() !== null) {
-          <span class="hint">{{ hint() }}</span>
+          <span class="hint" [class.wrap]="hintWrap()">{{ hint() }}</span>
         }
-        <span class="hint"><ng-content select="[item-hint]" /></span>
+        <span class="hint" [class.wrap]="hintWrap()"><ng-content select="[item-hint]" /></span>
       </span>
       <span class="trail"><ng-content select="[item-trailing]" /></span>
     </ng-template>
@@ -99,6 +99,8 @@ export class UiList {
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .hint:first-child { margin-top: 0; }
+    /* hintWrap: the whole hint on as many lines as it needs (a checklist's "Only if you are not the owner…"). */
+    .hint.wrap { white-space: normal; overflow-wrap: anywhere; overflow: visible; }
     /* A flex box like .lead: as a block, a trailing icon sat on a text line box and added its descender
        space, so rows with a chevron were 4px taller than rows without (38 vs 34px in one settings list). */
     .trail { flex: none; display: inline-flex; align-items: center; color: var(--ui-color-text-muted); }
@@ -108,8 +110,10 @@ export class UiList {
 export class UiListItem {
   /** Optional primary row label rendered in medium weight above any hint. */
   title = input<string | null>(null);
-  /** Optional muted single-line ellipsized description below the title/body. */
+  /** Optional muted description below the title/body: one line ending in an ellipsis, or whole with `hintWrap`. */
   hint = input<string | null>(null);
+  /** The hint wraps onto more lines instead of ending in an ellipsis, for hints that must be read whole. */
+  hintWrap = input(false);
   interactive = input(false);
   selected = input(false);
   disabled = input(false);

@@ -277,6 +277,7 @@ channels = computed<UiMessengerChannel[]>(() => [
             <ui-list-item [interactive]="true" title="Colours" hint="Reply pages & QR table card — long hints ellipsize cleanly on one line">
               <hugeicons-icon item-leading aria-hidden="true" [icon]="settingsIcon" [size]="18" [strokeWidth]="1.8" />
             </ui-list-item>
+            <ui-list-item title="Owner's letter" [hintWrap]="true" hint="hintWrap: the whole hint on as many lines as it needs, for hints that must be read in full, such as a checklist's conditions." />
           </ui-list>
         </doc-demo>
         <doc-demo code='<ui-list [ruled]="true">
