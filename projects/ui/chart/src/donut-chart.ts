@@ -153,7 +153,7 @@ let nextId = 0;
             <span class="tip-row">
               <span class="swatch" [attr.data-s]="a.index" [style.background]="a.color"></span>
               <span class="tip-name">{{ a.name }}</span>
-              <strong>{{ a.valueText }} ({{ a.pctText }})</strong>
+              <strong>{{ a.valueText }}@if (a.pctText !== a.valueText) { ({{ a.pctText }})}</strong>
             </span>
           </div>
         }
@@ -167,7 +167,10 @@ let nextId = 0;
               <span class="swatch" [attr.data-s]="a.index" [style.background]="a.color"></span>
               <span class="legend-name">{{ a.name }}</span>
               <span class="legend-val">{{ a.valueText }}</span>
-              <span class="legend-pct">{{ a.pctText }}</span>
+              <!-- Values that are already percentages (formatValue adds "%") are not printed twice ("67% 67%"). -->
+              @if (a.pctText !== a.valueText) {
+                <span class="legend-pct">{{ a.pctText }}</span>
+              }
             </li>
           }
         </ul>

@@ -21,6 +21,7 @@ import {
         [centerValue]="centerValue()"
         [centerLabel]="centerLabel()"
         [legend]="legend()"
+        [formatValue]="formatValue()"
         [selectedIndex]="selected()"
         (segmentSelect)="picked.push($event); selected.set($event)"
       />
@@ -39,6 +40,7 @@ class Host {
   centerValue = signal<string | undefined>('1,000');
   centerLabel = signal<string | undefined>('Total');
   legend = signal<'end' | 'bottom' | 'none'>('end');
+  formatValue = signal<((value: number) => string) | undefined>(undefined);
   selected = signal<number | null>(null);
   picked: number[] = [];
 }
@@ -93,6 +95,17 @@ describe('UiDonutChart', () => {
     expect(items[0].textContent).toContain('Direct');
     expect(items[0].textContent).toContain('500');
     expect(items[0].textContent).toContain('50%');
+  });
+
+  it('prints a figure once when the values are already percentages of the whole', () => {
+    const { fixture, host, root } = setup();
+    host.segments.set([{ name: 'Online', value: 67 }, { name: 'At an office', value: 33 }]);
+    host.formatValue.set((v: number) => `${v}%`);
+    fixture.detectChanges();
+    const items = [...root.querySelectorAll('.legend-item')];
+    const texts = (item: Element) => [...item.querySelectorAll('span')].map((span) => span.textContent?.trim()).filter(Boolean);
+    expect(items.map(texts)).toEqual([['Online', '67%'], ['At an office', '33%']]);
+    expect(root.querySelectorAll('.legend-pct').length).toBe(0);
   });
 
   it('supports legend="bottom" and legend="none"', () => {
