@@ -6,7 +6,7 @@ import { UiAssistanceBar } from './assistance-bar';
 @Component({
   imports: [UiAssistanceBar],
   template: `
-    <main><input id="last" /></main>
+    <main id="main" tabindex="-1"><input id="last" /></main>
     @if (shown()) {
       <ui-assistance-bar [position]="position()" [controls]="['textSize', 'help']" />
     }
@@ -22,6 +22,7 @@ function setup(barHeight = 48) {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     if (this.tagName === 'UI-ASSISTANCE-BAR') return { top: 800 - barHeight, bottom: 800, height: barHeight } as DOMRect;
     if (this.id === 'last') return { top: 780, bottom: 820, height: 40 } as DOMRect;
+    if (this.id === 'main') return { top: 126, bottom: 966, height: 840 } as DOMRect;
     return { top: 0, bottom: 0, height: 0 } as DOMRect;
   });
   const fixture = TestBed.createComponent(Host);
@@ -82,6 +83,18 @@ describe('UiAssistanceBar position="bottom"', () => {
     (el.querySelector('#last') as HTMLInputElement).blur();
     (el.querySelector('#last') as HTMLInputElement).focus();
     expect(scrollBy).not.toHaveBeenCalled();
+    el.remove();
+  });
+
+  it('does not scroll for a focused region whose top is already in view (a mouse press on main[tabindex=-1])', () => {
+    const scrollBy = vi.fn();
+    window.scrollBy = scrollBy as unknown as typeof window.scrollBy;
+    const { el } = setup();
+    // Scrolling here moved the page between press and release, so the press's click was lost.
+    (el.querySelector('#main') as HTMLElement).focus();
+    expect(scrollBy).not.toHaveBeenCalled();
+    (el.querySelector('#last') as HTMLInputElement).focus();
+    expect(scrollBy).toHaveBeenCalledWith({ top: 820 - 752 + 8 });
     el.remove();
   });
 

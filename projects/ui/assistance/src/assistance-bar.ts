@@ -232,8 +232,13 @@ export class UiAssistanceBar {
       const target = event.target as HTMLElement | null;
       if (!target || !view || hostEl.contains(target) || typeof target.getBoundingClientRect !== 'function') return;
       const barTop = hostEl.getBoundingClientRect().top;
-      const bottom = target.getBoundingClientRect().bottom;
-      if (bottom > barTop) view.scrollBy({ top: bottom - barTop + 8 });
+      const { top, bottom } = target.getBoundingClientRect();
+      if (bottom <= barTop) return;
+      // An element taller than the room above the bar can never be shown whole: it is only scrolled when its
+      // top is hidden. A page region focused by a mouse press (a skip link's `main tabindex="-1"`) was scrolled
+      // between the press and the release, so the click landed elsewhere and a checkbox's first press was lost.
+      if (bottom - top + 16 <= barTop) view.scrollBy({ top: bottom - barTop + 8 });
+      else if (top > barTop - 8) view.scrollBy({ top: top - barTop + 8 });
     };
     this.doc.addEventListener('focusin', onFocus);
     return () => {
