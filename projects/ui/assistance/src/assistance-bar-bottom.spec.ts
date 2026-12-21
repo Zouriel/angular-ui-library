@@ -98,6 +98,23 @@ describe('UiAssistanceBar position="bottom"', () => {
     el.remove();
   });
 
+  it('does not scroll for focus that comes from a press, which would move the page under the pointer before the click', () => {
+    const scrollBy = vi.fn();
+    window.scrollBy = scrollBy as unknown as typeof window.scrollBy;
+    const { el } = setup();
+    const field = el.querySelector('#last') as HTMLInputElement;
+    // The press focuses the field (here one that ends under the bar): no scroll until the press is over.
+    document.dispatchEvent(new Event('pointerdown'));
+    field.focus();
+    expect(scrollBy).not.toHaveBeenCalled();
+    document.dispatchEvent(new Event('pointerup'));
+    field.blur();
+    // The same field reached from the keyboard is still scrolled clear.
+    field.focus();
+    expect(scrollBy).toHaveBeenCalledWith({ top: 820 - 752 + 8 });
+    el.remove();
+  });
+
   it('keeps every control a labelled, focusable button', () => {
     const { el, bar } = setup();
     const buttons = [...bar()!.querySelectorAll<HTMLButtonElement>('button')];

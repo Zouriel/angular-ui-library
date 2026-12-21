@@ -228,21 +228,32 @@ export class UiAssistanceBar {
     apply();
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
     resize?.observe(hostEl);
+    // A press focuses what was pressed (or a `main tabindex="-1"` around it): what the person points at is in view,
+    // and scrolling between the press and the release moved the page, so the click landed elsewhere and a
+    // checkbox's first press was lost. Only focus that does not come from a press is scrolled clear.
+    let pressing = false;
+    const onPress = () => (pressing = true);
+    const onRelease = () => (pressing = false);
     const onFocus = (event: FocusEvent) => {
       const target = event.target as HTMLElement | null;
-      if (!target || !view || hostEl.contains(target) || typeof target.getBoundingClientRect !== 'function') return;
+      if (pressing || !target || !view || hostEl.contains(target) || typeof target.getBoundingClientRect !== 'function') return;
       const barTop = hostEl.getBoundingClientRect().top;
       const { top, bottom } = target.getBoundingClientRect();
       if (bottom <= barTop) return;
       // An element taller than the room above the bar can never be shown whole: it is only scrolled when its
-      // top is hidden. A page region focused by a mouse press (a skip link's `main tabindex="-1"`) was scrolled
-      // between the press and the release, so the click landed elsewhere and a checkbox's first press was lost.
+      // top is hidden.
       if (bottom - top + 16 <= barTop) view.scrollBy({ top: bottom - barTop + 8 });
       else if (top > barTop - 8) view.scrollBy({ top: top - barTop + 8 });
     };
+    this.doc.addEventListener('pointerdown', onPress, true);
+    this.doc.addEventListener('pointerup', onRelease, true);
+    this.doc.addEventListener('pointercancel', onRelease, true);
     this.doc.addEventListener('focusin', onFocus);
     return () => {
       resize?.disconnect();
+      this.doc.removeEventListener('pointerdown', onPress, true);
+      this.doc.removeEventListener('pointerup', onRelease, true);
+      this.doc.removeEventListener('pointercancel', onRelease, true);
       this.doc.removeEventListener('focusin', onFocus);
       body.style.paddingBottom = before.padding;
       root.style.scrollPaddingBottom = before.scroll;
