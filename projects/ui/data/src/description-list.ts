@@ -56,6 +56,8 @@ export interface UiDescriptionItem {
        than the detail aligning its text, so an LTR-isolated amount still lands at the row end in RTL. */
     .ui-dl.row.end dt { flex: 1 1 auto; }
     .ui-dl.row.end dd:not(.act) { flex: 0 1 auto; }
+    /* An amount or code at the row end stays on one line ("MVR 300.00", never "MVR 300.0" / "0"); the term wraps. */
+    .ui-dl.row.end dd.ltr:not(.act) { flex: none; overflow-wrap: normal; white-space: nowrap; }
     .pair.total dt, .pair.total dd { font-weight: 700; color: var(--ui-color-text); font-size: var(--ui-font-size-md); }
     .pair.total { border-block-start: 2px solid var(--ui-color-text); padding-block-start: var(--ui-space-3); }
     .ui-dl.ruled .pair.total { border-block-start-width: 2px; border-block-start-style: solid; border-block-start-color: var(--ui-color-text); margin-block-start: -1px; }

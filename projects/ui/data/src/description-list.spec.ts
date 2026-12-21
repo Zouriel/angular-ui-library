@@ -101,6 +101,9 @@ describe('UiDescriptionList detailAlign', () => {
     // The term grows (not text-align on the detail), so a dir="ltr" amount still ends the row in RTL.
     expect(getComputedStyle(dt).flexGrow).toBe('1');
     expect(getComputedStyle(el.querySelector('dd')!).textAlign).not.toBe('end');
+    // A left-to-right amount at the end keeps one line on a phone; the term wraps instead.
+    expect(getComputedStyle(el.querySelector('dd')!).whiteSpace).toBe('nowrap');
+    expect(getComputedStyle(el.querySelector('dd')!).flexShrink).toBe('0');
     fixture.componentInstance.align.set('start');
     fixture.detectChanges();
     expect(el.querySelector('dl')!.classList.contains('end')).toBe(false);
