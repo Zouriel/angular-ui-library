@@ -129,6 +129,14 @@ describe('ui-site-hero video', () => {
     expect(css).toContain('min-height: max(400px, calc(100svh - var(--ui-site-hero-offset, 0px) - var(--ui-site-hero-bar)));');
   });
 
+  it('on narrow screens the full-screen copy ends above a floating chat launcher and the pause button moves to the start', () => {
+    const css = stylesOf();
+    const narrow = css.slice(css.indexOf('@media (max-width: 63.999rem)'));
+    expect(narrow).toContain('.fullscreen .inner');
+    expect(narrow).toContain('var(--ui-chat-clearance, 0px)');
+    expect(narrow).toMatch(/\.fullscreen \.motion[^}]*inset-inline-start: var\(--ui-site-hero-pad\)/);
+  });
+
   it('fullscreen takes off what sits above the hero, measured where it starts on the page', () => {
     const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       return { top: this.tagName === 'UI-SITE-HERO' ? 132 : 0, height: 0, width: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} } as DOMRect;

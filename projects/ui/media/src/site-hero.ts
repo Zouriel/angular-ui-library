@@ -169,6 +169,14 @@ let heroSeq = 0;
     /* With the pause button at the inline end, the caption moves up above it. */
     :host(.has-video) .caption { inset-block-end: calc(var(--ui-space-4) + 48px + var(--ui-site-hero-overlap)); }
 
+    /* Below 64rem a full-screen hero's copy reaches the bottom corner where a chat launcher floats
+       (--ui-chat-clearance, set while one shows): the copy ends above it and the pause button moves to the inline
+       start, so neither sits under the launcher. */
+    @media (max-width: 63.999rem) {
+      :host(.fullscreen) .inner { padding-block-end: calc(var(--ui-space-12) + var(--ui-site-hero-overlap) + var(--ui-chat-clearance, 0px)); }
+      :host(.fullscreen) .motion { inset-inline-end: auto; inset-inline-start: var(--ui-site-hero-pad); inset-block-end: calc(var(--ui-space-6) + var(--ui-site-hero-overlap)); }
+    }
+
     @media (forced-colors: active) { .shade { background: Canvas; opacity: 0.6; } }
   `,
 })
