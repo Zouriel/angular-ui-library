@@ -1,4 +1,8 @@
-import { Component, input } from '@angular/core';
+import { Component, ElementRef, effect, input, signal, viewChild } from '@angular/core';
+import { HugeiconsIconComponent } from '@hugeicons/angular';
+import PauseIcon from '@hugeicons/core-free-icons/PauseIcon';
+import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
+import { injectUiStrings } from '@zouriel/ui';
 
 let heroSeq = 0;
 
@@ -17,6 +21,12 @@ let heroSeq = 0;
  * `copy="narrow"` (0.129.1) holds the heading, lede, search and anything projected to a ~640px column on the start
  * side (a two-line heading over a row of links that wraps), instead of the page width.
  *
+ * `video` (0.130.0) plays a muted, looping clip over the picture. The picture shows first and stays until the clip is
+ * actually playing, then the clip fades in over it, so a slow or failed load, or a visitor who prefers reduced
+ * motion, still sees the picture. The clip is decorative; a pause button sits at
+ * the bottom inline end, because moving content that lasts more than five seconds must be stoppable (WCAG 2.2.2).
+ * `fullscreen` (0.130.0) makes the hero fill the screen (`100svh`), the copy kept at the bottom.
+ *
  * The picture is decorative unless `alt` is given. It loads eagerly with high priority (it is the
  * largest thing on the page); give `srcset`/`sizes` so phones fetch a small file.
  *
@@ -32,12 +42,20 @@ let heroSeq = 0;
     '[class.overlap]': 'overlap()',
     '[class.no-image]': '!src()',
     '[attr.data-copy]': 'copy()',
+    '[class.fullscreen]': 'fullscreen()',
+    '[class.has-video]': '!!video()',
   },
+  imports: [HugeiconsIconComponent],
   template: `
     <section class="hero" [attr.aria-labelledby]="headingId()">
       @if (src()) {
         <img class="photo" [src]="src()" [attr.srcset]="srcset() || null" [attr.sizes]="srcset() ? sizes() : null"
              [alt]="alt()" [style.object-position]="focal()" fetchpriority="high" decoding="async" />
+      }
+      @if (video()) {
+        <video #clip class="photo clip" [class.ready]="started()" [src]="video()" [style.object-position]="focal()"
+               muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"
+               (playing)="playing.set(true); started.set(true)" (pause)="playing.set(false)"></video>
       }
       <span class="shade" aria-hidden="true"></span>
       <div class="inner">
@@ -49,6 +67,12 @@ let heroSeq = 0;
         <ng-content />
       </div>
       <p class="caption"><ng-content select="[hero-caption]" /></p>
+      @if (video()) {
+        <button type="button" class="motion" (click)="toggle()" [attr.aria-pressed]="!playing()"
+                [attr.aria-label]="playing() ? (pauseLabel() || strings.pause) : (playLabel() || strings.play)">
+          <hugeicons-icon [icon]="playing() ? pauseIcon : playIcon" [size]="16" [strokeWidth]="1.8" aria-hidden="true" />
+        </button>
+      }
     </section>
   `,
   styles: `
@@ -66,6 +90,10 @@ let heroSeq = 0;
       --ui-site-hero-pad: max(var(--ui-page-gutter), calc((100% - var(--ui-page-max-width)) / 2));
     }
     .photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    /* The clip stays invisible over the picture until it plays its first frame. */
+    .clip { opacity: 0; transition: opacity 600ms var(--ui-ease-standard); }
+    .clip.ready { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .clip { transition: none; } }
     .shade { position: absolute; inset: 0; z-index: -1; background: var(--ui-scrim-hero); pointer-events: none; }
     .inner {
       position: relative; display: flex; flex-direction: column; align-items: flex-start;
@@ -118,6 +146,20 @@ let heroSeq = 0;
     :host([data-copy="narrow"]) .inner ::ng-deep > * { max-width: 640px; }
     :host([data-copy="narrow"]) .lede { max-width: 32em; }
 
+    /* Full screen: the whole first view, the copy at the bottom; svh so a phone's address bar never hides it. */
+    :host(.fullscreen) .hero { min-height: 100vh; min-height: 100svh; }
+    /* The pause button: bottom inline end, over the scrim, clear of an overlapping panel. */
+    .motion {
+      position: absolute; inset-inline-end: var(--ui-site-hero-pad); inset-block-end: calc(var(--ui-space-4) + var(--ui-site-hero-overlap));
+      display: inline-flex; align-items: center; justify-content: center; inline-size: 40px; block-size: 40px; padding: 0;
+      border: 1px solid color-mix(in srgb, var(--ui-media-on-scrim) 55%, transparent); border-radius: var(--ui-radius-pill);
+      background: var(--ui-media-scrim); color: var(--ui-media-on-scrim); cursor: pointer;
+    }
+    .motion:hover { background: var(--ui-media-bg); }
+    .motion:focus-visible { outline: 2px solid var(--ui-media-on-scrim); outline-offset: 2px; }
+    /* With the pause button at the inline end, the caption moves up above it. */
+    :host(.has-video) .caption { inset-block-end: calc(var(--ui-space-4) + 48px + var(--ui-site-hero-overlap)); }
+
     @media (forced-colors: active) { .shade { background: Canvas; opacity: 0.6; } }
   `,
 })
@@ -145,4 +187,36 @@ export class UiSiteHero {
   readonly overlap = input(false);
   /** Id of the heading (the section is labelled by it). */
   readonly headingId = input(`ui-site-hero-${++heroSeq}`);
+  /** A muted, looping background clip (MP4 or WebM URL); `src` becomes its poster. */
+  readonly video = input<string | null | undefined>(null);
+  /** Fill the screen (`100svh`) instead of the size's own height. */
+  readonly fullscreen = input(false);
+  /** The pause button's names; default the library's "Pause" / "Play" strings. */
+  readonly pauseLabel = input<string | null | undefined>(null);
+  readonly playLabel = input<string | null | undefined>(null);
+
+  protected readonly strings = injectUiStrings();
+  protected readonly pauseIcon = PauseIcon;
+  protected readonly playIcon = PlayIcon;
+  protected readonly playing = signal(false);
+  /** The clip has played a frame, so it may cover the picture; until then the picture shows. */
+  protected readonly started = signal(false);
+  private readonly clip = viewChild<ElementRef<HTMLVideoElement>>('clip');
+
+  constructor() {
+    // Start the clip once it is in the page, unless the visitor asked for less motion (the poster stays).
+    effect(() => {
+      const clip = this.clip()?.nativeElement;
+      if (!clip?.play || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      clip.muted = true;
+      clip.play()?.catch(() => this.playing.set(false));
+    });
+  }
+
+  protected toggle(): void {
+    const clip = this.clip()?.nativeElement;
+    if (!clip) return;
+    if (clip.paused) clip.play()?.catch(() => this.playing.set(false));
+    else clip.pause();
+  }
 }

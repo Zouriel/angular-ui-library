@@ -169,7 +169,8 @@ function grad(a: string, b: string): string {
 <ui-site-hero size="section" src="/img/hall.jpg" heading="Your council">
   <ui-breadcrumbs hero-breadcrumbs [items]="crumbs" />
 </ui-site-hero>
-<ui-site-hero copy="narrow" src="/img/road.jpg" heading="Open. Simple. Close to home." />'>
+<ui-site-hero copy="narrow" src="/img/road.jpg" heading="Open. Simple. Close to home." />
+<ui-site-hero [fullscreen]="true" src="/img/road.jpg" video="/video/road.mp4" heading="Open. Simple. Close to home." />'>
           <div class="site-hero-demos">
             <ui-site-hero [src]="coverPicture" heading="Services for residents" lede="Pay, apply and report online." eyebrow="City council" [overlap]="true">
               <ui-search-input hero-search label="Search services" [submit]="true" />
@@ -467,6 +468,9 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
     { name: 'copy', type: "'wide' | 'narrow'", default: "'wide'", desc: 'narrow: the heading, lede, search and projected content held to a ~640px column at the start side (0.129.1).' },
     { name: 'overlap', type: 'boolean', default: 'false', desc: 'Room at the bottom (--ui-site-hero-overlap 44/64px) for a panel over the photo.' },
     { name: 'headingId', type: 'string', default: 'generated', desc: 'Id of the h1.' },
+    { name: 'video', type: 'string', default: 'null', desc: 'A muted, looping background clip (0.130.0). The picture shows until the clip plays its first frame, then the clip fades in; with reduced motion it does not start. A pause button sits at the bottom inline end (WCAG 2.2.2).' },
+    { name: 'pauseLabel / playLabel', type: 'string', default: "strings.pause / strings.play", desc: 'Names of the pause button.' },
+    { name: 'fullscreen', type: 'boolean', default: 'false', desc: 'Fill the screen (100svh) instead of the size height (0.130.0).' },
     { name: '[hero-search] [hero-caption] [hero-breadcrumbs]', type: 'slots', default: '—', desc: 'Search under the text; caption at the inline end (64rem+); breadcrumbs above the heading.' },
   ];
   protected readonly coverApi: ApiRow[] = [

@@ -1,10 +1,14 @@
-import { Component, input } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
 import { type IconSvgObject } from '@hugeicons/angular';
 import { UiIconTile, type UiIconTileTone } from './icon-tile';
 
 /**
  * `ui-figure` — one figure in a `ui-figure-row`: a plain icon, the number (kept left-to-right in
  * Dhivehi, so "1,200" or "12%" never flips) and its label.
+ *
+ * `countUp` (0.130.0) counts the number up from zero the first time the figure scrolls into view, keeping what is
+ * around it ("US$29.7m", "190 ha", "2nd") and its decimals and thousands commas. Screen readers get only the final
+ * value; with reduced motion, no `IntersectionObserver` or no number in the value, the value simply shows.
  */
 @Component({
   selector: 'ui-figure',
@@ -12,7 +16,11 @@ import { UiIconTile, type UiIconTileTone } from './icon-tile';
   host: { role: 'listitem', '[attr.data-value-tone]': "valueTone() === 'default' ? null : valueTone()" },
   template: `
     @if (icon()) { <ui-icon-tile [icon]="icon()!" [tone]="tone()" size="sm" appearance="plain" /> }
-    <b class="value"><bdi dir="ltr">{{ value() }}</bdi></b>
+    @if (countUp()) {
+      <b class="value"><bdi dir="ltr" aria-hidden="true">{{ shown() ?? value() }}</bdi><span class="sr-only">{{ value() }}</span></b>
+    } @else {
+      <b class="value"><bdi dir="ltr">{{ value() }}</bdi></b>
+    }
     <span class="label">{{ label() }}</span>
   `,
   styles: `
@@ -26,6 +34,7 @@ import { UiIconTile, type UiIconTileTone } from './icon-tile';
     /* In an inline row (ui-figure-row variant="inline"): from the start edge. */
     :host-context(ui-figure-row[data-variant="inline"]) { align-items: flex-start; text-align: start; }
     :host-context(ui-figure-row[data-variant="inline"]) .label { max-width: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   `,
 })
 export class UiFigure {
@@ -38,6 +47,65 @@ export class UiFigure {
    * the part of the site it sits in (`--ui-portal-color`, set per `[data-portal]` by a theme).
    */
   readonly valueTone = input<'default' | 'primary' | 'portal'>('default');
+  /** Count the number up from zero when the figure first scrolls into view. */
+  readonly countUp = input(false);
+  /** How long the count takes, in milliseconds. */
+  readonly countDuration = input(1200);
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** The text shown while counting; null shows the value itself. */
+  protected readonly shown = signal<string | null>(null);
+  private readonly parts = computed(() => figureParts(this.value()));
+  private counted = false;
+  private observer?: IntersectionObserver;
+  private frame = 0;
+
+  constructor() {
+    afterNextRender(() => {
+      const parts = this.parts();
+      if (!this.countUp() || !parts || typeof IntersectionObserver === 'undefined'
+        || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      this.shown.set(parts.at(0));
+      this.observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        this.observer?.disconnect();
+        this.run();
+      }, { threshold: 0.4 });
+      this.observer.observe(this.host.nativeElement);
+    });
+    // A value that changes after the count has run (fresh data) shows at once, without counting again.
+    effect(() => { this.value(); if (this.counted) this.shown.set(null); });
+    inject(DestroyRef).onDestroy(() => { this.observer?.disconnect(); cancelAnimationFrame(this.frame); });
+  }
+
+  private run(): void {
+    const parts = this.parts();
+    if (!parts) return;
+    const start = performance.now();
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - start) / Math.max(1, this.countDuration()));
+      if (progress >= 1) { this.counted = true; this.shown.set(null); return; }
+      this.shown.set(parts.at(1 - Math.pow(1 - progress, 3)));
+      this.frame = requestAnimationFrame(step);
+    };
+    this.frame = requestAnimationFrame(step);
+  }
+}
+
+/** Splits "US$29.7m" into the text around the first number and the number itself, to show it part of the way. */
+export function figureParts(value: string | number): { at(fraction: number): string } | null {
+  const text = String(value);
+  const match = /\d[\d,]*(?:\.\d+)?/.exec(text);
+  if (!match) return null;
+  const target = Number(match[0].replace(/,/g, ''));
+  if (!Number.isFinite(target)) return null;
+  const decimals = match[0].split('.')[1]?.length ?? 0;
+  const before = text.slice(0, match.index);
+  const after = text.slice(match.index + match[0].length);
+  const format = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: match[0].includes(','),
+  });
+  return { at: (fraction) => before + format.format(target * fraction) + after };
 }
 
 /**

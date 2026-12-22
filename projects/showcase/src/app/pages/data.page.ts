@@ -416,8 +416,8 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
               <ui-task-card href="/data" [icon]="bell" tone="success" title="Book a hall" description="Halls and grounds" />
             </ui-task-grid>
             <ui-figure-row label="At a glance">
-              <ui-figure [icon]="bell" value="1,200" label="Requests a month" />
-              <ui-figure [icon]="bell" value="86%" label="Answered in a week" />
+              <ui-figure [icon]="bell" value="1,200" label="Requests a month" [countUp]="true" />
+              <ui-figure [icon]="bell" value="86%" label="Answered in a week" [countUp]="true" />
               <ui-figure [icon]="bell" tone="success" value="42" label="Services online" />
               <ui-figure [icon]="bell" value="6" label="Offices" />
               <ui-figure [icon]="bell" tone="danger" value="24/7" label="Emergency line" />
@@ -1648,6 +1648,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-contact-list: items · heading', type: 'UiContactItem[] · string', default: '[] · null', desc: 'The numbers ({ label, value, href? }; href defaults to tel:) and a heading that names the list.' },
     { name: 'ui-figure-row: variant', type: "'strip' | 'inline'", default: "'strip'", desc: 'inline: figures side by side from the start edge, no hairlines.' },
     { name: 'ui-figure: valueTone', type: "'default' | 'primary' | 'portal'", default: "'default'", desc: 'The colour of the number.' },
+    { name: 'ui-figure: countUp / countDuration', type: 'boolean / number', default: 'false / 1200', desc: 'Count the number up from zero when it first scrolls into view, keeping the text around it (0.130.0); screen readers get the final value; none with reduced motion.' },
   ];
   protected readonly deadlineApi: ApiRow[] = [
     { name: 'title', type: 'string (required)', default: '—', desc: 'The notice.' },
