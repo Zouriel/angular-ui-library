@@ -27,7 +27,8 @@ let heroSeq = 0;
  * the bottom inline end, because moving content that lasts more than five seconds must be stoppable (WCAG 2.2.2).
  * `fullscreen` (0.130.0) makes the hero fill the screen, the copy kept at the bottom. Since 0.130.2 that is the screen
  * left once what sits above the hero (an alert strip) and a pinned assistance bar (`--ui-assistance-bar-height`) are
- * taken off, so the search and links at the bottom of the hero are never below the fold; never under 400px.
+ * taken off, so the search and links at the bottom of the hero are never below the fold; never under 400px. A bar that
+ * waits for scrolling (`revealAfterScroll`, 0.130.3) is not taken off.
  *
  * The picture is decorative unless `alt` is given. It loads eagerly with high priority (it is the
  * largest thing on the page); give `srcset`/`sizes` so phones fetch a small file.
@@ -151,8 +152,10 @@ let heroSeq = 0;
 
     /* Full screen: the whole first view, the copy at the bottom; svh so a phone's address bar never hides it. */
     :host(.fullscreen) .hero {
-      min-height: max(400px, calc(100vh - var(--ui-site-hero-offset, 0px) - var(--ui-assistance-bar-height, 0px)));
-      min-height: max(400px, calc(100svh - var(--ui-site-hero-offset, 0px) - var(--ui-assistance-bar-height, 0px)));
+      /* A bar that only slides up once the page scrolls (--ui-assistance-bar-reveals: 1) is not on the first screen. */
+      --ui-site-hero-bar: calc(var(--ui-assistance-bar-height, 0px) * (1 - var(--ui-assistance-bar-reveals, 0)));
+      min-height: max(400px, calc(100vh - var(--ui-site-hero-offset, 0px) - var(--ui-site-hero-bar)));
+      min-height: max(400px, calc(100svh - var(--ui-site-hero-offset, 0px) - var(--ui-site-hero-bar)));
     }
     /* The pause button: bottom inline end, over the scrim, clear of an overlapping panel. */
     .motion {

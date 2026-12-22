@@ -81,8 +81,10 @@ export class UiFigure {
   private run(): void {
     const parts = this.parts();
     if (!parts) return;
-    const start = performance.now();
+    // Time is taken from the frames themselves, so the first frame is the start.
+    let start: number | null = null;
     const step = (now: number) => {
+      start ??= now;
       const progress = Math.min(1, (now - start) / Math.max(1, this.countDuration()));
       if (progress >= 1) { this.counted = true; this.shown.set(null); return; }
       this.shown.set(parts.at(1 - Math.pow(1 - progress, 3)));

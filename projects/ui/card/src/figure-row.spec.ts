@@ -29,7 +29,6 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
   vi.stubGlobal('cancelAnimationFrame', () => {});
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduced && query.includes('reduced-motion'), media: query }));
-  vi.spyOn(performance, 'now').mockReturnValue(0);
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -70,6 +69,8 @@ describe('ui-figure countUp', () => {
 
     observers[0].callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
     expect(observers[0].disconnected).toBe(true);
+    frameAt(f, 0);
+    expect(shown()).toBe('US$0.0m');
     frameAt(f, 500);
     const halfway = Number(shown()!.replace(/[^\d.]/g, ''));
     expect(halfway).toBeGreaterThan(0);

@@ -124,7 +124,9 @@ describe('ui-site-hero video', () => {
     f.componentInstance.fullscreen.set(true);
     f.detectChanges();
     expect(host.classList.contains('fullscreen')).toBe(true);
-    expect(stylesOf()).toContain('.fullscreen .hero { min-height: max(400px, calc(100vh - var(--ui-site-hero-offset, 0px) - var(--ui-assistance-bar-height, 0px))); min-height: max(400px, calc(100svh - var(--ui-site-hero-offset, 0px) - var(--ui-assistance-bar-height, 0px))); }');
+    const css = stylesOf();
+    expect(css).toContain('--ui-site-hero-bar: calc(var(--ui-assistance-bar-height, 0px) * (1 - var(--ui-assistance-bar-reveals, 0)));');
+    expect(css).toContain('min-height: max(400px, calc(100svh - var(--ui-site-hero-offset, 0px) - var(--ui-site-hero-bar)));');
   });
 
   it('fullscreen takes off what sits above the hero, measured where it starts on the page', () => {

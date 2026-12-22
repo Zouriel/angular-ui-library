@@ -122,6 +122,8 @@ export class AssistancePage {
     { name: 'readTarget', type: 'HTMLElement | string', default: "'main'", desc: 'Element or selector read by the Read this page aloud button.' },
     { name: 'label', type: 'string', default: 'strings.assistance', desc: 'Accessible name of the toolbar.' },
     { name: 'position', type: "'top' | 'bottom'", default: "'top'", desc: 'bottom: a small bar pinned to the bottom of the screen, safe-area aware; reserves its height as body and scroll padding, scrolls a focused element out from under it; icons only under 600px (words kept as accessible names).' },
+    { name: 'revealAfterScroll', type: 'number | null', default: 'null', desc: 'Pinned only (0.130.3): hidden off the bottom edge (not focusable, not read) until the page scrolls this many pixels, then slides up; hidden again at the top. Sets --ui-assistance-bar-reveals: 1, so a full-screen ui-site-hero does not leave room for it.' },
+    { name: '[assistance-notice]', type: 'slot', default: '—', desc: 'A notice (an alert strip) above the buttons, inside the bar (0.130.3).' },
   ];
   protected readonly pinned = signal(false);
 

@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import HelpCircleIcon from '@hugeicons/core-free-icons/HelpCircleIcon';
 import TextFontIcon from '@hugeicons/core-free-icons/TextFontIcon';
@@ -23,12 +23,23 @@ export type UiAssistanceControl = 'textSize' | 'language' | 'readAloud' | 'help'
  * It reserves its height as page padding and scroll padding, so it never hides the end of the page
  * or the focused element (a field focused under it is scrolled into view), and under 600px the
  * buttons show icons only, their words kept as accessible names.
+ *
+ * `[assistance-notice]` (0.130.3) puts a notice (an alert strip) above the buttons, inside the pinned bar.
+ * `revealAfterScroll` (0.130.3, pinned only): the bar stays off the bottom edge, hidden from everyone (not focusable,
+ * not read), until the page has scrolled that many pixels, then slides up; scrolled back to the top it hides again.
+ * For a page that opens on a full-screen picture. It sets `--ui-assistance-bar-reveals: 1` on the root, so a
+ * full-screen hero does not leave room for it.
  */
 @Component({
   selector: 'ui-assistance-bar',
-  host: { '[attr.data-position]': 'position()' },
+  host: {
+    '[attr.data-position]': 'position()',
+    '[class.concealed]': 'concealed()',
+    '[attr.aria-hidden]': "concealed() ? 'true' : null",
+  },
   imports: [HugeiconsIconComponent, UiScrollFade, UiLanguageSwitch],
   template: `
+    <div class="notice"><ng-content select="[assistance-notice]" /></div>
     <div
       #toolbar
       class="bar"
@@ -172,6 +183,14 @@ export type UiAssistanceControl = 'textSize' | 'language' | 'readAloud' | 'help'
       }
       :host([data-position="bottom"]) .ctrl { padding: 0 var(--ui-space-3); min-width: var(--ui-size-touch); justify-content: center; }
     }
+    .notice:empty { display: none; }
+    /* Out of sight below the bottom edge until the page scrolls (revealAfterScroll). */
+    :host([data-position="bottom"]) { transition: transform var(--ui-motion-base) var(--ui-ease-standard), visibility 0s; }
+    :host([data-position="bottom"].concealed) {
+      transform: translateY(100%); visibility: hidden;
+      transition: transform var(--ui-motion-base) var(--ui-ease-standard), visibility 0s var(--ui-motion-base);
+    }
+    @media (prefers-reduced-motion: reduce) { :host([data-position="bottom"]), :host([data-position="bottom"].concealed) { transition: none; } }
     @media print { :host([data-position="bottom"]) { display: none; } }
   `,
 })
@@ -188,6 +207,10 @@ export class UiAssistanceBar {
   label = input<string | undefined>(undefined);
   /** `top` (default): a strip in the page flow. `bottom`: pinned to the bottom of the screen. */
   position = input<'top' | 'bottom'>('top');
+  /** Pinned only: hide the bar until the page has scrolled this many pixels; null (default) always shows it. */
+  revealAfterScroll = input<number | null>(null);
+  private readonly scrolledPast = signal(false);
+  protected readonly concealed = computed(() => this.position() === 'bottom' && this.revealAfterScroll() !== null && !this.scrolledPast());
 
   help = output<void>();
   languageChange = output<string>();
@@ -205,6 +228,20 @@ export class UiAssistanceBar {
     effect((onCleanup) => {
       if (this.position() !== 'bottom') return;
       onCleanup(this.reserveSpace());
+    });
+    effect((onCleanup) => {
+      const threshold = this.revealAfterScroll();
+      const view = this.doc.defaultView;
+      if (this.position() !== 'bottom' || threshold === null || !view) return;
+      const root = this.doc.documentElement;
+      root.style.setProperty('--ui-assistance-bar-reveals', '1');
+      const check = () => this.scrolledPast.set(view.scrollY > threshold);
+      check();
+      view.addEventListener('scroll', check, { passive: true });
+      onCleanup(() => {
+        view.removeEventListener('scroll', check);
+        root.style.removeProperty('--ui-assistance-bar-reveals');
+      });
     });
   }
 
