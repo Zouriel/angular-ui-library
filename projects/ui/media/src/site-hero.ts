@@ -176,7 +176,7 @@ let heroSeq = 0;
     @media (max-width: 63.999rem) {
       :host(.fullscreen) .inner { padding-block-end: calc(var(--ui-space-12) + var(--ui-site-hero-overlap) + var(--ui-chat-clearance, 0px)); }
       :host(.fullscreen) .motion { inset-inline-end: auto; inset-inline-start: var(--ui-site-hero-pad); inset-block-end: calc(var(--ui-space-6) + var(--ui-site-hero-overlap)); }
-      :host-context([dir="rtl"]):host(.fullscreen) .motion { inset-inline-start: auto; inset-inline-end: var(--ui-site-hero-pad); }
+      :host(.fullscreen:dir(rtl)) .motion { inset-inline-start: auto; inset-inline-end: var(--ui-site-hero-pad); }
     }
 
     @media (forced-colors: active) { .shade { background: Canvas; opacity: 0.6; } }

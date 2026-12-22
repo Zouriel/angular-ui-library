@@ -136,7 +136,10 @@ describe('ui-site-hero video', () => {
     expect(narrow).toContain('var(--ui-chat-clearance, 0px)');
     // Left in both directions: the launcher rests at the bottom right even in a right-to-left page.
     expect(narrow).toMatch(/\.fullscreen \.motion[^}]*inset-inline-start: var\(--ui-site-hero-pad\)/);
-    expect(narrow).toMatch(/\[dir="?rtl"?\][^{]*\.fullscreen[^{]*\.motion[^}]*inset-inline-start: auto; inset-inline-end: var\(--ui-site-hero-pad\)/);
+    // :dir(rtl) on the host itself: Angular rewrites :host-context() combined with :host() into a rule for a host that
+    // carries dir="rtl" itself, which never matches a page whose <html> sets it.
+    expect(narrow).toMatch(/\.fullscreen:dir\(rtl\)[^{]*\.motion[^}]*inset-inline-start: auto; inset-inline-end: var\(--ui-site-hero-pad\)/);
+    expect(narrow).not.toContain('[dir="rtl"].fullscreen');
   });
 
   it('fullscreen takes off what sits above the hero, measured where it starts on the page', () => {
