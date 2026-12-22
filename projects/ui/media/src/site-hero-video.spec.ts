@@ -124,6 +124,21 @@ describe('ui-site-hero video', () => {
     f.componentInstance.fullscreen.set(true);
     f.detectChanges();
     expect(host.classList.contains('fullscreen')).toBe(true);
-    expect(stylesOf()).toContain('.fullscreen .hero { min-height: 100vh; min-height: 100svh; }');
+    expect(stylesOf()).toContain('.fullscreen .hero { min-height: max(400px, calc(100vh - var(--ui-site-hero-offset, 0px) - var(--ui-assistance-bar-height, 0px))); min-height: max(400px, calc(100svh - var(--ui-site-hero-offset, 0px) - var(--ui-assistance-bar-height, 0px))); }');
+  });
+
+  it('fullscreen takes off what sits above the hero, measured where it starts on the page', () => {
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { top: this.tagName === 'UI-SITE-HERO' ? 132 : 0, height: 0, width: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} } as DOMRect;
+    });
+    const { el } = setup((h) => h.fullscreen.set(true));
+    const host = el.querySelector('ui-site-hero') as HTMLElement;
+    expect(host.style.getPropertyValue('--ui-site-hero-offset')).toBe('132px');
+    spy.mockRestore();
+  });
+
+  it('without fullscreen, no offset is set', () => {
+    const { el } = setup();
+    expect((el.querySelector('ui-site-hero') as HTMLElement).style.getPropertyValue('--ui-site-hero-offset')).toBe('');
   });
 });

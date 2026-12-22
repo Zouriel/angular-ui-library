@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, signal, viewChild } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import PauseIcon from '@hugeicons/core-free-icons/PauseIcon';
 import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
@@ -25,7 +25,9 @@ let heroSeq = 0;
  * actually playing, then the clip fades in over it, so a slow or failed load, or a visitor who prefers reduced
  * motion, still sees the picture. The clip is decorative; a pause button sits at
  * the bottom inline end, because moving content that lasts more than five seconds must be stoppable (WCAG 2.2.2).
- * `fullscreen` (0.130.0) makes the hero fill the screen (`100svh`), the copy kept at the bottom.
+ * `fullscreen` (0.130.0) makes the hero fill the screen, the copy kept at the bottom. Since 0.130.2 that is the screen
+ * left once what sits above the hero (an alert strip) and a pinned assistance bar (`--ui-assistance-bar-height`) are
+ * taken off, so the search and links at the bottom of the hero are never below the fold; never under 400px.
  *
  * The picture is decorative unless `alt` is given. It loads eagerly with high priority (it is the
  * largest thing on the page); give `srcset`/`sizes` so phones fetch a small file.
@@ -44,6 +46,7 @@ let heroSeq = 0;
     '[attr.data-copy]': 'copy()',
     '[class.fullscreen]': 'fullscreen()',
     '[class.has-video]': '!!video()',
+    '[style.--ui-site-hero-offset]': "fullscreen() ? offset() + 'px' : null",
   },
   imports: [HugeiconsIconComponent],
   template: `
@@ -147,7 +150,10 @@ let heroSeq = 0;
     :host([data-copy="narrow"]) .lede { max-width: 32em; }
 
     /* Full screen: the whole first view, the copy at the bottom; svh so a phone's address bar never hides it. */
-    :host(.fullscreen) .hero { min-height: 100vh; min-height: 100svh; }
+    :host(.fullscreen) .hero {
+      min-height: max(400px, calc(100vh - var(--ui-site-hero-offset, 0px) - var(--ui-assistance-bar-height, 0px)));
+      min-height: max(400px, calc(100svh - var(--ui-site-hero-offset, 0px) - var(--ui-assistance-bar-height, 0px)));
+    }
     /* The pause button: bottom inline end, over the scrim, clear of an overlapping panel. */
     .motion {
       position: absolute; inset-inline-end: var(--ui-site-hero-pad); inset-block-end: calc(var(--ui-space-4) + var(--ui-site-hero-overlap));
@@ -202,8 +208,23 @@ export class UiSiteHero {
   /** The clip has played a frame, so it may cover the picture; until then the picture shows. */
   protected readonly started = signal(false);
   private readonly clip = viewChild<ElementRef<HTMLVideoElement>>('clip');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** How far down the page the hero starts (an alert strip above it), taken off the full-screen height. */
+  protected readonly offset = signal(0);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    // Measure where the hero starts, and again when anything above it changes size (an alert strip that loads later).
+    afterNextRender(() => {
+      const view = this.host.nativeElement.ownerDocument.defaultView;
+      if (!view) return;
+      const measure = () => this.offset.set(Math.max(0, Math.round(this.host.nativeElement.getBoundingClientRect().top + view.scrollY)));
+      measure();
+      const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+      resize?.observe(view.document.body);
+      view.addEventListener('resize', measure);
+      this.destroyRef.onDestroy(() => { resize?.disconnect(); view.removeEventListener('resize', measure); });
+    });
     // Start the clip once it is in the page, unless the visitor asked for less motion (the poster stays).
     effect(() => {
       const clip = this.clip()?.nativeElement;
