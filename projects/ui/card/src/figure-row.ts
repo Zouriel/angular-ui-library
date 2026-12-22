@@ -75,12 +75,13 @@ export class UiFigure {
     });
     // A value that changes after the count has run (fresh data) shows at once, without counting again.
     effect(() => { this.value(); if (this.counted) this.shown.set(null); });
-    inject(DestroyRef).onDestroy(() => { this.observer?.disconnect(); cancelAnimationFrame(this.frame); });
+    // Only a figure that is counting has a frame to cancel; a page (or test setup) without animation frames has none.
+    inject(DestroyRef).onDestroy(() => { this.observer?.disconnect(); if (this.frame) globalThis.cancelAnimationFrame?.(this.frame); });
   }
 
   private run(): void {
     const parts = this.parts();
-    if (!parts) return;
+    if (!parts || typeof globalThis.requestAnimationFrame !== 'function') { this.shown.set(null); return; }
     // Time is taken from the frames themselves, so the first frame is the start.
     let start: number | null = null;
     const step = (now: number) => {

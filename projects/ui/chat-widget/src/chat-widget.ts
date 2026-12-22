@@ -1,9 +1,11 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   OnDestroy,
   computed,
   effect,
+  inject,
   input,
   model,
   output,
@@ -533,11 +535,16 @@ export class UiChatWidget implements OnDestroy {
   }
   protected readonly dragging = signal(false);
 
+  /**
+   * The height of an assistance bar pinned to the bottom of the screen (`--ui-assistance-bar-height` on the root),
+   * so the draggable bubble's resting place is above it; it follows the bar as it grows, appears or hides.
+   */
+  private readonly barHeight = signal(0);
   private readonly headX = signal<number | null>(null);
   private readonly headY = signal<number | null>(null);
   protected readonly head = computed<UiChatHeadPosition>(() => {
     const x = this.headX() ?? (this.position() === 'start' ? 16 : Math.max(16, this.winWidth() - 80));
-    const y = this.headY() ?? Math.max(16, this.winHeight() - 80);
+    const y = this.headY() ?? Math.max(16, this.winHeight() - 80 - this.barHeight());
     return { x, y };
   });
   protected readonly headOnLeft = computed(() => this.head().x + 32 < this.winWidth() / 2);
@@ -567,6 +574,14 @@ export class UiChatWidget implements OnDestroy {
   }
 
   constructor() {
+    if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+      const root = document.documentElement;
+      const read = () => this.barHeight.set(parseFloat(root.style.getPropertyValue('--ui-assistance-bar-height')) || 0);
+      read();
+      const watch = new MutationObserver(read);
+      watch.observe(root, { attributes: true, attributeFilter: ['style'] });
+      inject(DestroyRef).onDestroy(() => watch.disconnect());
+    }
     effect(() => this.setClearance(!this.hidden()));
     effect(() => {
       const isOpen = this.open();

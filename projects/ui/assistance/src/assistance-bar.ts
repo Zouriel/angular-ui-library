@@ -210,6 +210,8 @@ export class UiAssistanceBar {
   /** Pinned only: hide the bar until the page has scrolled this many pixels; null (default) always shows it. */
   revealAfterScroll = input<number | null>(null);
   private readonly scrolledPast = signal(false);
+  /** The pinned bar's measured height, or null when it is not pinned. */
+  private readonly height = signal<string | null>(null);
   protected readonly concealed = computed(() => this.position() === 'bottom' && this.revealAfterScroll() !== null && !this.scrolledPast());
 
   help = output<void>();
@@ -228,6 +230,14 @@ export class UiAssistanceBar {
     effect((onCleanup) => {
       if (this.position() !== 'bottom') return;
       onCleanup(this.reserveSpace());
+    });
+    // Other floating controls (the chat launcher) sit above the pinned bar, not over it; while the bar waits for
+    // scrolling it takes no room, so they sit at the bottom of the screen.
+    effect(() => {
+      const height = this.height();
+      const root = this.doc.documentElement;
+      if (height === null) root.style.removeProperty('--ui-assistance-bar-height');
+      else root.style.setProperty('--ui-assistance-bar-height', this.concealed() ? '0px' : height);
     });
     effect((onCleanup) => {
       const threshold = this.revealAfterScroll();
@@ -259,8 +269,7 @@ export class UiAssistanceBar {
       const height = `${Math.ceil(hostEl.getBoundingClientRect().height)}px`;
       body.style.paddingBottom = height;
       root.style.scrollPaddingBottom = height;
-      // Other floating controls (the chat launcher) sit above the pinned bar, not over it.
-      root.style.setProperty('--ui-assistance-bar-height', height);
+      this.height.set(height);
     };
     apply();
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
@@ -294,7 +303,7 @@ export class UiAssistanceBar {
       this.doc.removeEventListener('focusin', onFocus);
       body.style.paddingBottom = before.padding;
       root.style.scrollPaddingBottom = before.scroll;
-      root.style.removeProperty('--ui-assistance-bar-height');
+      this.height.set(null);
     };
   }
 

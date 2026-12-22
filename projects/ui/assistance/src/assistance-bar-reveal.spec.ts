@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UiAssistanceBar } from './assistance-bar';
 
 @Component({
@@ -84,5 +84,28 @@ describe('UiAssistanceBar revealAfterScroll and notice', () => {
     expect(document.documentElement.style.getPropertyValue('--ui-assistance-bar-reveals')).toBe('1');
     fixture.destroy();
     expect(document.documentElement.style.getPropertyValue('--ui-assistance-bar-reveals')).toBe('');
+  });
+});
+
+describe('UiAssistanceBar height while waiting for scrolling', () => {
+  afterEach(() => scrollTo(0));
+
+  it('takes no room (--ui-assistance-bar-height 0px) while hidden, and its height once shown', () => {
+    scrollTo(0);
+    const measure = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ height: 120, top: 700, bottom: 820 } as DOMRect);
+    const { fixture } = setup();
+    const height = () => document.documentElement.style.getPropertyValue('--ui-assistance-bar-height');
+    expect(height()).toBe('0px');
+    scrollTo(60);
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(height()).toBe('120px');
+    scrollTo(0);
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(height()).toBe('0px');
+    measure.mockRestore();
   });
 });

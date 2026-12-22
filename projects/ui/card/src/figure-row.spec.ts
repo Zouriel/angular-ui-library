@@ -107,4 +107,10 @@ describe('ui-figure countUp', () => {
     expect(el.querySelector('.sr-only')).toBeNull();
     expect(observers.length).toBe(0);
   });
+
+  it('is torn down safely where the page has no animation frames (other specs, old browsers)', () => {
+    const { f } = setup();
+    vi.stubGlobal('cancelAnimationFrame', undefined);
+    expect(() => f.destroy()).not.toThrow();
+  });
 });

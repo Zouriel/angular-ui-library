@@ -393,3 +393,29 @@ describe('ui-chat-widget above a bottom assistance bar', () => {
   });
 });
 
+
+describe('draggable bubble resting above a pinned assistance bar', () => {
+  afterEach(() => {
+    restoreViewport();
+    document.documentElement.style.removeProperty('--ui-assistance-bar-height');
+  });
+
+  it('rests above the bar, follows its height, and returns to the corner when the bar takes no room', async () => {
+    setViewport(390, 844);
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.launcher.set('draggable');
+    f.detectChanges();
+    const head = () => (f.nativeElement as HTMLElement).querySelector('.launcher') as HTMLElement;
+    const settle = async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+      f.detectChanges();
+    };
+    expect(head().style.top).toBe('764px');
+    document.documentElement.style.setProperty('--ui-assistance-bar-height', '170px');
+    await settle();
+    expect(head().style.top).toBe('594px');
+    document.documentElement.style.setProperty('--ui-assistance-bar-height', '0px');
+    await settle();
+    expect(head().style.top).toBe('764px');
+  });
+});
