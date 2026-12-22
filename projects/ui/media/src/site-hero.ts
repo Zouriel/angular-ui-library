@@ -170,11 +170,13 @@ let heroSeq = 0;
     :host(.has-video) .caption { inset-block-end: calc(var(--ui-space-4) + 48px + var(--ui-site-hero-overlap)); }
 
     /* Below 64rem a full-screen hero's copy reaches the bottom corner where a chat launcher floats
-       (--ui-chat-clearance, set while one shows): the copy ends above it and the pause button moves to the inline
-       start, so neither sits under the launcher. */
+       (--ui-chat-clearance, set while one shows): the copy ends above it and the pause button moves to the left, so
+       neither sits under the launcher. The left in both directions (the inline end in a right-to-left page): the
+       launcher rests at the bottom right either way. */
     @media (max-width: 63.999rem) {
       :host(.fullscreen) .inner { padding-block-end: calc(var(--ui-space-12) + var(--ui-site-hero-overlap) + var(--ui-chat-clearance, 0px)); }
       :host(.fullscreen) .motion { inset-inline-end: auto; inset-inline-start: var(--ui-site-hero-pad); inset-block-end: calc(var(--ui-space-6) + var(--ui-site-hero-overlap)); }
+      :host-context([dir="rtl"]):host(.fullscreen) .motion { inset-inline-start: auto; inset-inline-end: var(--ui-site-hero-pad); }
     }
 
     @media (forced-colors: active) { .shade { background: Canvas; opacity: 0.6; } }

@@ -129,12 +129,14 @@ describe('ui-site-hero video', () => {
     expect(css).toContain('min-height: max(400px, calc(100svh - var(--ui-site-hero-offset, 0px) - var(--ui-site-hero-bar)));');
   });
 
-  it('on narrow screens the full-screen copy ends above a floating chat launcher and the pause button moves to the start', () => {
+  it('on narrow screens the full-screen copy ends above a floating chat launcher and the pause button moves to the left, in either direction', () => {
     const css = stylesOf();
     const narrow = css.slice(css.indexOf('@media (max-width: 63.999rem)'));
     expect(narrow).toContain('.fullscreen .inner');
     expect(narrow).toContain('var(--ui-chat-clearance, 0px)');
+    // Left in both directions: the launcher rests at the bottom right even in a right-to-left page.
     expect(narrow).toMatch(/\.fullscreen \.motion[^}]*inset-inline-start: var\(--ui-site-hero-pad\)/);
+    expect(narrow).toMatch(/\[dir="?rtl"?\][^{]*\.fullscreen[^{]*\.motion[^}]*inset-inline-start: auto; inset-inline-end: var\(--ui-site-hero-pad\)/);
   });
 
   it('fullscreen takes off what sits above the hero, measured where it starts on the page', () => {
