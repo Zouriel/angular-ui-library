@@ -54,7 +54,7 @@ let heroSeq = 0;
       }
       @if (video()) {
         <video #clip class="photo clip" [class.ready]="started()" [src]="video()" [style.object-position]="focal()"
-               muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"
+               [muted]="true" loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"
                (playing)="playing.set(true); started.set(true)" (pause)="playing.set(false)"></video>
       }
       <span class="shade" aria-hidden="true"></span>

@@ -539,7 +539,7 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
     { id: 'm3', src: grad('#8a8f98', '#3d5afe'), alt: '', decorative: true },
   ]);
   protected readonly mediaPickerApi: ApiRow[] = [
-    { name: 'items', type: 'UiMediaItem[]', default: '[]', desc: 'The library (alt text is the tile caption; decorative items say so).' },
+    { name: 'items', type: 'UiMediaItem[]', default: '[]', desc: 'The library (alt text is the tile caption; decorative items say so). video: true draws the tile as the first frame of the clip (0.130.1).' },
     { name: '[(query)] / filterLocally', type: 'string / boolean', default: "'' / true", desc: 'The search; filtered here by alt and caption unless the app searches itself.' },
     { name: '[(selected)]', type: 'string | null', default: 'null', desc: 'The chosen image id.' },
     { name: 'accept / multipleUpload / uploading', type: 'string / boolean / boolean', default: "'image/*' / false / false", desc: 'The upload field; the button is busy while uploading.' },
@@ -547,7 +547,7 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
     { name: '(upload) / (pick)', type: 'File[] / UiMediaItem', default: '—', desc: 'Files chosen to upload / an image picked.' },
   ];
   protected readonly pickerApi: ApiRow[] = [
-    { name: 'items', type: 'UiImagePickerItem[]', default: '[]', desc: 'The tiles.' },
+    { name: 'items', type: 'UiImagePickerItem[]', default: '[]', desc: 'The tiles; video: true shows a muted, still video (0.130.1).' },
     { name: 'busyId', type: 'string | null', default: 'null', desc: 'The tile being fetched; it shows a spinner and the others are disabled.' },
     { name: 'loading', type: 'boolean', default: 'false', desc: 'A page is loading (spinner under the grid).' },
     { name: 'hasMore', type: 'boolean', default: 'false', desc: 'Reaching the end emits (more), unless loading is on.' },

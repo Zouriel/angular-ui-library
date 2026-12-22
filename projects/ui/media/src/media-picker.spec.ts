@@ -24,6 +24,23 @@ class MediaHost {
 }
 
 describe('UiMediaPicker', () => {
+  it('draws a video item as a muted, still video tile and an image item as an img', () => {
+    const fixture = TestBed.createComponent(MediaHost);
+    fixture.componentInstance.items.set([
+      { id: 'a', src: '/a.jpg', alt: 'Harbourside banner' },
+      { id: 'v', src: '/clip.mp4', alt: '', decorative: true, video: true, caption: 'clip.mp4' },
+    ]);
+    fixture.detectChanges();
+    const tiles = fixture.nativeElement.querySelectorAll('button.tile') as NodeListOf<HTMLElement>;
+    expect(tiles[0].querySelector('img')!.getAttribute('src')).toBe('/a.jpg');
+    expect(tiles[0].querySelector('video')).toBeNull();
+    const clip = tiles[1].querySelector('video') as HTMLVideoElement;
+    expect(clip.getAttribute('src')).toBe('/clip.mp4');
+    expect(clip.muted).toBe(true);
+    expect(clip.hasAttribute('autoplay')).toBe(false);
+    expect(tiles[1].querySelector('img')).toBeNull();
+  });
+
   it('filters by alt and caption and names decorative media', () => {
     const fixture = TestBed.createComponent(MediaHost);
     fixture.detectChanges();

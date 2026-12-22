@@ -12,6 +12,8 @@ export interface UiMediaItem {
   /** The image is decoration only (empty alt on purpose). */
   decorative?: boolean;
   caption?: string;
+  /** `src` is a video (0.130.1), such as a hero's background clip; its tile shows the first frame. */
+  video?: boolean;
 }
 
 export interface UiMediaPickerLabels {
@@ -81,7 +83,7 @@ export class UiMediaPicker {
     const decorative = this.resolvedLabels().decorative;
     return this.items()
       .filter((item) => !this.filterLocally() || !q || `${item.alt} ${item.caption ?? ''}`.toLowerCase().includes(q))
-      .map((item) => ({ id: item.id, src: item.src, label: item.decorative ? decorative : item.alt }));
+      .map((item) => ({ id: item.id, src: item.src, video: item.video, label: item.decorative ? decorative : item.alt }));
   });
 
   protected readonly selectedItem = computed(() => this.items().find((item) => item.id === this.selected()) ?? null);

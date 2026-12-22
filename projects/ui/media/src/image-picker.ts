@@ -9,6 +9,8 @@ export interface UiImagePickerItem {
   id: string;
   /** The thumbnail. */
   src: string;
+  /** `src` is a video (0.130.1): the tile shows its first frame, muted and still. */
+  video?: boolean;
   /** Accessible name, tooltip and (with `captions`) the caption. */
   label: string;
   /** A short tag in the corner, such as "Moves". */
@@ -39,7 +41,11 @@ export interface UiImagePickerItem {
             [attr.aria-label]="item.disabled && item.hint ? item.label + ', ' + item.hint : item.label" [attr.aria-busy]="busyId() === item.id" [attr.aria-pressed]="selectedId() === null ? null : selectedId() === item.id" [attr.title]="item.hint || item.label"
             [attr.draggable]="dragType() && !item.disabled ? 'true' : null" (dragstart)="onDragStart($event, item)" (click)="pick.emit(item)">
             @if (!broken().has(item.id)) {
-              <img [src]="item.src" alt="" loading="lazy" decoding="async" draggable="false" (error)="markBroken(item.id)" />
+              @if (item.video) {
+                <video [src]="item.src" [muted]="true" playsinline preload="metadata" aria-hidden="true" tabindex="-1" draggable="false" (error)="markBroken(item.id)"></video>
+              } @else {
+                <img [src]="item.src" alt="" loading="lazy" decoding="async" draggable="false" (error)="markBroken(item.id)" />
+              }
             } @else {
               <span class="fallback"><hugeicons-icon [icon]="imageIcon" [size]="22" [strokeWidth]="1.6" aria-hidden="true" /><span>{{ item.label }}</span></span>
             }
@@ -79,12 +85,12 @@ export interface UiImagePickerItem {
     /* A disabled tile with a reason says why on the tile itself (a title tooltip never shows on
        touch): the art dims, the reason sits on a strip along the bottom at full strength. */
     .tile.has-reason { opacity: 1; }
-    .tile.has-reason img, .tile.has-reason .fallback { opacity: .45; }
+    .tile.has-reason img, .tile.has-reason video, .tile.has-reason .fallback { opacity: .45; }
     .reason { position: absolute; inset-inline: 0; bottom: 0; padding: 2px var(--ui-space-1);
       background: color-mix(in srgb, var(--ui-color-surface-raised) 88%, transparent); color: var(--ui-color-text);
       font-family: var(--ui-font-default); font-size: 11px; font-weight: 500; line-height: 16px; text-align: center;
       display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-    .tile img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .tile img, .tile video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
     .fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ui-space-1); height: 100%;
       color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: 1.2; text-align: center; overflow: hidden; }
     .fallback span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
