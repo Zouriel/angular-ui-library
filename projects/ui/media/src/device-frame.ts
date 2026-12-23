@@ -39,7 +39,9 @@ import { Component, ElementRef, OnDestroy, afterNextRender, computed, inject, in
     </div>
   `,
   styles: `
-    :host { display: flex; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+    /* Clipped a little outside itself, so a phone that fills the space keeps its shadow (0.131.0). */
+    :host { display: flex; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+    @supports (overflow-clip-margin: 1px) { :host { overflow: clip; overflow-clip-margin: 48px; } }
     /* Zoomed in, the host scrolls. Centred with auto margins, not justify/align-content: those push
        an overflowing box past the start edge where it can't be scrolled to. */
     :host(.zoomed) { overflow: auto; }

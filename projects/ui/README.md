@@ -505,6 +505,23 @@ works, the progress is read out; a tap calls `onTap` (or opens the confirm dialo
 The Flutter twin: `UiMap(routes: [UiMapRoute(id:, points:, tone: UiMapRouteTone.primary, semanticLabel:, animate: true)])`
 and `UiMapState.fitPoints(points, padding: EdgeInsets?, maxZoom:, animate:)`.
 
+## Scroll story (0.131.0)
+
+```html
+<ui-scroll-story [(step)]="step" (progress)="drive($event)">
+  <div story-lead><h1>…</h1></div>
+  <ui-device-frame story-visual>…</ui-device-frame>
+  <section uiStoryStep>…</section>
+  <section uiStoryStep>…</section>
+</ui-scroll-story>
+```
+
+`@zouriel/ui/layout`: words that scroll past a visual that stays put. From 60rem the two share the width
+(`visualSide`), below it the visual pins to the top and the steps pass under it. `(progress)` is the position
+between panels (0 the lead, 1 the first step, 1.5 halfway to the second) and `step` that rounded; setting it
+scrolls there. `--ui-scroll-story-top` leaves room for a fixed header. Flutter: `UiScrollStory(lead:, visual:,
+steps: [...], onProgress:, step:, onStepChanged:, visualAtStart:, pinTop:)` inside a vertical scroll view.
+
 ## Map search area, swipe screens, SOS fab (0.44.0)
 
 ```html

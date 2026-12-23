@@ -243,6 +243,9 @@ keyboard support, CDK focus handling). About 140 components and directives acros
   scrolls under its buttons (frosting alone left text readable in light themes).
 - **0.44.1**: no Angular change. The Flutter twin fixed dialogs opened from above its navigator (a held SOS fab
   in `UiApp.builder`); web overlays never depended on one.
+- **Scroll story** (0.131.0): `ui-scroll-story` scrolls words past a visual that stays put (a phone on a
+  product page) and reports the position between them, so the visual can change as the reader moves on.
+  `ui-device-frame` keeps its shadow when the phone fills its space (it was cut off at the edge).
 - **Map search area, swipe screens, SOS fab** (0.44.0): `ui-map [area]` draws a search circle in
   true metres; with `editable` a handle on its edge drags the radius (a slider for keyboards and
   screen readers, `(areaChanging)` / `(areaChange)`), and `fitArea()` shows it all.

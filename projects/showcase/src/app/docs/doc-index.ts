@@ -48,6 +48,7 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
     { name: 'Sidebar layout', anchor: 'sidebar-layout' },
     { name: 'Sidebar account', anchor: 'sidebar-account' },
     { name: 'Swipe screens', anchor: 'swipe-screens' },
+    { name: 'Scroll story', anchor: 'scroll-story' },
     { name: 'Divider', anchor: 'divider' },
   ],
   'buttons': [

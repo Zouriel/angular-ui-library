@@ -1,17 +1,18 @@
 import { Component, computed, signal } from '@angular/core';
-import { UiGrid, UiStack, UiSpacer, UiAspectRatio, UiScrollArea, UiSplitter, UiPanelSection, UiSidebarLayout, UiSidebarAccount, UiFloatingPanel, UiSwipeScreens, UiSwipeScreen } from '@zouriel/ui/layout';
+import { UiGrid, UiStack, UiSpacer, UiAspectRatio, UiScrollArea, UiSplitter, UiPanelSection, UiSidebarLayout, UiSidebarAccount, UiFloatingPanel, UiSwipeScreens, UiSwipeScreen, UiScrollStory, UiStoryStep } from '@zouriel/ui/layout';
 import { UiMenu, type UiMenuItem } from '@zouriel/ui/overlay';
 import { UiMap, type UiMapArea } from '@zouriel/ui/map';
 import { UiButton, UiSegmented } from '@zouriel/ui/button';
 import { UiSideNav } from '@zouriel/ui/navigation';
 import { UiDivider } from '@zouriel/ui/divider';
+import { UiText } from '@zouriel/ui/text';
 import { UiBadge } from '@zouriel/ui/badge';
 import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 
 @Component({
   selector: 'page-layout',
   imports: [
-    UiGrid, UiStack, UiSpacer, UiAspectRatio, UiScrollArea, UiSplitter, UiDivider, UiBadge, UiPanelSection, UiButton, UiSegmented, UiSideNav, UiSidebarLayout, UiSidebarAccount, UiMenu, UiFloatingPanel, UiSwipeScreens, UiSwipeScreen, UiMap,
+    UiGrid, UiStack, UiSpacer, UiAspectRatio, UiScrollArea, UiSplitter, UiDivider, UiBadge, UiPanelSection, UiButton, UiSegmented, UiSideNav, UiSidebarLayout, UiSidebarAccount, UiMenu, UiFloatingPanel, UiSwipeScreens, UiSwipeScreen, UiScrollStory, UiStoryStep, UiText, UiMap,
     DocPage, DocSection, DocDemo,
   ],
   template: `
@@ -245,6 +246,27 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
         </doc-demo>
       </doc-section>
 
+      <doc-section name="Scroll story" anchor="scroll-story" selector="ui-scroll-story [(step)] · [uiStoryStep]" [api]="storyApi" [outputs]="storyOut"
+        summary="Words that scroll past a visual that stays put (0.131.0), so one picture can change as the reader moves through what is said about it: a phone on a product page. From 60rem wide the two share the width; below that the visual pins to the top and the steps pass in the space under it. Nothing moves by itself. Scroll inside the panel.">
+        <doc-demo lang="html" [code]="STORY_CODE">
+          <div class="story-host" tabindex="0" role="region" aria-label="Scroll story demo">
+            <ui-scroll-story [(step)]="storyStep" (progress)="storyAt.set($event)">
+              <div story-lead><ui-text variant="h2">One order, start to finish</ui-text><ui-text variant="body">The panel beside this stays while the words move.</ui-text></div>
+              <div story-visual class="story-visual">
+                <strong>{{ storyNames[storyStep()] }}</strong>
+                <span>Position {{ storyAt().toFixed(2) }}</span>
+              </div>
+              <section uiStoryStep><ui-text variant="h3">Packed</ui-text><ui-text variant="body">The shop puts the order together.</ui-text></section>
+              <section uiStoryStep><ui-text variant="h3">On the boat</ui-text><ui-text variant="body">It leaves with the morning ferry.</ui-text></section>
+              <section uiStoryStep><ui-text variant="h3">Delivered</ui-text><ui-text variant="body">Someone signs for it at the door.</ui-text></section>
+            </ui-scroll-story>
+          </div>
+          <div class="row">
+            <ui-segmented label="Step (demo)" size="sm" [options]="storyOptions" [value]="'' + storyStep()" (valueChange)="storyStep.set(+$event!)" />
+          </div>
+        </doc-demo>
+      </doc-section>
+
       <doc-section name="Divider" selector="ui-divider" [api]="dividerApi"
         summary="Horizontal or vertical separator (role=separator), optionally with a centered label (horizontal only). A vertical divider stretches to the height of its row.">
         <doc-demo code="<ui-divider />
@@ -291,6 +313,10 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
     .row { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); margin-top: var(--ui-space-2); }
     .vrow { display: flex; align-items: center; gap: var(--ui-space-3); height: var(--ui-size-md); font-size: var(--ui-font-size-sm); color: var(--ui-color-text); }
     .pane-text { margin: 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+    .story-host { height: 480px; overflow-y: auto; padding-inline: var(--ui-space-4); --ui-scroll-story-view: 480px;
+      border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); background: var(--ui-color-bg); }
+    .story-visual { box-sizing: border-box; height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--ui-space-2);
+      border-radius: var(--ui-radius); background: var(--ui-color-surface-raised); border: 1px solid var(--ui-color-border); color: var(--ui-color-text); }
     .swipe-host { height: 520px; max-width: 390px; border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); overflow: hidden; background: var(--ui-color-bg); }
     .swipe-chat { display: flex; flex-direction: column; height: 100%; }
     .swipe-grow { flex: 1; }
@@ -310,6 +336,30 @@ export class LayoutPage {
     <ui-map fill [area]="{ lat, lng, radiusMeters: radius(), editable: true }" (areaChange)="radius.set($event)" />
   </ui-swipe-screen>
 </ui-swipe-screens>`;
+  protected readonly STORY_CODE = `<ui-scroll-story [(step)]="step" (progress)="drive($event)">
+  <div story-lead> <h1>…</h1> </div>
+  <ui-device-frame story-visual> … </ui-device-frame>
+  <section uiStoryStep> … </section>
+  <section uiStoryStep> … </section>
+</ui-scroll-story>`;
+  protected readonly storyStep = signal(0);
+  protected readonly storyAt = signal(0);
+  protected readonly storyNames = ['Ordered', 'Packed', 'On the boat', 'Delivered'];
+  protected readonly storyOptions = this.storyNames.map((label, i) => ({ value: String(i), label }));
+  protected readonly storyApi: ApiRow[] = [
+    { name: 'step', type: 'number (model)', default: '0', desc: 'Two-way ([(step)]): the panel being read, 0 for the lead. Setting it scrolls there (at once under reduced motion).' },
+    { name: 'visualSide', type: `'start' | 'end'`, default: `'end'`, desc: 'Which side the visual is pinned on when the two share the width.' },
+    { name: '[story-lead], [story-visual]', type: 'slot', default: '—', desc: 'The opening panel, and what stays in view.' },
+    { name: '[uiStoryStep]', type: 'directive', default: '—', desc: 'One panel of words. Carries data-active while it is the one being read.' },
+    { name: '--ui-scroll-story-top', type: 'CSS length', default: '0px', desc: 'Room for a fixed header.' },
+    { name: '--ui-scroll-story-view', type: 'CSS length', default: '100svh', desc: 'The height of the panel it scrolls in, when that is not the page.' },
+    { name: '--ui-scroll-story-visual', type: 'CSS length', default: '56% of the view', desc: 'The height of the pinned visual on a narrow screen.' },
+    { name: '--ui-scroll-story-bg', type: 'CSS colour', default: 'page background', desc: 'What covers the words behind the pinned visual on a narrow screen.' },
+    { name: 'uiStoryPosition(anchors, at)', type: 'function', default: '—', desc: 'The position between panels for a distance scrolled.' },
+  ];
+  protected readonly storyOut: ApiRow[] = [
+    { name: 'progress', type: 'number', desc: 'The position between panels as it changes: 0 on the lead, 1 on the first step, 1.5 halfway to the second.' },
+  ];
   protected readonly screen = signal(0);
   protected readonly screenOptions = [{ value: 'chat', label: 'Chat' }, { value: 'map', label: 'Map' }];
   protected readonly home = { lat: 4.1752, lng: 73.5089 };
