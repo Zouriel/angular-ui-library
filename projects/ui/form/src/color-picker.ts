@@ -20,7 +20,8 @@ import { UI_CONFIG, injectUiStrings } from '@zouriel/ui';
   `,
   styles: `
     :host { display: block; }
-    .cp { display: flex; align-items: center; gap: var(--ui-space-2); }
+    /* Wraps, as the Flutter one does: on one line it is wider than a card on a small phone. */
+    .cp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
     .well { box-sizing: border-box; width: var(--ui-size-md); height: var(--ui-size-md); border-radius: var(--ui-radius); border: 1px solid var(--ui-control-border); overflow: hidden; cursor: pointer; flex: none; }
     .cp.no-radius .well, .cp.no-radius .hex { border-radius: 0; }
     .well:has(input:disabled) { opacity: .5; cursor: not-allowed; }
@@ -35,7 +36,7 @@ import { UI_CONFIG, injectUiStrings } from '@zouriel/ui';
     .hex:disabled { opacity: .5; cursor: not-allowed; }
     /* Each swatch is a 24x24 button (WCAG 2.5.8 target size) drawing a 20px dot, 4px apart, so the
        dots sit 8px apart and the selected ring (3px out) keeps clear of its neighbour. */
-    .swatches { display: flex; gap: var(--ui-space-1); }
+    .swatches { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
     .sw { display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; border: none; border-radius: 50%;
       background: transparent; cursor: pointer; padding: 0; }
     .dot { box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--ui-color-border);
