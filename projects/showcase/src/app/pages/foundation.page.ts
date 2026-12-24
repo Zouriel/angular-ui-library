@@ -37,6 +37,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 @import '@zouriel/ui/styles/theme-maldives.css';     /* maldives; loads Poppins */
 @import '@zouriel/ui/styles/theme-addu-tourism-branding.css';         /* addu-tourism-branding + addu-tourism-branding-ink island */
 @import '@zouriel/ui/styles/theme-addu-hub.css';                      /* addu-hub + addu-hub-ink island */
+@import '@zouriel/ui/styles/theme-atoll.css';                         /* atoll + atoll-dark */
 @import '@zouriel/ui/styles/theme-palettes.css';     /* legacy accent palettes */"></doc-demo>
         <doc-demo lang="css" code="Colour roles (per theme)
 --ui-color-bg / surface / surface-raised / surface-subtle / surface-hover / elevated-hover
@@ -149,7 +150,7 @@ this.theme.theme();    // current theme (signal)"></doc-demo>
       </doc-section>
 
       <doc-section name="Themes" selector="data-theme"
-        summary="Twenty-five current themes. dark and light are the Navy colour system in tokens.css (also navy-dark and navy): Midnight Navy, Powder Blue and Sunflower. darkOrange (theme-dark-orange.css) also changes the fonts; maldives and maldives-dark (theme-maldives.css) set Poppins and have their own sea backdrops. addu-tourism-branding (theme-addu-tourism-branding.css) is the Addu City Digital Hub light theme with portal overrides via data-portal, and addu-tourism-branding-ink is its dark surface island for ui-theme-provider. addu-hub (theme-addu-hub.css) is the Council main site's theme (white canvas, grey bands, 8/10/14 corners, 48px controls, uppercase navigation, the same fonts) with the addu-hub-ink island for its footer. The fourteen liquid themes in theme-liquid.css (rugged, glacier, oxblood, graphite, cocoa, violet and harbour, each with a -dark night twin) are made for glass surfaces over ui-liquid-backdrop; harbour (Mist, Navy, Crest Gold) is a navy for public services, with its own info blue so every status colour differs. The legacy themes below still work unchanged but are not for new work. Each tile is a ui-theme-provider island; Use sets it for the whole page.">
+        summary="Twenty-seven current themes. dark and light are the Navy colour system in tokens.css (also navy-dark and navy): Midnight Navy, Powder Blue and Sunflower. darkOrange (theme-dark-orange.css) also changes the fonts; maldives and maldives-dark (theme-maldives.css) set Poppins and have their own sea backdrops. addu-tourism-branding (theme-addu-tourism-branding.css) is the Addu City Digital Hub light theme with portal overrides via data-portal, and addu-tourism-branding-ink is its dark surface island for ui-theme-provider. addu-hub (theme-addu-hub.css) is the Council main site's theme (white canvas, grey bands, 8/10/14 corners, 48px controls, uppercase navigation, the same fonts) with the addu-hub-ink island for its footer. The fourteen liquid themes in theme-liquid.css (rugged, glacier, oxblood, graphite, cocoa, violet and harbour, each with a -dark night twin) are made for glass surfaces over ui-liquid-backdrop; harbour (Mist, Navy, Crest Gold) is a navy for public services, with its own info blue so every status colour differs. The legacy themes below still work unchanged but are not for new work. Each tile is a ui-theme-provider island; Use sets it for the whole page.">
         <div class="themes">
           @for (t of themes; track t.name) {
             <ui-theme-provider [theme]="t.name" class="ui-surface tile">
@@ -246,6 +247,49 @@ this.theme.theme();    // current theme (signal)"></doc-demo>
                 <div class="hub-stripe" aria-hidden="true"></div>
               </div>
             </ui-theme-provider>
+          </div>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Atoll theme" selector="atoll"
+        summary="A calm civic theme in theme-atoll.css: white page and mist bands, Harbour Navy for headings and the main action, Forest Green for links and the current item, Charcoal text and Slate help text, a lagoon accent and a four-colour feather stripe. Soft but not bubbly: pill buttons, chips and badges, fields 12px, cards 20px, big panels 32px; shadows tinted navy; focus is a 3px navy ring with a 2px white gap. Lexend Medium headings and Figtree text at 16px, phone sizes first and desktop sizes from 1024px (Dhivehi: MV Waheed and MV Faseyha at 18px, no tracking). Content is 1200px wide with 20/40px gutters; sections sit 64/96px apart. atoll-dark is the same design for navy sections: a whole page, or an island for a dark band or footer. Every token of the design is also available by its own name as --ui-atoll-* (colours, colour roles in both modes, space, radii, sizes, the 24 text styles, effects and grids). Links and headings take their own colours through the new --ui-link-color and --ui-heading-color tokens (in every other theme links stay the primary colour and headings keep their inherited colour).">
+        <doc-demo code='<html data-theme="atoll">
+<ui-container size="page"> … </ui-container>
+<ui-theme-provider theme="atoll-dark" class="ui-surface"> … dark band or footer … </ui-theme-provider>'>
+          <div class="density-demo">
+            <div class="density-row">
+              <ui-button size="sm" variant="outline" (click)="theme.set('atoll')">Use atoll theme</ui-button>
+              <ui-button size="sm" variant="outline" (click)="theme.set('atoll-dark')">Use atoll-dark theme</ui-button>
+            </div>
+            @for (t of atollSets; track t) {
+              <ui-theme-provider [theme]="t" class="ui-surface tile">
+                <ui-container size="page"><div class="density-demo">
+                  <ui-text variant="h6">{{ t }}</ui-text>
+                  <ui-text variant="display">Six islands, one city</ui-text>
+                  <ui-text variant="h1">Report a streetlight fault</ui-text>
+                  <ui-text variant="lead">Tell us where the streetlight is so the maintenance team can find it.</ui-text>
+                  <ui-text variant="title">Fix a pothole or a blocked drain</ui-text>
+                  <ui-text variant="body">Reading text in the main colour, with <ui-link href="#">a link</ui-link> in the link colour.</ui-text>
+                  <ui-text variant="body" tone="muted">Help text: the team usually replies within two working days.</ui-text>
+                  <div class="density-row">
+                    <ui-button>Send report</ui-button>
+                    <ui-button variant="secondary">Save for later</ui-button>
+                    <ui-button variant="ghost">Cancel</ui-button>
+                    <ui-button [disabled]="true">Not available</ui-button>
+                  </div>
+                  <div class="density-row">
+                    <ui-badge appearance="soft" tone="primary">In review</ui-badge>
+                    <ui-badge appearance="soft" tone="success">Done</ui-badge>
+                    <ui-badge appearance="soft" tone="warning">Action needed</ui-badge>
+                    <ui-badge appearance="soft" tone="danger">Failed</ui-badge>
+                  </div>
+                  <ui-input aria-label="Street" placeholder="Medhehaari Magu, Hithadhoo" />
+                  <ui-card><ui-text variant="title">A card</ui-text><ui-text variant="body" tone="muted">Cards sit flat with a thin line and the resting shadow.</ui-text></ui-card>
+                  <div class="hub-stripe" aria-hidden="true"></div>
+                  <ui-text variant="body" lang="dv" dir="rtl">ދިވެހި ބަހުން ލިޔެފައިވާ ޖުމްލައެއް</ui-text>
+                </div></ui-container>
+              </ui-theme-provider>
+            }
           </div>
         </doc-demo>
       </doc-section>
@@ -365,6 +409,8 @@ previews: Record<string, UiThemeSwatchColors> = {
     { name: 'addu-tourism-branding-ink', file: 'theme-addu-tourism-branding.css (island)' },
     { name: 'addu-hub', file: 'theme-addu-hub.css' },
     { name: 'addu-hub-ink', file: 'theme-addu-hub.css (island)' },
+    { name: 'atoll', file: 'theme-atoll.css' },
+    { name: 'atoll-dark', file: 'theme-atoll.css' },
     { name: 'rugged', file: 'theme-liquid.css' },
     { name: 'rugged-dark', file: 'theme-liquid.css' },
     { name: 'glacier', file: 'theme-liquid.css' },
@@ -394,9 +440,10 @@ previews: Record<string, UiThemeSwatchColors> = {
     { name: 'darkPurple', file: 'theme-palettes.css' },
     { name: 'lightPurpleGold', file: 'theme-palettes.css' },
   ];
+  protected readonly atollSets = ['atoll', 'atoll-dark'] as const;
   protected readonly THEME_TYPE = `type UiTheme =
   // current
-  | 'dark' | 'light' | 'navy' | 'navy-dark' | 'darkOrange' | 'maldives' | 'maldives-dark' | 'addu-tourism-branding' | 'addu-tourism-branding-ink' | 'addu-hub' | 'addu-hub-ink'
+  | 'dark' | 'light' | 'navy' | 'navy-dark' | 'darkOrange' | 'maldives' | 'maldives-dark' | 'addu-tourism-branding' | 'addu-tourism-branding-ink' | 'addu-hub' | 'addu-hub-ink' | 'atoll' | 'atoll-dark'
   | 'rugged' | 'rugged-dark' | 'glacier' | 'glacier-dark' | 'oxblood' | 'oxblood-dark'
   | 'graphite' | 'graphite-dark' | 'cocoa' | 'cocoa-dark' | 'violet' | 'violet-dark' | 'harbour' | 'harbour-dark'
   // legacy (@deprecated): the Winter aliases and the palette skins

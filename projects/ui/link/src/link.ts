@@ -33,7 +33,7 @@ import { injectUiLinkNavigator, uiFollowLink } from '@zouriel/ui';
       /* Holds the visually hidden "(opens in a new tab)": without a positioned ancestor that absolute text
          escaped a scrolling box (a table cell) and widened the page on phones. */
       position: relative;
-      color: var(--ui-color-primary);
+      color: var(--ui-link-color);
       /* Underlined at rest (subtle), so a link never relies on colour alone — plain inherits the text colour. */
       text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
       text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
@@ -41,7 +41,7 @@ import { injectUiLinkNavigator, uiFollowLink } from '@zouriel/ui';
       border-radius: var(--ui-radius-xs);
       transition: color var(--ui-motion-fast) var(--ui-ease-standard), text-decoration-color var(--ui-motion-fast) var(--ui-ease-standard);
     }
-    .ui-link:hover { text-decoration-color: currentColor; color: var(--ui-color-primary-hover); }
+    .ui-link:hover { text-decoration-color: currentColor; color: var(--ui-link-color-hover); }
     .ui-link:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .ui-link[data-tone="muted"] { color: var(--ui-color-text-muted); }
     .ui-link[data-tone="plain"] { color: inherit; }

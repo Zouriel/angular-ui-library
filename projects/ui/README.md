@@ -30,6 +30,7 @@ Load the styles once (global stylesheet or `angular.json` styles):
 @import '@zouriel/ui/styles/theme-maldives.css';    /* optional: Maldives sea skins, day and night (loads Poppins) */
 @import '@zouriel/ui/styles/theme-addu-tourism-branding.css';        /* optional: Addu City Digital Hub + addu-tourism-branding-ink island */
 @import '@zouriel/ui/styles/theme-addu-hub.css';                     /* optional: the Council main site + addu-hub-ink island */
+@import '@zouriel/ui/styles/theme-atoll.css';                        /* optional: calm civic navy and green + atoll-dark */
 @import '@zouriel/ui/styles/theme-palettes.css';    /* optional, legacy: the ten colour palettes */
 @import '@zouriel/ui/styles/fx.css';                /* optional: FX utility classes */
 @import '@zouriel/ui/styles/theme-animations.css';  /* optional: palette motion on the FX classes */
@@ -66,6 +67,8 @@ Form controls implement `ControlValueAccessor` (template-driven, reactive and Si
 - `maldives` and its night variant `maldives-dark`, both in `theme-maldives.css` (its sea backdrops are components in `@zouriel/ui/fx`; `ui-sea-surface` scopes `maldives` unless given `theme="maldives-dark"` or `[theme]="null"`);
 - `addu-tourism-branding` and its dark island `addu-tourism-branding-ink`, both in `theme-addu-tourism-branding.css` (Figtree/Lexend, `data-portal` overrides; `addu-tourism-branding-ink` is for dark surfaces inside `ui-theme-provider`);
 - `addu-hub` and its dark island `addu-hub-ink`, both in `theme-addu-hub.css`: the Council main site (white canvas, grey bands, corners 8/10/14, 48px controls, uppercase navigation; the same Figtree/Lexend and MV Faseyha/MV Waheed faces). It also sets the page tokens (`--ui-page-max-width`, `--ui-page-gutter`, `--ui-section-pad-block`) used by `ui-container size="page"`, the navigation tokens, `--ui-brand-stripe` and the photo scrims (`--ui-scrim-hero|start|bottom`);
+- `atoll` and `atoll-dark`, both in `theme-atoll.css`: a calm civic theme (white canvas, mist bands, Harbour Navy actions and headings, Forest Green links and current item, lagoon accent, four-colour feather stripe; pill buttons, 12px fields, 20px cards, 32px panels; navy-tinted shadows; 3px navy focus ring with a 2px white gap; Lexend Medium / Figtree with phone and desktop type scales, MV Waheed / MV Faseyha in Dhivehi). `atoll-dark` is the same design for navy sections, as a page theme or a `ui-theme-provider` island. Every design token is also exposed by its own name as `--ui-atoll-*` (colours, colour roles in both modes, space, radii, sizes, the 24 text styles, effects, grids).
+- `--ui-link-color` / `--ui-link-color-hover` (read by `ui-link`) and `--ui-heading-color` (read by `ui-text` headings): component tokens that default to the primary colour and to the inherited colour (`currentColor`); a theme sets them to give links and headings their own colour.
 - the liquid themes `rugged`, `glacier`, `oxblood`, `graphite`, `cocoa`, `violet` and `harbour` (a navy with its own info blue), each with a `-dark` night twin, in `theme-liquid.css`: glass surfaces (`provideUiConfig({ glass: true })`) over `ui-liquid-backdrop` from `@zouriel/ui/fx`.
 
 `toggle()` flips `dark` / `light` and every built-in `x` / `x-dark` pair.

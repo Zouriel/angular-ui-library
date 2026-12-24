@@ -221,6 +221,8 @@ export class App {
     { value: 'addu-tourism-branding-ink', label: 'Addu Tourism Branding Ink (island)' },
     { value: 'addu-hub', label: 'Addu Hub' },
     { value: 'addu-hub-ink', label: 'Addu Hub Ink (island)' },
+    { value: 'atoll', label: 'Atoll' },
+    { value: 'atoll-dark', label: 'Atoll Dark' },
     { value: 'rugged', label: 'Rugged' },
     { value: 'rugged-dark', label: 'Rugged Dark' },
     { value: 'glacier', label: 'Glacier' },

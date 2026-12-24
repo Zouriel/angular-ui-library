@@ -336,6 +336,8 @@ resolve to exactly the Navy tokens.
 
 `contrast-check.mjs` also checks `addu-hub` and `addu-hub-ink` (`theme-addu-hub.css`), with hub-only pairs: muted text and links on the grey band, footer text, the official-site banner, and white text over each photo scrim at its darkest stop on a white photo.
 
+`contrast-check.mjs` also checks `atoll` and `atoll-dark` (`theme-atoll.css`), with atoll-only pairs: help text and links on the mist band, links and text on the current menu item, text on the lime accent, the secondary button label, each status colour on its own tint, the disabled label on its fill, and white text over each photo scrim at its darkest stop on a white photo.
+
 ### Full results
 
 #### Light (navy)

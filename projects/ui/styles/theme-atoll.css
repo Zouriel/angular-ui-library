@@ -1,0 +1,778 @@
+/*
+ * UI Library — "atoll" theme: calm civic navy and forest green on white, with a lagoon accent.
+ *
+ * Harbour Navy (#19344d) for headings and the main action, Forest Green (#207040) for links and the
+ * current item, Charcoal for reading and Slate for help text, a mist-grey band for tinted sections and a
+ * thin four-colour feather stripe (plum, teal, seafoam, lime) as the signature. Soft but not bubbly:
+ * pill buttons, chips and badges; fields, icon tiles and alerts 12px; cards 20px; big panels 32px.
+ * Shadows are soft and tinted navy, never grey-black. 48px controls, 44px touch targets.
+ *
+ * Every token of the design is here as a --ui-atoll-* custom property, named as the design names it: the brand,
+ * space & shape and screens colour collections (and the linked colour library's extra names), the colour roles in
+ * their light and "navy sections" modes (aliases kept), the 24 text styles (family, weight, size, line height,
+ * tracking, case), the 4 effects and the 4 layout grids. The library roles (--ui-color-*, radii, sizes, type
+ * scale, layout) are set from them; a role that holds a colour names its source token in a comment, and
+ * atoll-theme.spec.ts checks each against the token and every token against the design. Values the design does
+ * not give (dark-mode status colours, a few hovers) are marked "not in the design".
+ *
+ * Include AFTER tokens.css, then <html data-theme="atoll">. "atoll-dark" is the same design with every
+ * role switched for navy sections; use it for a whole page or as an island for a dark band or footer:
+ *   <ui-theme-provider theme="atoll-dark"> … </ui-theme-provider>
+ *
+ * Type: Lexend Medium for headings and figures, Figtree for everything you read (16px body, never
+ * smaller for paragraphs). Phone sizes first, desktop sizes from 1024px. Dhivehi uses MV Waheed (headings)
+ * and MV Faseyha (text) at a larger reading size with no tracking. The font files are the same as
+ * addu-tourism-branding and addu-hub, so an app that loads several of these themes downloads each once.
+ *
+ * Contrast (WCAG 2.x), checked by contrast-check.mjs ("atoll" and "atoll-dark"):
+ *   text 14.7:1 on white, help text 5.7:1 on the mist band, white on Harbour Navy 12.8:1, Forest Green
+ *   links 6.1:1 on white, control outlines 4.9:1 on white, status pairs 7:1 or more.
+ */
+
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./fonts/addu-tourism-branding/figtree-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./fonts/addu-tourism-branding/figtree-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Lexend";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/addu-tourism-branding/lexend-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Lexend";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/addu-tourism-branding/lexend-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "MV Faseyha";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/addu-tourism-branding/mv-faseyha-regular.woff2") format("woff2");
+  unicode-range: U+0780-07BF, U+060C, U+061B, U+061F, U+FDF2;
+}
+@font-face {
+  font-family: "MV Faseyha";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("./fonts/addu-tourism-branding/mv-faseyha-bold.woff2") format("woff2");
+  unicode-range: U+0780-07BF, U+060C, U+061B, U+061F, U+FDF2;
+}
+@font-face {
+  font-family: "MV Waheed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/addu-tourism-branding/mv-waheed-regular.woff2") format("woff2");
+  unicode-range: U+0780-07BF, U+060C, U+061B, U+061F, U+FDF2;
+}
+
+[data-theme="atoll"] {
+  color-scheme: light;
+  --ui-glass-sheet-floor: 0.75;
+  --ui-glass-sheet-ceiling: 1;
+  --ui-glass-clear-floor: 0.35;
+  --ui-glass-clear-ceiling: 1;
+  --ui-glass-card-floor: 0.89;
+  --ui-glass-card-ceiling: 1.0;
+
+  /* ── The design's colour roles, "Light" mode (collection "roles"), exactly as aliased there ── */
+  --ui-atoll-bg-page: var(--ui-atoll-surface-white);
+  --ui-atoll-bg-subtle: var(--ui-atoll-surface-mist);
+  --ui-atoll-bg-card: var(--ui-atoll-surface-white);
+  --ui-atoll-bg-selected: var(--ui-atoll-green-50);
+  --ui-atoll-bg-inverse: var(--ui-atoll-navy-700);
+  --ui-atoll-bg-accent: var(--ui-atoll-lagoon-50);
+  --ui-atoll-text-primary: var(--ui-atoll-text-charcoal);
+  --ui-atoll-text-heading: var(--ui-atoll-navy-700);
+  --ui-atoll-text-secondary: var(--ui-atoll-text-slate);
+  --ui-atoll-text-link: var(--ui-atoll-green-700);
+  --ui-atoll-text-link-hover: var(--ui-atoll-green-800);
+  --ui-atoll-text-on-action: var(--ui-atoll-surface-white);
+  --ui-atoll-text-accent: var(--ui-atoll-lagoon-700);
+  --ui-atoll-action-primary: var(--ui-atoll-navy-700);
+  --ui-atoll-action-primary-hover: var(--ui-atoll-navy-800);
+  --ui-atoll-action-primary-pressed: var(--ui-atoll-navy-900);
+  --ui-atoll-border-divider: var(--ui-atoll-line-divider);
+  --ui-atoll-border-control: var(--ui-atoll-line-control);
+  --ui-atoll-border-focus: var(--ui-atoll-navy-700);
+
+  /* ── Library roles, read from the design's tokens ── */
+  --ui-color-bg: #ffffff; /* --ui-atoll-bg-page */
+  --ui-color-surface: #ffffff; /* --ui-atoll-bg-page */
+  --ui-color-surface-raised: #ffffff; /* --ui-atoll-bg-card */
+  --ui-color-surface-subtle: #f7f8f6; /* --ui-atoll-bg-subtle */
+  --ui-color-surface-hover: #f7f8f6; /* --ui-atoll-bg-subtle */
+  --ui-color-elevated-hover: #eff1ee; /* --ui-atoll-surface-mist-100 */
+  --ui-color-text: #1e2a32; /* --ui-atoll-text-primary */
+  --ui-color-text-secondary: #44525f; /* --ui-atoll-text-body */
+  --ui-color-text-muted: #526474; /* --ui-atoll-text-secondary */
+  --ui-color-text-disabled: #57615e; /* --ui-atoll-disabled-fg */
+  --ui-color-text-inverse: #ffffff; /* --ui-atoll-surface-white */
+  --ui-color-icon: #1a334d; /* --ui-atoll-icon-navy */
+  --ui-color-border: #daddd7; /* --ui-atoll-border-divider */
+  --ui-color-border-subtle: #eff1ee; /* --ui-atoll-surface-mist-100 */
+  --ui-color-border-strong: #c9cdc6; /* --ui-atoll-line-strong */
+  --ui-color-border-focus: #19344d; /* --ui-atoll-border-focus */
+  --ui-heading-color: #19344d; /* --ui-atoll-text-heading */
+  --ui-link-color: #207040; /* --ui-atoll-text-link */
+  --ui-link-color-hover: #185a33; /* --ui-atoll-text-link-hover */
+
+  --ui-color-primary: #19344d; /* --ui-atoll-action-primary */
+  --ui-color-primary-hover: #10293e; /* --ui-atoll-action-primary-hover */
+  --ui-color-primary-active: #0b1f2e; /* --ui-atoll-action-primary-pressed */
+  --ui-color-primary-contrast: #ffffff; /* --ui-atoll-text-on-action */
+  --ui-color-secondary: #e8eef3; /* --ui-atoll-navy-100 */
+  --ui-color-secondary-hover: #b8c6d3; /* --ui-atoll-navy-200 */
+  --ui-color-secondary-contrast: #19344d; /* --ui-atoll-navy-700 */
+  --ui-color-accent: #bfda70; /* --ui-atoll-logo-lime; navy text on it, never white */
+  --ui-color-accent-contrast: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-color-accent-subtle: #e3efd0; /* --ui-atoll-tint-lime */
+  --ui-color-accent-strong: #207040; /* --ui-atoll-text-link */
+  /* Status pairs (brand guide): in review, done, action needed, failed. Always with a written label. */
+  --ui-color-info: #244b73; /* --ui-atoll-status-review-fg */
+  --ui-color-info-contrast: #ffffff; /* --ui-atoll-surface-white */
+  --ui-color-info-subtle: #eef4fb; /* --ui-atoll-status-review-bg */
+  --ui-color-success: #2f522a; /* --ui-atoll-status-done-fg */
+  --ui-color-success-contrast: #ffffff; /* --ui-atoll-surface-white */
+  --ui-color-success-subtle: #f1f6ec; /* --ui-atoll-status-done-bg */
+  --ui-color-warning: #754700; /* --ui-atoll-status-action-fg */
+  --ui-color-warning-contrast: #ffffff; /* --ui-atoll-surface-white */
+  --ui-color-warning-subtle: #fff4d9; /* --ui-atoll-status-action-bg */
+  --ui-color-danger: #962c3c; /* --ui-atoll-status-failed-fg */
+  --ui-color-danger-hover: #7c2331; /* not in the design: failed-fg one step darker */
+  --ui-color-danger-contrast: #ffffff; /* --ui-atoll-surface-white */
+  --ui-color-danger-subtle: #fff0f1; /* --ui-atoll-status-failed-bg */
+  --ui-color-neutral-subtle: #eef2f5; /* --ui-atoll-tint-blue-grey */
+  --ui-color-selected: #eaf4ec; /* --ui-atoll-bg-selected */
+  --ui-color-warning-fill: #f2b441; /* --ui-atoll-sun-400 */
+  --ui-color-track: #e8ebe7; /* --ui-atoll-disabled-bg */
+  --ui-color-overlay: rgba(11, 31, 46, 0.5); /* navy-900 at half */
+  --ui-color-location: #00777a; /* --ui-atoll-text-accent */
+  --ui-color-location-ring: rgba(0, 119, 122, 0.24); /* lagoon-700 */
+
+  --ui-control-border: #647382; /* --ui-atoll-border-control */
+  --ui-switch-track: #647382; /* --ui-atoll-border-control */
+  --ui-skeleton-base: #eff1ee; /* --ui-atoll-surface-mist-100 */
+  --ui-skeleton-highlight: #f7f8f6; /* --ui-atoll-surface-mist */
+  --ui-rating-fill: #f2b441; /* --ui-atoll-sun-400 */
+  --ui-cursor-color: #19344d; /* --ui-atoll-navy-700 */
+  --ui-section-label-bracket: #00777a; /* --ui-atoll-text-accent */
+  --ui-scroll-progress-track: rgba(25, 52, 77, 0.06);
+
+  --ui-gradient-brand: linear-gradient(90deg, #e6f5f4 0%, #eaf4ec 100%);
+  --ui-gradient-brand-contrast: #19344d; /* --ui-atoll-navy-700 */
+  --ui-gradient-hero: linear-gradient(160deg, #0b1f2e 0%, #10293e 55%, #19344d 100%);
+  --ui-gradient-highlight: linear-gradient(180deg, rgba(0, 119, 122, 0.08) 0%, rgba(0, 119, 122, 0) 100%);
+  --ui-glow-amber: 0 8px 24px rgba(25, 52, 77, 0.16);
+  --ui-glass-bg: rgba(255, 255, 255, 0.92);
+  --ui-glass-border: rgba(25, 52, 77, 0.08);
+  /* Effects: Resting (cards), Raised (hover, sticky header), Floating (menus, dialogs, assistant); keyboard ring. */
+  --ui-shadow-1: 0px 2px 8px 0px rgba(25, 52, 77, 0.06), 0px 1px 2px 0px rgba(25, 52, 77, 0.06); /* --ui-atoll-shadow-1-resting */
+  --ui-shadow-2: 0px 12px 32px 0px rgba(25, 52, 77, 0.1), 0px 4px 12px 0px rgba(25, 52, 77, 0.08); /* --ui-atoll-shadow-2-raised */
+  --ui-shadow-3: 0px 32px 64px 0px rgba(25, 52, 77, 0.16), 0px 12px 24px 0px rgba(25, 52, 77, 0.1); /* --ui-atoll-shadow-3-floating */
+  --ui-focus-ring: 0px 0px 0px 2px #ffffff, 0px 0px 0px 5px #19344d; /* --ui-atoll-focus-keyboard-ring */
+
+  --ui-help-band-under: #172538; /* --ui-atoll-footer-navy */
+  --ui-scrim-hero: linear-gradient(180deg, rgba(11, 31, 46, 0.55) 0%, rgba(11, 31, 46, 0.15) 38%, rgba(11, 31, 46, 0.62) 100%);
+  --ui-scrim-start: linear-gradient(90deg, rgba(11, 31, 46, 0.88) 0%, rgba(11, 31, 46, 0.6) 55%, rgba(11, 31, 46, 0.25) 100%);
+  --ui-scrim-bottom: linear-gradient(180deg, rgba(11, 31, 46, 0) 30%, rgba(11, 31, 46, 0.78) 100%);
+  --ui-scrim-band: linear-gradient(rgba(11, 31, 46, 0.8), rgba(11, 31, 46, 0.8));
+  --ui-map-route-primary: #00777a; /* --ui-atoll-text-accent */
+
+  --ui-chart-1: #19344d; /* --ui-atoll-navy-700 */
+  --ui-chart-2: #207040; /* --ui-atoll-green-700 */
+  --ui-chart-3: #00777a; /* --ui-atoll-lagoon-700 */
+  --ui-chart-4: #b07a00; /* not in the design: sun-400 deepened to read as a line on white */
+  --ui-chart-5: #6d276a; /* --ui-atoll-logo-plum */
+  --ui-chart-6: #e4593a; /* --ui-atoll-coral-500 */
+}
+
+/* Every design token (collections brand, space & shape, screens, the linked Color library; the 24 text styles,
+   4 effects and 4 grids), then the shape, size, type and layout both colour sets share. */
+:is([data-theme="atoll"], [data-theme="atoll-dark"]) {
+
+  /* ── Brand colours (collection "brand") ── */
+  --ui-atoll-navy-900: #0b1f2e;
+  --ui-atoll-navy-800: #10293e;
+  --ui-atoll-navy-700: #19344d; /* Harbour Navy */
+  --ui-atoll-navy-600: #2b4a66;
+  --ui-atoll-navy-200: #b8c6d3;
+  --ui-atoll-navy-100: #e8eef3;
+  --ui-atoll-navy-50: #f3f6f9;
+  --ui-atoll-green-800: #185a33;
+  --ui-atoll-green-700: #207040; /* Forest Green */
+  --ui-atoll-green-50: #eaf4ec;
+  --ui-atoll-lagoon-700: #00777a;
+  --ui-atoll-lagoon-50: #e6f5f4;
+  --ui-atoll-sun-400: #f2b441;
+  --ui-atoll-coral-500: #e4593a;
+  --ui-atoll-text-charcoal: #1e2a32;
+  --ui-atoll-text-slate: #526474;
+  --ui-atoll-ink-700: #34434f;
+  --ui-atoll-ink-300: #9aa5ae;
+  --ui-atoll-surface-white: #ffffff;
+  --ui-atoll-surface-mist: #f7f8f6;
+  --ui-atoll-surface-mist-100: #eff1ee;
+  --ui-atoll-line-divider: #daddd7;
+  --ui-atoll-line-strong: #c9cdc6;
+  --ui-atoll-line-control: #647382;
+  --ui-atoll-portal-connect: #2747b3;
+  --ui-atoll-portal-connect-100: #e4eafb;
+  --ui-atoll-portal-visit: #2a7354;
+  --ui-atoll-portal-visit-100: #e2f1ea;
+  --ui-atoll-portal-referendum: #5b4b9a;
+  --ui-atoll-portal-referendum-100: #ece8f6;
+  --ui-atoll-portal-ready: #b33c29;
+  --ui-atoll-portal-ready-100: #f9e5e1;
+  --ui-atoll-status-action-fg: #754700;
+  --ui-atoll-status-action-bg: #fff4d9;
+  --ui-atoll-status-review-fg: #244b73;
+  --ui-atoll-status-review-bg: #eef4fb;
+  --ui-atoll-status-done-fg: #2f522a;
+  --ui-atoll-status-done-bg: #f1f6ec;
+  --ui-atoll-status-failed-fg: #962c3c;
+  --ui-atoll-status-failed-bg: #fff0f1;
+  --ui-atoll-disabled-fg: #57615e;
+  --ui-atoll-disabled-bg: #e8ebe7;
+  --ui-atoll-logo-plum: #6d276a;
+  --ui-atoll-logo-teal: #00a2a6;
+  --ui-atoll-logo-seafoam: #54c2b6;
+  --ui-atoll-logo-lime: #bfda70;
+
+  /* ── Space and shape (collection "space & shape") ── */
+  --ui-atoll-space-4: 4px;
+  --ui-atoll-space-8: 8px;
+  --ui-atoll-space-12: 12px;
+  --ui-atoll-space-16: 16px;
+  --ui-atoll-space-24: 24px;
+  --ui-atoll-space-32: 32px;
+  --ui-atoll-space-48: 48px;
+  --ui-atoll-space-64: 64px;
+  --ui-atoll-space-96: 96px;
+  --ui-atoll-space-128: 128px;
+  --ui-atoll-radius-small: 6px;
+  --ui-atoll-radius-medium: 12px;
+  --ui-atoll-radius-large: 20px;
+  --ui-atoll-radius-x-large: 32px;
+  --ui-atoll-radius-pill: 999px;
+  --ui-atoll-size-touch-target: 44px;
+  --ui-atoll-size-control-height: 48px;
+  --ui-atoll-border-width: 1px;
+  --ui-atoll-border-width-strong: 2px;
+
+  /* ── Screen colours (collection "screens") ── */
+  --ui-atoll-text-ink: #1f2a33; /* Main text */
+  --ui-atoll-text-body: #44525f; /* Paragraphs and menu links */
+  --ui-atoll-text-muted: #5b6b78; /* Help text and small details */
+  --ui-atoll-action-lime: #c4db6a; /* Main buttons and highlights */
+  --ui-atoll-line-soft: #dce3e8; /* Card and field outlines */
+  --ui-atoll-line-soft-alt: #dde3e8; /* Dividers. Almost the same as line/soft */
+  --ui-atoll-line-field: #d5dae0; /* Help box outlines */
+  --ui-atoll-line-table: #e3e8ec; /* Table row lines */
+  --ui-atoll-line-marker: #b8c2cb; /* Step circles and map markers */
+  --ui-atoll-surface-cool: #f1f4f6; /* Icon buttons and number tiles */
+  --ui-atoll-surface-warm: #f6f6f3; /* Soft page panels */
+  --ui-atoll-surface-row: #f2f4f3; /* List tiles */
+  --ui-atoll-footer-navy: #172538; /* Footer background */
+  --ui-atoll-footer-navy-raised: #1e3048; /* Emergency number tile in the footer */
+  --ui-atoll-footer-amber: #f5b542; /* Emergency heading in the footer */
+  --ui-atoll-logo-plum-stripe: #6d2768; /* Plum in the feather stripe */
+  --ui-atoll-portal-purple: #5b3f96; /* Referendum portal */
+  --ui-atoll-icon-navy: #1a334d; /* Icons */
+  --ui-atoll-icon-deep-green: #2b5a52; /* Icons */
+  --ui-atoll-tint-green: #e6f1e9; /* Approved and done labels */
+  --ui-atoll-tint-lime: #e3efd0; /* Lime labels and tiles */
+  --ui-atoll-tint-purple: #eee9f6; /* Referendum labels */
+  --ui-atoll-tint-blue-grey: #eef2f5; /* Not started labels */
+  --ui-atoll-status-alert: #a8402a; /* Alerts and map markers */
+  --ui-atoll-status-danger: #b3261e; /* Life at risk and errors */
+
+  /* ── From the linked "Color" library, not repeated above ── */
+  --ui-atoll-navy-950: #0f2536; /* Dark surfaces: footer, bands, admin sidebar */
+  --ui-atoll-mist-50: #f7f8f6;
+  --ui-atoll-ink-900: #1e2a32; /* Charcoal: body text */
+  --ui-atoll-white: #ffffff;
+  --ui-atoll-mist-200: #daddd7; /* Divider */
+
+  /* ── Text styles: family, weight, size, line height, tracking (and case) of each named style ── */
+  /* Desktop/Heading 4: Card title. */
+  --ui-atoll-type-desktop-heading-4-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-desktop-heading-4-weight: 500;
+  --ui-atoll-type-desktop-heading-4-size: 20px;
+  --ui-atoll-type-desktop-heading-4-line-height: 28px;
+  --ui-atoll-type-desktop-heading-4-tracking: -0.0025em;
+  /* Body/Caption: Photo captions and legal lines only. */
+  --ui-atoll-type-body-caption-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-body-caption-weight: 400;
+  --ui-atoll-type-body-caption-size: 12px;
+  --ui-atoll-type-body-caption-line-height: 16px;
+  --ui-atoll-type-body-caption-tracking: 0.002em;
+  /* Label/Default: Form labels, nav links, chips. */
+  --ui-atoll-type-label-default-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-label-default-weight: 600;
+  --ui-atoll-type-label-default-size: 14px;
+  --ui-atoll-type-label-default-line-height: 20px;
+  --ui-atoll-type-label-default-tracking: 0;
+  /* Label/Small: Status badges and small tags. */
+  --ui-atoll-type-label-small-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-label-small-weight: 500;
+  --ui-atoll-type-label-small-size: 13px;
+  --ui-atoll-type-label-small-line-height: 16px;
+  --ui-atoll-type-label-small-tracking: 0;
+  /* Label/Button: Text on buttons. */
+  --ui-atoll-type-label-button-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-label-button-weight: 600;
+  --ui-atoll-type-label-button-size: 16px;
+  --ui-atoll-type-label-button-line-height: 20px;
+  --ui-atoll-type-label-button-tracking: 0;
+  /* Body/Large: Intro paragraph under a page title. */
+  --ui-atoll-type-body-large-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-body-large-weight: 400;
+  --ui-atoll-type-body-large-size: 18px;
+  --ui-atoll-type-body-large-line-height: 28px;
+  --ui-atoll-type-body-large-tracking: 0;
+  /* Body/Small: Help text, card descriptions, metadata. */
+  --ui-atoll-type-body-small-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-body-small-weight: 400;
+  --ui-atoll-type-body-small-size: 14px;
+  --ui-atoll-type-body-small-line-height: 20px;
+  --ui-atoll-type-body-small-tracking: 0;
+  /* Desktop/Heading 1: Page title. */
+  --ui-atoll-type-desktop-heading-1-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-desktop-heading-1-weight: 500;
+  --ui-atoll-type-desktop-heading-1-size: 44px;
+  --ui-atoll-type-desktop-heading-1-line-height: 52px;
+  --ui-atoll-type-desktop-heading-1-tracking: -0.015em;
+  /* Body/Default: All normal reading text. Never go below this for paragraphs. */
+  --ui-atoll-type-body-default-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-body-default-weight: 400;
+  --ui-atoll-type-body-default-size: 16px;
+  --ui-atoll-type-body-default-line-height: 24px;
+  --ui-atoll-type-body-default-tracking: 0;
+  /* Number/Small stat: Figures inside cards. */
+  --ui-atoll-type-number-small-stat-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-number-small-stat-weight: 500;
+  --ui-atoll-type-number-small-stat-size: 32px;
+  --ui-atoll-type-number-small-stat-line-height: 36px;
+  --ui-atoll-type-number-small-stat-tracking: -0.01em;
+  /* Desktop/Display: Big portal and section openers. */
+  --ui-atoll-type-desktop-display-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-desktop-display-weight: 500;
+  --ui-atoll-type-desktop-display-size: 56px;
+  --ui-atoll-type-desktop-display-line-height: 62px;
+  --ui-atoll-type-desktop-display-tracking: -0.02em;
+  /* Label/S */
+  --ui-atoll-type-label-s-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-label-s-weight: 500;
+  --ui-atoll-type-label-s-size: 13px;
+  --ui-atoll-type-label-s-line-height: 1.4;
+  --ui-atoll-type-label-s-tracking: 0;
+  /* Heading/H3 */
+  --ui-atoll-type-heading-h3-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-heading-h3-weight: 500;
+  --ui-atoll-type-heading-h3-size: 24px;
+  --ui-atoll-type-heading-h3-line-height: 1.28;
+  --ui-atoll-type-heading-h3-tracking: -0.01em;
+  /* Label/M */
+  --ui-atoll-type-label-m-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-label-m-weight: 600;
+  --ui-atoll-type-label-m-size: 14px;
+  --ui-atoll-type-label-m-line-height: 1.4;
+  --ui-atoll-type-label-m-tracking: 0;
+  /* Desktop/Display XL: Home page hero headline only. One per page. */
+  --ui-atoll-type-desktop-display-xl-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-desktop-display-xl-weight: 500;
+  --ui-atoll-type-desktop-display-xl-size: 72px;
+  --ui-atoll-type-desktop-display-xl-line-height: 76px;
+  --ui-atoll-type-desktop-display-xl-tracking: -0.025em;
+  /* Desktop/Heading 2: Section title. */
+  --ui-atoll-type-desktop-heading-2-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-desktop-heading-2-weight: 500;
+  --ui-atoll-type-desktop-heading-2-size: 32px;
+  --ui-atoll-type-desktop-heading-2-line-height: 40px;
+  --ui-atoll-type-desktop-heading-2-tracking: -0.01em;
+  /* Desktop/Heading 3: Card group or sub-section title. */
+  --ui-atoll-type-desktop-heading-3-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-desktop-heading-3-weight: 500;
+  --ui-atoll-type-desktop-heading-3-size: 24px;
+  --ui-atoll-type-desktop-heading-3-line-height: 32px;
+  --ui-atoll-type-desktop-heading-3-tracking: -0.005em;
+  /* Phone/Display: Phone hero headline. */
+  --ui-atoll-type-phone-display-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-phone-display-weight: 500;
+  --ui-atoll-type-phone-display-size: 40px;
+  --ui-atoll-type-phone-display-line-height: 46px;
+  --ui-atoll-type-phone-display-tracking: -0.015em;
+  /* Phone/Heading 1: Phone page title. */
+  --ui-atoll-type-phone-heading-1-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-phone-heading-1-weight: 500;
+  --ui-atoll-type-phone-heading-1-size: 32px;
+  --ui-atoll-type-phone-heading-1-line-height: 38px;
+  --ui-atoll-type-phone-heading-1-tracking: -0.01em;
+  /* Phone/Heading 2: Phone section title. */
+  --ui-atoll-type-phone-heading-2-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-phone-heading-2-weight: 500;
+  --ui-atoll-type-phone-heading-2-size: 24px;
+  --ui-atoll-type-phone-heading-2-line-height: 30px;
+  --ui-atoll-type-phone-heading-2-tracking: -0.005em;
+  /* Phone/Heading 3: Phone card title. */
+  --ui-atoll-type-phone-heading-3-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-phone-heading-3-weight: 500;
+  --ui-atoll-type-phone-heading-3-size: 20px;
+  --ui-atoll-type-phone-heading-3-line-height: 26px;
+  --ui-atoll-type-phone-heading-3-tracking: -0.0025em;
+  /* Number/Big stat: Large figures in stats strips (e.g. 35,000). */
+  --ui-atoll-type-number-big-stat-family: "Lexend", "Figtree", system-ui, sans-serif;
+  --ui-atoll-type-number-big-stat-weight: 300;
+  --ui-atoll-type-number-big-stat-size: 64px;
+  --ui-atoll-type-number-big-stat-line-height: 64px;
+  --ui-atoll-type-number-big-stat-tracking: -0.03em;
+  /* Label/Eyebrow: Small capital label above a heading. */
+  --ui-atoll-type-label-eyebrow-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-label-eyebrow-weight: 600;
+  --ui-atoll-type-label-eyebrow-size: 12px;
+  --ui-atoll-type-label-eyebrow-line-height: 16px;
+  --ui-atoll-type-label-eyebrow-tracking: 0.12em;
+  --ui-atoll-type-label-eyebrow-case: uppercase;
+  /* Link/Default: Underlined links in text. */
+  --ui-atoll-type-link-default-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-atoll-type-link-default-weight: 600;
+  --ui-atoll-type-link-default-size: 16px;
+  --ui-atoll-type-link-default-line-height: 24px;
+  --ui-atoll-type-link-default-tracking: 0;
+
+  /* ── Effects ── */
+  --ui-atoll-shadow-1-resting: 0px 2px 8px 0px rgba(25, 52, 77, 0.06), 0px 1px 2px 0px rgba(25, 52, 77, 0.06); /* Cards sitting on the page. */
+  --ui-atoll-shadow-2-raised: 0px 12px 32px 0px rgba(25, 52, 77, 0.1), 0px 4px 12px 0px rgba(25, 52, 77, 0.08); /* Cards on hover, sticky header. */
+  --ui-atoll-shadow-3-floating: 0px 32px 64px 0px rgba(25, 52, 77, 0.16), 0px 12px 24px 0px rgba(25, 52, 77, 0.1); /* Menus, dialogs, the AI assistant panel. */
+  --ui-atoll-focus-keyboard-ring: 0px 0px 0px 2px #ffffff, 0px 0px 0px 5px #19344d; /* Brand guide rule: 3px navy outline with a 2px white gap. Use on anything that can be tabbed to. */
+
+  /* ── Layout grids: columns, side margin, gutter, frame width; the baseline step ── */
+  --ui-atoll-grid-desktop-columns: 12;
+  --ui-atoll-grid-desktop-margin: 120px;
+  --ui-atoll-grid-desktop-gutter: 24px;
+  --ui-atoll-grid-desktop-frame: 1440px;
+  --ui-atoll-grid-tablet-columns: 8;
+  --ui-atoll-grid-tablet-margin: 40px;
+  --ui-atoll-grid-tablet-gutter: 20px;
+  --ui-atoll-grid-tablet-frame: 834px;
+  --ui-atoll-grid-phone-columns: 4;
+  --ui-atoll-grid-phone-margin: 20px;
+  --ui-atoll-grid-phone-gutter: 16px;
+  --ui-atoll-grid-phone-frame: 390px;
+  --ui-atoll-grid-baseline: 8px;
+
+  /* ── Shape: pills for buttons, chips and badges; fields, icon tiles and alerts 12; cards 20; big panels 32 ── */
+  --ui-radius-xs: var(--ui-atoll-radius-small);
+  --ui-radius-sm: 8px; /* not in the design: between small (6) and medium (12) for tight library parts */
+  --ui-radius: var(--ui-atoll-radius-medium);
+  --ui-radius-lg: var(--ui-atoll-radius-large);
+  --ui-radius-xl: var(--ui-atoll-radius-x-large);
+  --ui-radius-pill: var(--ui-atoll-radius-pill);
+  --ui-button-radius: var(--ui-atoll-radius-pill);
+  --ui-field-radius: var(--ui-atoll-radius-medium);
+  --ui-search-radius: var(--ui-atoll-radius-pill);
+  --ui-control-border-width: var(--ui-atoll-border-width);
+
+  /* ── Size: controls 48, touch targets 44 ── */
+  --ui-size-sm: 40px;
+  --ui-size-md: var(--ui-atoll-size-control-height);
+  --ui-size-lg: 52px;
+  --ui-size-xl: 56px;
+  --ui-size-touch: var(--ui-atoll-size-touch-target);
+  --ui-field-size: var(--ui-atoll-size-control-height);
+
+  /* ── Type: the text styles above. Phone sizes here, desktop from 1024px below. ── */
+  --ui-font-default: var(--ui-atoll-type-body-default-family);
+  --ui-font-display: var(--ui-atoll-type-desktop-heading-1-family);
+  --ui-font-size-sm: var(--ui-atoll-type-body-small-size);
+  --ui-font-size-md: var(--ui-atoll-type-body-default-size);
+  --ui-font-size-lg: var(--ui-atoll-type-body-large-size);
+  --ui-font-size-h1: var(--ui-atoll-type-phone-heading-1-size);
+  --ui-font-size-h2: var(--ui-atoll-type-phone-heading-2-size);
+  --ui-font-size-h3: var(--ui-atoll-type-phone-heading-3-size);
+  --ui-font-size-h5: var(--ui-atoll-type-body-default-size);
+  --ui-font-size-h6: var(--ui-atoll-type-label-eyebrow-size);
+  --ui-font-size-display-xl: var(--ui-atoll-type-phone-display-size);
+  --ui-font-size-display-lg: var(--ui-atoll-type-phone-display-size);
+  --ui-font-size-title: var(--ui-atoll-type-desktop-heading-4-size);
+  --ui-font-size-subtitle: var(--ui-atoll-type-body-large-size);
+  --ui-font-size-lead: var(--ui-atoll-type-body-large-size);
+  --ui-font-size-stat: var(--ui-atoll-type-number-small-stat-size);
+  --ui-font-weight-heading: var(--ui-atoll-type-desktop-heading-1-weight);
+  --ui-font-weight-control: var(--ui-atoll-type-label-button-weight);
+  --ui-line-height-body: 1.5; /* Body/Default 24 on 16 */
+  --ui-line-height-heading: 1.18; /* Desktop/Heading 1 52 on 44 */
+  --ui-tracking-tight: -0.01em; /* Heading 2 */
+  --ui-tracking-tighter: -0.02em; /* Display */
+  --ui-tracking-wide: var(--ui-atoll-type-label-eyebrow-tracking);
+  --ui-card-pad-sm: var(--ui-atoll-space-16);
+  --ui-card-pad-md: var(--ui-atoll-space-24);
+  --ui-card-pad-lg: var(--ui-atoll-space-32);
+
+  /* ── Layout: the grids. 1200 of content, margins 20 / 40, sections 64 / 96 apart ── */
+  --ui-page-max-width: calc(var(--ui-atoll-grid-desktop-frame) - 2 * var(--ui-atoll-grid-desktop-margin) + 2 * var(--ui-atoll-grid-phone-margin));
+  --ui-page-gutter: var(--ui-atoll-grid-phone-margin);
+  --ui-section-pad-block: var(--ui-atoll-space-64);
+  --ui-navbar-height: 64px;
+  --ui-nav-letter-spacing: var(--ui-atoll-type-label-default-tracking);
+  --ui-nav-font-size: var(--ui-atoll-type-label-default-size);
+  --ui-brand-stripe: linear-gradient(90deg, var(--ui-atoll-logo-plum-stripe) 0 25%, var(--ui-atoll-logo-teal) 25% 50%, var(--ui-atoll-logo-seafoam) 50% 75%, var(--ui-atoll-logo-lime) 75% 100%);
+  --ui-brand-stripe-height: var(--ui-atoll-space-4);
+}
+
+/* Margins 20 / 40, then centred 1200 content; sections 64 / 96; a taller header on desktop. */
+@media (min-width: 600px) {
+  :is([data-theme="atoll"], [data-theme="atoll-dark"]) { --ui-page-gutter: var(--ui-atoll-grid-tablet-margin); --ui-page-max-width: calc(var(--ui-atoll-grid-desktop-frame) - 2 * var(--ui-atoll-grid-desktop-margin) + 2 * var(--ui-atoll-grid-tablet-margin)); }
+}
+@media (min-width: 1024px) {
+  :is([data-theme="atoll"], [data-theme="atoll-dark"]) { --ui-section-pad-block: var(--ui-atoll-space-96); --ui-navbar-height: 76px; }
+}
+
+/* Dhivehi: Thaana typefaces, a larger reading size and line height, no tracking or upper case. */
+[data-theme="atoll"]:lang(dv),
+[data-theme="atoll"] :lang(dv),
+[data-theme="atoll-dark"]:lang(dv),
+[data-theme="atoll-dark"] :lang(dv) {
+  --ui-font-default: "MV Faseyha", "Faruma", "MV Boli", sans-serif;
+  --ui-font-display: "MV Waheed", "MV Faseyha", "Faruma", sans-serif;
+  --ui-font-size-md: 18px;
+  --ui-line-height-body: 1.85;
+  --ui-line-height-heading: 1.45;
+  --ui-tracking-tight: 0;
+  --ui-tracking-tighter: 0;
+  --ui-tracking-wide: 0;
+  --ui-nav-font-size: 15px;
+}
+
+:is([data-theme="atoll"], [data-theme="atoll-dark"])[data-density="compact"] {
+  --ui-size-sm: 36px;
+  --ui-size-md: 44px;
+  --ui-size-lg: 48px;
+  --ui-field-size: 44px;
+  --ui-font-size-sm: 13px;
+  --ui-font-size-md: 15px;
+  --ui-font-size-lg: 17px;
+}
+
+/* Portal colours for dots and labels. */
+:is([data-theme="atoll"], [data-theme="atoll-dark"]) [data-portal="connect"] { --ui-portal-color: var(--ui-atoll-portal-connect); }
+:is([data-theme="atoll"], [data-theme="atoll-dark"]) [data-portal="visit"] { --ui-portal-color: var(--ui-atoll-portal-visit); }
+:is([data-theme="atoll"], [data-theme="atoll-dark"]) [data-portal="referendum"] { --ui-portal-color: var(--ui-atoll-portal-referendum); }
+:is([data-theme="atoll"], [data-theme="atoll-dark"]) [data-portal="ready"] { --ui-portal-color: var(--ui-atoll-portal-ready); }
+
+/*
+ * "atoll-dark": the design's "Dark (navy sections)" mode of the roles collection. The same parts recolour
+ * themselves: navy-900 page, navy-800 cards, white text, navy-200 secondary text, lime links and focus, and a
+ * white main action with navy text. White text is 16.8:1 on the page; navy-200 9.6:1; lime 10.8:1.
+ */
+[data-theme="atoll-dark"] {
+  color-scheme: dark;
+  --ui-glass-sheet-floor: 0;
+  --ui-glass-sheet-ceiling: 0.43;
+  --ui-glass-clear-floor: 0;
+  --ui-glass-clear-ceiling: 0.85;
+  --ui-glass-card-floor: 0.0;
+  --ui-glass-card-ceiling: 0.26;
+
+  /* ── The design's colour roles, "Dark (navy sections)" mode ── */
+  --ui-atoll-bg-page: var(--ui-atoll-navy-900);
+  --ui-atoll-bg-subtle: var(--ui-atoll-navy-800);
+  --ui-atoll-bg-card: var(--ui-atoll-navy-800);
+  --ui-atoll-bg-selected: var(--ui-atoll-navy-600);
+  --ui-atoll-bg-inverse: var(--ui-atoll-surface-white);
+  --ui-atoll-bg-accent: var(--ui-atoll-navy-600);
+  --ui-atoll-text-primary: var(--ui-atoll-surface-white);
+  --ui-atoll-text-heading: var(--ui-atoll-surface-white);
+  --ui-atoll-text-secondary: var(--ui-atoll-navy-200);
+  --ui-atoll-text-link: var(--ui-atoll-logo-lime);
+  --ui-atoll-text-link-hover: var(--ui-atoll-navy-100);
+  --ui-atoll-text-on-action: var(--ui-atoll-navy-900);
+  --ui-atoll-text-accent: var(--ui-atoll-logo-seafoam);
+  --ui-atoll-action-primary: var(--ui-atoll-surface-white);
+  --ui-atoll-action-primary-hover: var(--ui-atoll-navy-100);
+  --ui-atoll-action-primary-pressed: var(--ui-atoll-navy-200);
+  --ui-atoll-border-divider: var(--ui-atoll-navy-600);
+  --ui-atoll-border-control: var(--ui-atoll-ink-300);
+  --ui-atoll-border-focus: var(--ui-atoll-logo-lime);
+
+  /* ── Library roles, read from the design's tokens ── */
+  --ui-color-bg: #0b1f2e; /* --ui-atoll-bg-page */
+  --ui-color-surface: #0b1f2e; /* --ui-atoll-bg-page */
+  --ui-color-surface-raised: #10293e; /* --ui-atoll-bg-card */
+  --ui-color-surface-subtle: #10293e; /* --ui-atoll-bg-subtle */
+  --ui-color-surface-hover: rgba(255, 255, 255, 0.06);
+  --ui-color-elevated-hover: rgba(255, 255, 255, 0.08);
+  --ui-color-text: #ffffff; /* --ui-atoll-text-primary */
+  --ui-color-text-secondary: #e8eef3; /* --ui-atoll-navy-100 */
+  --ui-color-text-muted: #b8c6d3; /* --ui-atoll-text-secondary */
+  --ui-color-text-inverse: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-color-text-disabled: #7d8c99; /* not in the design: disabled text on navy */
+  --ui-color-icon: #ffffff; /* --ui-atoll-surface-white */
+  --ui-color-border: #2b4a66; /* --ui-atoll-border-divider */
+  --ui-color-border-subtle: rgba(255, 255, 255, 0.08);
+  --ui-color-border-strong: #9aa5ae; /* --ui-atoll-border-control */
+  --ui-color-border-focus: #bfda70; /* --ui-atoll-border-focus */
+  --ui-heading-color: #ffffff; /* --ui-atoll-text-heading */
+  --ui-link-color: #bfda70; /* --ui-atoll-text-link */
+  --ui-link-color-hover: #e8eef3; /* --ui-atoll-text-link-hover */
+  --ui-color-primary: #ffffff; /* --ui-atoll-action-primary */
+  --ui-color-primary-hover: #e8eef3; /* --ui-atoll-action-primary-hover */
+  --ui-color-primary-active: #b8c6d3; /* --ui-atoll-action-primary-pressed */
+  --ui-color-primary-contrast: #0b1f2e; /* --ui-atoll-text-on-action */
+  --ui-color-secondary: #2b4a66; /* --ui-atoll-navy-600 */
+  --ui-color-secondary-hover: #365a7a; /* not in the design: navy-600 one step lighter */
+  --ui-color-secondary-contrast: #ffffff; /* --ui-atoll-surface-white */
+  --ui-color-accent: #bfda70; /* --ui-atoll-logo-lime */
+  --ui-color-accent-contrast: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-color-accent-subtle: #2b4a66; /* --ui-atoll-bg-accent */
+  --ui-color-accent-strong: #bfda70; /* --ui-atoll-text-link */
+  /* Not in the design (it has no dark status pairs): light tones on navy that keep 6.8:1 or more. */
+  --ui-color-info: #a9c8ec;
+  --ui-color-info-contrast: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-color-info-subtle: #1b3a57;
+  --ui-color-success: #bfda70; /* --ui-atoll-logo-lime */
+  --ui-color-success-contrast: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-color-success-subtle: #1f3d2c;
+  --ui-color-warning: #f2b441; /* --ui-atoll-sun-400 */
+  --ui-color-warning-contrast: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-color-warning-subtle: #3d3119;
+  --ui-color-danger: #ff9d8f;
+  --ui-color-danger-hover: #ffb8ad;
+  --ui-color-danger-contrast: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-color-danger-subtle: #46222a;
+  --ui-color-neutral-subtle: #10293e; /* --ui-atoll-navy-800 */
+  --ui-color-selected: #2b4a66; /* --ui-atoll-bg-selected */
+  --ui-color-warning-fill: #f2b441; /* --ui-atoll-sun-400 */
+  --ui-color-track: rgba(255, 255, 255, 0.16);
+  --ui-color-overlay: rgba(0, 0, 0, 0.6);
+  --ui-color-location: #54c2b6; /* --ui-atoll-text-accent */
+  --ui-color-location-ring: rgba(84, 194, 182, 0.3); /* seafoam */
+  --ui-control-border: #9aa5ae; /* --ui-atoll-border-control */
+  --ui-switch-track: #9aa5ae; /* --ui-atoll-border-control */
+  --ui-skeleton-base: #2b4a66; /* --ui-atoll-navy-600; visible on the navy-800 cards */
+  --ui-skeleton-highlight: #365a7a;
+  --ui-cursor-color: #ffffff; /* --ui-atoll-surface-white */
+  --ui-section-label-bracket: #54c2b6; /* --ui-atoll-text-accent */
+  --ui-gradient-brand: linear-gradient(90deg, #bfda70 0%, #54c2b6 100%);
+  --ui-gradient-brand-contrast: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-gradient-hero: linear-gradient(160deg, #0b1f2e 0%, #10293e 55%, #19344d 100%);
+  --ui-gradient-highlight: linear-gradient(180deg, rgba(84, 194, 182, 0.12) 0%, rgba(84, 194, 182, 0) 100%);
+  --ui-glow-amber: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --ui-glass-bg: rgba(16, 41, 62, 0.92);
+  --ui-glass-border: rgba(255, 255, 255, 0.1);
+  /* The design's shadows are navy on light; on navy they deepen to black so they still read. */
+  --ui-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --ui-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.25), 0 12px 32px rgba(0, 0, 0, 0.3);
+  --ui-shadow-3: 0 12px 24px rgba(0, 0, 0, 0.3), 0 32px 64px rgba(0, 0, 0, 0.4);
+  /* The keyboard ring with the dark mode's focus colour (lime) and a navy gap. */
+  --ui-focus-ring: 0 0 0 2px #0b1f2e, 0 0 0 5px var(--ui-color-border-focus);
+
+  --ui-chart-1: #ffffff; /* --ui-atoll-surface-white */
+  --ui-chart-2: #bfda70; /* --ui-atoll-logo-lime */
+  --ui-chart-3: #54c2b6; /* --ui-atoll-logo-seafoam */
+  --ui-chart-4: #f2b441; /* --ui-atoll-sun-400 */
+  --ui-chart-5: #d9a6d6; /* not in the design: plum lightened for navy */
+  --ui-chart-6: #ff9d8f;
+}
+
+[data-theme="atoll"] ::selection {
+  background: #e6f5f4;
+  color: #1e2a32;
+}
+
+/* Text size (assistance settings), then the desktop type scale from 1024px. */
+:is([data-theme="atoll"], [data-theme="atoll-dark"])[data-text-size="large"] {
+  --ui-font-size-sm: calc(var(--ui-atoll-type-body-small-size) * 1.15);
+  --ui-font-size-md: calc(var(--ui-atoll-type-body-default-size) * 1.15);
+  --ui-font-size-lg: calc(var(--ui-atoll-type-body-large-size) * 1.15);
+  --ui-font-size-h1: calc(var(--ui-atoll-type-phone-heading-1-size) * 1.15);
+  --ui-font-size-h2: calc(var(--ui-atoll-type-phone-heading-2-size) * 1.15);
+  --ui-font-size-h3: calc(var(--ui-atoll-type-phone-heading-3-size) * 1.15);
+  --ui-font-size-h5: calc(var(--ui-atoll-type-body-default-size) * 1.15);
+  --ui-font-size-h6: calc(var(--ui-atoll-type-label-eyebrow-size) * 1.15);
+  --ui-font-size-display-xl: calc(var(--ui-atoll-type-phone-display-size) * 1.15);
+  --ui-font-size-display-lg: calc(var(--ui-atoll-type-phone-display-size) * 1.15);
+  --ui-font-size-title: calc(var(--ui-atoll-type-desktop-heading-4-size) * 1.15);
+  --ui-font-size-subtitle: calc(var(--ui-atoll-type-body-large-size) * 1.15);
+  --ui-font-size-lead: calc(var(--ui-atoll-type-body-large-size) * 1.15);
+  --ui-font-size-stat: calc(var(--ui-atoll-type-number-small-stat-size) * 1.15);
+  --ui-nav-font-size: calc(var(--ui-atoll-type-label-default-size) * 1.15);
+  --ui-font-scale: 1.15;
+}
+:is([data-theme="atoll"], [data-theme="atoll-dark"])[data-text-size="large"]:lang(dv),
+:is([data-theme="atoll"], [data-theme="atoll-dark"])[data-text-size="large"] :lang(dv) {
+  --ui-font-size-md: calc(18px * 1.15);
+  --ui-nav-font-size: calc(15px * 1.15);
+}
+:is([data-theme="atoll"], [data-theme="atoll-dark"])[data-text-size="larger"] {
+  --ui-font-size-sm: calc(var(--ui-atoll-type-body-small-size) * 1.3);
+  --ui-font-size-md: calc(var(--ui-atoll-type-body-default-size) * 1.3);
+  --ui-font-size-lg: calc(var(--ui-atoll-type-body-large-size) * 1.3);
+  --ui-font-size-h1: calc(var(--ui-atoll-type-phone-heading-1-size) * 1.3);
+  --ui-font-size-h2: calc(var(--ui-atoll-type-phone-heading-2-size) * 1.3);
+  --ui-font-size-h3: calc(var(--ui-atoll-type-phone-heading-3-size) * 1.3);
+  --ui-font-size-h5: calc(var(--ui-atoll-type-body-default-size) * 1.3);
+  --ui-font-size-h6: calc(var(--ui-atoll-type-label-eyebrow-size) * 1.3);
+  --ui-font-size-display-xl: calc(var(--ui-atoll-type-phone-display-size) * 1.3);
+  --ui-font-size-display-lg: calc(var(--ui-atoll-type-phone-display-size) * 1.3);
+  --ui-font-size-title: calc(var(--ui-atoll-type-desktop-heading-4-size) * 1.3);
+  --ui-font-size-subtitle: calc(var(--ui-atoll-type-body-large-size) * 1.3);
+  --ui-font-size-lead: calc(var(--ui-atoll-type-body-large-size) * 1.3);
+  --ui-font-size-stat: calc(var(--ui-atoll-type-number-small-stat-size) * 1.3);
+  --ui-nav-font-size: calc(var(--ui-atoll-type-label-default-size) * 1.3);
+  --ui-font-scale: 1.3;
+}
+:is([data-theme="atoll"], [data-theme="atoll-dark"])[data-text-size="larger"]:lang(dv),
+:is([data-theme="atoll"], [data-theme="atoll-dark"])[data-text-size="larger"] :lang(dv) {
+  --ui-font-size-md: calc(18px * 1.3);
+  --ui-nav-font-size: calc(15px * 1.3);
+}
+
+/* Desktop headings (Desktop/Heading 1–3, Display, Display XL, Big stat), after the text-size blocks so it keeps their scale. */
+@media (min-width: 1024px) {
+  :is([data-theme="atoll"], [data-theme="atoll-dark"]) {
+    --ui-font-size-h1: var(--ui-atoll-type-desktop-heading-1-size);
+    --ui-font-size-h2: var(--ui-atoll-type-desktop-heading-2-size);
+    --ui-font-size-h3: var(--ui-atoll-type-desktop-heading-3-size);
+    --ui-font-size-display-xl: var(--ui-atoll-type-desktop-display-xl-size);
+    --ui-font-size-display-lg: var(--ui-atoll-type-desktop-display-size);
+    --ui-font-size-stat: var(--ui-atoll-type-number-big-stat-size);
+  }
+  :is([data-theme="atoll"], [data-theme="atoll-dark"])[data-text-size="large"] {
+    --ui-font-size-h1: calc(var(--ui-atoll-type-desktop-heading-1-size) * 1.15);
+    --ui-font-size-h2: calc(var(--ui-atoll-type-desktop-heading-2-size) * 1.15);
+    --ui-font-size-h3: calc(var(--ui-atoll-type-desktop-heading-3-size) * 1.15);
+    --ui-font-size-display-xl: calc(var(--ui-atoll-type-desktop-display-xl-size) * 1.15);
+    --ui-font-size-display-lg: calc(var(--ui-atoll-type-desktop-display-size) * 1.15);
+    --ui-font-size-stat: calc(var(--ui-atoll-type-number-big-stat-size) * 1.15);
+  }
+  :is([data-theme="atoll"], [data-theme="atoll-dark"])[data-text-size="larger"] {
+    --ui-font-size-h1: calc(var(--ui-atoll-type-desktop-heading-1-size) * 1.3);
+    --ui-font-size-h2: calc(var(--ui-atoll-type-desktop-heading-2-size) * 1.3);
+    --ui-font-size-h3: calc(var(--ui-atoll-type-desktop-heading-3-size) * 1.3);
+    --ui-font-size-display-xl: calc(var(--ui-atoll-type-desktop-display-xl-size) * 1.3);
+    --ui-font-size-display-lg: calc(var(--ui-atoll-type-desktop-display-size) * 1.3);
+    --ui-font-size-stat: calc(var(--ui-atoll-type-number-big-stat-size) * 1.3);
+  }
+}

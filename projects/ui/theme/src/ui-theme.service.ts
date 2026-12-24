@@ -25,6 +25,10 @@ import { Injectable, effect, inject, signal } from '@angular/core';
  * - `addu-hub` is the Addu City Council main website's light theme (white canvas, grey bands, square-ish
  *   corners, 48px controls, uppercase navigation; same fonts) in `@zouriel/ui/styles/theme-addu-hub.css`;
  *   `addu-hub-ink` is its dark island (footer, dark callouts). Neither is a day/night pair.
+ * - `atoll` is a calm civic light theme (white canvas, mist bands, Harbour Navy actions and headings, Forest
+ *   Green links, a lagoon accent and a four-colour feather stripe; pill buttons, 12px fields, 20px cards; Lexend
+ *   and Figtree) in `@zouriel/ui/styles/theme-atoll.css`. `atoll-dark` is the same design for navy sections,
+ *   usable for a whole page or as a `ui-theme-provider` island (dark bands, footer).
  * - The liquid themes, seven day/night pairs in `@zouriel/ui/styles/theme-liquid.css`, made for
  *   glass surfaces over `ui-liquid-backdrop` (`@zouriel/ui/fx`): `rugged` / `rugged-dark`
  *   (Desert Sand, Olive Drab, Signal Yellow), `glacier` / `glacier-dark` (Ice White, Glacier Blue,
@@ -58,6 +62,8 @@ export type UiTheme =
   | 'addu-tourism-branding-ink'
   | 'addu-hub'
   | 'addu-hub-ink'
+  | 'atoll'
+  | 'atoll-dark'
   | 'rugged'
   | 'rugged-dark'
   | 'glacier'
@@ -111,6 +117,8 @@ export const UI_CURRENT_THEMES = [
   'addu-tourism-branding-ink',
   'addu-hub',
   'addu-hub-ink',
+  'atoll',
+  'atoll-dark',
   'rugged',
   'rugged-dark',
   'glacier',

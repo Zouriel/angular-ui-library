@@ -52,6 +52,11 @@ const themes = {
 };
 // The island sits inside an addu-hub page, so it inherits what it does not set.
 themes['addu-hub-ink'] = { ...themes['addu-hub'], ...pickFrom(hubBlocks, (s) => s === '[data-theme="addu-hub-ink"]') };
+/* The atoll theme (theme-atoll.css) and atoll-dark, both over the library defaults. atoll-dark is a full theme
+   (not an island), so it starts from the defaults too; only the top-level blocks count. */
+const atollBlocks = blocks(readFileSync(join(here, 'theme-atoll.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+themes.atoll = { ...defaults, ...pickFrom(atollBlocks, (s) => s === '[data-theme="atoll"]') };
+themes['atoll-dark'] = { ...defaults, ...pickFrom(atollBlocks, (s) => s === '[data-theme="atoll-dark"]') };
 
 /* ── Colour maths ─────────────────────────────────────────────────────── */
 function parseColor(v) {
@@ -195,6 +200,7 @@ function checks(theme) {
   note(T('--ui-color-surface-raised'), T('--ui-color-bg'), 'surface-raised vs bg');
   note(T('--ui-skeleton-base'), T('--ui-color-surface-raised'), 'skeleton on raised card');
   if (theme === themes['addu-hub']) hubPairs(add, T, theme);
+  if (theme === themes.atoll || theme === themes['atoll-dark']) atollPairs(add, T, theme);
   return { rows, info };
 }
 
@@ -216,6 +222,31 @@ function hubPairs(add, T, theme) {
     const stops = [...resolve(theme, scrim).matchAll(/rgba\(([^)]+)\)/g)].map((m) => parseColor(`rgba(${m[1]})`));
     const darkest = stops.reduce((a, b) => (b.a > a.a ? b : a));
     add('Hub', { n: 'white', c: white }, { n: `${short(scrim)} (darkest stop over a white photo)`, c: over(darkest, white) }, TEXT);
+  }
+}
+
+/* Atoll pairs: help text and links on the mist band, the status pairs on their own tints (brand guide: always a
+   word plus a colour), the disabled control and white on the photo scrims. */
+function atollPairs(add, T, theme) {
+  add('Atoll', T('--ui-color-text-muted'), T('--ui-color-surface-subtle'), TEXT, 'help text on the mist band');
+  add('Atoll', T('--ui-color-accent-strong'), T('--ui-color-surface-subtle'), TEXT, 'link on the mist band');
+  for (const s of ['--ui-color-bg', '--ui-color-surface-raised', '--ui-color-surface-subtle']) {
+    add('Atoll', T('--ui-link-color'), T(s), TEXT, `ui-link on ${short(s)}`);
+    add('Atoll', T('--ui-link-color-hover'), T(s), TEXT, `ui-link hover on ${short(s)}`);
+  }
+  add('Atoll', T('--ui-color-accent-strong'), T('--ui-color-selected'), TEXT, 'link on the current menu item');
+  add('Atoll', T('--ui-color-text'), T('--ui-color-selected'), TEXT, 'text on the current menu item');
+  add('Atoll', T('--ui-color-accent-contrast'), T('--ui-color-accent'), TEXT, 'text on the lime accent');
+  add('Atoll', T('--ui-color-secondary-contrast'), T('--ui-color-secondary'), TEXT, 'secondary button label');
+  for (const st of ['info', 'success', 'warning', 'danger'])
+    add('Atoll', T(`--ui-color-${st}`), T(`--ui-color-${st}-subtle`), TEXT, `${st} text on its tint`);
+  if (theme !== themes.atoll) return;
+  add('Atoll', T('--ui-color-text-disabled'), { n: 'disabled fill', c: parseColor('#e8ebe7') }, TEXT, 'disabled label on the disabled fill');
+  const white = parseColor('#ffffff');
+  for (const scrim of ['--ui-scrim-hero', '--ui-scrim-start', '--ui-scrim-bottom', '--ui-scrim-band']) {
+    const stops = [...resolve(theme, scrim).matchAll(/rgba\(([^)]+)\)/g)].map((m) => parseColor(`rgba(${m[1]})`));
+    const darkest = stops.reduce((a, b) => (b.a > a.a ? b : a));
+    add('Atoll', { n: 'white', c: white }, { n: `${short(scrim)} (darkest stop over a white photo)`, c: over(darkest, white) }, TEXT);
   }
 }
 

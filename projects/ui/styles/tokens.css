@@ -316,6 +316,12 @@
   --ui-switch-track-checked: var(--ui-color-primary);
   --ui-switch-thumb: var(--ui-color-primary-contrast);
   --ui-switch-thumb-checked: var(--ui-color-primary-contrast);
+  /* ui-link: the primary colour unless a theme gives links their own (atoll: Forest Green). */
+  --ui-link-color: var(--ui-color-primary);
+  /* ui-text headings: unset, they keep the colour they inherit (currentColor), as before; a theme gives headings
+     their own colour here (atoll: Harbour Navy). Set on every [data-theme], so an island never inherits another's. */
+  --ui-heading-color: currentColor;
+  --ui-link-color-hover: var(--ui-color-primary-hover);
   --ui-slider-thumb: var(--ui-color-primary-contrast);
   --ui-slider-thumb-border: var(--ui-control-border);
   /* A step above the raised surface (toward the text colour), so a skeleton shows inside a card in

@@ -80,6 +80,8 @@ const VARIANT_TAG: Record<TextVariant, TextTag> = {
     }
     .v-display-xl, .v-display, .v-title, .v-stat, .v-h1, .v-h2, .v-h3 { font-family: var(--ui-font-display); }
     .v-display-xl, .v-display, .v-title, .v-stat, .v-h1, .v-h2, .v-h3, .v-h4, .v-h5, .v-h6 { text-wrap: balance; }
+    /* Headings take --ui-heading-color: currentColor (inherited, as before) unless a theme sets its own, e.g. atoll's navy. */
+    .v-display-xl, .v-display, .v-title, .v-stat, .v-h1, .v-h2, .v-h3, .v-h4, .v-h5 { color: var(--ui-heading-color); }
     /* Tracking tapers with size, largest heading first — matches the display type scale
        (tighter at the top, back to normal by h3/body so small text stays legible). */
     .v-display-xl { font-size: var(--ui-font-size-display-xl); font-weight: var(--ui-font-weight-heading, 700); line-height: var(--ui-line-height-heading, 1.1); letter-spacing: var(--ui-tracking-tighter); }

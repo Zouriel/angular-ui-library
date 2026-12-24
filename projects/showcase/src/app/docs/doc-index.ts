@@ -24,6 +24,7 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
     { name: 'Themes', anchor: 'themes' },
     { name: 'Addu portals, type scale & soft status', anchor: 'addu-portals-type-scale-soft-status' },
     { name: 'Addu hub theme', anchor: 'addu-hub-theme' },
+    { name: 'Atoll theme', anchor: 'atoll-theme' },
     { name: 'Scoped theme', anchor: 'scoped-theme' },
     { name: 'Theme swatch', anchor: 'theme-swatch' },
   ],
