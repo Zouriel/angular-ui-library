@@ -11,6 +11,8 @@ import {
   simulatedPressure,
 } from './ink';
 import { UI_LOUPE_ZOOM, uiLoupePlace } from './loupe';
+import { uiHandleLayout } from './handles';
+import type { UiBox } from './transform-box';
 
 let editorSeq = 0;
 let itemSeq = 0;
@@ -37,7 +39,7 @@ type Gesture =
   | { kind: 'segment'; itemId: string; contour: number; segment: number }
   | { kind: 'marquee'; additive: boolean }
   | { kind: 'ink' }
-  | { kind: 'anchor'; index: number; closing: boolean; last: boolean }
+  | { kind: 'anchor'; index: number; closing: boolean; last: boolean; placed?: boolean }
   | { kind: 'empty' };
 
 interface Drag {
@@ -101,7 +103,13 @@ const DOUBLE_TAP_MS = 320;
  *
  * The view zooms with a two-finger pinch or Ctrl/⌘ + wheel (a plain wheel scrolls the page), and pans by dragging empty space (or with two
  * fingers). It never mutates `items`: a finished gesture is reported once through `itemsChange`, so
- * the host owns undo. While a gesture runs, a draft is drawn instead.
+ * the host owns undo. While a gesture runs, a draft is drawn instead (and reported through `itemsPreview`).
+ *
+ * **In place** (0.132.0): with a `box` it edits over the host's own canvas instead of in a view of its own.
+ * Put it in the positioned stage the object is on; it fills that stage, transparent, and lays the path over `box`
+ * (position, size and turn in stage units, with `scale` and `pointerScale` as `ui-transform-box`). Lines, points and
+ * handles keep their size on screen. It doesn't draw the shapes themselves (see `paint`): the host shows the real object, following
+ * `itemsPreview`. It never zooms or pans: a second finger drops the gesture, and pointers and wheels bubble to the host's canvas.
  */
 @Component({
   selector: 'ui-path-editor',
@@ -111,6 +119,8 @@ const DOUBLE_TAP_MS = 320;
     role: 'application',
     '[attr.aria-label]': 'label()',
     '[attr.data-mode]': 'mode()',
+    '[class.in-place]': 'inPlace()',
+    '[style.--ui-path-px]': 'inPlace() ? 1 / visual() : null',
     '(keydown)': 'onKey($event)',
     '(keyup)': 'onKeyUp($event)',
     '(blur)': 'shift.set(false)',
@@ -125,13 +135,18 @@ const DOUBLE_TAP_MS = 320;
           <line x1="0" y1="0" x2="0" y2="8" class="hatch-line" />
         </pattern>
       </defs>
+      <g [attr.transform]="placement()">
+      @if (inPlace()) {
+        <rect class="place-box" x="0" y="0" [attr.width]="width()" [attr.height]="height()" />
+      }
       <g [attr.id]="contentId">
-      @if (showArtboard()) {
+      @if (showArtboard() && !inPlace()) {
         <rect class="artboard" x="0" y="0" [attr.width]="width()" [attr.height]="height()" />
       }
       @for (item of view(); track item.id) {
         <path class="item" [class.cut]="op(item) === 'cut'" [class.intersect]="op(item) === 'intersect'" [class.exclude]="op(item) === 'exclude'"
-          [class.dim]="mode() === 'points' && item.id !== selectedId()"
+          [class.dim]="mode() === 'points' && item.id !== selectedId()" [class.bare]="!painted()"
+          [style.fill]="placedFill(item)"
           [attr.d]="d(item)" [attr.data-item]="item.id" fill-rule="nonzero"
           [attr.fill]="op(item) === 'cut' ? 'url(#' + hatchId + ')' : (item.fill || null)" />
       }
@@ -144,7 +159,22 @@ const DOUBLE_TAP_MS = 320;
       }
       </g>
 
-      @if (mode() === 'objects' && selectedBox(); as b) {
+      @if (mode() === 'objects' && placedFrame(); as f) {
+        <!-- In place: small shapes keep clear of their handles, as in ui-transform-box. -->
+        <g class="frame">
+          <rect class="frame-box" [attr.x]="f.box.x" [attr.y]="f.box.y" [attr.width]="f.box.w" [attr.height]="f.box.h" />
+          @if (f.body; as m) {
+            <rect class="hit body" [attr.x]="m.x" [attr.y]="m.y" [attr.width]="m.w" [attr.height]="m.h" [attr.data-item]="selectedId()" />
+          }
+          <line class="frame-stem" [attr.x1]="f.knob.x" [attr.y1]="f.box.y" [attr.x2]="f.knob.x" [attr.y2]="f.knob.y" />
+          <rect class="hit" [attr.x]="f.knob.hit.x" [attr.y]="f.knob.hit.y" [attr.width]="f.knob.hit.w" [attr.height]="f.knob.hit.h" data-rotate="1" />
+          <circle class="knob rotate" [attr.cx]="f.knob.x" [attr.cy]="f.knob.y" [attr.r]="px(knob())" data-rotate="1" />
+          @for (c of f.corners; track c.id) {
+            <rect class="hit" [attr.x]="c.hit.x" [attr.y]="c.hit.y" [attr.width]="c.hit.w" [attr.height]="c.hit.h" [attr.data-corner]="c.id" />
+            <circle class="knob" [attr.cx]="c.x" [attr.cy]="c.y" [attr.r]="px(knob())" [attr.data-corner]="c.id" />
+          }
+        </g>
+      } @else if (mode() === 'objects' && selectedBox(); as b) {
         <g class="frame">
           <rect class="frame-box" [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" />
           <line class="frame-stem" [attr.x1]="b.x + b.w / 2" [attr.y1]="b.y" [attr.x2]="b.x + b.w / 2" [attr.y2]="b.y - px(28)" />
@@ -223,11 +253,12 @@ const DOUBLE_TAP_MS = 320;
       @if (marquee(); as m) {
         <rect class="marquee" [attr.x]="m.x" [attr.y]="m.y" [attr.width]="m.w" [attr.height]="m.h" />
       }
+      </g>
     </svg>
     @if (loupeView(); as l) {
       <!-- A finger hides what it paints: this shows it, magnified, a little way off. -->
       <svg class="loupe" aria-hidden="true" [attr.viewBox]="l.box" [style.left.px]="l.left" [style.top.px]="l.top"
-        [style.width.px]="l.size" [style.height.px]="l.size">
+        [style.width.px]="l.size" [style.height.px]="l.size" [style.transform]="l.transform">
         <use [attr.href]="'#' + contentId" />
         <circle class="loupe-brush-out" [attr.cx]="l.u.x" [attr.cy]="l.u.y" [attr.r]="l.r" />
         <circle class="loupe-brush" [attr.cx]="l.u.x" [attr.cy]="l.u.y" [attr.r]="l.r" />
@@ -241,46 +272,57 @@ const DOUBLE_TAP_MS = 320;
     :host(:focus-visible) { box-shadow: inset 0 0 0 2px var(--ui-color-border-focus); }
     :host([data-mode="draw"]), :host([data-mode="pen"]) { cursor: crosshair; }
     .surface { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .artboard { fill: var(--ui-color-surface); stroke: var(--ui-color-border-strong); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+    .artboard { fill: var(--ui-color-surface); stroke: var(--ui-color-border-strong); stroke-dasharray: calc(4px * var(--ui-path-px, 1)), calc(4px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; }
     .item { fill: var(--ui-color-text-muted); stroke: none; cursor: pointer; }
     :host([data-mode="draw"]) .item, :host([data-mode="pen"]) .item { cursor: inherit; }
     :host([data-mode="objects"]) .item:hover { fill: var(--ui-color-text-secondary); }
     .item.dim { opacity: .28; }
-    .item.cut { stroke: var(--ui-color-danger); stroke-dasharray: 5 4; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-    .item.intersect, .item.exclude { fill-opacity: .45; stroke: var(--ui-color-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-    .item.intersect { stroke-dasharray: 2 3; }
-    .item.exclude { stroke-dasharray: 8 3 2 3; }
+    .item.cut { stroke: var(--ui-color-danger); stroke-dasharray: calc(5px * var(--ui-path-px, 1)), calc(4px * var(--ui-path-px, 1)); stroke-width: calc(1.5px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; }
+    .item.intersect, .item.exclude { fill-opacity: .45; stroke: var(--ui-color-primary); stroke-width: calc(1.5px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; }
+    .item.intersect { stroke-dasharray: calc(2px * var(--ui-path-px, 1)), calc(3px * var(--ui-path-px, 1)); }
+    .item.exclude { stroke-dasharray: calc(8px * var(--ui-path-px, 1)), calc(3px * var(--ui-path-px, 1)), calc(2px * var(--ui-path-px, 1)), calc(3px * var(--ui-path-px, 1)); }
     .hatch-bg { fill: color-mix(in srgb, var(--ui-color-danger) 10%, transparent); }
-    .hatch-line { stroke: var(--ui-color-danger); stroke-width: 1.5; opacity: .55; }
+    .hatch-line { stroke: var(--ui-color-danger); stroke-width: calc(1.5px * var(--ui-path-px, 1)); opacity: .55; }
     .ink { fill: var(--ui-color-text-muted); pointer-events: none; }
-    .ink.eraser { fill: color-mix(in srgb, var(--ui-color-danger) 22%, transparent); stroke: var(--ui-color-danger); stroke-width: 1;
-      stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-    .line-preview { stroke: var(--ui-color-primary); stroke-width: 1.25; stroke-dasharray: 5 4; opacity: .7; stroke-linecap: round;
+    .ink.eraser { fill: color-mix(in srgb, var(--ui-color-danger) 22%, transparent); stroke: var(--ui-color-danger); stroke-width: calc(1px * var(--ui-path-px, 1));
+      stroke-dasharray: calc(3px * var(--ui-path-px, 1)), calc(3px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; }
+    .line-preview { stroke: var(--ui-color-primary); stroke-width: calc(1.25px * var(--ui-path-px, 1)); stroke-dasharray: calc(5px * var(--ui-path-px, 1)), calc(4px * var(--ui-path-px, 1)); opacity: .7; stroke-linecap: round;
       vector-effect: non-scaling-stroke; pointer-events: none; }
-    .frame-box { fill: none; stroke: var(--ui-color-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
-    .frame-stem, .arm { stroke: var(--ui-color-primary); stroke-width: 1.25; vector-effect: non-scaling-stroke; pointer-events: none; }
-    .knob { fill: var(--ui-color-surface); stroke: var(--ui-color-primary); stroke-width: 1.75; vector-effect: non-scaling-stroke; cursor: grab; }
+    .frame-box { fill: none; stroke: var(--ui-color-primary); stroke-width: calc(1.5px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; pointer-events: none; }
+    .frame-stem, .arm { stroke: var(--ui-color-primary); stroke-width: calc(1.25px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; pointer-events: none; }
+    .knob { fill: var(--ui-color-surface); stroke: var(--ui-color-primary); stroke-width: calc(1.75px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; cursor: grab; }
     .knob:hover { fill: color-mix(in srgb, var(--ui-color-primary) 35%, var(--ui-color-surface)); }
     .knob.rotate { fill: var(--ui-color-primary); }
     .hit { fill: transparent; stroke: none; cursor: grab; }
     .knob.point.on { fill: var(--ui-color-primary); }
-    .knob.point.end { stroke-width: 2.5; }
+    .knob.point.end { stroke-width: calc(2.5px * var(--ui-path-px, 1)); }
     .knob.handle { fill: var(--ui-color-primary); stroke: var(--ui-color-surface); }
-    .outline { fill: none; stroke: var(--ui-color-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
-    .seg-hit { fill: none; stroke: transparent; stroke-width: 18; vector-effect: non-scaling-stroke; cursor: copy; }
+    .outline { fill: none; stroke: var(--ui-color-primary); stroke-width: calc(1.5px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; pointer-events: none; }
+    .seg-hit { fill: none; stroke: transparent; stroke-width: calc(18px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; cursor: copy; }
     .pen { pointer-events: none; }
-    .pen-line { fill: none; stroke: var(--ui-color-primary); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
-    .rubber { fill: none; stroke: var(--ui-color-primary); stroke-width: 1.25; stroke-dasharray: 4 4; opacity: .8; vector-effect: non-scaling-stroke; }
-    .knob.point.start { stroke-width: 2.5; }
+    .pen-line { fill: none; stroke: var(--ui-color-primary); stroke-width: calc(1.75px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; }
+    .rubber { fill: none; stroke: var(--ui-color-primary); stroke-width: calc(1.25px * var(--ui-path-px, 1)); stroke-dasharray: calc(4px * var(--ui-path-px, 1)), calc(4px * var(--ui-path-px, 1)); opacity: .8; vector-effect: non-scaling-stroke; }
+    .knob.point.start { stroke-width: calc(2.5px * var(--ui-path-px, 1)); }
     .knob.point.closable { fill: var(--ui-color-primary); }
-    .loupe { position: absolute; display: block; pointer-events: none; border-radius: 50%; overflow: hidden;
+    .loupe { --ui-path-px: 1; position: absolute; display: block; pointer-events: none; border-radius: 50%; overflow: hidden;
       background: var(--ui-color-surface-subtle); box-shadow: 0 0 0 2px var(--ui-color-surface), 0 0 0 3px var(--ui-color-border-strong), var(--ui-shadow-3); }
     .loupe-brush, .loupe-brush-out, .loupe-dot { fill: none; vector-effect: non-scaling-stroke; }
-    .loupe-brush-out { stroke: var(--ui-media-scrim); stroke-width: 3; opacity: .5; }
-    .loupe-brush { stroke: var(--ui-media-on-scrim); stroke-width: 1.25; }
-    .loupe-dot { fill: var(--ui-color-primary); stroke: var(--ui-media-on-scrim); stroke-width: 1; }
-    .marquee { fill: color-mix(in srgb, var(--ui-color-primary) 10%, transparent); stroke: var(--ui-color-primary); stroke-width: 1;
-      stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+    .loupe-brush-out { stroke: var(--ui-media-scrim); stroke-width: calc(3px * var(--ui-path-px, 1)); opacity: .5; }
+    .loupe-brush { stroke: var(--ui-media-on-scrim); stroke-width: calc(1.25px * var(--ui-path-px, 1)); }
+    .loupe-dot { fill: var(--ui-color-primary); stroke: var(--ui-media-on-scrim); stroke-width: calc(1px * var(--ui-path-px, 1)); }
+    /* In place: nothing of its own but the lines, points and handles. */
+    :host(.in-place) { position: absolute; inset: 0; background: none; z-index: 2; }
+    :host(.in-place:focus-visible) { box-shadow: none; }
+    .place-box { fill: none; stroke: none; pointer-events: none; }
+    :host(.in-place:focus-visible) .place-box { stroke: var(--ui-color-border-focus); stroke-width: calc(1.5px * var(--ui-path-px, 1));
+      stroke-dasharray: calc(4px * var(--ui-path-px, 1)), calc(4px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; }
+    :host(.in-place) .item.bare:not(.cut) { fill: transparent; stroke: color-mix(in srgb, var(--ui-color-primary) 55%, transparent);
+      stroke-width: calc(1.25px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; }
+    :host(.in-place) .item.bare.cut { fill: transparent; }
+    :host(.in-place[data-mode="objects"]) .item.bare:not(.cut):hover { stroke: var(--ui-color-primary); }
+    .hit.body { cursor: move; }
+    .marquee { fill: color-mix(in srgb, var(--ui-color-primary) 10%, transparent); stroke: var(--ui-color-primary); stroke-width: calc(1px * var(--ui-path-px, 1));
+      stroke-dasharray: calc(4px * var(--ui-path-px, 1)), calc(3px * var(--ui-path-px, 1)); vector-effect: non-scaling-stroke; pointer-events: none; }
   `,
 })
 export class UiPathEditor {
@@ -327,6 +369,26 @@ export class UiPathEditor {
    */
   readonly loupe = input(true);
 
+  /**
+   * Edit in place: where the path is on the host's stage, in stage units, turned about its centre. The path's own units
+   * (`width` × `height`) are laid over it at one scale, `box.w / width`, so give both the same proportions
+   * (`width` = `box.w` and `height` = `box.h` is simplest). Null: the editor's own view. Keep it still during a gesture.
+   */
+  readonly box = input<UiBox | null>(null);
+  /** In place: layout pixels per stage unit. */
+  readonly scale = input(1);
+  /** In place: screen pixels per stage unit, when the stage is itself drawn scaled. Defaults to `scale`. */
+  readonly pointerScale = input<number | null>(null);
+  /** Fill the items. Null: yes in the editor's own view, no in place, where the host draws the real object. */
+  readonly paint = input<boolean | null>(null);
+
+  /**
+   * The items as a gesture has them now, on every move, for a host that draws the real object live. Null: the
+   * gesture was dropped (a second finger, a cancelled touch), so go back to `items`.
+   */
+  readonly itemsPreview = output<UiPathItem[] | null>();
+  /** A tap on nothing, in objects and points modes. */
+  readonly emptyTap = output<{ clientX: number; clientY: number; pointerType: string }>();
   /** A finished edit: the whole list, for the host to keep (and undo). */
   readonly itemsChange = output<UiPathItem[]>();
   /** A point was tapped (not dragged) — hosts use it to pick ends to join. */
@@ -346,10 +408,13 @@ export class UiPathEditor {
     const at = this.loupeAt();
     if (!at) return null;
     const { w, h } = this.hostSize();
-    const place = uiLoupePlace(at.x, at.y, w, h);
+    // Placed in screen px, then in this element's own.
+    const v = this.visual();
+    const place = uiLoupePlace(at.x * v, at.y * v, w * v, h * v);
     const side = place.size / (this.pxPerUnit() * UI_LOUPE_ZOOM);
     return {
-      left: place.x - place.size / 2, top: place.y - place.size / 2, size: place.size, u: at.u,
+      left: place.x / v - place.size / 2, top: place.y / v - place.size / 2, size: place.size, u: at.u,
+      transform: this.box() ? `scale(${1 / v}) rotate(${this.box()!.rotate}deg)` : null,
       box: `${at.u.x - side / 2} ${at.u.y - side / 2} ${side} ${side}`,
       r: Math.max(this.brush().size / 2, this.px(1.5)), dot: this.px(1.5),
     };
@@ -363,8 +428,27 @@ export class UiPathEditor {
   protected readonly coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   protected readonly knob = signal(this.coarse ? 9 : 6);
 
+  protected readonly inPlace = computed(() => this.box() !== null);
+  protected readonly painted = computed(() => this.paint() ?? !this.inPlace());
+  /** In place: how much bigger the stage is on screen than it is laid out. */
+  protected readonly visual = computed(() => (this.inPlace() ? (this.pointerScale() ?? this.scale()) / (this.scale() || 1) || 1 : 1));
+  /** In place: stage units per editor unit. */
+  private readonly placeScale = computed(() => {
+    const b = this.box();
+    return b ? Math.max(1e-6, b.w / (this.width() || 1)) : 1;
+  });
+  /** In place: lays the editor's units over the box. */
+  protected readonly placement = computed(() => {
+    const b = this.box();
+    if (!b) return null;
+    const s = this.scale();
+    const k = this.placeScale() * s;
+    return `translate(${(b.x + b.w / 2) * s} ${(b.y + b.h / 2) * s}) rotate(${b.rotate}) scale(${k}) translate(${-this.width() / 2} ${-this.height() / 2})`;
+  });
+
   /** Screen pixels per editor unit. */
   private readonly pxPerUnit = computed(() => {
+    if (this.inPlace()) return Math.max(1e-6, this.placeScale() * ((this.pointerScale() ?? this.scale()) || 1));
     const { w, h } = this.hostSize();
     if (!w || !h) return 1;
     const fit = Math.min(w / (this.width() * 1.35), h / (this.height() * 1.35));
@@ -372,6 +456,7 @@ export class UiPathEditor {
   });
 
   protected readonly viewBox = computed(() => {
+    if (this.inPlace()) return null;
     const { w, h } = this.hostSize();
     const p = this.pxPerUnit();
     const vw = (w || 1) / p;
@@ -384,6 +469,22 @@ export class UiPathEditor {
   protected readonly selectedBox = computed(() => {
     const it = this.selectedItem();
     return it ? pathBounds(it.contours) : null;
+  });
+  /** In place: the selected item's frame, in editor units, laid out as ui-transform-box lays out its handles. */
+  protected readonly placedFrame = computed(() => {
+    const b = this.selectedBox();
+    if (!b || !this.inPlace()) return null;
+    const k = this.pxPerUnit();
+    const l = uiHandleLayout(b.w * k, b.h * k, this.coarse, true);
+    const area = (a: { left: number; top: number; width: number; height: number }) => ({ x: b.x + a.left / k, y: b.y + a.top / k, w: a.width / k, h: a.height / k });
+    const at = (a: { left: number; top: number; dotX: number; dotY: number }) => ({ x: b.x + (a.left + a.dotX) / k, y: b.y + (a.top + a.dotY) / k });
+    const small = l.bodyX > 0 || l.bodyY > 0;
+    return {
+      box: b,
+      corners: l.handles.map((h) => ({ id: h.handle.id, ...at(h), hit: area(h) })),
+      knob: { ...at(l.knob), hit: area(l.knob) },
+      body: small ? { x: b.x - l.bodyX / k, y: b.y - l.bodyY / k, w: b.w + (2 * l.bodyX) / k, h: b.h + (2 * l.bodyY) / k } : null,
+    };
   });
   private readonly selectedKeys = computed(() => new Set(this.selectedPoints().map((r) => `${r.contour}:${r.point}`)));
 
@@ -601,6 +702,12 @@ export class UiPathEditor {
     return itemOp(item);
   }
 
+  /** In place, an item that is filled shows its own fill. */
+  protected placedFill(item: UiPathItem): string | null {
+    if (!this.inPlace() || !this.painted()) return null;
+    return itemOp(item) === 'cut' ? `url(#${this.hatchId})` : item.fill || null;
+  }
+
   protected d(item: UiPathItem): string {
     return pathD(item.contours);
   }
@@ -631,6 +738,19 @@ export class UiPathEditor {
 
   private toUnits(clientX: number, clientY: number, center = this.center(), pxPerUnit = this.pxPerUnit()): UiPathXY {
     const r = this.host.nativeElement.getBoundingClientRect();
+    const b = this.box();
+    if (b) {
+      // Screen → stage → the box's own axes → the path's units.
+      const s = (this.pointerScale() ?? this.scale()) || 1;
+      const dx = (clientX - r.left) / s - (b.x + b.w / 2);
+      const dy = (clientY - r.top) / s - (b.y + b.h / 2);
+      const a = (b.rotate * Math.PI) / 180;
+      const k = this.placeScale();
+      return {
+        x: (dx * Math.cos(a) + dy * Math.sin(a)) / k + this.width() / 2,
+        y: (-dx * Math.sin(a) + dy * Math.cos(a)) / k + this.height() / 2,
+      };
+    }
     return {
       x: center.x + (clientX - (r.left + r.width / 2)) / pxPerUnit,
       y: center.y + (clientY - (r.top + r.height / 2)) / pxPerUnit,
@@ -658,13 +778,15 @@ export class UiPathEditor {
     this.svg().nativeElement.setPointerCapture?.(e.pointerId);
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
+    if (this.pointers.size === 2 && this.inPlace()) {
+      // The host's canvas zooms: let go of what the first finger was doing, the point the pen just placed included.
+      if (this.drag?.gesture.kind === 'anchor' && this.drag.gesture.placed) this.undoPenPoint();
+      this.dropGesture();
+      return;
+    }
     if (this.pointers.size === 2) {
       // A second finger: whatever the first one was doing becomes a pinch.
-      this.draft.set(null);
-      this.drag = null;
-      this.dropInk();
-      this.clearPress();
-      this.marquee.set(null);
+      this.dropGesture();
       const [a, b] = [...this.pointers.values()];
       const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       this.pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: this.zoom(), world: this.toUnits(mid.x, mid.y) };
@@ -694,6 +816,17 @@ export class UiPathEditor {
     e.preventDefault();
   }
 
+  /** Lets go of the gesture in progress, telling a host that was following it. */
+  private dropGesture(): void {
+    const followed = this.draft() !== null;
+    this.drag = null;
+    this.draft.set(null);
+    this.dropInk();
+    this.marquee.set(null);
+    this.clearPress();
+    if (followed) this.itemsPreview.emit(null);
+  }
+
   private fingerNavigates(e: PointerEvent): boolean {
     if (e.pointerType !== 'touch') return false;
     const setting = this.fingerDraws();
@@ -705,9 +838,13 @@ export class UiPathEditor {
     const target = (e.target as Element).closest('[data-point],[data-handle],[data-corner],[data-rotate],[data-seg],[data-item]');
     const selected = this.selectedItem();
     const mode = this.mode();
+    // In place, points can sit closer together on screen than a fingertip: the nearest one is meant, not the top one.
+    const near = this.inPlace() && mode === 'points' && selected ? this.nearestKnob(selected, units) : null;
+    const pointKey = near ? near.point : target?.getAttribute('data-point');
+    const handleKey = near ? near.handle : target?.getAttribute('data-handle');
 
-    if (target?.hasAttribute('data-point') && selected) {
-      const [contour, point] = target.getAttribute('data-point')!.split(':').map(Number);
+    if (pointKey && selected) {
+      const [contour, point] = pointKey.split(':').map(Number);
       const ref = { contour, point };
       const before = this.selectedPoints();
       const inSelection = this.selectedKeys().has(`${contour}:${point}`);
@@ -726,8 +863,8 @@ export class UiPathEditor {
       // A plain press on another point selects just it — once it's clear this isn't a long press.
       return { kind: 'point', ref, itemId: selected.id, group: [ref], before, select: 'single' };
     }
-    if (target?.hasAttribute('data-handle') && selected) {
-      const [contour, point, side] = target.getAttribute('data-handle')!.split(':');
+    if (handleKey && selected) {
+      const [contour, point, side] = handleKey.split(':');
       const ref = { contour: Number(contour), point: Number(point) };
       this.selectedPoint.set(ref);
       return { kind: 'handle', ref, side: side as 'in' | 'out', itemId: selected.id };
@@ -752,8 +889,20 @@ export class UiPathEditor {
     }
     // Empty space: a mouse or pen draws a selection box over points; a finger pans.
     if (mode === 'points' && e.pointerType !== 'touch') return { kind: 'marquee', additive: e.shiftKey };
-    void units;
     return { kind: 'empty' };
+  }
+
+  /** The point or curve handle nearest to a press, within a finger's (or a mouse's) reach on screen. */
+  private nearestKnob(item: UiPathItem, at: UiPathXY): { point: string | null; handle: string | null } | null {
+    let best = this.px(this.coarse ? 22 : 10);
+    let found: { point: string | null; handle: string | null } | null = null;
+    const consider = (p: UiPathXY, hit: { point: string | null; handle: string | null }) => {
+      const dist = Math.hypot(p.x - at.x, p.y - at.y);
+      if (dist < best) { best = dist; found = hit; }
+    };
+    item.contours.forEach((c, ci) => c.points.forEach((p, pi) => consider(p, { point: `${ci}:${pi}`, handle: null })));
+    for (const h of this.handles()) consider(h.at, { point: null, handle: h.key });
+    return found;
   }
 
   protected move(e: PointerEvent): void {
@@ -803,6 +952,7 @@ export class UiPathEditor {
     }
     if (d.pressed) return;
     if (g.kind === 'empty' || g.kind === 'segment') {
+      if (this.inPlace()) return;
       const p = this.pxPerUnit();
       this.center.set({ x: d.startCenter.x - (e.clientX - d.startClient.x) / p, y: d.startCenter.y - (e.clientY - d.startClient.y) / p });
       return;
@@ -817,7 +967,9 @@ export class UiPathEditor {
       this.dragAnchor(g, u, e);
       return;
     }
-    this.draft.set(d.origin.map((item) => (item.id === g.itemId ? { ...item, contours: this.apply(g, item.contours, d, u, e) } : item)));
+    const draft = d.origin.map((item) => (item.id === g.itemId ? { ...item, contours: this.apply(g, item.contours, d, u, e) } : item));
+    this.draft.set(draft);
+    this.itemsPreview.emit(draft);
   }
 
   private apply(g: Gesture, contours: UiPathContour[], d: Drag, u: UiPathXY, e: PointerEvent): UiPathContour[] {
@@ -944,22 +1096,19 @@ export class UiPathEditor {
     } else if (g.kind === 'empty' || g.kind === 'marquee') {
       if (this.mode() === 'points') this.selectedPoint.set(null);
       else if (this.mode() === 'objects') this.selectedId.set(null);
+      if (this.mode() === 'points' || this.mode() === 'objects') this.emptyTap.emit({ clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType });
     }
   }
 
   protected cancel(e: PointerEvent): void {
     this.pointers.delete(e.pointerId);
     this.pinch = null;
-    if (this.drag?.pointerId === e.pointerId || !this.pointers.size) {
-      this.drag = null;
-      this.draft.set(null);
-      this.dropInk();
-      this.marquee.set(null);
-      this.clearPress();
-    }
+    if (this.drag?.pointerId === e.pointerId || !this.pointers.size) this.dropGesture();
   }
 
   protected wheel(e: WheelEvent): void {
+    // In place the view is the host's.
+    if (this.inPlace()) return;
     // A plain wheel belongs to the page: zooming on it traps the scroll of anyone passing over the editor.
     // A trackpad pinch arrives as a wheel with ctrlKey set.
     if (!e.ctrlKey && !e.metaKey) return;
@@ -1044,7 +1193,7 @@ export class UiPathEditor {
     }
     this.penPoints.set([...pts, { x: u.x, y: u.y }]);
     this.hover.set(null);
-    return { kind: 'anchor', index: pts.length, closing: false, last: false };
+    return { kind: 'anchor', index: pts.length, closing: false, last: false, placed: true };
   }
 
   /** Dragging after placing a point pulls curve handles out of it, in line (Alt: the outgoing one only). */
@@ -1148,7 +1297,8 @@ export class UiPathEditor {
 
   private showLoupe(e: { clientX: number; clientY: number }): void {
     const r = this.host.nativeElement.getBoundingClientRect();
-    this.loupeAt.set({ x: e.clientX - r.left, y: e.clientY - r.top, u: this.toUnits(e.clientX, e.clientY) });
+    const v = this.visual();
+    this.loupeAt.set({ x: (e.clientX - r.left) / v, y: (e.clientY - r.top) / v, u: this.toUnits(e.clientX, e.clientY) });
   }
 
   private dropInk(): void {

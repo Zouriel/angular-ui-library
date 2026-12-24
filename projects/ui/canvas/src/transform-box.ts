@@ -1,5 +1,6 @@
-import { CSP_NONCE, Component, DOCUMENT, ElementRef, NgZone, OnDestroy, computed, inject, input, output } from '@angular/core';
+import { CSP_NONCE, Component, DOCUMENT, ElementRef, NgZone, OnDestroy, computed, inject, input, output, signal } from '@angular/core';
 import { injectUiStrings } from '@zouriel/ui';
+import { type UiHandleSpec as Handle, uiCoarsePointer, uiHandleLayout } from './handles';
 
 /** A box in stage units, rotated about its centre. */
 export interface UiBox {
@@ -18,20 +19,6 @@ export interface UiTransformTap {
   shiftKey: boolean;
   pointerType: string;
 }
-
-/** Which edges a resize handle drags: -1 left/top, 1 right/bottom, 0 untouched. */
-type Handle = { id: string; sx: -1 | 0 | 1; sy: -1 | 0 | 1 };
-
-const HANDLES: Handle[] = [
-  { id: 'nw', sx: -1, sy: -1 },
-  { id: 'n', sx: 0, sy: -1 },
-  { id: 'ne', sx: 1, sy: -1 },
-  { id: 'e', sx: 1, sy: 0 },
-  { id: 'se', sx: 1, sy: 1 },
-  { id: 's', sx: 0, sy: 1 },
-  { id: 'sw', sx: -1, sy: 1 },
-  { id: 'w', sx: -1, sy: 0 },
-];
 
 /** The four resize cursors, by the direction they point: 0°, 45°, 90° and 135° on screen (y down). */
 const RESIZE_CURSORS = ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'] as const;
@@ -75,6 +62,11 @@ const DRAG_CURSOR_STYLE = 'ui-transform-drag-cursor';
  * the middle grow it equally from every side. A second finger landing anywhere while one drags the box turns the drag
  * into a pinch; a host that sees two fingers land elsewhere (both beside a small element) can start
  * one with `startPinch`. It reports as a resize: `transformStart('resize')`, `transform`, `transformEnd`.
+ *
+ * Everything it draws keeps its size on screen (0.132.0) whatever scale the stage is drawn at, as long as
+ * `pointerScale` says what that scale is. A box small on screen drops its edge handles, then its corner
+ * handles move outside it, so the object stays visible; and at least 24px (44px for a finger) of it, centred,
+ * always moves it, reaching past the box when the box is smaller than that.
  */
 @Component({
   selector: 'ui-transform-box',
@@ -93,49 +85,45 @@ const DRAG_CURSOR_STYLE = 'ui-transform-drag-cursor';
     '(dblclick)': 'activate.emit()',
   },
   template: `
-    <div class="body" (pointerdown)="start($event, 'move')"></div>
-    @if (resizable() && !disabled()) {
-      @for (h of handles(); track h.id) {
-        <span class="handle" [attr.data-h]="h.id" [style.cursor]="cursorFor(h)" (pointerdown)="start($event, 'resize', h)"></span>
+    <!-- Laid out in screen px, then scaled back by what the stage is scaled by: same size at every zoom. -->
+    <div class="chrome" [style.width.px]="screenW()" [style.height.px]="screenH()" [style.transform]="chromeScale()">
+      <div class="frame"></div>
+      <div class="body" [style.inset]="bodyInset()" (pointerdown)="start($event, 'move')"></div>
+      @if (resizable() && !disabled()) {
+        @for (p of placed(); track p.handle.id) {
+          <span class="handle" [attr.data-h]="p.handle.id" [style.left.px]="p.left" [style.top.px]="p.top" [style.width.px]="p.width" [style.height.px]="p.height"
+            [style.cursor]="cursorFor(p.handle)" (pointerdown)="start($event, 'resize', p.handle)"><span class="dot" [style.left.px]="p.dotX" [style.top.px]="p.dotY"></span></span>
+        }
       }
-    }
-    @if (rotatable() && !disabled()) {
-      <span class="stem" aria-hidden="true"></span>
-      <span class="rotate" [attr.title]="strings.rotate" [style.cursor]="rotateCursor" (pointerdown)="start($event, 'rotate')"></span>
-    }
-    @if (showSize()) {
-      <span class="size" [style.transform]="'rotate(' + -box().rotate + 'deg)'">{{ sizeText() }}</span>
-    }
+      @if (rotatable() && !disabled()) {
+        @let k = layout().knob;
+        <span class="stem" aria-hidden="true" [style.height.px]="layout().stem"></span>
+        <span class="rotate" [attr.title]="strings.rotate" [style.left.px]="k.left" [style.top.px]="k.top" [style.width.px]="k.width" [style.height.px]="k.height"
+          [style.cursor]="rotateCursor" (pointerdown)="start($event, 'rotate')"><span class="dot" [style.left.px]="k.dotX" [style.top.px]="k.dotY"></span></span>
+      }
+      @if (showSize()) {
+        <span class="size" [style.margin-top.px]="resizable() && !disabled() ? layout().below : 0" [style.transform]="'rotate(' + -box().rotate + 'deg)'">{{ sizeText() }}</span>
+      }
+    </div>
   `,
   styles: `
-    :host { position: absolute; box-sizing: border-box; transform-origin: 50% 50%; outline: 1.5px solid var(--ui-color-primary);
-      outline-offset: 0; z-index: 2; touch-action: none; }
-    :host(:focus-visible) { box-shadow: var(--ui-focus-ring); }
-    :host(.disabled) { outline-style: dashed; }
-    .body { position: absolute; inset: 0; cursor: move; }
+    :host { position: absolute; box-sizing: border-box; transform-origin: 50% 50%; outline: none; z-index: 2; touch-action: none; }
+    .chrome { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+    .frame { position: absolute; inset: 0; outline: 1.5px solid var(--ui-color-primary); }
+    :host(:focus-visible) .frame { box-shadow: var(--ui-focus-ring); }
+    :host(.disabled) .frame { outline-style: dashed; }
+    .body { position: absolute; inset: 0; cursor: move; pointer-events: auto; }
     :host(.disabled) .body { cursor: default; }
-    .handle { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; box-sizing: border-box;
-      background: var(--ui-color-surface); border: 1.5px solid var(--ui-color-primary); border-radius: 2px; }
-    .handle::after { content: ''; position: absolute; inset: -7px; }
-    .handle[data-h="nw"] { left: 0; top: 0; } .handle[data-h="n"] { left: 50%; top: 0; }
-    .handle[data-h="ne"] { left: 100%; top: 0; } .handle[data-h="e"] { left: 100%; top: 50%; }
-    .handle[data-h="se"] { left: 100%; top: 100%; } .handle[data-h="s"] { left: 50%; top: 100%; }
-    .handle[data-h="sw"] { left: 0; top: 100%; } .handle[data-h="w"] { left: 0; top: 50%; }
-    .stem { position: absolute; left: 50%; top: -22px; width: 1.5px; height: 22px; margin-left: -0.75px; background: var(--ui-color-primary);
-      /* Drawn over the top handle: it must not take that handle's pointer (or its cursor). */
-      pointer-events: none; }
-    .rotate { position: absolute; left: 50%; top: -30px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
-      background: var(--ui-color-primary); border: 2px solid var(--ui-color-surface); box-sizing: border-box; }
-    .rotate::after { content: ''; position: absolute; inset: -8px; }
+    .handle, .rotate { position: absolute; pointer-events: auto; }
+    .dot { position: absolute; box-sizing: border-box; translate: -50% -50%; pointer-events: none; }
+    .handle .dot { width: 10px; height: 10px; background: var(--ui-color-surface); border: 1.5px solid var(--ui-color-primary); border-radius: 2px; }
+    /* Drawn over the top handle: it must not take that handle's pointer (or its cursor). */
+    .stem { position: absolute; left: 50%; bottom: 100%; width: 1.5px; margin-left: -0.75px; background: var(--ui-color-primary); pointer-events: none; }
+    .rotate .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ui-color-primary); border: 2px solid var(--ui-color-surface); }
     @media (pointer: coarse) {
-      /* 44px hit areas: 14px + 2×15 and 12px + 2×16 for the handles, 20px + 2×12 for the knob. */
-      .handle { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; }
-      .handle::after { inset: -15px; }
-      .handle[data-h="n"], .handle[data-h="s"], .handle[data-h="e"], .handle[data-h="w"] { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
-      .handle[data-h="n"]::after, .handle[data-h="s"]::after, .handle[data-h="e"]::after, .handle[data-h="w"]::after { inset: -16px; }
-      .stem { top: -34px; height: 34px; }
-      .rotate { top: -46px; width: 20px; height: 20px; margin-left: -10px; }
-      .rotate::after { inset: -12px; }
+      .handle .dot { width: 14px; height: 14px; border-radius: 50%; }
+      .handle[data-h="n"] .dot, .handle[data-h="s"] .dot, .handle[data-h="e"] .dot, .handle[data-h="w"] .dot { width: 12px; height: 12px; }
+      .rotate .dot { width: 20px; height: 20px; }
     }
     .size { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; white-space: nowrap; pointer-events: none;
       padding: 0 var(--ui-space-1); border-radius: var(--ui-radius-xs); background: var(--ui-color-primary); color: var(--ui-color-primary-contrast);
@@ -159,7 +147,8 @@ export class UiTransformBox implements OnDestroy {
   scale = input(1);
   /**
    * Screen pixels per stage unit, when the stage itself is visually scaled (e.g. inside a CSS
-   * transform). Pointer movement is divided by this. Defaults to `scale`.
+   * transform). Pointer movement is divided by this, and the handles are sized from it so they stay
+   * the same on screen. Defaults to `scale`.
    */
   pointerScale = input<number | null>(null);
   resizable = input(true);
@@ -188,7 +177,29 @@ export class UiTransformBox implements OnDestroy {
   private nudged: UiBox | null = null;
   private nudgedFrom: UiBox | null = null;
 
-  protected readonly handles = computed(() => (this.cornersOnly() ? HANDLES.filter((h) => h.sx !== 0 && h.sy !== 0) : HANDLES));
+  private readonly coarse = uiCoarsePointer();
+  /** Screen px per stage unit. */
+  private readonly onScreen = computed(() => (this.pointerScale() ?? this.scale()) || 1);
+  protected readonly screenW = computed(() => this.box().w * this.onScreen());
+  protected readonly screenH = computed(() => this.box().h * this.onScreen());
+  protected readonly chromeScale = computed(() => {
+    const k = this.scale() / this.onScreen();
+    return Math.abs(k - 1) < 1e-6 ? null : `scale(${k})`;
+  });
+  protected readonly layout = computed(() => uiHandleLayout(this.screenW(), this.screenH(), this.coarse(), this.cornersOnly()));
+  /** While a handle is dragged the handles shown stay the ones shown: the one under the pointer never vanishes. */
+  private readonly held = signal<ReadonlySet<string> | null>(null);
+  protected readonly placed = computed(() => {
+    const held = this.held();
+    const now = this.layout().handles;
+    if (!held) return now;
+    // Laid out as if there were room, then only the ones that were there.
+    return uiHandleLayout(this.screenW(), this.screenH(), this.coarse(), this.cornersOnly(), true).handles.filter((p) => held.has(p.handle.id));
+  });
+  protected readonly bodyInset = computed(() => {
+    const l = this.layout();
+    return this.disabled() ? '0' : `${-l.bodyY}px ${-l.bodyX}px`;
+  });
   /** A handle's cursor follows the box's turn, so it always points the way the handle drags. */
   protected cursorFor(h: Handle): string {
     return uiResizeCursor(h.sx, h.sy, this.box().rotate);
@@ -276,6 +287,7 @@ export class UiTransformBox implements OnDestroy {
       startAngle: Math.atan2(e.clientY - centerY, e.clientX - centerX), last: origin, pointerId: e.pointerId,
       pointerType: e.pointerType, moved: false,
     };
+    if (mode === 'resize') this.held.set(new Set(this.placed().map((p) => p.handle.id)));
     this.zone.runOutsideAngular(() => {
       window.addEventListener('pointermove', this.onMove);
       window.addEventListener('pointerup', this.onUp);
@@ -495,6 +507,7 @@ export class UiTransformBox implements OnDestroy {
   }
 
   private detach(): void {
+    this.held.set(null);
     this.releaseCursor();
     window.removeEventListener('pointermove', this.onMove);
     window.removeEventListener('pointerup', this.onUp);
