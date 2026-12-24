@@ -398,6 +398,26 @@ describe('UiSequencer, the open timeline', () => {
     expect(scrolls.length).toBe(2);
   });
 
+  it('a click on an empty place in a lane moves the playhead there; one on a bar does not', () => {
+    const press = (el: Element, x: number) => el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: x }));
+    const ruler = q('.ruler')!;
+    ruler.getBoundingClientRect = () => ({ left: 0, width: 1000, right: 1000, top: 0, bottom: 40, height: 40, x: 0, y: 0 }) as DOMRect;
+    press(q('.bar[data-row="r1"]')!, 300);
+    expect(host.playhead()).toBe(0);
+    press(q('.lane .track')!, 700);
+    expect(host.playhead()).toBeGreaterThan(600);
+  });
+
+  it('what is in the lanes scrolls under the ruler and the names', () => {
+    const css = ((UiSequencer as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    const z = (sel: string) => Math.max(...[...css.matchAll(new RegExp(`(?:^|[},])\\s*${sel}[^{},]*\\{[^}]*z-index:\\s*(\\d+)`, 'gm'))].map((m) => +m[1]));
+    const lanes = Math.max(z('\\.diamond'), z('\\.edge'), z('\\.fold'), z('\\.beyond'));
+    expect(lanes).toBeGreaterThan(0);
+    expect(z('\\.ruler')).toBeGreaterThan(lanes);
+    expect(z('\\.label')).toBeGreaterThan(lanes);
+    expect(z('\\.corner')).toBeGreaterThan(z('\\.ruler'));
+  });
+
   it('waits for a row that is folded away', () => {
     host.selected.set('child');
     fixture.detectChanges();

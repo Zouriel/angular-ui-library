@@ -255,11 +255,12 @@ const END_GRIP_PX = 10;
     /* At least as tall as the timeline, so what is past the end (shaded) and the end line reach its bottom
        edge however few rows there are, as in Flutter's UiSequencer. */
     .grid { position: relative; display: grid; grid-template-columns: var(--label-w) 1fr; grid-template-rows: var(--ruler-h); grid-auto-rows: var(--row-h); min-width: 100%; min-height: 100%; }
-    .corner, .label { position: sticky; left: 0; z-index: 2; background: var(--ui-color-surface); border-right: 1px solid var(--ui-color-border); }
-    .corner { top: 0; z-index: 4; display: flex; align-items: center; min-width: 0; padding: 0 var(--ui-space-3); font-weight: 600; color: var(--ui-color-text-muted);
+    /* Above everything in the lanes, the diamonds (3) included, which scroll under both. */
+    .corner, .label { position: sticky; left: 0; z-index: 4; background: var(--ui-color-surface); border-right: 1px solid var(--ui-color-border); }
+    .corner { top: 0; z-index: 5; display: flex; align-items: center; min-width: 0; padding: 0 var(--ui-space-3); font-weight: 600; color: var(--ui-color-text-muted);
       border-bottom: 1px solid var(--ui-color-border); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
     .ctitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ruler { position: sticky; top: 0; z-index: 3; background: var(--ui-color-surface-subtle); border-bottom: 1px solid var(--ui-color-border); cursor: ew-resize; }
+    .ruler { position: sticky; top: 0; z-index: 4; background: var(--ui-color-surface-subtle); border-bottom: 1px solid var(--ui-color-border); cursor: ew-resize; }
     .track { position: absolute; inset: 0 var(--inset); }
     .track.names { bottom: auto; height: calc(var(--row-h) - 1px); }
     .film { position: absolute; inset: calc(var(--row-h) - 1px) var(--inset) 4px; display: flex; border-radius: var(--ui-radius-xs); background: var(--ui-color-surface); }
@@ -360,7 +361,7 @@ const END_GRIP_PX = 10;
     .beyond { position: absolute; top: var(--ruler-h); bottom: 0; right: 0; pointer-events: none; z-index: 1;
       background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ui-color-text) 5%, transparent) 0 6px, transparent 6px 12px);
       border-left: 1.5px dashed var(--ui-color-border-strong); }
-    .tip { position: absolute; z-index: 6; display: flex; align-items: center; gap: 4px; max-width: min(260px, 80vw); translate: -50% calc(-100% - 2px);
+    .tip { position: absolute; z-index: 7; display: flex; align-items: center; gap: 4px; max-width: min(260px, 80vw); translate: -50% calc(-100% - 2px);
       padding: 2px 2px 2px var(--ui-space-3); border-radius: var(--ui-radius-pill); background: var(--ui-color-surface-raised, var(--ui-color-surface)); color: var(--ui-color-text);
       border: 1px solid var(--ui-color-border); box-shadow: var(--ui-shadow-2); white-space: nowrap; animation: tip-in var(--ui-motion-fast) var(--ui-ease-decelerate); }
     .tip.below { translate: -50% 2px; }
@@ -369,7 +370,7 @@ const END_GRIP_PX = 10;
     .tip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
     .tip .toggle { opacity: 1; }
     @keyframes tip-in { from { opacity: 0; scale: .92; } }
-    .bar.lifted { z-index: 5; cursor: grabbing; scale: 1.04 1.25; }
+    .bar.lifted { z-index: 6; cursor: grabbing; scale: 1.04 1.25; }
     .bar.lifted::before { box-shadow: var(--ui-shadow-2); }
     :host(.lifting) { cursor: grabbing; }
     @media (prefers-reduced-motion: reduce) {
@@ -648,9 +649,9 @@ export class UiSequencer implements OnDestroy {
   }
 
   protected laneDown(e: PointerEvent): void {
-    if (e.button !== 0 || e.target !== e.currentTarget) return;
-    // Bars-only on a finger: a swipe over the lanes scrolls, so the playhead moves on a tap instead (see onTouchEnd).
-    if (e.pointerType === 'touch' && !this.showLabels()) return;
+    if (e.button !== 0 || (e.target as Element).closest('.bar, .fold')) return;
+    // A finger's swipe over the lanes scrolls, so there the playhead moves on a tap instead (see onTouchEnd).
+    if (e.pointerType === 'touch') return;
     this.setPlayheadFromPointer(e.clientX);
     this.scrub.emit(this.playhead());
     this.begin(e, { kind: 'playhead', origStart: 0, origEnd: 0, origAt: 0 });

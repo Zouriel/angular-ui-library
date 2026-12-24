@@ -194,8 +194,11 @@ for (const touch of [false, true]) {
   });
   check(film.n === 7 && film.loaded && near(film.h, 36, 1), `${how} timeline: seven pictures, 36px high`, film);
   const fold = line.getByRole('button', { name: /^(Collapse|Expand) Opening$/ });
-  const foldBox = await fold.boundingBox();
-  check(foldBox && foldBox.width >= 24 && foldBox.height >= 24, `${how} timeline: the arrow can be hit`, foldBox);
+  const reach = await fold.evaluate((e) => {
+    const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    return [[-11, 0], [11, 0], [0, -11], [0, 11]].filter(([dx, dy]) => e.contains(document.elementFromPoint(x + dx, y + dy))).length;
+  });
+  check(reach === 4, `${how} timeline: the arrow can be hit 24px across`, reach);
   const bars = () => line.locator('.bar').count();
   const all = await bars();
   await press(fold);
@@ -214,11 +217,36 @@ for (const touch of [false, true]) {
     check((await at()) !== from, 'mouse timeline: a click on an empty lane moves the playhead', [from, await at()]);
   }
 
+  // Rows scrolled down go under the ruler and the film, diamonds too, and scrolled sideways under the names.
+  const covered = await line.evaluate(async (e) => {
+    const box = [...e.querySelectorAll('*')].find((x) => x.querySelector('.ruler') && ['auto', 'scroll'].includes(getComputedStyle(x).overflowY));
+    const was = e.getAttribute('style');
+    e.style.display = 'block';
+    box.style.maxHeight = '130px';
+    const ruler = box.querySelector('.ruler');
+    let over = 0, met = 0;
+    for (let top = 0; top <= box.scrollHeight - box.clientHeight; top += 4) {
+      box.scrollTo({ top, behavior: 'instant' });
+      const r = ruler.getBoundingClientRect();
+      for (const d of box.querySelectorAll('.diamond, .bar')) {
+        const b = d.getBoundingClientRect(), x = b.x + Math.min(b.width / 2, 12), y = b.y + b.height / 2;
+        if (y <= r.top || y >= r.bottom || x <= r.left || x >= r.right) continue;
+        met++;
+        if (!ruler.contains(document.elementFromPoint(x, y))) over++;
+      }
+    }
+    box.style.maxHeight = '';
+    box.scrollTo({ top: 0, behavior: 'instant' });
+    if (was === null) e.removeAttribute('style'); else e.setAttribute('style', was);
+    return { met, over };
+  });
+  check(covered.met > 10 && covered.over === 0, `${how} timeline: rows and diamonds scroll under the ruler`, covered);
+
   // Guides are drawn where they belong, one crisp pixel wide, by elements that stay.
   const guides = await page.evaluate(() => [...document.querySelectorAll('ui-snap-guides')].map((g) => g.querySelectorAll('.g').length));
   check(guides.every((n) => n >= 2), `${how} guides: the lines stay in the page`, guides);
   if (!touch) {
-    const stage = page.locator('ui-transform-box').first();
+    const stage = page.locator('.stage ui-transform-box').first();
     await bring(stage);
     const body = await stage.locator('.body').boundingBox();
     const styles = () => page.evaluate(() => document.querySelectorAll('style').length);
@@ -246,13 +274,13 @@ for (const touch of [false, true]) {
   await bring(place);
   await place.locator('input').fill('vil');
   await press(place.getByRole('button', { name: 'Search', exact: true }));
-  check((await page.getByRole('option').count()) === 0, `${how} search: no list before the answer`);
+  check((await page.locator('.cdk-overlay-container [role=option]').count()) === 0, `${how} search: no list before the answer`);
   await page.waitForTimeout(900);
-  check((await page.getByRole('option').count()) === 2, `${how} search: the list opens when the answer arrives`, await page.getByRole('option').count());
+  check((await page.locator('.cdk-overlay-container [role=option]').count()) === 2, `${how} search: the list opens when the answer arrives`, await page.locator('.cdk-overlay-container [role=option]').count());
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(200);
-  check((await place.locator('input').inputValue()) === 'Villingili' && (await page.getByRole('option').count()) === 0, `${how} search: keys pick from it`, await place.locator('input').inputValue());
+  check((await place.locator('input').inputValue()) === 'Villingili' && (await page.locator('.cdk-overlay-container [role=option]').count()) === 0, `${how} search: keys pick from it`, await place.locator('input').inputValue());
   await context.close();
 }
 await browser.close();
