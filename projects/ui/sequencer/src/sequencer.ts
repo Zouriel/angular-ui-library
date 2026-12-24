@@ -291,7 +291,7 @@ const END_GRIP_PX = 10;
     .kind { flex: none; box-sizing: border-box; min-width: 3.75em; text-align: center; font-size: 11px; line-height: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--ui-color-text-muted);
       border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius-xs); padding: 0 var(--ui-space-1); }
     /* A small arrow, a 24px target around it. */
-    .fold { position: relative; flex: none; display: grid; place-items: center; width: 16px; height: 24px; padding: 0; border: 0; border-radius: var(--ui-radius-xs);
+    .fold { position: relative; flex: none; display: grid; place-items: center; width: 16px; height: 26px; padding: 0; border: 0; border-radius: var(--ui-radius-xs);
       background: transparent; color: var(--ui-color-text-muted); cursor: pointer; }
     .fold::after { content: ''; position: absolute; inset: 0 -4px; }
     .fold svg { transition: rotate var(--ui-motion-fast) var(--ui-ease-standard); }

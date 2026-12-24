@@ -45,11 +45,11 @@ let panelSeq = 0;
       text-transform: uppercase; cursor: pointer; text-align: start;
       transition: background var(--ui-motion-fast) var(--ui-ease-standard); }
     :host(.sentence) .toggle { font-size: calc(13px * var(--ui-font-scale)); letter-spacing: 0; text-transform: none; }
-    .tip { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0;
-      border-radius: var(--ui-radius-pill); background: none; color: var(--ui-color-text-muted); cursor: help; }
+    .tip { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: var(--ui-size-lg); padding: 0; border: 0;
+      border-radius: var(--ui-radius-xs); background: none; color: var(--ui-color-text-muted); cursor: help; }
     .tip:hover { color: var(--ui-color-text); }
     .tip:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
-    @media (pointer: coarse) { .tip::before { content: ''; position: absolute; inset: calc((24px - var(--ui-size-touch)) / 2); } }
+    @media (pointer: coarse) { .tip::before { content: ''; position: absolute; inset: min(0px, (var(--ui-size-lg) - var(--ui-size-touch)) / 2) calc((24px - var(--ui-size-touch)) / 2); } }
     .toggle:not(.static):hover { background: var(--ui-color-surface-hover); }
     .toggle.static { cursor: default; }
     .toggle:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ui-color-border-focus); }
