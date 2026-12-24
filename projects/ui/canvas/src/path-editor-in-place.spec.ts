@@ -92,7 +92,7 @@ describe('UiPathEditor in place', () => {
       fixture.detectChanges();
       const unitsAcross = parseFloat(q('.knob.point').getAttribute('width')!);
       // Half size, times the zoom.
-      expect(unitsAcross * 0.5 * zoom).toBeCloseTo(12, 6);
+      expect(unitsAcross * 0.5 * zoom).toBeCloseTo(8, 6);
       expect(q('svg.surface').closest('ui-path-editor')!.getAttribute('style')).toContain(`--ui-path-px: ${1 / zoom}`);
     }
   });

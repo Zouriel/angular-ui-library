@@ -342,7 +342,8 @@ keyboard support, CDK focus handling). About 140 components and directives acros
     `ui-workflow-tasks-drawer`, `ui-workflow-audit`,
     `ui-workflow-permissions` and `ui-workflow-global-settings`.
     Runs on the Zouriel Workflows engine (.NET first); see [`projects/ui/workflow/README.md`](projects/ui/workflow/README.md).
-- **Design tools**: transform box with snapping, vector path editor (pen, points, brushes),
+- **Design tools**: transform box with snapping, vector path editor (pen, points, brushes; in a window or in
+  place on your stage), floating toolbar, tool rail, side panels,
   timeline sequencer, scrubber, token input, device frame.
 - **Motion/FX**: scroll reveal, custom cursor, marquee, film grain, glyph-field background,
   split text, magnetic, intro loader. Reduced motion calms these rather than removing them.

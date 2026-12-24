@@ -426,7 +426,8 @@ export class UiPathEditor {
   private readonly zoom = signal(1);
   private readonly center = signal<UiPathXY>({ x: 50, y: 50 });
   protected readonly coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-  protected readonly knob = signal(this.coarse ? 9 : 6);
+  /** Radius of a drawn point, in screen px: smaller in place, where it lies over the design. */
+  protected readonly knob = computed(() => (this.inPlace() ? (this.coarse ? 6 : 4) : this.coarse ? 9 : 6));
 
   protected readonly inPlace = computed(() => this.box() !== null);
   protected readonly painted = computed(() => this.paint() ?? !this.inPlace());
@@ -759,7 +760,7 @@ export class UiPathEditor {
 
   /** Within a finger's reach of a point, on screen. */
   private near(a: UiPathXY, b: UiPathXY): boolean {
-    return Math.hypot(a.x - b.x, a.y - b.y) * this.pxPerUnit() < this.knob() * 2.2;
+    return Math.hypot(a.x - b.x, a.y - b.y) * this.pxPerUnit() < (this.inPlace() ? (this.coarse ? 22 : 10) : this.knob() * 2.2);
   }
 
   // ----- Pointer --------------------------------------------------------------------------------------

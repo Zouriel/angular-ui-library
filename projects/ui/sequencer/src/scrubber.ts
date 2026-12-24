@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
-  Component, DestroyRef, ElementRef, NgZone, PLATFORM_ID, computed, inject, input, model, output, signal,
+  Component, DestroyRef, ElementRef, NgZone, PLATFORM_ID, computed, inject, input, model, output, signal, booleanAttribute,
 } from '@angular/core';
 
 export interface UiScrubberMarker {
@@ -177,7 +177,7 @@ export class UiScrubber {
   /** Pictures along the strip, evenly spaced over `length`; null for one that isn't drawn yet (0.132.0). */
   thumbnails = input<readonly (string | null)[]>([]);
   /** The whole length fits the width, and the playhead moves over it; `zoom` doesn't apply (0.132.0). */
-  fit = input(false);
+  fit = input(false, { transform: booleanAttribute });
 
   value = model(0);
   /** Pixels per unit. */

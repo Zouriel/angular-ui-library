@@ -20,17 +20,32 @@ import { UiMeter } from '@zouriel/ui/progress';
 import { UiDeviceFrame } from '@zouriel/ui/media';
 import { UiResizeHandle } from '@zouriel/ui/layout';
 import { UiButton, UiIconButton, UiSegmented } from '@zouriel/ui/button';
+import { EditorShellDemo } from '../demos/editor-shell.demo';
 import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 
 @Component({
   selector: 'page-design-tools',
   imports: [
     DecimalPipe, FormsModule, UiTransformBox, UiSnapGuides, UiPathEditor, UiImageEditor, UiCanvasViewport, UiSlider, UiSwitch, UiSequencer, UiScrubber, UiTokenInput, UiNumberInput, UiNumberLabel,
-    UiMeter, UiDeviceFrame, UiResizeHandle, UiButton, UiIconButton, UiSegmented, HugeiconsIconComponent, DocPage, DocSection, DocDemo,
+    UiMeter, UiDeviceFrame, UiResizeHandle, UiButton, UiIconButton, UiSegmented, HugeiconsIconComponent, EditorShellDemo, DocPage, DocSection, DocDemo,
   ],
   template: `
     <doc-page eyebrow="Flagship" title="Design tools"
       lead="The pieces of a visual editor, as used by the invites.blog designer: handles for placing things on a stage, a vector editor for drawing and reshaping outlines, a timeline for when things move, text with inline variables, and the meters and frames around them.">
+
+      <doc-section name="Editor" selector="@zouriel/ui/toolbar" [api]="toolbarApi" [outputs]="toolbarOutputs" [shapes]="toolbarShapes"
+        summary="The pieces of a canvas editor together (0.132.0). ui-floating-toolbar holds the selected object's few actions: it stands beside the frame (avoid), level with the object, or above or below the object when there is no room, stays inside its bounds, and steps out of the way while quiet; what does not fit goes under More with its label. ui-tool-rail is the row or column of tools, icon and name, on its own small surface; the tools it has no room for go under More. The properties panel is ui-floating-panel at a side with a heading; the strip is ui-scrubber with fit and thumbnails. Zoom in: the handles, the points and the lines keep their size. Double-click the star to edit its points in place.">
+        <doc-demo code="<ui-tool-rail label=&quot;Tools&quot; [tools]=&quot;tools&quot; [more]=&quot;more&quot; [value]=&quot;tool()&quot; (toolSelect)=&quot;pick($event)&quot; />
+
+<ui-floating-toolbar label=&quot;Photo&quot; [anchor]=&quot;anchor()&quot; [avoid]=&quot;frame()&quot; [bounds]=&quot;free()&quot; [gapAbove]=&quot;40&quot; [quiet]=&quot;dragging()&quot;>
+  <ui-icon-button *uiToolbarItem=&quot;'Duplicate'&quot; label=&quot;Duplicate&quot;>…</ui-icon-button>
+  <ui-icon-button *uiToolbarItem=&quot;'Delete'; group: true&quot; label=&quot;Delete&quot;>…</ui-icon-button>
+</ui-floating-toolbar>
+
+<ui-floating-panel placement=&quot;right&quot; heading=&quot;Photo&quot; closable collapsible resizable stretch [(size)]=&quot;width&quot; (closed)=&quot;open.set(false)&quot;>…</ui-floating-panel>">
+          <demo-editor-shell />
+        </doc-demo>
+      </doc-section>
 
       <doc-section name="Transform box" selector="ui-transform-box" [api]="transformApi" [outputs]="transformOutputs" [shapes]="transformShapes"
         summary="Move, resize and rotate handles for an element on a positioned stage. It never mutates the box — it reports live changes and a final one. Shift keeps proportions and snaps rotation to 15°; Alt resizes from the centre. From the keyboard, arrows nudge (Shift for 10), Alt+arrow resizes (width with left/right, height with up/down), and [ / ] rotate by 1° (15° with Shift). Two fingers pinch to scale about the point between them. Each handle's cursor points the way it drags on screen, so it turns with the box; the knob shows a rotate cursor; and during a drag the cursor it started with stays on the whole page until release. Pair with uiSnap() and ui-snap-guides for alignment guides.">
@@ -200,6 +215,7 @@ const shape = recognizeShape(samples);   // a line, ellipse or polygon, or null 
             <ui-scrubber [length]="3376" [lanes]="scrubLanes" [end]="2600" [(value)]="scrubAt" [(zoom)]="scrubZoom" label="Layers, flattened — hold to open"
               (longPress)="scrubPresses.set(scrubPresses() + 1)" />
             <span class="mono">long presses: {{ scrubPresses() }}</span>
+            <ui-scrubber fit [length]="3376" [markers]="scrubMarkers" [end]="2600" [(value)]="scrubAt" label="The whole length at once" />
           </div>
         </doc-demo>
       </doc-section>
@@ -539,7 +555,38 @@ export class DesignToolsPage {
     { name: 'starContour', d: pathD([starContour(0, 0, 100, 100, 5, 0.45)]) },
     { name: 'archContour', d: pathD([archContour(15, 0, 70, 100)]) },
   ];
+  protected readonly toolbarApi: ApiRow[] = [
+    { name: 'ui-floating-toolbar: label', type: 'string', default: 'required', desc: 'Names the toolbar for screen readers.' },
+    { name: 'anchor', type: 'UiToolbarRect | null', default: 'null', desc: 'What it sits by, in the container\'s px (uiRotatedBounds for a turned box); null hides it.' },
+    { name: 'avoid', type: 'UiToolbarRect | null', default: 'null', desc: 'The frame around the design. With room beside it, the bar stands there, level with the anchor, on the side the anchor is nearer to.' },
+    { name: 'orientation', type: '\'auto\' | \'horizontal\' | \'vertical\'', default: 'auto', desc: 'Auto: a column beside avoid when it fits, else a row.' },
+    { name: 'bounds', type: 'UiToolbarRect | null', default: 'null', desc: 'The area it stays inside; null is the container.' },
+    { name: 'placement', type: '\'top\' | \'bottom\'', default: 'top', desc: 'The side of the anchor it tries first.' },
+    { name: 'gap / gapAbove / margin', type: 'number', default: '12 / gap / 8', desc: 'Px to the anchor, above it (room for a rotate knob), and to the bounds.' },
+    { name: 'quiet', type: 'boolean', default: 'false', desc: 'Out of sight and out of the pointer\'s way during a gesture; back 120 ms after it ends.' },
+    { name: 'moveTo(rect)', type: 'method', default: '—', desc: 'Follow a drag at the screen\'s frame rate without change detection; the next anchor takes over again.' },
+    { name: 'side()', type: 'Signal<UiToolbarSide>', default: 'top', desc: 'Where it ended up: top, bottom, left, right or over.' },
+    { name: '*uiToolbarItem="label; group; keepOpen"', type: 'structural directive', default: '—', desc: 'One control. Its label shows beside it under More; group puts a divider before it; keepOpen keeps More open when it is pressed.' },
+    { name: 'ui-tool-rail: tools / more', type: 'UiTool[]', default: 'required / []', desc: 'The tools, and the ones that always live under More.' },
+    { name: 'value', type: 'string | null', default: 'null', desc: 'The tool in use. The rail reports a press and never changes it.' },
+    { name: 'orientation / floating', type: '\'vertical\' | \'horizontal\' / boolean', default: 'vertical / true', desc: 'Which way it runs; whether it has a raised surface of its own.' },
+    { name: 'moreLabel', type: 'string', default: 'strings.more', desc: 'The More button\'s name, on both.' },
+  ];
+  protected readonly toolbarOutputs: ApiRow[] = [
+    { name: 'toolSelect', type: 'UiTool', desc: 'ui-tool-rail: a tool was pressed, in the rail or under More.' },
+  ];
+  protected readonly toolbarShapes = `interface UiToolbarRect { x: number; y: number; w: number; h: number; }
+interface UiTool {
+  id: string; label: string; icon: IconSvgObject;
+  disabled?: boolean; group?: boolean; shortcut?: string;
+  toggle?: boolean;  // false: it only acts, with no pressed state
+  anchor?: string;   // a guided tour anchor
+}
+uiPlaceToolbar(anchor, size, bounds, options?) // where a bar goes, as { x, y, side }`;
   protected readonly pathApi: ApiRow[] = [
+    { name: 'box', type: 'UiBox | null', default: 'null', desc: 'In place (0.132.0): the surface lies over this box of your own stage (position, size and turn, in stage units), transparent and without chrome, and the stage does the panning and zooming. Null: the editor in its own window.' },
+    { name: 'scale / pointerScale', type: 'number / number | null', default: '1 / null', desc: 'In place: layout px and screen px per stage unit, as on ui-transform-box. Points, handles and lines keep their size on screen.' },
+    { name: 'paint', type: 'boolean', default: 'true', desc: 'In place: draw the items\' fills; false leaves only the outline and its points over your own drawing.' },
     { name: 'items', type: 'UiPathItem[]', default: 'required', desc: '{ id, contours, fill?, op?, name? }. Never mutated.' },
     { name: 'width / height', type: 'number', default: '100 / 100', desc: 'The artboard, in editor units; the view fits it on first layout and on fit().' },
     { name: 'mode', type: "'objects' | 'points' | 'pen' | 'draw'", default: "'objects'", desc: 'What a press does.' },
@@ -585,6 +632,8 @@ type UiImageEditorMode = 'crop' | 'erase' | 'restore';
 // Custom decoding (and tests) can replace the <img> + <canvas> through UI_IMAGE_EDITOR_BACKEND.`;
   protected readonly pathOutputs: ApiRow[] = [
     { name: 'itemsChange', type: 'UiPathItem[]', desc: 'A finished edit: the whole list, for the host to keep (and undo).' },
+    { name: 'itemsPreview', type: 'UiPathItem[] | null', desc: 'In place: the items as a gesture has them now, for your own drawing to follow; null when it ends (0.132.0).' },
+    { name: 'emptyTap', type: '{ clientX, clientY, pointerType }', desc: 'In place: a tap outside every item and point, usually the way out (0.132.0).' },
     { name: 'stroke', type: 'UiInkStroke', desc: 'A finished draw-mode stroke: samples, brush, painted pieces, and the snapped shape if any.' },
     { name: 'pointTap', type: 'UiPointRef', desc: 'A point was tapped (not dragged), e.g. to pick ends to join.' },
     { name: 'penDetected', type: 'void', desc: 'A pen touched the surface for the first time.' },
@@ -620,7 +669,7 @@ type UiImageEditorMode = 'crop' | 'erase' | 'restore';
   protected readonly transformApi: ApiRow[] = [
     { name: 'box', type: 'UiBox', default: 'required', desc: 'x, y, w, h and rotate (degrees) in stage units.' },
     { name: 'scale', type: 'number', default: '1', desc: 'Layout pixels per stage unit.' },
-    { name: 'pointerScale', type: 'number | null', default: 'null', desc: 'Screen pixels per unit when the stage is itself CSS-scaled; pointer movement is divided by it. Falls back to scale.' },
+    { name: 'pointerScale', type: 'number | null', default: 'null', desc: 'Screen pixels per unit when the stage is itself CSS-scaled; pointer movement is divided by it. Falls back to scale. The line, handles, knob and their hit areas keep their size on screen at any value (0.132.0).' },
     { name: 'resizable / rotatable', type: 'boolean', default: 'true', desc: 'Show resize handles / the rotation knob.' },
     { name: 'lockAspect', type: 'boolean', default: 'false', desc: 'Always keep proportions (Shift does it per drag).' },
     { name: 'minSize', type: 'number', default: '4', desc: 'Smallest width and height, in units.' },
@@ -629,6 +678,7 @@ type UiImageEditorMode = 'crop' | 'erase' | 'restore';
     { name: 'disabled', type: 'boolean', default: 'false', desc: 'Hide the handles and ignore pointer, pinch and keys.' },
     { name: 'label', type: 'string', default: "''", desc: "Accessible name; 'Selected element' when empty." },
     { name: 'startPinch(a, b)', type: 'method', default: '', desc: 'Start a pinch from two pointers that landed off the box.' },
+    { name: '--ui-transform-line / --ui-transform-width', type: 'CSS colour / length', default: 'a soft primary / 1px', desc: 'The outline, set on the element or a parent (0.132.0).' },
     { name: 'ui-snap-guides: guides / scale', type: 'UiGuide[] / number', default: '[] / 1', desc: 'Draws the guides uiSnap returns over the stage.' },
     { name: 'uiSnap(moving, targets, threshold, extra?)', type: 'function', default: '', desc: 'Edges-and-centres snapping; returns { dx, dy, guides }.' },
     { name: 'uiRotatedBounds(box)', type: 'function', default: '', desc: 'The axis-aligned bounds of a rotated box, to snap with.' },
@@ -684,6 +734,8 @@ type UiImageEditorMode = 'crop' | 'erase' | 'restore';
   protected readonly scrubLanes = [{ start: 0, end: 900 }, { start: 300, end: 1500, selected: true }, { start: 1200, end: 2100 }, { start: 1700, end: 2600 }];
   protected readonly scrubPresses = signal(0);
   protected readonly scrubberApi: ApiRow[] = [
+    { name: 'fit', type: 'boolean', default: 'false', desc: 'The whole length fits the width and the playhead moves over it: a press jumps there, a drag follows the pointer; zoom does not apply (0.132.0).' },
+    { name: 'thumbnails', type: '(string | null)[]', default: '[]', desc: 'Pictures along the strip as one film, evenly spaced over the length, behind the lanes; null is a quiet placeholder (0.132.0).' },
     { name: 'length', type: 'number', default: '100', desc: 'Length in units.' },
     { name: 'value', type: 'number', default: '0', desc: 'Two-way (`[(value)]`). Position under the playhead.' },
     { name: 'zoom', type: 'number', default: '0.25', desc: 'Two-way (`[(zoom)]`). Pixels per unit; a pinch changes it.' },

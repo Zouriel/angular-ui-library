@@ -66,7 +66,8 @@ const DRAG_CURSOR_STYLE = 'ui-transform-drag-cursor';
  * Everything it draws keeps its size on screen (0.132.0) whatever scale the stage is drawn at, as long as
  * `pointerScale` says what that scale is. A box small on screen drops its edge handles, then its corner
  * handles move outside it, so the object stays visible; and at least 24px (44px for a finger) of it, centred,
- * always moves it, reaching past the box when the box is smaller than that.
+ * always moves it, reaching past the box when the box is smaller than that. The line is a hairline in a softer
+ * primary; `--ui-transform-line` (a colour) and `--ui-transform-width` on the element or a parent change it.
  */
 @Component({
   selector: 'ui-transform-box',
@@ -109,21 +110,24 @@ const DRAG_CURSOR_STYLE = 'ui-transform-drag-cursor';
   styles: `
     :host { position: absolute; box-sizing: border-box; transform-origin: 50% 50%; outline: none; z-index: 2; touch-action: none; }
     .chrome { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
-    .frame { position: absolute; inset: 0; outline: 1.5px solid var(--ui-color-primary); }
+    :host { --_line: var(--ui-transform-line, color-mix(in srgb, var(--ui-color-primary) 72%, var(--ui-color-surface))); --_width: var(--ui-transform-width, 1px); }
+    /* A hairline in a softer primary, on a faint halo of the surface so it reads on any picture. */
+    .frame { position: absolute; inset: 0; outline: var(--_width) solid var(--_line);
+      box-shadow: 0 0 0 calc(var(--_width) + 1px) color-mix(in srgb, var(--ui-color-surface) 45%, transparent); }
     :host(:focus-visible) .frame { box-shadow: var(--ui-focus-ring); }
     :host(.disabled) .frame { outline-style: dashed; }
     .body { position: absolute; inset: 0; cursor: move; pointer-events: auto; }
     :host(.disabled) .body { cursor: default; }
     .handle, .rotate { position: absolute; pointer-events: auto; }
     .dot { position: absolute; box-sizing: border-box; translate: -50% -50%; pointer-events: none; }
-    .handle .dot { width: 10px; height: 10px; background: var(--ui-color-surface); border: 1.5px solid var(--ui-color-primary); border-radius: 2px; }
+    .handle .dot { width: 8px; height: 8px; background: var(--ui-color-surface); border: 1px solid var(--ui-color-primary); border-radius: 2px;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-color-surface) 45%, transparent); }
     /* Drawn over the top handle: it must not take that handle's pointer (or its cursor). */
-    .stem { position: absolute; left: 50%; bottom: 100%; width: 1.5px; margin-left: -0.75px; background: var(--ui-color-primary); pointer-events: none; }
-    .rotate .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ui-color-primary); border: 2px solid var(--ui-color-surface); }
+    .stem { position: absolute; left: 50%; bottom: 100%; width: var(--_width); margin-left: calc(var(--_width) / -2); background: var(--_line); pointer-events: none; }
+    .rotate .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--ui-color-primary); border: 2px solid var(--ui-color-surface); }
     @media (pointer: coarse) {
-      .handle .dot { width: 14px; height: 14px; border-radius: 50%; }
-      .handle[data-h="n"] .dot, .handle[data-h="s"] .dot, .handle[data-h="e"] .dot, .handle[data-h="w"] .dot { width: 12px; height: 12px; }
-      .rotate .dot { width: 20px; height: 20px; }
+      .handle .dot { width: 10px; height: 10px; border-radius: 50%; }
+      .rotate .dot { width: 16px; height: 16px; }
     }
     .size { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; white-space: nowrap; pointer-events: none;
       padding: 0 var(--ui-space-1); border-radius: var(--ui-radius-xs); background: var(--ui-color-primary); color: var(--ui-color-primary-contrast);

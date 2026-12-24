@@ -261,6 +261,7 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
     { name: 'uiResizable', anchor: 'uiresizable' },
   ],
   'design-tools': [
+    { name: 'Editor', anchor: 'editor' },
     { name: 'Transform box', anchor: 'transform-box' },
     { name: 'Path editor', anchor: 'path-editor' },
     { name: 'Image editor', anchor: 'image-editor' },

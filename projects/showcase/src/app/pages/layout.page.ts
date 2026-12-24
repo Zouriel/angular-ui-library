@@ -112,7 +112,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
               <div class="ln">Screen 1 · 844</div>
               <div class="ln">Screen 2 · 844</div>
             </ui-panel-section>
-            <ui-panel-section title="Theme colours" [open]="false">
+            <ui-panel-section title="Theme colours" titleCase="sentence" tip="The four colours every page of the design uses." [open]="false">
               <div class="ln">Accent</div>
             </ui-panel-section>
             <ui-panel-section title="Layout" [collapsible]="false">
@@ -395,7 +395,14 @@ export class LayoutPage {
     if (d) this.floatPos.set([d.at[0] + e.clientX - d.x, d.at[1] + e.clientY - d.y]);
   }
   protected readonly floatApi: ApiRow[] = [
-    { name: 'placement', type: "'bottom' | 'top'", default: "'bottom'", desc: 'The edge of the parent it floats over.' },
+    { name: 'placement', type: "'bottom' | 'top' | 'left' | 'right'", default: "'bottom'", desc: 'The edge of the parent it floats over; the sides since 0.132.0.' },
+    { name: 'heading', type: 'string', default: '—', desc: 'A header with this title, which also names the panel; content projected as [panel-title] takes its place (0.132.0).' },
+    { name: 'closable / collapsible', type: 'boolean', default: 'false', desc: 'A close button (the app hides the panel on closed) and one that folds it to its header, with [(collapsed)] (0.132.0).' },
+    { name: 'resizable', type: 'boolean', default: 'false', desc: 'A handle on the edge that faces the content; [(size)] is its width at a side, its height at the top or bottom (0.132.0).' },
+    { name: 'minSize / maxSize', type: 'number', default: '200 / 640', desc: 'Limits of a resize; never more than the parent has room for (0.132.0).' },
+    { name: 'stretch', type: 'boolean', default: 'false', desc: 'As long as the edge it is on (0.132.0).' },
+    { name: 'margin / insets', type: 'number | null / { top, right, bottom, left }', default: '16 / {}', desc: 'Px to the parent\'s edges, and px kept free on top of that for a top bar or a rail (0.132.0).' },
+    { name: '[panel-actions] / [panel-footer]', type: 'slot', default: '—', desc: 'Your own header buttons, and a footer under the scrolling content (0.132.0).' },
     { name: 'ariaLabel', type: 'string', default: '—', desc: 'Names it as a region for screen readers.' },
     { name: 'glass', type: 'boolean', default: 'UiConfig.glass', desc: 'See-through surface, the same as ui-bottom-sheet glass (0.41.2); solid without backdrop-filter or under reduced transparency / more contrast.' },
     { name: 'glassStrength', type: "'clear' | 'frosted'", default: "'clear'", desc: 'How see-through glass is (0.41.3), as on ui-bottom-sheet: clear for a map in the theme\'s brightness, frosted for anything else.' },
@@ -404,7 +411,9 @@ export class LayoutPage {
     { name: '--ui-floating-panel-width', type: 'CSS length', default: '480px', desc: 'Its widest.' },
   ];
   protected readonly floatOut: ApiRow[] = [
-    { name: 'coverChange', type: 'number', default: '—', desc: 'Px of the parent\'s edge (top or bottom, per placement) covered by the panel, including its gutter.' },
+    { name: 'coverChange', type: 'number', default: '—', desc: 'Px of the parent\'s edge (top or bottom, per placement) covered by the panel, including its gutter; the side it is on at left and right.' },
+    { name: 'closed', type: 'void', default: '—', desc: 'The close button was pressed (0.132.0).' },
+    { name: 'resizeEnd', type: 'number', default: '—', desc: 'Once, when a resize ends: the size to remember (0.132.0).' },
   ];
   protected readonly lines = Array.from({ length: 20 }, (_, i) => i + 1);
   protected readonly shellWidths = [{ value: 'desktop', label: 'Desktop' }, { value: 'phone', label: 'Phone' }];
@@ -498,6 +507,8 @@ export class LayoutPage {
     { name: 'open', type: 'boolean', default: 'true', desc: 'Two-way (`[(open)]`). Whether the body is shown.' },
     { name: 'collapsible', type: 'boolean', default: 'true', desc: 'False shows a fixed heading and always renders the body.' },
     { name: 'badge', type: 'string | number | null', default: 'null', desc: 'Small count or note after the title.' },
+    { name: 'tip', type: 'string | null', default: 'null', desc: 'One short explanation behind a ? in the header: hover, focus or tap (0.132.0).' },
+    { name: 'titleCase', type: '\'upper\' | \'sentence\'', default: 'upper', desc: 'The title in capitals, or as written (0.132.0).' },
     { name: '[panel-actions]', type: 'slot', default: '—', desc: 'Header controls, e.g. an Add button.' },
   ];
   protected readonly dividerApi: ApiRow[] = [

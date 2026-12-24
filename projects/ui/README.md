@@ -112,7 +112,8 @@ tokens and everything else is derived (see `styles/COLOR-SYSTEM.md`).
 | `layout` | grid, stack, container, spacer, splitter, sidebar layout, sidebar account, panel section, scroll area, aspect ratio, resize handle |
 | `media` | carousel, gallery, image picker, device frame |
 | `sortable` | `ui-section-list` (rows put in order by a drag handle or the arrow keys, with hide, edit and remove buttons; locked rows keep their place) and `ui-reorder-grid` (square photo tiles: hold and drag with a finger, tap for your own menu, a cover star, an optional x) |
-| `canvas` | transform box with snapping, vector path editor (pen, points, brushes), image editor (crop, erase, restore) |
+| `toolbar` | `ui-floating-toolbar` (the selection's actions, beside the frame or the object), `ui-tool-rail` (an editor's tools, icon and name) |
+| `canvas` | transform box with snapping (its handles keep their size at any stage zoom), vector path editor (pen, points, brushes; in its own window or in place on your stage), image editor (crop, erase, restore) |
 | `sequencer` | timeline sequencer, scrubber |
 | `command-palette` | command palette |
 | `window` | floating windows, window manager, draggable, resizable |

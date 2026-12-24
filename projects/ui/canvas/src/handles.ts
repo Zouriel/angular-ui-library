@@ -41,8 +41,8 @@ export interface UiHandleLayout {
 }
 
 /** Sizes on screen, in px: a mouse's, and a finger's. */
-const FINE = { hit: 24, corner: 5, edge: 5, body: 24, knobHit: 30, knobAt: 23 };
-const COARSE = { hit: 44, corner: 7, edge: 6, body: 44, knobHit: 44, knobAt: 36 };
+const FINE = { hit: 24, corner: 4, body: 24, knobHit: 30, knobAt: 23 };
+const COARSE = { hit: 44, corner: 5, body: 44, knobHit: 44, knobAt: 36 };
 
 /**
  * Where the handles go around a box that is `w` × `h` px on screen, and what each one's hit area is.
