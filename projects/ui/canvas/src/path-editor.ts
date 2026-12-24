@@ -37,10 +37,10 @@ type Gesture =
   | { kind: 'corner'; corner: 'nw' | 'ne' | 'se' | 'sw'; itemId: string; box: UiPathBounds }
   | { kind: 'rotate'; itemId: string; box: UiPathBounds }
   | { kind: 'segment'; itemId: string; contour: number; segment: number }
-  | { kind: 'marquee'; additive: boolean }
+  | { kind: 'marquee'; additive: boolean; inside: boolean }
   | { kind: 'ink' }
   | { kind: 'anchor'; index: number; closing: boolean; last: boolean; placed?: boolean }
-  | { kind: 'empty' };
+  | { kind: 'empty'; inside?: boolean };
 
 interface Drag {
   gesture: Gesture;
@@ -889,8 +889,9 @@ export class UiPathEditor {
       if (mode === 'objects') return { kind: 'item', itemId: id };
     }
     // Empty space: a mouse or pen draws a selection box over points; a finger pans.
-    if (mode === 'points' && e.pointerType !== 'touch') return { kind: 'marquee', additive: e.shiftKey };
-    return { kind: 'empty' };
+    const inside = !!target?.hasAttribute('data-item');
+    if (mode === 'points' && e.pointerType !== 'touch') return { kind: 'marquee', additive: e.shiftKey, inside };
+    return { kind: 'empty', inside };
   }
 
   /** The point or curve handle nearest to a press, within a finger's (or a mouse's) reach on screen. */
@@ -1097,7 +1098,7 @@ export class UiPathEditor {
     } else if (g.kind === 'empty' || g.kind === 'marquee') {
       if (this.mode() === 'points') this.selectedPoint.set(null);
       else if (this.mode() === 'objects') this.selectedId.set(null);
-      if (this.mode() === 'points' || this.mode() === 'objects') this.emptyTap.emit({ clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType });
+      if (!g.inside && (this.mode() === 'points' || this.mode() === 'objects')) this.emptyTap.emit({ clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType });
     }
   }
 

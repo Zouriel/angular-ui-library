@@ -155,8 +155,9 @@ describe('UiPathEditor in place', () => {
       send('pointerdown', at(300, 300));
       send('pointerup', at(300, 300));
       expect(host.empties).toBe(1);
-      send('pointerdown', at(100, 50), 1, 'mouse', q('.item'));
-      send('pointerup', at(100, 50), 1, 'mouse', q('.item'));
+      // Inside the shape, away from its points and edges.
+      send('pointerdown', at(50, 25), 1, 'mouse', q('.item'));
+      send('pointerup', at(50, 25), 1, 'mouse', q('.item'));
       expect(host.empties).toBe(1);
     }
   });
