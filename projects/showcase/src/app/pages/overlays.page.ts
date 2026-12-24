@@ -590,7 +590,7 @@ interface UiToastPromiseStates<T> {
   ];
   protected readonly tooltipApi: ApiRow[] = [
     { name: 'uiTooltip', type: 'string (required)', default: '—', desc: 'Tooltip text (the directive value). Read when it opens.' },
-    { name: 'uiTooltipPosition', type: "UiTooltipPosition: 'top' | 'bottom' | 'left' | 'right'", default: "'top'", desc: 'Preferred side. The opposite side is used when this one has no room.' },
+    { name: 'uiTooltipPosition', type: "UiTooltipPosition: 'top' | 'bottom' | 'left' | 'right'", default: "'top'", desc: 'Preferred side. The opposite side is used when this one has no room. Left out inside a vertical ui-floating-toolbar, it opens beside the bar (0.132.0; UI_TOOLTIP_POSITION does the same for your own column of buttons).' },
   ];
   protected readonly popoverApi: ApiRow[] = [
     { name: 'open', type: 'boolean', default: 'false', desc: 'Two-way (`[(open)]`). Whether the panel is showing.' },

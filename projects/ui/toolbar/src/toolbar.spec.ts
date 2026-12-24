@@ -1,8 +1,10 @@
+import { FlexibleConnectedPositionStrategy } from '@angular/cdk/overlay';
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MoreHorizontalIcon from '@hugeicons/core-free-icons/MoreHorizontalIcon';
 import { UiFloatingToolbar, UiToolbarItem } from './floating-toolbar';
+import { UiTooltip } from '@zouriel/ui/overlay';
 import type { UiToolbarRect } from './place';
 import { UiToolRail, type UiTool } from './tool-rail';
 
@@ -26,12 +28,12 @@ class FakeResizeObserver {
 }
 
 @Component({
-  imports: [UiFloatingToolbar, UiToolbarItem],
+  imports: [UiFloatingToolbar, UiToolbarItem, UiTooltip],
   template: `
     <div class="stage" style="position: relative">
       <ui-floating-toolbar label="Text" [anchor]="anchor()" [avoid]="avoid()" [quiet]="quiet()">
         <button *uiToolbarItem="'Bold'" (click)="pressed.push('bold')">B</button>
-        <button *uiToolbarItem="'Italic'" (click)="pressed.push('italic')">I</button>
+        <button *uiToolbarItem="'Italic'" uiTooltip="Italic" (click)="pressed.push('italic')">I</button>
         <input *uiToolbarItem="'Size'; keepOpen: true" type="range" aria-label="Size" />
         <button *uiToolbarItem="'Colour'; group: true" (click)="pressed.push('colour')">C</button>
         @if (extra()) { <button *uiToolbarItem="'Animate'" (click)="pressed.push('animate')">Animate</button> }
@@ -115,6 +117,28 @@ describe('UiFloatingToolbar', () => {
     fixture.detectChanges();
     expect(el().classList.contains('vertical')).toBe(false);
     expect(host.bar().side()).toBe('top');
+  });
+
+  it('opens tooltips beside a column, on the side away from the frame, and above a row', () => {
+    const connected = vi.spyOn(FlexibleConnectedPositionStrategy.prototype, 'withPositions');
+    const italic = () => el().querySelectorAll('button')[1];
+    const side = () => {
+      connected.mockClear();
+      italic().dispatchEvent(new Event('mouseenter'));
+      italic().dispatchEvent(new Event('mouseleave'));
+      const p = connected.mock.calls[0][0][0];
+      return `${p.overlayX} ${p.overlayY}`;
+    };
+    expect(side()).toBe('center bottom');
+    host.avoid.set({ x: 300, y: 0, w: 400, h: 700 });
+    fixture.detectChanges();
+    expect(host.bar().side()).toBe('left');
+    expect(side()).toBe('end center');
+    host.anchor.set({ x: 640, y: 300, w: 40, h: 50 });
+    fixture.detectChanges();
+    expect(host.bar().side()).toBe('right');
+    expect(side()).toBe('start center');
+    connected.mockRestore();
   });
 
   it('puts what does not fit under More, with its label, and brings it back', () => {
@@ -264,7 +288,7 @@ describe('UiToolRail', () => {
     expect(document.querySelector('.ui-tool-menu')).toBeNull();
     host.orientation.set('horizontal');
     fixture.detectChanges();
-    give(200, 64);
+    give(3 * 64 + 2 * 2 + 10, 64);
     expect(tools()).toHaveLength(3);
   });
 

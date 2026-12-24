@@ -28,7 +28,7 @@ export interface UiTool {
 
 /** What a tool takes along a column and along a row, the gap after it, a group's divider, and the surface's edge each side. */
 const ROW = 54;
-const COLUMN = 60;
+const COLUMN = 64;
 const GAP = 2;
 const DIVIDER = 9;
 const EDGE = 5;
@@ -90,17 +90,17 @@ const EDGE = 5;
     </div>
   `,
   styles: `
-    :host { position: relative; display: block; box-sizing: border-box; width: 70px; min-height: 0; max-height: 100%; pointer-events: none;
+    :host { position: relative; display: block; box-sizing: border-box; width: 74px; min-height: 0; max-height: 100%; pointer-events: none;
       font-family: var(--ui-font-default); }
     :host(.horizontal) { width: auto; min-width: 0; max-width: 100%; height: 64px; }
     .want { display: block; }
-    .surface { position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; width: 70px; padding: 5px;
+    .surface { position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; width: 74px; padding: 5px;
       color: var(--ui-color-text); pointer-events: auto; }
     :host(.horizontal) .surface { flex-direction: row; width: max-content; height: 64px; left: 50%; translate: -50% 0; }
     :host(.floating) .surface { padding: var(--ui-space-1); background: var(--ui-color-surface-raised); border: 1px solid var(--ui-color-border);
       border-radius: var(--ui-radius-lg); box-shadow: var(--ui-shadow-2); }
     .tool { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      box-sizing: border-box; width: 60px; height: 54px; padding: 0 2px; border: 0;
+      box-sizing: border-box; width: 64px; height: 54px; padding: 0 1px; border: 0;
       border-radius: max(var(--ui-radius-xs), calc(var(--ui-radius-lg) - var(--ui-space-1)));
       background: transparent; color: var(--ui-color-text-secondary); font: inherit; cursor: pointer;
       transition: background var(--ui-motion-fast) var(--ui-ease-standard), color var(--ui-motion-fast) var(--ui-ease-standard); }

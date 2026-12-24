@@ -5,7 +5,7 @@ import { UiScrubber } from './scrubber';
 
 @Component({
   imports: [UiScrubber],
-  template: `<ui-scrubber [length]="2000" [fit]="fit()" [thumbnails]="pictures()" [(value)]="value" (settle)="settles.push($event)" />`,
+  template: `<ui-scrubber [length]="2000" [fit]="fit()" [thumbnails]="pictures()" [lanes]="[{ start: 0, end: 900 }, { start: 100, end: 500 }]" [(value)]="value" (settle)="settles.push($event)" />`,
 })
 class Host {
   readonly fit = signal(true);
@@ -69,9 +69,13 @@ describe('UiScrubber fit and thumbnails (0.132.0)', () => {
     const cells = [...strip().querySelectorAll('.picture')];
     expect(cells.map((c) => !!c.querySelector('img'))).toEqual([true, false, true]);
     expect(strip().classList.contains('film')).toBe(true);
+    // The layers are thin lines at its foot.
+    const lanes = () => [...strip().querySelectorAll<HTMLElement>('.lane')].map((l) => [l.style.top, l.style.height]);
+    expect(lanes()).toEqual([['72%', '10%'], ['86%', '10%']]);
     host.pictures.set([]);
     fixture.detectChanges();
     expect(strip().querySelector('.pictures')).toBeNull();
     expect(strip().classList.contains('film')).toBe(false);
+    expect(lanes()[0][1]).toBe('30%');
   });
 });

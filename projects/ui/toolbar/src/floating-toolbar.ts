@@ -7,6 +7,7 @@ import { HugeiconsIconComponent } from '@hugeicons/angular';
 import MoreHorizontalIcon from '@hugeicons/core-free-icons/MoreHorizontalIcon';
 import { injectUiStrings } from '@zouriel/ui';
 import { UiIconButton } from '@zouriel/ui/button';
+import { UI_TOOLTIP_POSITION } from '@zouriel/ui/overlay';
 import { type UiToolbarRect, type UiToolbarSide, uiFitCount, uiPlaceToolbar } from './place';
 import { UiRovingFocus } from './roving';
 
@@ -67,6 +68,8 @@ export class UiToolbarCell {
  */
 @Component({
   selector: 'ui-floating-toolbar',
+  // Beside a column, away from what it belongs to: a tooltip above would cover the button before.
+  providers: [{ provide: UI_TOOLTIP_POSITION, useFactory: () => { const bar = inject(UiFloatingToolbar); return () => (bar.vertical() ? (bar.side() === 'left' ? 'left' : 'right') : null); } }],
   imports: [NgTemplateOutlet, CdkOverlayOrigin, CdkConnectedOverlay, HugeiconsIconComponent, UiIconButton, UiToolbarCell],
   host: {
     class: 'ui-floating-toolbar',
@@ -196,7 +199,8 @@ export class UiFloatingToolbar {
 
   /** How thick a column of these controls is. */
   private readonly thickness = computed(() => Math.max(CELL, ...[...this.items()].map((i) => this.sizes().get(i)?.w ?? 0)) + 2 * EDGE);
-  protected readonly vertical = computed(() => {
+  /** It is a column now. */
+  readonly vertical = computed(() => {
     const o = this.orientation();
     if (o !== 'auto') return o === 'vertical';
     const avoid = this.avoid();

@@ -585,6 +585,7 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'minTile', type: 'string', default: "'88px'", desc: 'Narrowest a tile may get (CSS length).' },
     { name: 'align', type: "'start' | 'center'", default: "'start'", desc: 'center centres the label and description of compact tiles across and down, so tiles with different line counts in a row look even. Tiles with a #tile picture are always centred.' },
     { name: 'UiChoice.tone', type: "'primary' | 'success' | 'info' | 'warning' | 'danger' | 'neutral'", default: '—', desc: "Colours one tile: a light wash of the tone and a tinted edge at rest, stronger on hover; chosen, the tone's border, its -subtle fill and a tick in the corner. Text stays AA in every theme. Left out, the tile looks as before." },
+    { name: 'tileRatio', type: 'number', default: '1.4', desc: 'The proportions of a tile\'s picture, width / height; 390 / 844 shows whole phone screens (0.132.0).' },
     { name: 'columns', type: 'number | null', default: 'null', desc: 'A fixed number of columns from 600px (two on phones); null fills the row with tiles at least minTile wide.' },
     { name: 'UiChoice.icon', type: 'IconSvgObject', default: '—', desc: 'A HugeIcons icon above the label of a compact tile, in the primary colour (decorative).' },
     { name: '#tile', type: 'slot (ng-template)', default: '—', desc: 'Picture above each label; context is UiChoiceTileContext.' },

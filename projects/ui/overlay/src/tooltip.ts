@@ -1,10 +1,16 @@
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import {
-  Component, Directive, ElementRef, inject, input, OnDestroy, signal,
+  Component, Directive, ElementRef, InjectionToken, inject, input, OnDestroy, signal,
 } from '@angular/core';
 
 export type UiTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
+
+/**
+ * The side tooltips inside a component open on unless they say (0.132.0): a column of buttons provides one beside it, so a
+ * tooltip doesn't cover the button above. Null: the usual top.
+ */
+export const UI_TOOLTIP_POSITION = new InjectionToken<() => UiTooltipPosition | null>('UI_TOOLTIP_POSITION');
 
 let tooltipSeq = 0;
 
@@ -58,7 +64,9 @@ export class UiTooltipPanel {
 })
 export class UiTooltip implements OnDestroy {
   text = input.required<string>({ alias: 'uiTooltip' });
-  position = input<UiTooltipPosition>('top', { alias: 'uiTooltipPosition' });
+  /** The side it opens on; left out, the top (or beside, in a column of buttons such as a vertical toolbar). */
+  position = input<UiTooltipPosition | null>(null, { alias: 'uiTooltipPosition' });
+  private readonly around = inject(UI_TOOLTIP_POSITION, { optional: true });
 
   private overlay = inject(Overlay);
   private el = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -128,13 +136,16 @@ export class UiTooltip implements OnDestroy {
 
   protected show(): void {
     if (this.ref || !this.text()) return;
-    const pos = this.positionFor(this.position());
+    const side = this.position() ?? this.around?.() ?? 'top';
+    // Clear of the bar's own edge as well.
+    const gap = !this.position() && this.around?.() ? 12 : 4;
+    const pos = this.positionFor(side, gap);
     this.ref = this.overlay.create({
       positionStrategy: this.overlay.position()
         .flexibleConnectedTo(this.anchor())
         // The opposite side as a fallback, so a tooltip near a screen edge flips rather than being
         // pushed back over the element it describes.
-        .withPositions([pos, this.positionFor(OPPOSITE[this.position()])])
+        .withPositions([pos, this.positionFor(OPPOSITE[side], gap)])
         .withPush(true)
         .withViewportMargin(8),
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
@@ -168,8 +179,7 @@ export class UiTooltip implements OnDestroy {
     return el;
   }
 
-  private positionFor(p: UiTooltipPosition) {
-    const gap = 4;
+  private positionFor(p: UiTooltipPosition, gap: number) {
     switch (p) {
       case 'bottom': return { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: gap } as const;
       case 'left':   return { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -gap } as const;

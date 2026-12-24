@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
-import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
+import Timer01Icon from '@hugeicons/core-free-icons/Timer01Icon';
 import Copy01Icon from '@hugeicons/core-free-icons/Copy01Icon';
 import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
 import Image01Icon from '@hugeicons/core-free-icons/Image01Icon';
@@ -10,15 +10,16 @@ import LayerSendBackwardIcon from '@hugeicons/core-free-icons/LayerSendBackwardI
 import Layers01Icon from '@hugeicons/core-free-icons/Layers01Icon';
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
 import MusicNote01Icon from '@hugeicons/core-free-icons/MusicNote01Icon';
-import PaintBoardIcon from '@hugeicons/core-free-icons/PaintBoardIcon';
-import PenTool01Icon from '@hugeicons/core-free-icons/PenTool01Icon';
+import PaintBrush01Icon from '@hugeicons/core-free-icons/PaintBrush01Icon';
+import PencilEdit01Icon from '@hugeicons/core-free-icons/PencilEdit01Icon';
 import SparklesIcon from '@hugeicons/core-free-icons/SparklesIcon';
-import Square01Icon from '@hugeicons/core-free-icons/Square01Icon';
+import ShapesIcon from '@hugeicons/core-free-icons/ShapesIcon';
 import TextFontIcon from '@hugeicons/core-free-icons/TextFontIcon';
 import { UiButton, UiIconButton, UiSegmented } from '@zouriel/ui/button';
 import { UiPathEditor, UiTransformBox, pathD, starContour, uiRotatedBounds, type UiBox, type UiPathItem } from '@zouriel/ui/canvas';
 import { UiNumberInput } from '@zouriel/ui/form';
 import { UiFloatingPanel, UiPanelSection } from '@zouriel/ui/layout';
+import { UiTooltip } from '@zouriel/ui/overlay';
 import { UiScrubber } from '@zouriel/ui/sequencer';
 import { UiFloatingToolbar, UiToolRail, UiToolbarItem, type UiTool, type UiToolbarRect } from '@zouriel/ui/toolbar';
 
@@ -39,7 +40,7 @@ const film = (shift: number) =>
   selector: 'demo-editor-shell',
   imports: [
     DecimalPipe, FormsModule, HugeiconsIconComponent, UiButton, UiFloatingPanel, UiFloatingToolbar, UiIconButton, UiNumberInput, UiPanelSection, UiPathEditor,
-    UiScrubber, UiSegmented, UiToolRail, UiToolbarItem, UiTransformBox,
+    UiScrubber, UiSegmented, UiToolRail, UiToolbarItem, UiTooltip, UiTransformBox,
   ],
   template: `
     <div class="bar">
@@ -71,9 +72,9 @@ const film = (shift: number) =>
 
       <ui-tool-rail label="Tools" [tools]="tools" [more]="moreTools" [value]="tool()" [orientation]="narrow() ? 'horizontal' : 'vertical'" (toolSelect)="pick($event)" />
 
-      <ui-floating-toolbar [label]="current().name" [anchor]="anchor()" [avoid]="frame()" [bounds]="area()" [gapAbove]="40" [quiet]="busy()">
-        <ui-icon-button *uiToolbarItem="'Duplicate'" label="Duplicate"><hugeicons-icon [icon]="icons.copy" [size]="17" [strokeWidth]="1.7" /></ui-icon-button>
-        <ui-icon-button *uiToolbarItem="'Send back'" label="Send back"><hugeicons-icon [icon]="icons.back" [size]="17" [strokeWidth]="1.7" /></ui-icon-button>
+      <ui-floating-toolbar [label]="current().name" [anchor]="anchor()" [avoid]="frame()" [bounds]="area()" [gapAbove]="touch ? 70 : 40" [quiet]="busy()">
+        <ui-icon-button *uiToolbarItem="'Duplicate'" label="Duplicate" uiTooltip="Duplicate"><hugeicons-icon [icon]="icons.copy" [size]="17" [strokeWidth]="1.7" /></ui-icon-button>
+        <ui-icon-button *uiToolbarItem="'Send back'" label="Send back" uiTooltip="Send back"><hugeicons-icon [icon]="icons.back" [size]="17" [strokeWidth]="1.7" /></ui-icon-button>
         <ui-icon-button *uiToolbarItem="'Animate'; group: true" label="Animate"><hugeicons-icon [icon]="icons.animate" [size]="17" [strokeWidth]="1.7" /></ui-icon-button>
         @if (current().kind === 'star') {
           <ui-icon-button *uiToolbarItem="'Edit points'" [label]="shaping() ? 'Done' : 'Edit points'" [current]="shaping()" (click)="shape()"><hugeicons-icon [icon]="icons.pen" [size]="17" [strokeWidth]="1.7" /></ui-icon-button>
@@ -82,7 +83,7 @@ const film = (shift: number) =>
       </ui-floating-toolbar>
 
       @if (panelOpen()) {
-        <ui-floating-panel [placement]="narrow() ? 'bottom' : 'right'" [heading]="current().name" closable collapsible resizable [stretch]="!narrow()" [margin]="12"
+        <ui-floating-panel [placement]="narrow() ? 'bottom' : 'right'" [heading]="current().name" closable collapsible resizable flush [stretch]="!narrow()" [margin]="12"
           [insets]="narrow() ? { bottom: 140 } : { bottom: 64 }" [(size)]="panelSize" [(collapsed)]="folded" [minSize]="narrow() ? 120 : 220" [maxSize]="380" (closed)="panelOpen.set(false)">
           <ui-panel-section title="Position" titleCase="sentence" tip="Measured from the top left of the design.">
             <div class="two">
@@ -124,9 +125,10 @@ const film = (shift: number) =>
 })
 export class EditorShellDemo {
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
-  protected readonly icons = { copy: Copy01Icon, back: LayerSendBackwardIcon, animate: SparklesIcon, pen: PenTool01Icon, remove: Delete02Icon };
+  protected readonly icons = { copy: Copy01Icon, back: LayerSendBackwardIcon, animate: SparklesIcon, pen: PencilEdit01Icon, remove: Delete02Icon };
   protected readonly size = FRAME;
-  protected readonly zooms = [{ value: 'fit', label: 'Fit' }, { value: '0.5', label: '50%' }, { value: '3', label: '300%' }, { value: '8', label: '800%' }];
+  protected readonly touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  protected readonly zooms = [{ value: 'fit', label: 'Fit' }, { value: '0.5', label: '50%' }, { value: '1', label: '100%' }, { value: '3', label: '300%' }, { value: '8', label: '800%' }];
   protected readonly zoomKey = signal('fit');
   private readonly room = signal({ w: 900, h: 640 });
   protected readonly narrow = computed(() => this.room().w < 640);
@@ -172,16 +174,16 @@ export class EditorShellDemo {
 
   protected readonly tools: UiTool[] = [
     { id: 'text', label: 'Text', icon: TextFontIcon, shortcut: 'T' },
-    { id: 'shape', label: 'Shape', icon: Square01Icon, shortcut: 'R' },
+    { id: 'shape', label: 'Shape', icon: ShapesIcon, shortcut: 'R' },
     { id: 'photo', label: 'Photo', icon: Image01Icon },
-    { id: 'draw', label: 'Draw', icon: PenTool01Icon, shortcut: 'P' },
-    { id: 'count', label: 'Countdown', icon: Clock01Icon },
+    { id: 'draw', label: 'Draw', icon: PencilEdit01Icon, shortcut: 'P' },
+    { id: 'count', label: 'Countdown', icon: Timer01Icon },
     { id: 'music', label: 'Music', icon: MusicNote01Icon, group: true },
     { id: 'layers', label: 'Layers', icon: Layers01Icon },
   ];
   protected readonly moreTools: UiTool[] = [
     { id: 'map', label: 'Location', icon: Location01Icon },
-    { id: 'style', label: 'Colours', icon: PaintBoardIcon },
+    { id: 'style', label: 'Colours', icon: PaintBrush01Icon },
   ];
   protected readonly tool = signal<string | null>('text');
 

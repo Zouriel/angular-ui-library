@@ -51,6 +51,7 @@ let panelSeq = 0;
     '[class.no-radius]': '!radius()',
     '[class.framed]': 'framed()',
     '[class.stretch]': 'stretch()',
+    '[class.flush]': 'flush()',
     '[class.collapsed]': 'folded()',
     '[attr.role]': "ariaLabel() || heading() ? 'region' : null",
     '[attr.aria-label]': 'ariaLabel() || heading() || null',
@@ -127,9 +128,11 @@ let panelSeq = 0;
     :host(.framed) .content { display: block; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: var(--ui-space-4);
       border-radius: inherit; }
     :host(.framed) .content[hidden] { display: none; }
+    :host(.framed.flush) .content, :host(.framed.flush) .head + .content { padding: 0; }
+    :host(.flush) .head { padding-inline-start: var(--ui-space-3); }
     :host(.framed) .head + .content { padding-top: var(--ui-space-1); border-start-start-radius: 0; border-start-end-radius: 0; }
     .head { flex: none; display: flex; align-items: center; gap: var(--ui-space-1); min-height: 44px; box-sizing: border-box;
-      padding: 0 var(--ui-space-2) 0 var(--ui-space-4); padding-inline: var(--ui-space-4) var(--ui-space-2); }
+      padding-inline: var(--ui-space-4) var(--ui-space-2); }
     .title { flex: 1; min-width: 0; }
     .heading { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--ui-font-size-md)/1.35 var(--ui-font-default);
       letter-spacing: 0; color: var(--ui-color-text); }
@@ -200,6 +203,8 @@ export class UiFloatingPanel {
   insets = input<{ top?: number; right?: number; bottom?: number; left?: number }>({});
   /** As long as the edge it is on: the full height at a side, the full width at the top or bottom (0.132.0). */
   stretch = input(false, { transform: booleanAttribute });
+  /** Content edge to edge, for `ui-panel-section`s and lists that have their own padding (0.132.0). */
+  flush = input(false, { transform: booleanAttribute });
   /** The close button was pressed. */
   readonly closed = output<void>();
   /** Once, when a resize ends: the size to remember. */

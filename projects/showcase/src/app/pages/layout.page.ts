@@ -401,6 +401,7 @@ export class LayoutPage {
     { name: 'resizable', type: 'boolean', default: 'false', desc: 'A handle on the edge that faces the content; [(size)] is its width at a side, its height at the top or bottom (0.132.0).' },
     { name: 'minSize / maxSize', type: 'number', default: '200 / 640', desc: 'Limits of a resize; never more than the parent has room for (0.132.0).' },
     { name: 'stretch', type: 'boolean', default: 'false', desc: 'As long as the edge it is on (0.132.0).' },
+    { name: 'flush', type: 'boolean', default: 'false', desc: 'Content edge to edge, for panel sections and lists that have their own padding (0.132.0).' },
     { name: 'margin / insets', type: 'number | null / { top, right, bottom, left }', default: '16 / {}', desc: 'Px to the parent\'s edges, and px kept free on top of that for a top bar or a rail (0.132.0).' },
     { name: '[panel-actions] / [panel-footer]', type: 'slot', default: '—', desc: 'Your own header buttons, and a footer under the scrolling content (0.132.0).' },
     { name: 'ariaLabel', type: 'string', default: '—', desc: 'Names it as a region for screen readers.' },

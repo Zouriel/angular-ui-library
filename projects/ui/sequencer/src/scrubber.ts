@@ -244,6 +244,8 @@ export class UiScrubber {
       return row;
     });
     const count = Math.min(MAX_ROWS, Math.max(1, ends.length));
+    // Over pictures, thin lines along the bottom: the pictures are what is looked at.
+    if (this.thumbnails().length) return { height: 10, lanes: lanes.map((l, i) => ({ ...l, top: 100 - 14 * ((count - 1 - (rows[i] % count)) + 1) })) };
     const height = Math.min(30, 100 / count - (count > 1 ? 4 : 0));
     const gap = count > 1 ? (100 - height * count) / (count - 1) : 0;
     const top = (row: number) => (count === 1 ? 50 - height / 2 : (row % count) * (height + gap));

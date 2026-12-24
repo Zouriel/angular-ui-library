@@ -65,7 +65,7 @@ export interface UiChoiceTileContext {
               [disabled]="disabled() || item.disabled" [attr.data-value]="item.value"
               (click)="choose(item)" (keydown)="onKey($event, item)">
               @if (tileTemplate(); as t) {
-                <span class="art"><ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: item, selected: item.value === value() }" /></span>
+                <span class="art" [style.aspect-ratio]="tileRatio()"><ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: item, selected: item.value === value() }" /></span>
               }
               @if (item.icon && !tileTemplate()) { <hugeicons-icon class="icon" [icon]="item.icon" [size]="22" [strokeWidth]="1.6" aria-hidden="true" /> }
               <span class="label">{{ item.label }}</span>
@@ -95,7 +95,7 @@ export interface UiChoiceTileContext {
     .tile:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .tile.on, .tile.on:hover:not(:disabled) { border-color: var(--ui-color-primary); background: var(--ui-color-selected); }
     .tile:disabled { opacity: 0.5; cursor: not-allowed; }
-    .art { display: flex; align-items: center; justify-content: center; aspect-ratio: 1.4; border-radius: calc(var(--ui-radius) - 2px);
+    .art { display: flex; align-items: center; justify-content: center; border-radius: calc(var(--ui-radius) - 2px);
       background: var(--ui-color-surface-subtle); overflow: hidden; }
     .label { font-size: var(--ui-font-size-sm); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
     .tile.with-icon { gap: var(--ui-space-2); padding: var(--ui-space-3); min-height: 5.5rem; }
@@ -140,6 +140,8 @@ export class UiChoiceGrid implements ControlValueAccessor {
   label = input('Choices');
   /** Narrowest a tile may get. */
   minTile = input('88px');
+  /** The proportions of a tile's picture, width / height (0.132.0): `390 / 844` shows whole phone screens. */
+  tileRatio = input(1.4);
   /** A fixed number of columns from 600px (two on phones); null fills the row by `minTile`. */
   columns = input<number | null>(null);
   /** `center` centres a compact tile's label and description, across and down (tiles with a `#tile` template are always centred). */
