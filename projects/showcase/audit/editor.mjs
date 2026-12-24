@@ -210,9 +210,9 @@ for (const touch of [false, true]) {
   if (!touch) {
     const at = () => line.evaluate((e) => +(e.querySelector('[role=slider]')?.getAttribute('aria-valuenow') ?? NaN));
     const from = await at();
-    // The RSVP row's bar starts late: its lane is empty at the front.
-    const lane = await line.locator('.lane').last().boundingBox();
-    await page.mouse.click(lane.x + lane.width * 0.5, lane.y + lane.height / 2);
+    // The date line's bar ends early: its lane is empty after it.
+    const lane = await line.locator('.lane').nth(4).boundingBox();
+    await page.mouse.click(lane.x + lane.width * 0.95, lane.y + lane.height / 2);
     await page.waitForTimeout(150);
     check((await at()) !== from, 'mouse timeline: a click on an empty lane moves the playhead', [from, await at()]);
   }
