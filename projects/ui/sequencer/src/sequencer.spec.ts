@@ -333,3 +333,119 @@ describe('UiSequencer, height', () => {
     expect((grid![1] ?? grid![2]).replace(/\s/g, '')).toContain('min-height:100%');
   });
 });
+
+@Component({
+  imports: [UiSequencer],
+  template: `
+    <ui-sequencer [rows]="rows()" [length]="1000" [showLabels]="labels()" [end]="600" [rowHeight]="40" [thumbnails]="pictures()"
+      [(selectedRowId)]="selected" [(playhead)]="playhead" (rowToggle)="toggled.push($event)" />
+  `,
+})
+class OpenTimelineHost {
+  readonly labels = signal(true);
+  readonly selected = signal<string | null>('r9');
+  readonly playhead = signal(0);
+  readonly pictures = signal<(string | null)[]>([]);
+  readonly rows = signal<UiSequencerRow[]>([
+    { id: 'g', label: 'Hero', start: 0, end: 1000, expandable: true, quiet: true },
+    ...Array.from({ length: 12 }, (_, i) => ({ id: `r${i}`, label: `Row ${i}`, start: 0, end: 500 })),
+  ]);
+  readonly toggled: string[] = [];
+}
+
+describe('UiSequencer, the open timeline', () => {
+  let fixture: ComponentFixture<OpenTimelineHost>;
+  let host: OpenTimelineHost;
+  let scrolls: ScrollToOptions[];
+  const q = (sel: string) => fixture.nativeElement.querySelector(sel) as HTMLElement | null;
+  const height = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight')!;
+  const scrollTo = Element.prototype.scrollTo;
+
+  beforeEach(async () => {
+    scrolls = [];
+    // 200 to see: a 40px ruler and four rows.
+    Object.defineProperty(Element.prototype, 'clientHeight', { configurable: true, get: () => 200 });
+    Element.prototype.scrollTo = function (this: Element, o?: ScrollToOptions | number) {
+      scrolls.push(o as ScrollToOptions);
+      this.scrollTop = (o as ScrollToOptions).top!;
+    } as typeof scrollTo;
+    await TestBed.configureTestingModule({ imports: [OpenTimelineHost] }).compileComponents();
+    fixture = TestBed.createComponent(OpenTimelineHost);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+  afterEach(() => {
+    Object.defineProperty(Element.prototype, 'clientHeight', height);
+    Element.prototype.scrollTo = scrollTo;
+  });
+
+  it('brings the selected row to the nearest edge: at once on opening, gently after, and not for one picked in it', () => {
+    // r9 is row 10: its foot (440) lies 160 under the ruler's.
+    expect(scrolls).toEqual([{ top: 280, behavior: 'instant' }]);
+    host.selected.set('g');
+    fixture.detectChanges();
+    expect(scrolls.at(-1)).toEqual({ top: 0, behavior: 'smooth' });
+    host.selected.set('r1');
+    fixture.detectChanges();
+    expect(scrolls.length).toBe(2);
+    q('.bar[data-row="r11"]')!.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    expect(host.selected()).toBe('r11');
+    expect(scrolls.length).toBe(2);
+    // Moving it to another place in the list isn't choosing it.
+    host.rows.update((rows) => [...rows].reverse());
+    fixture.detectChanges();
+    expect(scrolls.length).toBe(2);
+  });
+
+  it('waits for a row that is folded away', () => {
+    host.selected.set('child');
+    fixture.detectChanges();
+    expect(scrolls.length).toBe(1);
+    host.rows.update((rows) => [{ id: 'child', label: 'Child', start: 0, end: 10 }, ...rows]);
+    fixture.detectChanges();
+    expect(scrolls.at(-1)?.top).toBe(0);
+  });
+
+  it('draws one film under the ruler, a placeholder for a picture that is not there, and makes room for it', () => {
+    expect(q('.film')).toBeNull();
+    host.pictures.set(['a.png', null, 'b.png']);
+    fixture.detectChanges();
+    expect(q('.ruler .film')!.querySelectorAll('.picture').length).toBe(3);
+    expect(q('.film')!.querySelectorAll('img').length).toBe(2);
+    expect(q('ui-sequencer')!.style.getPropertyValue('--ruler-h')).toBe('80px');
+    // Less room under it: the rows are brought into view under the film.
+    host.selected.set('r5');
+    fixture.detectChanges();
+    host.selected.set('r11');
+    fixture.detectChanges();
+    expect(scrolls.at(-1)?.top).toBe(13 * 40 - 120);
+  });
+
+  it('folds a group from its label, and from its bar without labels', () => {
+    let fold = q('button.fold')!;
+    expect(fixture.nativeElement.querySelectorAll('button.fold').length).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('.fold-space').length).toBe(12);
+    expect(fold.closest('.label')).not.toBeNull();
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    expect(fold.getAttribute('aria-label')).toBe('Expand Hero');
+    fold.click();
+    expect(host.toggled).toEqual(['g']);
+    // The press folds; it doesn't select.
+    expect(host.selected()).toBe('r9');
+    host.labels.set(false);
+    host.rows.update((rows) => rows.map((r) => (r.id === 'g' ? { ...r, expanded: true } : r)));
+    fixture.detectChanges();
+    fold = q('button.fold')!;
+    expect(fold.closest('.lane')).not.toBeNull();
+    expect(fold.getAttribute('aria-expanded')).toBe('true');
+    fold.click();
+    expect(host.toggled).toEqual(['g', 'g']);
+  });
+
+  it('marks a quiet bar, which keeps its edges', () => {
+    const bars = fixture.nativeElement.querySelectorAll('.bar.quiet');
+    expect(bars.length).toBe(1);
+    expect(bars[0].querySelectorAll('.edge').length).toBe(2);
+  });
+});

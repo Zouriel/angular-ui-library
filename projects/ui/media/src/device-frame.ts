@@ -30,7 +30,7 @@ import { Component, ElementRef, OnDestroy, afterNextRender, computed, inject, in
   host: { class: 'ui-device-frame', '[class.zoomed]': 'zoomFactor() > 1' },
   template: `
     <div class="fit" [style.width.px]="outerW() * scale()" [style.height.px]="outerH() * scale()">
-      <div class="device" [class.bare]="!bezel()" [style.width.px]="outerW()" [style.height.px]="outerH()" [style.transform]="'scale(' + scale() + ')'">
+      <div class="device" [class.bare]="!bezel()" [style.--corner.px]="cornerRadius()" [style.width.px]="outerW()" [style.height.px]="outerH()" [style.transform]="'scale(' + scale() + ')'">
         <div #screen class="screen" [style.width.px]="width()" [style.height.px]="height()">
           <ng-content />
         </div>
@@ -47,10 +47,10 @@ import { Component, ElementRef, OnDestroy, afterNextRender, computed, inject, in
     :host(.zoomed) { overflow: auto; }
     .fit { position: relative; flex: none; margin: auto; }
     .device { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; padding: var(--bezel);
-      border-radius: 54px; background: #152026; /* Black Pine: the colour the frame always had (it read a Winter primitive, now retired) */ box-shadow: var(--ui-shadow-3), inset 0 0 0 2px color-mix(in srgb, #fff 12%, transparent); --bezel: 12px; }
-    .device.bare { padding: 0; border-radius: 0; background: none; box-shadow: var(--ui-shadow-2); --bezel: 0px; }
-    .screen { position: relative; overflow: hidden; border-radius: 42px; background: var(--ui-color-bg); isolation: isolate; }
-    .device.bare .screen { border-radius: var(--ui-radius); }
+      border-radius: calc(var(--corner, 42px) + var(--bezel)); background: #152026; /* Black Pine: the colour the frame always had (it read a Winter primitive, now retired) */ box-shadow: var(--ui-shadow-3), inset 0 0 0 2px color-mix(in srgb, #fff 12%, transparent); --bezel: 12px; }
+    .device.bare { padding: 0; border-radius: var(--corner, var(--ui-radius)); background: none; box-shadow: var(--ui-shadow-2); --bezel: 0px; }
+    .screen { position: relative; overflow: hidden; border-radius: var(--corner, 42px); background: var(--ui-color-bg); isolation: isolate; }
+    .device.bare .screen { border-radius: inherit; }
     .island { position: absolute; top: calc(var(--bezel) + 11px); left: 50%; width: 110px; height: 32px; translate: -50% 0;
       border-radius: 20px; background: #000; z-index: 5; pointer-events: none;
       /* A faint rim, as the bezel has: on a dark screen a black island would vanish. */
@@ -64,6 +64,8 @@ export class UiDeviceFrame implements OnDestroy {
   height = input(844);
   bezel = input(true);
   island = input(true);
+  /** The screen's corner radius in its own px, before scaling (0.132.0); the bezel follows it. Null: 42 with a bezel, the theme's radius without. */
+  cornerRadius = input<number | null>(null);
   /** Never fit up past this. Applies to the fitted scale only, not to `zoom`. */
   maxScale = input(1);
   /** Multiplies the fitted scale: 1 fits, 2 is twice that. Kept within 0.25–8. */

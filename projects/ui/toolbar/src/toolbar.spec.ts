@@ -31,7 +31,7 @@ class FakeResizeObserver {
   imports: [UiFloatingToolbar, UiToolbarItem, UiTooltip],
   template: `
     <div class="stage" style="position: relative">
-      <ui-floating-toolbar label="Text" [anchor]="anchor()" [avoid]="avoid()" [quiet]="quiet()">
+      <ui-floating-toolbar label="Text" [anchor]="anchor()" [avoid]="avoid()" [orientation]="orientation()" [quiet]="quiet()">
         <button *uiToolbarItem="'Bold'" (click)="pressed.push('bold')">B</button>
         <button *uiToolbarItem="'Italic'" uiTooltip="Italic" (click)="pressed.push('italic')">I</button>
         <input *uiToolbarItem="'Size'; keepOpen: true" type="range" aria-label="Size" />
@@ -43,6 +43,7 @@ class FakeResizeObserver {
 class ToolbarHost {
   readonly anchor = signal<UiToolbarRect | null>({ x: 400, y: 300, w: 100, h: 50 });
   readonly avoid = signal<UiToolbarRect | null>(null);
+  readonly orientation = signal<'auto' | 'horizontal' | 'vertical'>('auto');
   readonly quiet = signal(false);
   readonly extra = signal(true);
   readonly bar = viewChild.required(UiFloatingToolbar);
@@ -117,6 +118,14 @@ describe('UiFloatingToolbar', () => {
     fixture.detectChanges();
     expect(el().classList.contains('vertical')).toBe(false);
     expect(host.bar().side()).toBe('top');
+    // Told which, it is that whatever the room.
+    host.orientation.set('vertical');
+    fixture.detectChanges();
+    expect(el().classList.contains('vertical')).toBe(true);
+    host.orientation.set('horizontal');
+    host.avoid.set({ x: 300, y: 0, w: 400, h: 700 });
+    fixture.detectChanges();
+    expect(el().classList.contains('vertical')).toBe(false);
   });
 
   it('opens tooltips beside a column, on the side away from the frame, and above a row', () => {

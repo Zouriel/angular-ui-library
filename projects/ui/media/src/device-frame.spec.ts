@@ -17,11 +17,13 @@ class FakeResizeObserver {
 
 @Component({
   imports: [UiDeviceFrame],
-  template: `<ui-device-frame #f [width]="390" [height]="844" [zoom]="zoom()" [maxScale]="maxScale()"><p>Hi</p></ui-device-frame>`,
+  template: `<ui-device-frame #f [width]="390" [height]="844" [zoom]="zoom()" [maxScale]="maxScale()" [bezel]="bezel()" [cornerRadius]="corner()"><p>Hi</p></ui-device-frame>`,
 })
 class Host {
   zoom = signal(1);
   maxScale = signal(1);
+  bezel = signal(true);
+  corner = signal<number | null>(null);
   frame = viewChild.required(UiDeviceFrame);
 }
 
@@ -99,5 +101,20 @@ describe('UiDeviceFrame zoom', () => {
     // jsdom doesn't clamp: it asks for the scroll that brings p back under (200, 150).
     expect(el.scrollLeft).toBe(10 + -40 + 200 - 200);
     expect(el.scrollTop).toBe(5 + 50 + 200 - 150);
+  });
+
+  it('rounds the frame and its screen together, with a bezel or without', async () => {
+    const { fixture, host, el } = await setup();
+    const device = el.querySelector<HTMLElement>('.device')!;
+    expect(device.style.getPropertyValue('--corner')).toBe('');
+    host.bezel.set(false);
+    host.corner.set(24);
+    fixture.detectChanges();
+    expect(device.classList).toContain('bare');
+    expect(device.style.getPropertyValue('--corner')).toBe('24px');
+    const css = ((UiDeviceFrame as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles).join('');
+    // The shadow is drawn around .device: without its screen's corners they'd stick out of it.
+    expect(css).toMatch(/\.device\.bare[^{ ]* *{[^}]*border-radius: *var\(--corner, *var\(--ui-radius\)\)/);
+    expect(css).toMatch(/\.device\.bare[^{]*\.screen[^{]*{[^}]*border-radius: *inherit/);
   });
 });

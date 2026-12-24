@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  Component, ElementRef, NgZone, OnDestroy, afterNextRender, computed, inject, input, model, output, signal, viewChild,
+  Component, ElementRef, NgZone, OnDestroy, afterNextRender, afterRenderEffect, computed, inject, input, model, output, signal, viewChild,
 } from '@angular/core';
 import { injectUiStrings } from '@zouriel/ui';
 
@@ -26,6 +26,12 @@ export interface UiSequencerRow {
   kind?: string;
   /** Its length can't be trimmed — the bar only moves, and has no edges to drag. */
   fixed?: boolean;
+  /** Nothing to say about it (there from start to end, no keyframes): a thin neutral line until it is selected or hovered (0.132.0). */
+  quiet?: boolean;
+  /** Has rows inside it, and so an arrow that folds it. Leave the folded rows out of `rows` yourself (0.132.0). */
+  expandable?: boolean;
+  /** Whether its rows are showing, for an `expandable` one. */
+  expanded?: boolean;
 }
 
 export interface UiSequencerMarker {
@@ -66,6 +72,11 @@ const TOUCH_SLOP = 8;
  * bar's box at least 24px tall (WCAG 2.5.8 target size) whatever `rowHeight` asks for.
  */
 const MIN_ROW_HEIGHT = 25;
+/** Height of the row of pictures under the ruler, in px. */
+const FILM_HEIGHT = 36;
+/** A finger's target for a group's arrow on its bar, and how far it stays from an edge grip beside a bar too short to hold it. */
+const FOLD_PX = 44;
+const FOLD_GAP = 24;
 /** How long the name shown after a tap stays up. */
 const TIP_MS = 2600;
 /** Width of one character of a ruler label (11px monospace), with a little to spare. */
@@ -81,6 +92,11 @@ const END_GRIP_PX = 10;
  * edges and diamonds snap to markers, the playhead and other bars' edges — hold Alt to place freely.
  * Drag a row's grip to reorder. Everything is reported, nothing is mutated: the host owns the rows.
  *
+ * `thumbnails` draws pictures of what the timeline shows as one film under the ruler: it zooms and scrolls
+ * sideways with the bars, stays put when the rows scroll, and scrubs like the ruler. A row chosen from outside
+ * (`selectedRowId`) is scrolled into view. A `quiet` row is a thin line until it matters, and an `expandable`
+ * one has an arrow that reports `rowToggle` (0.132.0).
+ *
  * Without labels (`showLabels` false) the rows are bars only, the way phone video editors show clips:
  * a tap on a bar selects it and shows its name for a moment; holding a bar lifts it, and then it
  * follows the finger both ways — along the timeline to move it, up or down to reorder. A plain swipe
@@ -94,7 +110,7 @@ const END_GRIP_PX = 10;
   imports: [NgTemplateOutlet],
   host: {
     class: 'ui-sequencer', '[class.compact]': 'compact()', '[class.no-labels]': '!showLabels()', '[class.lifting]': 'liftedId() !== null',
-    '[style.--label-w.px]': 'showLabels() ? labelWidth() : 0', '[style.--row-h.px]': 'rowH()',
+    '[style.--label-w.px]': 'showLabels() ? labelWidth() : 0', '[style.--row-h.px]': 'rowH()', '[style.--ruler-h.px]': 'rulerH()',
     '(touchstart)': 'onTouchStart($event)', '(touchmove)': 'onTouchMove($event)', '(touchend)': 'onTouchEnd($event)',
     '(touchcancel)': 'onTouchEnd($event)', '(contextmenu)': 'onContextMenu($event)', '(wheel)': 'onWheel($event)',
   },
@@ -105,7 +121,7 @@ const END_GRIP_PX = 10;
         @if (showLabels()) { <div class="corner"><span class="ctitle">{{ title() }}</span></div> }
         <div class="ruler" (pointerdown)="startPlayhead($event)">
           <!-- The timeline runs inset from both ends, so keyframes and grips at 0 or the end aren't cut in half. -->
-          <div class="track" #ruler>
+          <div class="track names" #ruler>
             @for (m of markers(); track $index; let i = $index) {
               @let fit = labelFit(i);
               <span class="marker" [class.end]="pct(m.at) > 88 && !fit.shift" [style.left.%]="pct(m.at)" [style.width.%]="pct(markerSpan(i))">
@@ -123,6 +139,15 @@ const END_GRIP_PX = 10;
               [attr.aria-label]="strings.playhead" [attr.aria-valuemin]="0" [attr.aria-valuemax]="length()" [attr.aria-valuenow]="round(playhead())"
               (keydown)="onPlayheadKey($event)"></span>
           </div>
+          @if (thumbnails().length) {
+            <div class="film" aria-hidden="true">
+              @for (src of thumbnails(); track $index) {
+                <span class="picture">@if (src) { <img [src]="src" alt="" draggable="false" decoding="async" /> }</span>
+              }
+              @if (end() !== null && end()! < length()) { <span class="film-beyond" [style.left.%]="pct(end()!)"></span> }
+              <span class="film-head" [style.left.%]="pct(playhead())"></span>
+            </div>
+          }
         </div>
 
         <!-- Rows -->
@@ -134,6 +159,10 @@ const END_GRIP_PX = 10;
             @if (reorderable()) {
               <span class="grip" [attr.title]="strings.dragToReorder" (pointerdown)="startReorder($event, row, i)" aria-hidden="true"><svg viewBox="0 0 12 16" width="10" height="14" aria-hidden="true"><path d="M4 4h0M8 4h0M4 8h0M8 8h0M4 12h0M8 12h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
             }
+            @if (row.expandable) {
+              <button type="button" class="fold" [class.open]="row.expanded" [attr.aria-expanded]="!!row.expanded" [attr.aria-label]="foldLabel(row)"
+                (click)="$event.stopPropagation(); rowToggle.emit(row.id)"><ng-container [ngTemplateOutlet]="arrow" /></button>
+            } @else if (foldable()) { <span class="fold-space"></span> }
             @if (row.kind) { <span class="kind">{{ row.kind }}</span> }
             <span class="name" [title]="row.label">{{ row.label }}</span>
             <ng-container [ngTemplateOutlet]="toggleButtons" [ngTemplateOutletContext]="{ $implicit: row }" />
@@ -144,7 +173,7 @@ const END_GRIP_PX = 10;
               @for (m of markers(); track $index) { <span class="gridline" [style.left.%]="pct(m.at)"></span> }
               <div class="bar" tabindex="0" role="button" [attr.data-row]="row.id" [attr.title]="showLabels() ? null : row.label"
                 [attr.aria-label]="row.label + ': ' + round(row.start) + ' to ' + round(row.end)"
-                [class.selected]="row.id === selectedRowId()" [class.muted]="row.muted" [class.locked]="row.locked" [class.lifted]="liftedId() === row.id"
+                [class.selected]="row.id === selectedRowId()" [class.muted]="row.muted" [class.locked]="row.locked" [class.lifted]="liftedId() === row.id" [class.quiet]="row.quiet"
                 [style.left.%]="pct(row.start)" [style.width.%]="pct(row.end - row.start)"
                 (pointerdown)="startBar($event, row, 'move')" (keydown)="onBarKey($event, row)" (focus)="selectRow(row.id)">
                 @if (!row.fixed) {
@@ -160,6 +189,11 @@ const END_GRIP_PX = 10;
                     (contextmenu)="openKeyframeMenu($event, row, k)"></span>
                 }
               </div>
+              @if (row.expandable && !showLabels()) {
+                <button type="button" class="fold on-bar" [class.open]="row.expanded" [class.selected]="row.id === selectedRowId()" [class.outside]="foldAt(row) !== 0"
+                  [style.left]="'calc(' + pct(row.start) + '% + ' + foldAt(row) + 'px)'"
+                  [attr.aria-expanded]="!!row.expanded" [attr.aria-label]="foldLabel(row)" (click)="hideTip(); rowToggle.emit(row.id)"><ng-container [ngTemplateOutlet]="arrow" /></button>
+              }
             </div>
           </div>
         }
@@ -178,7 +212,7 @@ const END_GRIP_PX = 10;
             @if (row.id === t.id) {
               <div class="tip" role="status" [class.below]="i === 0" [class.from-left]="t.edge === 'left'" [class.from-right]="t.edge === 'right'"
                 [style.left]="t.x !== null ? t.x + 'px' : 'calc(var(--label-w) + var(--inset) + (100% - var(--label-w) - 2 * var(--inset)) * ' + pct((row.start + row.end) / 2) / 100 + ')'"
-                [style.top.px]="(i === 0 ? i + 2 : i + 1) * rowH()">
+                [style.top.px]="rulerH() + (i === 0 ? 1 : i) * rowH()">
                 @if (row.kind) { <span class="kind">{{ row.kind }}</span> }
                 <span class="tip-name">{{ row.label }}</span>
                 <ng-container [ngTemplateOutlet]="toggleButtons" [ngTemplateOutletContext]="{ $implicit: row }" />
@@ -192,6 +226,7 @@ const END_GRIP_PX = 10;
       </div>
     </div>
 
+    <ng-template #arrow><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></ng-template>
     <ng-template #toggleButtons let-row>
             <button type="button" class="toggle" [class.on]="row.muted" [attr.aria-pressed]="!!row.muted"
               [attr.aria-label]="(row.muted ? 'Show ' : 'Hide ') + row.label" (click)="$event.stopPropagation(); muteToggle.emit(row.id); keepTip()">
@@ -219,13 +254,20 @@ const END_GRIP_PX = 10;
     .scroller { position: absolute; inset: 0; overflow: auto; }
     /* At least as tall as the timeline, so what is past the end (shaded) and the end line reach its bottom
        edge however few rows there are, as in Flutter's UiSequencer. */
-    .grid { position: relative; display: grid; grid-template-columns: var(--label-w) 1fr; grid-auto-rows: var(--row-h); min-width: 100%; min-height: 100%; }
+    .grid { position: relative; display: grid; grid-template-columns: var(--label-w) 1fr; grid-template-rows: var(--ruler-h); grid-auto-rows: var(--row-h); min-width: 100%; min-height: 100%; }
     .corner, .label { position: sticky; left: 0; z-index: 2; background: var(--ui-color-surface); border-right: 1px solid var(--ui-color-border); }
     .corner { top: 0; z-index: 4; display: flex; align-items: center; min-width: 0; padding: 0 var(--ui-space-3); font-weight: 600; color: var(--ui-color-text-muted);
       border-bottom: 1px solid var(--ui-color-border); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
     .ctitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ruler { position: sticky; top: 0; z-index: 3; background: var(--ui-color-surface-subtle); border-bottom: 1px solid var(--ui-color-border); cursor: ew-resize; }
     .track { position: absolute; inset: 0 var(--inset); }
+    .track.names { bottom: auto; height: calc(var(--row-h) - 1px); }
+    .film { position: absolute; inset: calc(var(--row-h) - 1px) var(--inset) 4px; display: flex; border-radius: var(--ui-radius-xs); background: var(--ui-color-surface); }
+    .picture { flex: 1 1 0; min-width: 0; overflow: hidden; background: linear-gradient(90deg, transparent, var(--ui-color-neutral-subtle), transparent); }
+    .picture:first-child { border-radius: var(--ui-radius-xs) 0 0 var(--ui-radius-xs); }
+    .picture img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .film-beyond { position: absolute; top: 0; bottom: 0; right: 0; background: color-mix(in srgb, var(--ui-color-surface) 65%, transparent); }
+    .film-head { position: absolute; top: 0; bottom: -4px; width: 1.5px; margin-left: -0.75px; background: var(--ui-color-primary); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-color-surface) 70%, transparent); }
     .marker { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--ui-color-border-strong); }
     .marker.end .mlabel { left: auto; right: 4px; }
     .msr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -236,10 +278,10 @@ const END_GRIP_PX = 10;
     .playhead-knob::before { content: ''; position: absolute; inset: 0; background: var(--ui-color-primary);
       clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
     .playhead-knob:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
-    .playhead-line { position: absolute; top: var(--row-h); bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--ui-color-primary); pointer-events: none; z-index: 1; }
+    .playhead-line { position: absolute; top: var(--ruler-h); bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--ui-color-primary); pointer-events: none; z-index: 1; }
     .label { display: flex; align-items: center; gap: var(--ui-space-1); padding-right: var(--ui-space-1); border-bottom: 1px solid var(--ui-color-border-subtle); cursor: pointer; min-width: 0; }
     .label:hover { background: var(--ui-color-surface-hover); }
-    .label.selected { background: var(--ui-color-selected); }
+    .label.selected { background: var(--ui-color-selected); font-weight: 600; }
     .label.muted .name, .label.muted .kind { opacity: .5; }
     .label.drop-before { box-shadow: inset 0 2px 0 var(--ui-color-primary); }
     .grip { flex: none; display: inline-grid; place-items: center; cursor: grab; color: var(--ui-color-text-muted); padding: 0 2px; }
@@ -247,6 +289,22 @@ const END_GRIP_PX = 10;
     /* One width for every badge (SVG, TEXT, RSVP…), so the names after them start in one column. */
     .kind { flex: none; box-sizing: border-box; min-width: 3.75em; text-align: center; font-size: 11px; line-height: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--ui-color-text-muted);
       border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius-xs); padding: 0 var(--ui-space-1); }
+    /* A small arrow, a 24px target around it. */
+    .fold { position: relative; flex: none; display: grid; place-items: center; width: 16px; height: 24px; padding: 0; border: 0; border-radius: var(--ui-radius-xs);
+      background: transparent; color: var(--ui-color-text-muted); cursor: pointer; }
+    .fold::after { content: ''; position: absolute; inset: 0 -4px; }
+    .fold svg { transition: rotate var(--ui-motion-fast) var(--ui-ease-standard); }
+    .fold.open svg { rotate: 90deg; }
+    .fold:hover { color: var(--ui-color-text); }
+    .fold:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
+    .fold-space { flex: none; width: 16px; }
+    /* On the bar itself, under its keyframes, or beside a bar too short to hold it. */
+    .fold.on-bar { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 100%; z-index: 2; color: var(--ui-color-text); }
+    .fold.on-bar::after { inset: min(0px, (var(--row-h) - 45px) / 2) 0; }
+    .fold.on-bar svg { width: 16px; height: 16px; }
+    .fold.on-bar.selected:not(.outside) { color: var(--ui-color-primary-contrast); }
+    .fold.on-bar:focus-visible { box-shadow: none; }
+    .fold.on-bar:focus-visible svg { border-radius: var(--ui-radius-xs); box-shadow: var(--ui-focus-ring); }
     .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .toggle { flex: none; display: grid; place-items: center; width: var(--ui-size-sm); height: var(--ui-size-sm); padding: 0; border: 0; border-radius: var(--ui-radius-xs);
       background: transparent; color: var(--ui-color-text-muted); font: inherit; cursor: pointer; opacity: .7;
@@ -255,16 +313,19 @@ const END_GRIP_PX = 10;
     .toggle:hover { background: var(--ui-color-surface-hover); color: var(--ui-color-text); }
     .toggle:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); opacity: 1; }
     .lane { position: relative; border-bottom: 1px solid var(--ui-color-border-subtle); }
-    .lane.selected { background: color-mix(in srgb, var(--ui-color-selected) 60%, transparent); }
+    .lane.selected { background: var(--ui-color-selected); }
     .gridline { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--ui-color-border-subtle); }
     /* The bar's box fills the lane height (at least 24px, a comfortable target); the visible bar is
        drawn inset by ::before, so short rows don't shrink what the pointer has to hit. */
     .bar { position: absolute; top: 0; bottom: 0; min-width: 6px; box-sizing: border-box; border-radius: var(--ui-radius-sm); cursor: grab; }
     .bar::before { content: ''; position: absolute; inset: 5px 0; box-sizing: border-box; border-radius: inherit;
       background: color-mix(in srgb, var(--ui-color-primary) 22%, var(--ui-color-surface)); border: 1px solid color-mix(in srgb, var(--ui-color-primary) 55%, transparent);
-      transition: border-color var(--ui-motion-fast) var(--ui-ease-standard); }
-    .bar:not(.locked):hover::before { border-color: var(--ui-color-primary); }
-    .bar.selected::before { background: color-mix(in srgb, var(--ui-color-primary) 38%, var(--ui-color-surface)); border-color: var(--ui-color-primary); }
+      transition: background-color var(--ui-motion-fast) var(--ui-ease-standard); }
+    /* Nothing to say: a thin line. The box around it, its edges and its drag stay as they are. */
+    .bar.quiet:not(.selected, :hover, :focus-visible)::before { inset: calc(50% - 1.5px) 0; border: 0; border-radius: var(--ui-radius-pill); background: color-mix(in srgb, var(--ui-color-text-muted) 45%, transparent); }
+    /* Pointing at a bar only deepens it a little; a filled bar is the selected one. */
+    .bar:not(.selected, .locked):hover::before { background-color: color-mix(in srgb, var(--ui-color-primary) 30%, var(--ui-color-surface)); }
+    .bar.selected::before { background-color: var(--ui-color-primary); border-color: var(--ui-color-primary); }
     .bar.muted { opacity: .45; }
     .bar.locked { cursor: not-allowed; }
     .bar.locked::before { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--ui-color-text) 8%, transparent) 5px 7px); }
@@ -279,6 +340,8 @@ const END_GRIP_PX = 10;
     .diamond::before { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; rotate: 45deg; box-sizing: border-box;
       background: var(--ui-color-surface); border: 1.5px solid var(--ui-color-primary); }
     .diamond.selected::before { background: var(--ui-color-primary); }
+    /* On a filled bar the one in use is told by its ring. */
+    .bar.selected .diamond.selected::before { border-color: var(--ui-color-surface); outline: 2px solid var(--ui-color-primary); scale: 1.2; }
     .diamond:focus-visible { outline: none; }
     .diamond:focus-visible::before { box-shadow: var(--ui-focus-ring); }
     .empty { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; color: var(--ui-color-text-muted); height: calc(var(--row-h) * 2); }
@@ -290,11 +353,11 @@ const END_GRIP_PX = 10;
     .end-handle:hover span, .end-handle:focus-visible span { background: var(--ui-color-primary); transform: scaleX(1.3); }
     .end-handle:focus-visible { outline: none; }
     .end-handle:focus-visible span { box-shadow: var(--ui-focus-ring); }
-    .end-line { position: absolute; top: var(--row-h); bottom: 0; width: 10px; margin-left: -5px; z-index: 2; cursor: ew-resize; touch-action: none; }
+    .end-line { position: absolute; top: var(--ruler-h); bottom: 0; width: 10px; margin-left: -5px; z-index: 2; cursor: ew-resize; touch-action: none; }
     .end-line::after { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--ui-color-text-muted) 45%, transparent); }
     .end-line:hover::after { background: var(--ui-color-primary); }
     :host(.compact) .end-handle, :host(.no-labels) .end-handle { width: 26px; margin-left: -13px; }
-    .beyond { position: absolute; top: var(--row-h); bottom: 0; right: 0; pointer-events: none; z-index: 1;
+    .beyond { position: absolute; top: var(--ruler-h); bottom: 0; right: 0; pointer-events: none; z-index: 1;
       background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ui-color-text) 5%, transparent) 0 6px, transparent 6px 12px);
       border-left: 1.5px dashed var(--ui-color-border-strong); }
     .tip { position: absolute; z-index: 6; display: flex; align-items: center; gap: 4px; max-width: min(260px, 80vw); translate: -50% calc(-100% - 2px);
@@ -307,11 +370,12 @@ const END_GRIP_PX = 10;
     .tip .toggle { opacity: 1; }
     @keyframes tip-in { from { opacity: 0; scale: .92; } }
     .bar.lifted { z-index: 5; cursor: grabbing; scale: 1.04 1.25; }
-    .bar.lifted::before { box-shadow: var(--ui-shadow-2); background: color-mix(in srgb, var(--ui-color-primary) 48%, var(--ui-color-surface)); }
+    .bar.lifted::before { box-shadow: var(--ui-shadow-2); }
     :host(.lifting) { cursor: grabbing; }
     @media (prefers-reduced-motion: reduce) {
       .tip { animation: none; }
       .bar.lifted { scale: none; }
+      .fold svg { transition: none; }
     }
     .lane.drop-before { box-shadow: inset 0 2px 0 var(--ui-color-primary); }
 
@@ -342,6 +406,7 @@ const END_GRIP_PX = 10;
       .edge { width: 22px; } .edge.start { left: -22px; } .edge.end { right: -22px; }
       .bar.selected .edge::before { content: ''; position: absolute; top: 20%; bottom: 20%; width: 4px; border-radius: 2px; background: var(--ui-color-primary); }
       .bar.selected .edge.start::before { right: 3px; } .bar.selected .edge.end::before { left: 3px; }
+      .fold:not(.on-bar) { width: 24px; height: 32px; } .fold:not(.on-bar)::after { inset: 0 -6px; } .fold-space { width: 24px; }
       .toggle { width: 32px; height: 32px; opacity: 1; }
     }
   `,
@@ -377,6 +442,12 @@ export class UiSequencer implements OnDestroy {
   showLabels = input(true);
   /** Where the content ends, if the timeline runs on past it; what's beyond is shaded. */
   end = input<number | null>(null);
+  /** Pictures of what the timeline shows, evenly spaced over `length`: one film under the ruler. `null` for one that isn't drawn yet (0.132.0). */
+  thumbnails = input<readonly (string | null)[]>([]);
+  /** The ruler and the film under it. */
+  protected readonly rulerH = computed(() => this.rowH() + (this.thumbnails().length ? FILM_HEIGHT + 4 : 0));
+  /** Some row has an arrow, so the others keep its room and the names line up. */
+  protected readonly foldable = computed(() => this.rows().some((r) => r.expandable));
   /** Narrow screens: the label column shows the grip, name and visibility toggle only. */
   compact = input(false);
 
@@ -391,6 +462,8 @@ export class UiSequencer implements OnDestroy {
   readonly rowReorder = output<{ rowId: string; toIndex: number }>();
   readonly muteToggle = output<string>();
   readonly lockToggle = output<string>();
+  /** The arrow of an `expandable` row was pressed (0.132.0). */
+  readonly rowToggle = output<string>();
   /** A click on an empty part of a lane or the ruler, after the playhead moved there. */
   readonly scrub = output<number>();
   /** The End was dragged (or moved with the keys): where it is now, and whether the gesture is done. */
@@ -436,6 +509,12 @@ export class UiSequencer implements OnDestroy {
 
   /** The ruler's width in px, for deciding which marker names fit. */
   private readonly rulerWidth = signal(0);
+  /** The visible height, so a row can be brought into view once there is one. */
+  private readonly viewHeight = signal(0);
+  /** The row last chosen in here: that one is under the pointer already, and doesn't scroll. */
+  private picked: string | null = null;
+  private revealed: string | null = null;
+  private drawn = false;
 
   /**
    * How a marker's name fits its stretch of the ruler: whole, or as its number when the stretch is too
@@ -470,11 +549,55 @@ export class UiSequencer implements OnDestroy {
     afterNextRender(() => {
       const el = this.ruler()?.nativeElement;
       if (!el || typeof ResizeObserver === 'undefined') return;
-      this.resize = new ResizeObserver(([e]) => this.rulerWidth.set(e.contentRect.width));
+      const scroller = this.scroller()!.nativeElement;
+      this.resize = new ResizeObserver((entries) => {
+        for (const e of entries) if (e.target === scroller) this.viewHeight.set(e.contentRect.height);
+          else this.rulerWidth.set(e.contentRect.width);
+      });
       this.resize.observe(el);
+      this.resize.observe(scroller);
+    });
+    afterRenderEffect(() => {
+      const id = this.selectedRowId();
+      const index = id === null ? -1 : this.rows().findIndex((r) => r.id === id);
+      this.viewHeight();
+      const animate = this.drawn;
+      this.drawn = true;
+      if (id === this.picked || id === null) this.revealed = id;
+      else this.picked = null;
+      // Folded away, or not here yet: when it comes.
+      if (id === this.revealed || index < 0 || this.drag || this.lift || this.touch) return;
+      if (this.reveal(index, animate)) this.revealed = id;
     });
   }
   private resize: ResizeObserver | null = null;
+
+  /** Scrolls a row to the nearest edge of what can be seen under the ruler. False while nothing can be. */
+  private reveal(index: number, animate: boolean): boolean {
+    const el = this.scroller()?.nativeElement;
+    if (!el || !el.clientHeight) return false;
+    const top = index * this.rowH();
+    const room = el.clientHeight - this.rulerH();
+    const to = top < el.scrollTop ? top : Math.min(top, Math.max(el.scrollTop, top + this.rowH() - room));
+    if (to !== el.scrollTop) {
+      const still = !animate || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollTo({ top: to, behavior: still ? 'instant' : 'smooth' });
+    }
+    return true;
+  }
+
+  protected foldLabel(row: UiSequencerRow): string {
+    return `${row.expanded ? this.strings.collapse : this.strings.expand} ${row.label}`;
+  }
+
+  /** Where a group's arrow goes, in px from its bar's start: on it, or beside it when the bar is too short to be pressed as well. */
+  protected foldAt(row: UiSequencerRow): number {
+    const w = this.rulerWidth();
+    if (!w) return 0;
+    const px = ((row.end - row.start) / (this.length() || 1)) * w;
+    if (px >= FOLD_PX * 2) return 0;
+    return (row.start / (this.length() || 1)) * w + px + FOLD_GAP + FOLD_PX <= w ? px + FOLD_GAP : -FOLD_GAP - FOLD_PX;
+  }
 
   /** Width of a marker's stretch, up to the next marker, in timeline units — so its label can't run into the next. */
   protected markerSpan(index: number): number {
@@ -492,8 +615,13 @@ export class UiSequencer implements OnDestroy {
     return Math.round(v);
   }
 
-  protected selectRow(id: string): void {
+  private pick(id: string): void {
+    this.picked = id;
     this.selectedRowId.set(id);
+  }
+
+  protected selectRow(id: string): void {
+    this.pick(id);
   }
 
   // ----- Pointer ------------------------------------------------------------------------------------
@@ -549,7 +677,7 @@ export class UiSequencer implements OnDestroy {
     // Bars-only on a finger: taps, holds and swipes on a bar are touch gestures (see onTouchStart).
     if (kind === 'move' && e.pointerType === 'touch' && !this.showLabels()) return;
     e.stopPropagation();
-    this.selectedRowId.set(row.id);
+    this.pick(row.id);
     if (row.locked) {
       if (kind === 'move' && !this.showLabels()) this.showTip(row.id, e.clientX);
       return;
@@ -572,7 +700,7 @@ export class UiSequencer implements OnDestroy {
   protected startKeyframe(e: PointerEvent, row: UiSequencerRow, k: UiSequencerKeyframe): void {
     if (e.button !== 0) return;
     e.stopPropagation();
-    this.selectedRowId.set(row.id);
+    this.pick(row.id);
     this.selectedKeyframeId.set(k.id);
     if (row.locked) {
       if (!this.showLabels()) this.showTip(row.id, e.clientX);
@@ -752,7 +880,7 @@ export class UiSequencer implements OnDestroy {
     this.tipTimer = setTimeout(() => this.tip.set(null), TIP_MS);
   }
 
-  private hideTip(): void {
+  protected hideTip(): void {
     if (this.tipTimer) clearTimeout(this.tipTimer);
     this.tip.set(null);
   }
@@ -772,7 +900,7 @@ export class UiSequencer implements OnDestroy {
       scrollLeft: scroller?.scrollLeft ?? 0, scrollTop: scroller?.scrollTop ?? 0, start: row.start, moved: false,
     };
     this.hideTip();
-    this.selectedRowId.set(row.id);
+    this.pick(row.id);
     this.liftedId.set(row.id);
     navigator.vibrate?.(12);
   }
@@ -787,7 +915,7 @@ export class UiSequencer implements OnDestroy {
       const edge = 28;
       if (x < r.left + edge) scroller.scrollLeft -= 12;
       else if (x > r.right - edge) scroller.scrollLeft += 12;
-      if (y < r.top + this.rowH() + edge) scroller.scrollTop -= 8;
+      if (y < r.top + this.rulerH() + edge) scroller.scrollTop -= 8;
       else if (y > r.bottom - edge) scroller.scrollTop += 8;
     }
     const scrolledX = (scroller?.scrollLeft ?? 0) - l.scrollLeft;
@@ -848,7 +976,7 @@ export class UiSequencer implements OnDestroy {
     }
     const t = e.changedTouches[0];
     const target = e.target as Element | null;
-    if (!t || !target || target.closest('.edge, .diamond, .playhead-knob, .ruler, .tip, .toggle, .end-handle, .end-line')) {
+    if (!t || !target || target.closest('.edge, .diamond, .playhead-knob, .ruler, .tip, .toggle, .fold, .end-handle, .end-line')) {
       this.touch = null;
       return;
     }
@@ -907,7 +1035,7 @@ export class UiSequencer implements OnDestroy {
     }
     if (d.moved || e.type !== 'touchend') return;
     if (d.rowId) {
-      this.selectedRowId.set(d.rowId);
+      this.pick(d.rowId);
       this.showTip(d.rowId, d.x);
     } else if (d.lane) {
       this.hideTip();
@@ -1013,7 +1141,7 @@ export class UiSequencer implements OnDestroy {
 
   protected openKeyframeMenu(e: MouseEvent, row: UiSequencerRow, k: UiSequencerKeyframe): void {
     e.preventDefault();
-    this.selectedRowId.set(row.id);
+    this.pick(row.id);
     this.selectedKeyframeId.set(k.id);
     this.keyframeMenu.emit({ rowId: row.id, keyframeId: k.id, clientX: e.clientX, clientY: e.clientY });
   }
