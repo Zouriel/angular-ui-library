@@ -32,6 +32,13 @@ export interface UiStrings {
   chooseDate: string;
   /** The split button's menu (caret) button. */
   moreActions: string;
+  /** A button that shows what there was no room for: floating toolbar, tool rail. */
+  more: string;
+  /** Floating panel: fold it to its header, and open it again. */
+  collapse: string;
+  expand: string;
+  /** Panel section: the button that explains it (`{title}`). */
+  aboutTitle: string;
   /** File upload: the action (in bold) and what follows it. */
   uploadLabel: string;
   uploadHint: string;
@@ -537,6 +544,10 @@ export const defaultUiStrings: UiStrings = {
   nextMonth: 'Next month',
   chooseDate: 'Choose a date',
   moreActions: 'More actions',
+  more: 'More',
+  collapse: 'Collapse',
+  expand: 'Expand',
+  aboutTitle: 'About {title}',
   uploadLabel: 'Click to upload',
   uploadHint: 'or drag & drop',
   uploadReplace: 'Click to change',
@@ -842,6 +853,10 @@ export const uiStringsDv: UiStrings = {
   nextMonth: 'ދެން އޮތް މަސް',
   chooseDate: 'ތާރީޚެއް ހޮވާ',
   moreActions: 'އިތުރު ކަންކަން',
+  more: 'އިތުރު',
+  collapse: 'ކުޑަކުރޭ',
+  expand: 'ބޮޑުކުރޭ',
+  aboutTitle: '{title}އާ ބެހޭ މަޢުލޫމާތު',
   uploadLabel: 'ކްލިކްކޮށް އަޕްލޯޑް ކުރޭ',
   uploadHint: 'ނުވަތަ ދަމައިގެން ލާ',
   uploadReplace: 'ކްލިކްކޮށް ބަދަލު ކުރޭ',

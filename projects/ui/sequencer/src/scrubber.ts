@@ -44,6 +44,9 @@ const MAX_ROWS = 6;
  * pixels per unit, two-way). With a mouse, drag or use the wheel. As a slider it takes ←/→ (Shift for
  * bigger steps), PageUp/PageDown and Home/End.</p>
  *
+ * <p>`thumbnails` draws pictures along it as one film, behind the lanes. `fit` shows the whole length at once, with the
+ * playhead moving over it: a press jumps there and a drag follows the pointer (0.132.0).</p>
+ *
  * <p>The finger is followed with touch events and the strip claims every direction (`touch-action:
  * none`) — a sideways drag the browser could read as a swipe would otherwise never arrive as pointer
  * events. Pointer events serve the mouse and pen.</p>
@@ -59,6 +62,8 @@ const MAX_ROWS = 6;
     '[attr.aria-valuemax]': 'length()',
     '[attr.aria-valuenow]': 'round(value())',
     '[attr.aria-valuetext]': 'valueText() || null',
+    '[class.fit]': 'fit()',
+    '[class.film]': 'thumbnails().length > 0',
     '[class.dragging]': 'dragging()',
     '[class.pressing]': 'pressing()',
     '(contextmenu)': 'onContextMenu($event)',
@@ -71,31 +76,38 @@ const MAX_ROWS = 6;
     '(keydown)': 'onKey($event)',
   },
   template: `
-    <div class="track" [style.width.px]="length() * zoom()" [style.transform]="'translateX(' + offset() + 'px)'">
+    <div class="track" [style.width.px]="length() * scale()" [style.transform]="'translateX(' + offset() + 'px)'">
+      @if (thumbnails().length) {
+        <span class="pictures" aria-hidden="true">
+          @for (src of thumbnails(); track $index) {
+            <span class="picture">@if (src) { <img [src]="src" alt="" draggable="false" decoding="async" /> }</span>
+          }
+        </span>
+      }
       @if (lanes().length) {
         <span class="lanes" aria-hidden="true">
           @for (l of packed().lanes; track $index) {
             <span class="lane" [class.selected]="l.selected" [class.muted]="l.muted"
-              [style.left.px]="l.start * zoom()" [style.width.px]="Math.max(2, (l.end - l.start) * zoom())"
+              [style.left.px]="l.start * scale()" [style.width.px]="Math.max(2, (l.end - l.start) * scale())"
               [style.top.%]="l.top" [style.height.%]="packed().height"></span>
           }
         </span>
       }
       @if (end() !== null && end()! < length()) {
-        <span class="beyond" [style.left.px]="end()! * zoom()"></span>
+        <span class="beyond" [style.left.px]="end()! * scale()"></span>
       }
       @for (m of segments(); track $index; let i = $index) {
-        <span class="segment" [class.alt]="i % 2 === 1" [style.left.px]="m.start * zoom()" [style.width.px]="(m.end - m.start) * zoom()">
+        <span class="segment" [class.alt]="i % 2 === 1" [style.left.px]="m.start * scale()" [style.width.px]="(m.end - m.start) * scale()">
           <span class="slabel">{{ m.label }}</span>
         </span>
       }
       @for (t of ticks(); track $index) {
-        <span class="tick" [class.active]="t.active" [style.left.px]="t.at * zoom()"></span>
+        <span class="tick" [class.active]="t.active" [style.left.px]="t.at * scale()"></span>
       }
     </div>
     <span class="edge start" aria-hidden="true"></span>
     <span class="edge end" aria-hidden="true"></span>
-    <span class="playhead" aria-hidden="true"></span>
+    <span class="playhead" aria-hidden="true" [style.left.px]="playheadAt()"></span>
   `,
   styles: `
     :host { position: relative; display: block; height: 44px; overflow: hidden; touch-action: none; user-select: none; cursor: grab;
@@ -124,6 +136,22 @@ const MAX_ROWS = 6;
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-color-surface) 70%, transparent); pointer-events: none; }
     .playhead::before { content: ''; position: absolute; left: 50%; top: 0; translate: -50% 0; border: 5px solid transparent;
       border-top-color: var(--ui-color-primary); }
+    /* The whole length at once: the strip stays, the playhead moves. */
+    :host(.fit) { cursor: pointer; }
+    :host(.fit.dragging) { cursor: ew-resize; }
+    :host(.fit) .edge { display: none; }
+    :host(.fit) .track, :host(.film) .track { top: 0; bottom: 0; }
+    :host(.film) .beyond { top: 0; bottom: 0; }
+    .pictures { position: absolute; inset: 0; display: flex; overflow: hidden; border-radius: var(--ui-radius); background: var(--ui-color-surface-subtle); }
+    .picture { flex: 1 1 0; min-width: 0; height: 100%; background: linear-gradient(90deg, transparent, var(--ui-color-neutral-subtle), transparent); }
+    .picture img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    :host(.film) .segment { background: none; }
+    :host(.film) .slabel { right: auto; max-width: calc(100% - 10px); box-sizing: border-box; padding: 0 var(--ui-space-1); border-radius: var(--ui-radius-xs);
+      background: color-mix(in srgb, var(--ui-color-surface) 90%, transparent); color: var(--ui-color-text); }
+    :host(.film) .lane { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-color-surface) 60%, transparent); }
+    /* The text colour, so the line doesn't fight the pictures. */
+    :host(.film) .playhead { background: var(--ui-color-text); }
+    :host(.film) .playhead::before { border-top-color: var(--ui-color-text); }
     .edge { position: absolute; top: 0; bottom: 0; width: 24px; pointer-events: none; }
     .edge.start { left: 0; background: linear-gradient(90deg, var(--ui-color-surface-subtle), transparent); }
     .edge.end { right: 0; background: linear-gradient(270deg, var(--ui-color-surface-subtle), transparent); }
@@ -146,6 +174,11 @@ export class UiScrubber {
   minZoom = input(0.02);
   maxZoom = input(4);
 
+  /** Pictures along the strip, evenly spaced over `length`; null for one that isn't drawn yet (0.132.0). */
+  thumbnails = input<readonly (string | null)[]>([]);
+  /** The whole length fits the width, and the playhead moves over it; `zoom` doesn't apply (0.132.0). */
+  fit = input(false);
+
   value = model(0);
   /** Pixels per unit. */
   zoom = model(0.25);
@@ -162,7 +195,11 @@ export class UiScrubber {
   private readonly width = signal(0);
   protected readonly dragging = signal(false);
 
-  protected readonly offset = computed(() => this.width() / 2 - this.value() * this.zoom());
+  /** Px per unit as drawn. */
+  protected readonly scale = computed(() => (this.fit() ? Math.max(1e-6, this.width() / Math.max(1e-6, this.length())) : this.zoom()));
+  protected readonly offset = computed(() => (this.fit() ? 0 : this.width() / 2 - this.value() * this.zoom()));
+  /** Kept whole at either end of the strip. */
+  protected readonly playheadAt = computed(() => (this.fit() ? Math.max(1, Math.min(this.width() - 1, this.value() * this.scale())) : null));
   protected readonly segments = computed(() => {
     const markers = [...this.markers()].sort((a, b) => a.at - b.at);
     return markers.map((m, i) => ({ label: m.label, start: m.at, end: markers[i + 1]?.at ?? this.length() }))
@@ -260,14 +297,16 @@ export class UiScrubber {
     const touch = { id: t.identifier, x: t.clientX, y: t.clientY, value: this.value(), lastX: t.clientX, lastAt: e.timeStamp, velocity: 0, far: false };
     this.touch = touch;
     this.dragging.set(true);
-    this.startPress(touch.value, () => this.touch === touch && !touch.far, () => (this.touch = null));
+    const origin = touch.value;
+    this.jump(touch);
+    this.startPress(origin, () => this.touch === touch && !touch.far, () => (this.touch = null));
   }
 
   protected onTouchMove(e: TouchEvent): void {
     if (e.cancelable) e.preventDefault();
     if (this.pinch && e.touches.length >= 2) {
       const ratio = distance(e.touches[0], e.touches[1]) / Math.max(1, this.pinch.distance);
-      this.zoom.set(Math.min(this.maxZoom(), Math.max(this.minZoom(), this.pinch.zoom * ratio)));
+      if (!this.fit()) this.zoom.set(Math.min(this.maxZoom(), Math.max(this.minZoom(), this.pinch.zoom * ratio)));
       return;
     }
     const d = this.touch;
@@ -306,7 +345,9 @@ export class UiScrubber {
     const pointer = { id: e.pointerId, x: e.clientX, value: this.value(), lastX: e.clientX, lastAt: e.timeStamp, velocity: 0, far: false };
     this.pointer = pointer;
     this.dragging.set(true);
-    this.startPress(pointer.value, () => this.pointer === pointer && !pointer.far, () => { this.pointer = null; this.detachPointer(); });
+    const origin = pointer.value;
+    this.jump(pointer);
+    this.startPress(origin, () => this.pointer === pointer && !pointer.far, () => { this.pointer = null; this.detachPointer(); });
     this.zone.runOutsideAngular(() => {
       window.addEventListener('pointermove', this.onPointerMove);
       window.addEventListener('pointerup', this.onPointerUp);
@@ -345,7 +386,7 @@ export class UiScrubber {
   protected onWheel(e: WheelEvent): void {
     e.preventDefault();
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    this.set(this.value() + delta / this.zoom());
+    this.set(this.value() + delta / this.scale());
     if (this.wheelTimer) clearTimeout(this.wheelTimer);
     this.wheelTimer = setTimeout(() => this.settle.emit(this.value()), 150);
   }
@@ -368,11 +409,24 @@ export class UiScrubber {
 
   // ----- Shared ------------------------------------------------------------------------------------
 
+  /** Fitted, a press goes straight to where it lands. */
+  private jump(d: { x: number; value: number }): void {
+    if (!this.fit()) return;
+    d.value = Math.min(this.length(), Math.max(0, (d.x - this.host.nativeElement.getBoundingClientRect().left) / this.scale()));
+    this.set(d.value);
+  }
+
   private track(d: { x: number; value: number; lastX: number; lastAt: number; velocity: number }, x: number, at: number): void {
     const dt = at - d.lastAt;
     if (dt > 0) d.velocity = 0.7 * ((x - d.lastX) / dt) + 0.3 * d.velocity;
     d.lastX = x;
     d.lastAt = at;
+    if (this.fit()) {
+      // The playhead is what the finger holds.
+      d.velocity = 0;
+      this.set(d.value + (x - d.x) / this.scale());
+      return;
+    }
     // Content follows the finger: dragging left moves forward.
     this.set(d.value - (x - d.x) / this.zoom());
   }
