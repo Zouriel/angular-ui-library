@@ -185,11 +185,11 @@ const shape = recognizeShape(samples);   // a line, ellipse or polygon, or null 
 
       <doc-section name="Sequencer" selector="ui-sequencer" [api]="sequencerApi" [outputs]="sequencerOutputs" [shapes]="sequencerShapes"
         summary="A timeline: a bar per layer for when it's active, diamonds for its keyframes, markers along a ruler and a playhead. Bars, edges and diamonds snap to markers, the playhead and other bars (hold Alt to place freely). Rows reorder by their grip. Keyboard: a focused bar moves with left/right (Shift for a larger step) and trims with [ and ]; a focused diamond retimes with left/right, Delete removes it, and the context-menu key opens its menu. It reports every change and mutates nothing.">
-        <doc-demo code="<ui-sequencer [rows]=&quot;rows()&quot; [length]=&quot;1000&quot; [markers]=&quot;markers&quot;
+        <doc-demo code="<ui-sequencer [rows]=&quot;shownRows()&quot; [length]=&quot;1000&quot; [markers]=&quot;markers&quot; [thumbnails]=&quot;pictures&quot; (rowToggle)=&quot;fold($event)&quot;
   [compact]=&quot;narrow()&quot; [labelWidth]=&quot;narrow() ? 132 : 240&quot;
   [(playhead)]=&quot;playhead&quot; (rangeChange)=&quot;onRange($event)&quot; (keyframeChange)=&quot;onKey($event)&quot; />">
           <div class="seq">
-            <ui-sequencer [rows]="rows()" [length]="1000" [markers]="markers" [(playhead)]="playhead"
+            <ui-sequencer [rows]="shownRows()" [length]="1000" [markers]="markers" [(playhead)]="playhead" [thumbnails]="seqFilm" (rowToggle)="onToggleRow($event)"
               [compact]="narrow()" [labelWidth]="narrow() ? 132 : 240"
               (rangeChange)="onRange($event)" (keyframeChange)="onKeyframe($event)" (rowReorder)="onReorder($event)"
               (muteToggle)="toggle($event, 'muted')" (lockToggle)="toggle($event, 'locked')" />
@@ -199,7 +199,7 @@ const shape = recognizeShape(samples);   // a line, ellipse or polygon, or null 
         <doc-demo code="<ui-sequencer [rows]=&quot;rows()&quot; [length]=&quot;1000&quot; [showLabels]=&quot;false&quot; [end]=&quot;700&quot; [(zoom)]=&quot;zoom&quot; ... />">
           <p class="note">Bars only, like a phone video editor: tap a bar for its name, hold it to drag it along or up and down, pinch (or Ctrl + wheel) to zoom. Past <code>end</code> is shaded; with <code>endDraggable</code> the End has a grip — drag it (to the edge to keep going) or use the arrow keys.</p>
           <div class="seq">
-            <ui-sequencer [rows]="rows()" [length]="demoLength()" [showLabels]="false" [end]="demoEnd()" [endDraggable]="true" (endChange)="onEnd($event)" [rowHeight]="26" [(playhead)]="playhead"
+            <ui-sequencer [rows]="shownRows()" (rowToggle)="onToggleRow($event)" [length]="demoLength()" [showLabels]="false" [end]="demoEnd()" [endDraggable]="true" (endChange)="onEnd($event)" [rowHeight]="26" [(playhead)]="playhead"
               (rangeChange)="onRange($event)" (keyframeChange)="onKeyframe($event)" (rowReorder)="onReorder($event)"
               (muteToggle)="toggle($event, 'muted')" (lockToggle)="toggle($event, 'locked')" />
           </div>
@@ -433,6 +433,9 @@ export class DesignToolsPage {
   protected readonly markers = [0, 250, 500, 750].map((at, i) => ({ at, label: `Screen ${i + 1}` }));
   protected readonly rows = signal<UiSequencerRow[]>([
     { id: 'bg', label: 'Floral corner', kind: 'svg', start: 0, end: 1000, keyframes: [{ id: 'a', at: 0 }, { id: 'b', at: 1 }] },
+    { id: 'paper', label: 'Paper', kind: 'rect', start: 0, end: 1000, quiet: true },
+    { id: 'hero', label: 'Opening', kind: 'group', start: 60, end: 640, expandable: true, expanded: true },
+    { id: 'names', label: 'Names', kind: 'text', start: 60, end: 420, depth: 1 },
     { id: 'date', label: 'Date line', kind: 'text', start: 120, end: 400, keyframes: [{ id: 'c', at: 0 }, { id: 'd', at: 0.15 }, { id: 'e', at: 0.85 }, { id: 'f', at: 1 }] },
     { id: 'photos', label: 'Photo strip', kind: 'slot', start: 380, end: 700, depth: 0 },
     { id: 'rsvp', label: 'RSVP button', kind: 'rsvp', start: 720, end: 1000, keyframes: [{ id: 'g', at: 0 }, { id: 'h', at: 0.2 }] },
@@ -445,12 +448,23 @@ export class DesignToolsPage {
     this.rows.update((rows) => rows.map((r) => r.id !== e.rowId ? r
       : { ...r, keyframes: (r.keyframes ?? []).map((k) => (k.id === e.keyframeId ? { ...k, at: e.at } : k)) }));
   }
+  protected readonly seqFilm = ['demo/sunset.jpg', 'demo/sunset.jpg', 'demo/sunset.jpg', 'demo/sunset.jpg', 'demo/sunset.jpg', 'demo/sunset.jpg', null, 'demo/sunset.jpg'];
+  /** The rows given to the timeline: a folded group keeps its own back. */
+  protected readonly shownRows = computed(() => {
+    const folded = new Set(this.rows().filter((r) => r.expandable && !r.expanded).map((r) => r.id));
+    return this.rows().filter((r) => !(r.id === 'names' && folded.has('hero')));
+  });
+  protected onToggleRow(id: string): void {
+    this.rows.update((rows) => rows.map((r) => (r.id === id ? { ...r, expanded: !r.expanded } : r)));
+  }
+  /** toIndex counts the rows shown, so it is turned into a place in the whole list first. */
   protected onReorder(e: { rowId: string; toIndex: number }): void {
+    const shown = this.shownRows().filter((r) => r.id !== e.rowId);
+    const before = shown[e.toIndex]?.id;
     this.rows.update((rows) => {
-      const list = [...rows];
-      const from = list.findIndex((r) => r.id === e.rowId);
-      const [row] = list.splice(from, 1);
-      list.splice(e.toIndex, 0, row);
+      const row = rows.find((r) => r.id === e.rowId)!;
+      const list = rows.filter((r) => r.id !== e.rowId);
+      list.splice(before ? list.findIndex((r) => r.id === before) : list.length, 0, row);
       return list;
     });
   }
@@ -700,7 +714,8 @@ type UiImageEditorMode = 'crop' | 'erase' | 'restore';
     if (e.final) this.demoLength.set(Math.max(1000, Math.round(e.end) + 200));
   }
   protected readonly sequencerApi: ApiRow[] = [
-    { name: 'rows', type: 'UiSequencerRow[]', default: '[]', desc: 'id, label, start, end, keyframes (at 0…1 within the bar), depth, muted, locked, kind, fixed (no trim edges).' },
+    { name: 'rows', type: 'UiSequencerRow[]', default: '[]', desc: 'id, label, start, end, keyframes (at 0…1 within the bar), depth, muted, locked, kind, fixed (no trim edges), quiet (a thin line, for what is there the whole time), expandable and expanded (an arrow that reports rowToggle; the host adds or leaves out the rows inside).' },
+    { name: 'thumbnails', type: '(string | null)[]', default: '[]', desc: 'Pictures under the ruler as one film, evenly spaced over the length, shaded past the end; null is a quiet placeholder (0.132.0).' },
     { name: 'length', type: 'number', default: '100', desc: 'Timeline length in units.' },
     { name: 'markers', type: 'UiSequencerMarker[]', default: '[]', desc: 'Ruler markers; also snap targets.' },
     { name: 'showLabels', type: 'boolean', default: 'true', desc: 'Off: bars only. Tap a bar for its name (with hide/lock), hold to lift it and drag both ways, pinch to zoom.' },
@@ -713,7 +728,7 @@ type UiImageEditorMode = 'crop' | 'erase' | 'restore';
     { name: 'keyStep', type: 'number', default: '0.01', desc: 'Keyboard step as a fraction of length.' },
     { name: 'reorderable', type: 'boolean', default: 'true', desc: 'Rows can be reordered by their grip.' },
     { name: 'playhead', type: 'number', default: '0', desc: 'Two-way (`[(playhead)]`). Playhead position in units.' },
-    { name: 'selectedRowId / selectedKeyframeId', type: 'string | null', default: 'null', desc: 'Two-way (`[(selectedRowId)]`, `[(selectedKeyframeId)]`). The selected bar and diamond.' },
+    { name: 'selectedRowId / selectedKeyframeId', type: 'string | null', default: 'null', desc: 'Two-way (`[(selectedRowId)]`, `[(selectedKeyframeId)]`). The selected bar and diamond. A row chosen from outside is scrolled into view (0.132.0).' },
     { name: 'zoom', type: 'number', default: '1', desc: 'Two-way (`[(zoom)]`). 1 fits the width; larger zooms in and scrolls. Pinch or Ctrl + wheel changes it.' },
     { name: 'maxZoom', type: 'number', default: '16', desc: 'Largest zoom.' },
   ];
@@ -722,7 +737,8 @@ type UiImageEditorMode = 'crop' | 'erase' | 'restore';
     { name: 'keyframeChange', type: 'UiSequencerKeyframeChange', desc: 'Diamond retimed; final is true once, on release.' },
     { name: 'keyframeDelete', type: '{ rowId, keyframeId }', desc: 'Delete pressed on a focused diamond.' },
     { name: 'keyframeMenu', type: 'UiSequencerKeyframeRef', desc: 'Right-click or the context-menu key on a diamond.' },
-    { name: 'rowReorder', type: '{ rowId, toIndex }', desc: 'A row was dropped at a new index.' },
+    { name: 'rowReorder', type: '{ rowId, toIndex }', desc: 'A row was dropped at a new index, counted in the rows given.' },
+    { name: 'rowToggle', type: 'string', desc: 'The arrow of an expandable row was pressed (0.132.0).' },
     { name: 'muteToggle / lockToggle', type: 'string', desc: 'Eye or lock button for a row id.' },
     { name: 'scrub', type: 'number', desc: 'A click on an empty part of a lane or the ruler, after the playhead moved there.' },
     { name: 'endChange', type: '{ end, final }', desc: 'The End was dragged or moved with the keys.' },
@@ -783,6 +799,7 @@ type UiImageEditorMode = 'crop' | 'erase' | 'restore';
   protected readonly deviceApi: ApiRow[] = [
     { name: 'width / height', type: 'number', default: '390 / 844', desc: 'Screen size in CSS pixels.' },
     { name: 'bezel / island', type: 'boolean', default: 'true', desc: 'Draw the phone body / the camera island (the island needs the bezel).' },
+    { name: 'cornerRadius', type: 'number | null', default: 'null', desc: 'The screen\'s corner radius in px, with or without the bezel; null is 42 with it, the theme radius without (0.132.0).' },
     { name: 'maxScale', type: 'number', default: '1', desc: 'Never fit above this (zoom is not capped by it).' },
     { name: 'zoom', type: 'number', default: '1', desc: 'Multiplies the fitted scale; kept within 0.25–8. Above 1 the host scrolls both ways.' },
     { name: 'scale', type: 'Signal<number>', default: '1', desc: 'Read-only scale actually drawn (fitScale × zoom), read from a template reference (#f then f.scale()) to line overlays up with the screen.' },
@@ -824,6 +841,7 @@ type UiInkShape =
 interface UiSequencerRow {
   id: string; label: string; start: number; end: number;
   keyframes?: readonly UiSequencerKeyframe[]; depth?: number; muted?: boolean; locked?: boolean; kind?: string; fixed?: boolean;
+  quiet?: boolean; expandable?: boolean; expanded?: boolean;
 }
 interface UiSequencerMarker { at: number; label: string; }
 interface UiSequencerRangeChange { rowId: string; start: number; end: number; final: boolean; }

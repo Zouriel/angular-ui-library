@@ -1,4 +1,4 @@
-import { Component, ElementRef, forwardRef, inject, input, output, signal, computed, viewChild } from '@angular/core';
+import { Component, ElementRef, forwardRef, inject, input, output, signal, computed, viewChild, effect, untracked } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import Search01Icon from '@hugeicons/core-free-icons/Search01Icon';
 import FileSearchIcon from '@hugeicons/core-free-icons/FileSearchIcon';
@@ -32,7 +32,8 @@ let searchSeq = 0;
  * under it: Arrow keys move through the rows, Enter picks the active one (`suggestionSelect`),
  * Escape closes the list, and the number of rows is announced. Enter with no active row emits
  * `search` with the text, as does the optional submit button (`submit`, labelled by
- * `submitLabel` or the library's "Search").
+ * `submitLabel` or the library's "Search"). Rows that arrive after a search open the list by
+ * themselves (0.132.0), so a server search needs no search-as-you-type.
  */
 @Component({
   selector: 'ui-search-input',
@@ -58,12 +59,12 @@ let searchSeq = 0;
         (input)="handleInput($event)"
         (keydown)="onKey($event)"
         (focus)="focused.set(true)"
-        (blur)="onBlur()" />
+        (blur)="onBlur($event)" />
       @if (value()) {
         <button type="button" class="clear" [attr.aria-label]="strings.clearSearch" [disabled]="disabled()" (click)="clear(inp)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       }
       @if (submit()) {
-        <button type="button" class="submit" [disabled]="disabled()" (click)="emitSearch()">{{ submitLabel() || strings.searchSubmit }}</button>
+        <button type="button" class="submit" [disabled]="disabled()" (mousedown)="$event.preventDefault()" (blur)="onBlur($event)" (click)="emitSearch()">{{ submitLabel() || strings.searchSubmit }}</button>
       }
     </div>
     @if (hasList()) {
@@ -173,6 +174,26 @@ export class UiSearchInput implements ControlValueAccessor {
   protected readonly hasList = computed(() => this.suggestions().length > 0);
   protected readonly open = computed(() => this.hasList() && this.focused() && !this.dismissed() && this.value().length > 0);
   protected readonly countText = computed(() => uiFormatString(this.strings.searchSuggestionCount, { count: this.suggestions().length }));
+  /** A search was submitted and its answers may still come. */
+  private awaiting = false;
+
+  constructor() {
+    effect(() => {
+      const n = this.suggestions().length;
+      untracked(() => n && this.answered());
+    });
+  }
+
+  /** Rows arrived: after a search they open, with the field focused so its keys work. */
+  private answered(): void {
+    if (!this.awaiting) return;
+    this.awaiting = false;
+    const wrap = this.wrapEl()?.nativeElement;
+    if (!this.focused() && wrap?.contains(wrap.ownerDocument.activeElement)) this.nativeField()?.nativeElement.focus();
+    this.active.set(-1);
+    this.dismissed.set(false);
+  }
+
   private onChange: (v: string) => void = () => {};
   protected onTouched: () => void = () => {};
 
@@ -197,8 +218,10 @@ export class UiSearchInput implements ControlValueAccessor {
     this.active.set(-1);
     this.onChange(v);
   }
-  protected onBlur(): void {
+  protected onBlur(e: FocusEvent): void {
     this.focused.set(false);
+    // From the field to its own button is still searching; anywhere else, late answers stay shut.
+    if (!this.wrapEl()?.nativeElement.contains(e.relatedTarget as Node | null)) this.awaiting = false;
     this.active.set(-1);
     this.onTouched();
   }
@@ -212,8 +235,9 @@ export class UiSearchInput implements ControlValueAccessor {
       e.preventDefault();
       this.dismissed.set(false);
       this.active.set(this.active() <= 0 ? n - 1 : this.active() - 1);
-    } else if (e.key === 'Escape' && this.open()) {
+    } else if (e.key === 'Escape' && (this.open() || this.awaiting)) {
       e.preventDefault();
+      this.awaiting = false;
       this.dismissed.set(true);
       this.active.set(-1);
     } else if (e.key === 'Enter') {
@@ -225,12 +249,14 @@ export class UiSearchInput implements ControlValueAccessor {
   protected pick(i: number): void {
     const s = this.suggestions()[i];
     if (!s) return;
+    this.awaiting = false;
     this.dismissed.set(true);
     this.active.set(-1);
     this.suggestionSelect.emit(s);
   }
   protected emitSearch(): void {
     this.dismissed.set(true);
+    this.awaiting = true;
     this.search.emit(this.value());
   }
   /** Clears and puts focus back in the field (the clear button itself disappears). */

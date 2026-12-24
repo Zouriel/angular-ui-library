@@ -63,9 +63,10 @@ export interface UiChoiceTileContext {
               [class.center]="align() === 'center'" [class.toned]="!!item.tone" [class.with-icon]="!!item.icon && !tileTemplate()" [attr.data-tone]="item.tone ?? null"
               [attr.aria-checked]="item.value === value()" [attr.tabindex]="tabStop() === item.value ? 0 : -1"
               [disabled]="disabled() || item.disabled" [attr.data-value]="item.value"
+              [attr.draggable]="dragType() && !disabled() && !item.disabled ? 'true' : null" (dragstart)="onDragStart($event, item)"
               (click)="choose(item)" (keydown)="onKey($event, item)">
               @if (tileTemplate(); as t) {
-                <span class="art" [style.aspect-ratio]="tileRatio()"><ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: item, selected: item.value === value() }" /></span>
+                <span class="art" [style.--ui-choice-ratio]="tileRatio()"><ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: item, selected: item.value === value() }" /></span>
               }
               @if (item.icon && !tileTemplate()) { <hugeicons-icon class="icon" [icon]="item.icon" [size]="22" [strokeWidth]="1.6" aria-hidden="true" /> }
               <span class="label">{{ item.label }}</span>
@@ -95,7 +96,7 @@ export interface UiChoiceTileContext {
     .tile:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .tile.on, .tile.on:hover:not(:disabled) { border-color: var(--ui-color-primary); background: var(--ui-color-selected); }
     .tile:disabled { opacity: 0.5; cursor: not-allowed; }
-    .art { display: flex; align-items: center; justify-content: center; border-radius: calc(var(--ui-radius) - 2px);
+    .art { aspect-ratio: var(--ui-choice-ratio, 1.4); display: flex; align-items: center; justify-content: center; border-radius: calc(var(--ui-radius) - 2px);
       background: var(--ui-color-surface-subtle); overflow: hidden; }
     .label { font-size: var(--ui-font-size-sm); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
     .tile.with-icon { gap: var(--ui-space-2); padding: var(--ui-space-3); min-height: 5.5rem; }
@@ -142,6 +143,8 @@ export class UiChoiceGrid implements ControlValueAccessor {
   minTile = input('88px');
   /** The proportions of a tile's picture, width / height (0.132.0): `390 / 844` shows whole phone screens. */
   tileRatio = input(1.4);
+  /** Tiles can be dragged with the mouse, with the choice's `value` in the dataTransfer under this type; null for not (0.132.0). */
+  dragType = input<string | null>(null);
   /** A fixed number of columns from 600px (two on phones); null fills the row by `minTile`. */
   columns = input<number | null>(null);
   /** `center` centres a compact tile's label and description, across and down (tiles with a `#tile` template are always centred). */
@@ -176,6 +179,13 @@ export class UiChoiceGrid implements ControlValueAccessor {
   registerOnChange(fn: (v: string | null) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
   setDisabledState(d: boolean): void { this.disabled.set(d); }
+
+  protected onDragStart(e: DragEvent, item: UiChoice): void {
+    const type = this.dragType();
+    if (!type || this.disabled() || item.disabled || !e.dataTransfer) return;
+    e.dataTransfer.setData(type, item.value);
+    e.dataTransfer.effectAllowed = 'copy';
+  }
 
   protected choose(item: UiChoice): void {
     if (item.disabled || this.disabled()) return;

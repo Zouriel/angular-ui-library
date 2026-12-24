@@ -204,3 +204,50 @@ describe('UiChoiceGrid icons and columns', () => {
     expect(grid.classList.contains('fixed')).toBe(false);
   });
 });
+
+@Component({
+  imports: [UiChoiceGrid],
+  template: `<ui-choice-grid label="Screens" [options]="options" [tileRatio]="ratio()" [dragType]="type()"><ng-template #tile let-c>{{ c.value }}</ng-template></ui-choice-grid>`,
+})
+class PictureHost {
+  options: UiChoice[] = [{ value: 'first', label: 'First' }, { value: 'second', label: 'Second', disabled: true }];
+  ratio = signal(1.4);
+  type = signal<string | null>(null);
+}
+
+describe('UiChoiceGrid pictures', () => {
+  const setup = () => {
+    const f = TestBed.createComponent(PictureHost);
+    f.detectChanges();
+    const all = (sel: string) => [...(f.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(sel)];
+    return { f, all };
+  };
+
+  it('tileRatio sets the proportions of every picture', () => {
+    const { f, all } = setup();
+    const ratios = () => all('.art').map((a) => Number(a.style.getPropertyValue('--ui-choice-ratio')));
+    expect(ratios()).toEqual([1.4, 1.4]);
+    f.componentInstance.ratio.set(0.5);
+    f.detectChanges();
+    expect(ratios()).toEqual([0.5, 0.5]);
+  });
+
+  it('dragType lets tiles be dragged with their value under that type; a disabled one never', () => {
+    const { f, all } = setup();
+    const draggable = () => all('button.tile').map((t) => t.getAttribute('draggable'));
+    const drag = (i: number) => {
+      const data: string[][] = [];
+      const e = new Event('dragstart', { bubbles: true });
+      Object.defineProperty(e, 'dataTransfer', { value: { setData: (...d: string[]) => data.push(d) } });
+      all('button.tile')[i].dispatchEvent(e);
+      return data;
+    };
+    expect(draggable()).toEqual([null, null]);
+    expect(drag(0)).toEqual([]);
+    f.componentInstance.type.set('application/x-button');
+    f.detectChanges();
+    expect(draggable()).toEqual(['true', null]);
+    expect(drag(0)).toEqual([['application/x-button', 'first']]);
+    expect(drag(1)).toEqual([]);
+  });
+});

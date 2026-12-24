@@ -243,6 +243,12 @@ keyboard support, CDK focus handling). About 140 components and directives acros
   scrolls under its buttons (frosting alone left text readable in light themes).
 - **0.44.1**: no Angular change. The Flutter twin fixed dialogs opened from above its navigator (a held SOS fab
   in `UiApp.builder`); web overlays never depended on one.
+- **Canvas editor** (0.132.0): `@zouriel/ui/toolbar` has `ui-floating-toolbar` (the selected object's actions, beside the design
+  or by the object, the rest under More) and `ui-tool-rail` (tools with their names). `ui-floating-panel` docks left or right with
+  a heading, collapses, resizes and closes. `ui-transform-box` and `ui-path-editor` keep their handles the same size at every
+  zoom, points are edited in place, and a drag no longer restyles or lays out the page. `ui-scrubber` has `fit` and `thumbnails`,
+  `ui-sequencer` pictures, folding groups and quiet rows, `ui-choice-grid` `tileRatio` and `dragType`, `ui-device-frame`
+  `cornerRadius`. `ui-search-input` opens its list when suggestions arrive after a submitted search.
 - **Scroll story** (0.131.0): `ui-scroll-story` scrolls words past a visual that stays put (a phone on a
   product page) and reports the position between them, so the visual can change as the reader moves on.
   `ui-device-frame` keeps its shadow when the phone fills its space (it was cut off at the edge).

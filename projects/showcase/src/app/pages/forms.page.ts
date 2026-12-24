@@ -12,7 +12,7 @@ import Alert02Icon from '@hugeicons/core-free-icons/Alert02Icon';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   UiFormField, UiInput, UiTextarea, UiCheckbox, UiSwitch, UiRadioGroup, UiSelect,
-  UiNumberInput, UiPasswordInput, UiSearchInput, UiSlider, UiCheckboxGroup, UiRating, UiOtpInput,
+  UiNumberInput, UiPasswordInput, UiSearchInput, type UiSearchSuggestion, UiSlider, UiCheckboxGroup, UiRating, UiOtpInput,
   UiChipInput, UiEditableText, UiColorPicker, UiFileUpload, UiTimePicker, UiChoiceGrid, UiAnchorPicker, UiTokenInput, UiPhoneInput, UiHandleField,
   UiDocumentChecklist, UiSignaturePad, UiErrorSummary,
   type UiErrorSummaryItem, type UiChoice, type UiHandleCheck, type UiAnchor, type UiTokenRun, type UiDocumentItem, type UiDocumentUploadEvent, type UiSignatureValue,
@@ -211,6 +211,11 @@ phone = new FormControl<string | null>('+9607771234');
           <ui-search-input label="Search services" [submit]="true" [suggestions]="searchMatches()" [ngModelOptions]="{ standalone: true }"
             [ngModel]="searchText()" (ngModelChange)="searchText.set($event)" (suggestionSelect)="searchPicked.set($event.label)" (search)="searchPicked.set('Search: ' + $event)" />
           @if (searchPicked()) { <p class="hint">Chosen: {{ searchPicked() }}</p> }
+        </doc-demo>
+        <doc-demo code='<ui-search-input label="Find a place" [submit]="true" [suggestions]="places()" [(ngModel)]="q" (search)="lookUp($event)" />'>
+          <p class="hint">Rows that arrive after a search open the list by themselves (0.132.0): type an island and press Search.</p>
+          <ui-search-input label="Find a place" [submit]="true" [suggestions]="placeAnswers()" [ngModelOptions]="{ standalone: true }"
+            [ngModel]="placeText()" (ngModelChange)="placeText.set($event); placeAnswers.set([])" (search)="lookUpPlace($event)" (suggestionSelect)="placeText.set($event.label)" />
         </doc-demo>
       </doc-section>
 
@@ -500,6 +505,13 @@ labelFor = (token: string) => ({ 'guest.name': 'Guest name', 'event.date': 'Date
   `,
 })
 export class FormsPage {
+  protected readonly placeText = signal('');
+  protected readonly placeAnswers = signal<UiSearchSuggestion[]>([]);
+  /** A server that answers half a second later, whatever was asked. */
+  protected lookUpPlace(q: string): void {
+    if (q.trim()) setTimeout(() => this.placeAnswers.set([{ id: 'v', label: 'Villingili', description: 'Addu City' }, { id: 'u', label: 'Vilufushi', description: 'Thaa Atoll' }]), 500);
+  }
+
   /* Search suggestions demo: a reference-looking text (two letters or more, a dash, digits) gets a hint row first. */
   protected readonly searchText = signal('');
   protected readonly searchPicked = signal('');
@@ -586,6 +598,7 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'align', type: "'start' | 'center'", default: "'start'", desc: 'center centres the label and description of compact tiles across and down, so tiles with different line counts in a row look even. Tiles with a #tile picture are always centred.' },
     { name: 'UiChoice.tone', type: "'primary' | 'success' | 'info' | 'warning' | 'danger' | 'neutral'", default: '—', desc: "Colours one tile: a light wash of the tone and a tinted edge at rest, stronger on hover; chosen, the tone's border, its -subtle fill and a tick in the corner. Text stays AA in every theme. Left out, the tile looks as before." },
     { name: 'tileRatio', type: 'number', default: '1.4', desc: 'The proportions of a tile\'s picture, width / height; 390 / 844 shows whole phone screens (0.132.0).' },
+    { name: 'dragType', type: 'string | null', default: 'null', desc: 'Tiles can be dragged with the mouse, with the choice\'s value in the dataTransfer under this type; a disabled one can\'t (0.132.0).' },
     { name: 'columns', type: 'number | null', default: 'null', desc: 'A fixed number of columns from 600px (two on phones); null fills the row with tiles at least minTile wide.' },
     { name: 'UiChoice.icon', type: 'IconSvgObject', default: '—', desc: 'A HugeIcons icon above the label of a compact tile, in the primary colour (decorative).' },
     { name: '#tile', type: 'slot (ng-template)', default: '—', desc: 'Picture above each label; context is UiChoiceTileContext.' },
@@ -759,7 +772,7 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'label', type: 'string', default: '—', desc: 'aria-label for the text field, when no ui-form-field label names it.' },
     { name: 'size', type: SIZE, default: "'md'", desc: 'Control height.' },
     { name: 'radius', type: 'boolean', default: 'UiConfig.radius', desc: 'Rounded corners.' },
-    { name: 'suggestions', type: 'UiSearchSuggestion[]', default: '[]', desc: 'Rows to list ({ id, label, description?, href?, hint? }); the app filters them as the text changes.' },
+    { name: 'suggestions', type: 'UiSearchSuggestion[]', default: '[]', desc: 'Rows to list ({ id, label, description?, href?, hint? }); the app filters them as the text changes, or sets them after a search: then the list opens by itself (0.132.0).' },
     { name: 'submit', type: 'boolean', default: 'false', desc: 'A submit button inside the field.' },
     { name: 'submitLabel', type: 'string', default: "strings.searchSubmit ('Search')", desc: 'The submit button text.' },
     { name: '(suggestionSelect)', type: 'UiSearchSuggestion', default: '—', desc: 'A row was picked.' },

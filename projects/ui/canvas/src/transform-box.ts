@@ -1,4 +1,4 @@
-import { CSP_NONCE, Component, DOCUMENT, ElementRef, NgZone, OnDestroy, computed, inject, input, output, signal } from '@angular/core';
+import { Component, DOCUMENT, ElementRef, NgZone, OnDestroy, computed, inject, input, output, signal } from '@angular/core';
 import { injectUiStrings } from '@zouriel/ui';
 import { type UiHandleSpec as Handle, uiCoarsePointer, uiHandleLayout } from './handles';
 
@@ -42,7 +42,7 @@ const ROTATE_SVG =
 export const UI_ROTATE_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(ROTATE_SVG)}") 12 12, grab`;
 
 /** Id of the stylesheet that holds a drag's cursor on the whole page until the drag ends. */
-const DRAG_CURSOR_STYLE = 'ui-transform-drag-cursor';
+const DRAG_CURSOR_ID = 'ui-transform-drag-cursor';
 
 /**
  * `ui-transform-box` — selection handles for an element on a design stage: drag the body to move,
@@ -139,10 +139,9 @@ export class UiTransformBox implements OnDestroy {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly zone = inject(NgZone);
   private readonly doc = inject(DOCUMENT);
-  private readonly nonce = inject(CSP_NONCE, { optional: true });
   protected readonly rotateCursor = UI_ROTATE_CURSOR;
   /** The stylesheet holding this drag's cursor on the page, while a mouse or pen drag lasts. */
-  private heldCursor: HTMLStyleElement | null = null;
+  private heldCursor: HTMLElement | null = null;
   /** The element that has the drag's pointer captured. */
   private captured: { el: Element; pointerId: number } | null = null;
 
@@ -486,16 +485,16 @@ export class UiTransformBox implements OnDestroy {
     }
   }
 
-  /** Forces `cursor` on the whole page, above every other rule, until `releaseCursor`. */
+  /** Shows `cursor` over the whole page until `releaseCursor`: a clear sheet over the window, iframes included.
+   *  Never a style rule for every element, which has the browser restyle the page at each press and release. */
   private holdCursor(cursor: string): void {
     this.heldCursor?.remove();
-    const style = this.doc.createElement('style');
-    style.id = DRAG_CURSOR_STYLE;
-    if (this.nonce) style.setAttribute('nonce', this.nonce);
-    // Iframes decide their own cursor, so they stop taking the pointer while the drag lasts.
-    style.textContent = `html, html * { cursor: ${cursor} !important; } iframe { pointer-events: none !important; }`;
-    this.doc.head.appendChild(style);
-    this.heldCursor = style;
+    const sheet = this.doc.createElement('div');
+    sheet.id = DRAG_CURSOR_ID;
+    sheet.setAttribute('aria-hidden', 'true');
+    Object.assign(sheet.style, { position: 'fixed', inset: '0', zIndex: '2147483647', cursor });
+    this.doc.body.appendChild(sheet);
+    this.heldCursor = sheet;
   }
 
   private releaseCursor(): void {

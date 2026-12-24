@@ -117,7 +117,7 @@ describe('UiTransformBox cursors', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const el = (sel: string) => fixture.nativeElement.querySelector(sel) as HTMLElement;
-  const held = () => document.getElementById('ui-transform-drag-cursor')?.textContent ?? null;
+  const held = () => document.getElementById('ui-transform-drag-cursor')?.style.cursor ?? null;
 
   function turn(rotate: number): void {
     host.box.set({ x: 100, y: 100, w: 80, h: 40, rotate });
@@ -150,18 +150,29 @@ describe('UiTransformBox cursors', () => {
     turn(90);
     const n = el('.handle[data-h="n"]');
     n.dispatchEvent(pointer('pointerdown', 7, 140, 100, 'mouse'));
-    expect(held()).toContain('cursor: ew-resize !important');
+    expect(held()).toBe('ew-resize');
     // Over other handles and the body, and off the box: still the same.
     window.dispatchEvent(pointer('pointermove', 7, 140, 300, 'mouse'));
-    expect(held()).toContain('cursor: ew-resize !important');
+    expect(held()).toBe('ew-resize');
     window.dispatchEvent(pointer('pointerup', 7, 140, 300, 'mouse'));
     expect(held()).toBeNull();
 
     // Moving holds `move`; a cancelled drag lets go too.
     el('.body').dispatchEvent(pointer('pointerdown', 8, 140, 120, 'mouse'));
-    expect(held()).toContain('cursor: move !important');
+    expect(held()).toBe('move');
     window.dispatchEvent(pointer('pointercancel', 8, 140, 120, 'mouse'));
     expect(held()).toBeNull();
+  });
+
+  it('never adds a style rule for it: a clear sheet over the window, outside the box', () => {
+    const rules = () => document.querySelectorAll('style').length;
+    const before = rules();
+    el('.body').dispatchEvent(pointer('pointerdown', 12, 140, 120, 'mouse'));
+    expect(rules()).toBe(before);
+    const sheet = document.getElementById('ui-transform-drag-cursor')!;
+    expect(sheet.style.position).toBe('fixed');
+    expect(fixture.nativeElement.contains(sheet)).toBe(false);
+    window.dispatchEvent(pointer('pointerup', 12, 140, 120, 'mouse'));
   });
 
   it('lets go of the cursor when destroyed mid-drag', () => {
@@ -182,7 +193,7 @@ describe('UiTransformBox cursors', () => {
     const knob = el('.rotate');
     expect(knob.style.cursor).toContain('data:image/svg+xml');
     knob.dispatchEvent(pointer('pointerdown', 11, 140, 70, 'mouse'));
-    expect(held()).toContain(`cursor: ${UI_ROTATE_CURSOR} !important`);
+    expect(held()).toContain('data:image/svg+xml');
     window.dispatchEvent(pointer('pointerup', 11, 140, 70, 'mouse'));
     expect(held()).toBeNull();
   });

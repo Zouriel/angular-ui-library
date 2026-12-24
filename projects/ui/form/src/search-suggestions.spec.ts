@@ -121,4 +121,58 @@ describe('ui-search-input suggestions', () => {
     f.detectChanges();
     expect(button.textContent!.trim()).toBe('ހޯދާ');
   });
+
+  describe('answers that come after a submitted search', () => {
+    const later = [{ id: 'p1', label: 'Villingili' }, { id: 'p2', label: 'Vilufushi' }];
+
+    it('open the list when they arrive, by Enter or by the button, and once', async () => {
+      const { f, type, key } = await setup((h) => { h.items.set([]); h.submit.set(true); });
+      type('vil');
+      key('Enter');
+      expect(f.componentInstance.searched()).toBe('vil');
+      expect(options()).toHaveLength(0);
+      f.componentInstance.items.set(later);
+      f.detectChanges();
+      expect(options().map((o) => o.textContent!.trim())).toEqual(['Villingili', 'Vilufushi']);
+      key('ArrowDown');
+      key('Enter');
+      expect(f.componentInstance.picked()!.id).toBe('p1');
+      // Picked: what changes now isn't the answer to a search.
+      f.componentInstance.items.set([later[1]]);
+      f.detectChanges();
+      expect(options()).toHaveLength(0);
+
+      f.componentInstance.items.set([]);
+      f.detectChanges();
+      const button = (f.nativeElement as HTMLElement).querySelector('.submit') as HTMLButtonElement;
+      // Focus is on the button now; the list still opens, with the field focused again.
+      const field = (f.nativeElement as HTMLElement).querySelector('input')!;
+      field.focus();
+      button.focus();
+      button.click();
+      f.componentInstance.items.set(later);
+      f.detectChanges();
+      expect(options()).toHaveLength(2);
+      expect(document.activeElement).toBe(field);
+    });
+
+    it('stay shut when nothing new came, and after Escape or leaving', async () => {
+      const { f, input, type, key } = await setup();
+      type('land');
+      key('Enter');
+      f.detectChanges();
+      expect(options()).toHaveLength(0);
+      key('Escape');
+      f.componentInstance.items.set(later);
+      f.detectChanges();
+      expect(options()).toHaveLength(0);
+      key('Enter');
+      input.dispatchEvent(new FocusEvent('blur'));
+      f.componentInstance.items.set([later[0]]);
+      f.detectChanges();
+      input.dispatchEvent(new FocusEvent('focus'));
+      f.detectChanges();
+      expect(options()).toHaveLength(0);
+    });
+  });
 });

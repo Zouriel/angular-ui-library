@@ -181,6 +181,78 @@ for (const touch of [false, true]) {
     }
     await choose('Dot');
   }
+  // The timeline: the film, folding, a row chosen by its bar, a click on an empty lane.
+  const how = touch ? 'touch' : 'mouse';
+  const press = (l) => (touch ? l.tap() : l.click());
+  const line = page.locator('ui-sequencer').first();
+  const bring = async (l) => { await l.evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 160, behavior: 'instant' })); await page.waitForTimeout(500); };
+  await bring(line);
+  const film = await line.evaluate((e) => {
+    const pics = [...e.querySelectorAll('img')].filter((i) => i.getAttribute('src')?.includes('sunset'));
+    const r = pics.map((i) => i.getBoundingClientRect());
+    return { n: pics.length, loaded: pics.every((i) => i.naturalWidth > 0), h: r[0]?.height, bars: e.querySelectorAll('.bar').length };
+  });
+  check(film.n === 7 && film.loaded && near(film.h, 36, 1), `${how} timeline: seven pictures, 36px high`, film);
+  const fold = line.getByRole('button', { name: /^(Collapse|Expand) Opening$/ });
+  const foldBox = await fold.boundingBox();
+  check(foldBox && foldBox.width >= 24 && foldBox.height >= 24, `${how} timeline: the arrow can be hit`, foldBox);
+  const bars = () => line.locator('.bar').count();
+  const all = await bars();
+  await press(fold);
+  await page.waitForTimeout(250);
+  check((await bars()) === all - 1, `${how} timeline: folding hides the row inside`, [all, await bars()]);
+  await press(fold);
+  await page.waitForTimeout(250);
+  check((await bars()) === all, `${how} timeline: and opens it again`);
+  if (!touch) {
+    const at = () => line.evaluate((e) => +(e.querySelector('[role=slider]')?.getAttribute('aria-valuenow') ?? NaN));
+    const from = await at();
+    // The RSVP row's bar starts late: its lane is empty at the front.
+    const lane = await line.locator('.lane').last().boundingBox();
+    await page.mouse.click(lane.x + lane.width * 0.5, lane.y + lane.height / 2);
+    await page.waitForTimeout(150);
+    check((await at()) !== from, 'mouse timeline: a click on an empty lane moves the playhead', [from, await at()]);
+  }
+
+  // Guides are drawn where they belong, one crisp pixel wide, by elements that stay.
+  const guides = await page.evaluate(() => [...document.querySelectorAll('ui-snap-guides')].map((g) => g.querySelectorAll('.g').length));
+  check(guides.every((n) => n >= 2), `${how} guides: the lines stay in the page`, guides);
+  if (!touch) {
+    const stage = page.locator('ui-transform-box').first();
+    await bring(stage);
+    const body = await stage.locator('.body').boundingBox();
+    const styles = () => page.evaluate(() => document.querySelectorAll('style').length);
+    const before = await styles();
+    await page.mouse.move(body.x + body.width / 2, body.y + body.height / 2);
+    await page.mouse.down();
+    let seen = [];
+    let sheet = null;
+    for (let i = 0; i < 60 && !seen.length; i++) {
+      await page.mouse.move(body.x + body.width / 2 + i * 2, body.y + body.height / 2 + i);
+      await frame();
+      seen = await page.evaluate(() => [...document.querySelector('ui-snap-guides').querySelectorAll('.g')].map((g) => g.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => [r.width, r.height]));
+      sheet ??= await page.evaluate(() => { const e = document.getElementById('ui-transform-drag-cursor'); return e && { cursor: getComputedStyle(e).cursor, w: e.getBoundingClientRect().width, inBox: !!e.closest('ui-transform-box') }; });
+    }
+    check(seen.length > 0 && seen.every(([w, h]) => near(Math.min(w, h), 1, 0.01) && Math.max(w, h) > 10), 'mouse guides: 1px lines show while snapping', seen);
+    check(sheet?.cursor === 'move' && sheet.w === 1440 && !sheet.inBox, 'mouse drag: the cursor is held by a sheet over the window', sheet);
+    check((await styles()) === before, 'mouse drag: no stylesheet was added');
+    await page.mouse.up();
+    check(await page.evaluate(() => !document.getElementById('ui-transform-drag-cursor')), 'mouse drag: the sheet is gone after it');
+  }
+
+  // Suggestions that come after the search.
+  await page.goto(`${base}/forms`, { waitUntil: 'networkidle' });
+  const place = page.locator('ui-search-input', { has: page.getByLabel('Find a place') });
+  await bring(place);
+  await place.locator('input').fill('vil');
+  await press(place.getByRole('button', { name: 'Search', exact: true }));
+  check((await page.getByRole('option').count()) === 0, `${how} search: no list before the answer`);
+  await page.waitForTimeout(900);
+  check((await page.getByRole('option').count()) === 2, `${how} search: the list opens when the answer arrives`, await page.getByRole('option').count());
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  check((await place.locator('input').inputValue()) === 'Villingili' && (await page.getByRole('option').count()) === 0, `${how} search: keys pick from it`, await place.locator('input').inputValue());
   await context.close();
 }
 await browser.close();

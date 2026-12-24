@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, input, linkedSignal, viewChildren } from '@angular/core';
 
 /** An axis-aligned rectangle in stage units. */
 export interface UiRect {
@@ -94,27 +94,63 @@ export function uiRotatedBounds(box: UiRect & { rotate?: number }): UiRect {
   return { x: cx - w / 2, y: cy - h / 2, w, h };
 }
 
-/** `ui-snap-guides` — draws guide lines from {@link uiSnap} over a positioned stage. */
+/** The transform that makes a 1px dot the guide's line, on whole device pixels so it stays crisp. */
+function uiGuideTransform(g: UiGuide | undefined, scale: number): string {
+  if (!g) return 'scale(0)';
+  const dpr = globalThis.devicePixelRatio || 1;
+  const px = (v: number) => Math.round(v * dpr) / dpr;
+  const at = px(g.at * scale - 0.5), from = px(g.from * scale), length = px((g.to - g.from) * scale);
+  return g.orientation === 'vertical' ? `translate(${at}px, ${from}px) scale(1, ${length})` : `translate(${from}px, ${at}px) scale(${length}, 1)`;
+}
+
+/**
+ * `ui-snap-guides` — draws guide lines from {@link uiSnap} over a positioned stage.
+ *
+ * The lines stay in the page and only their (paused) animation's transform changes, so guides that come, go and
+ * move during a drag never have the page laid out or painted again (0.132.0).
+ */
 @Component({
   selector: 'ui-snap-guides',
   host: { 'aria-hidden': 'true' },
   template: `
-    @for (g of guides(); track $index) {
-      @if (g.orientation === 'vertical') {
-        <span class="g v" [style.left.px]="g.at * scale()" [style.top.px]="g.from * scale()" [style.height.px]="(g.to - g.from) * scale()"></span>
-      } @else {
-        <span class="g h" [style.top.px]="g.at * scale()" [style.left.px]="g.from * scale()" [style.width.px]="(g.to - g.from) * scale()"></span>
-      }
-    }
+    @for (i of lines(); track i) { <span class="g" #line></span> }
   `,
   styles: `
     :host { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-    .g { position: absolute; background: var(--ui-color-accent, var(--ui-color-danger)); }
-    .g.v { width: 1px; margin-left: -0.5px; }
-    .g.h { height: 1px; margin-top: -0.5px; }
+    .g { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; transform: scale(0);
+      background: var(--ui-color-accent, var(--ui-color-danger)); }
   `,
 })
 export class UiSnapGuides {
   guides = input<readonly UiGuide[]>([]);
   scale = input(1);
+
+  /** As many lines as were ever needed at once (never fewer than two); the spare ones have no size. */
+  protected readonly lines = linkedSignal<number, number[]>({
+    source: () => this.guides().length,
+    computation: (n, was) => (was && was.value.length >= n ? was.value : Array.from({ length: Math.max(2, n) }, (_, i) => i)),
+  });
+  private readonly line = viewChildren<ElementRef<HTMLElement>>('line');
+  private readonly moves = new WeakMap<HTMLElement, Animation>();
+
+  constructor() {
+    afterRenderEffect({
+      write: () => {
+        const guides = this.guides(), k = this.scale();
+        this.line().forEach(({ nativeElement: el }, i) => this.place(el, uiGuideTransform(guides[i], k)));
+      },
+    });
+  }
+
+  private place(el: HTMLElement, transform: string): void {
+    const move = this.moves.get(el);
+    if (move) return (move.effect as KeyframeEffect).setKeyframes({ transform: [transform, transform] });
+    if (!el.animate) {
+      el.style.transform = transform;
+      return;
+    }
+    const made = el.animate({ transform: [transform, transform] }, { duration: 1, fill: 'both' });
+    made.pause();
+    this.moves.set(el, made);
+  }
 }
