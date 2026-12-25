@@ -7,14 +7,18 @@ describe('UiAvatar', () => {
     const fixture = TestBed.createComponent(UiAvatar);
     fixture.componentRef.setInput('name', '@lensqa');
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.initials')?.textContent?.trim()).toBe('L');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.initials')?.textContent?.trim(),
+    ).toBe('L');
   });
 
   it('shows initials from the first and last name', () => {
     const fixture = TestBed.createComponent(UiAvatar);
     fixture.componentRef.setInput('name', 'Ada King Lovelace');
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.initials')?.textContent?.trim()).toBe('AL');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.initials')?.textContent?.trim(),
+    ).toBe('AL');
   });
 
   it('renders a saved focal point through a circular shared reposition frame', () => {
@@ -22,9 +26,13 @@ describe('UiAvatar', () => {
     fixture.componentRef.setInput('src', '/face.jpg');
     fixture.componentRef.setInput('position', { x: 80, y: 20 });
     fixture.detectChanges();
-    const reposition = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('ui-reposition')!;
+    const reposition = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      'ui-reposition',
+    )!;
     expect(reposition.classList.contains('circle')).toBe(true);
-    expect(reposition.querySelector<HTMLImageElement>('.frame-image')!.style.objectPosition).toBe('80% 20%');
+    expect(reposition.querySelector<HTMLImageElement>('.frame-image')!.style.objectPosition).toBe(
+      '80% 20%',
+    );
   });
 
   it('falls back to initials when the image fails, and tries again for a new src', () => {
@@ -41,6 +49,31 @@ describe('UiAvatar', () => {
     fixture.componentRef.setInput('src', '/other.png');
     fixture.detectChanges();
     expect(el.querySelector('img')?.getAttribute('src')).toBe('/other.png');
+  });
+});
+
+describe('ui-avatar tone', () => {
+  it('puts the initials on the accent or primary fill when asked, and stays neutral by default', () => {
+    const f = TestBed.createComponent(UiAvatar);
+    f.componentRef.setInput('name', 'Ahmed Nasheed');
+    f.detectChanges();
+    const el = () => (f.nativeElement as HTMLElement).querySelector('.ui-avatar')!;
+    expect(el().hasAttribute('data-tone')).toBe(false);
+    f.componentRef.setInput('tone', 'accent');
+    f.detectChanges();
+    expect(el().getAttribute('data-tone')).toBe('accent');
+    expect(el().textContent!.trim()).toBe('AN');
+    const css = (UiAvatar as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles
+      .join('')
+      .replace(/%NS%/g, '')
+      .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      '.ui-avatar[data-tone=accent] { background: var(--ui-color-accent); color: var(--ui-color-accent-contrast);',
+    );
+    expect(css).toContain(
+      '.ui-avatar[data-tone=primary] { background: var(--ui-color-primary); color: var(--ui-avatar-primary-color, var(--ui-color-primary-contrast));',
+    );
   });
 });
 
@@ -89,8 +122,11 @@ describe('ui-avatar crop', () => {
     expect(img.style.visibility).toBe('hidden');
     load(f, 300, 200);
     expect(img.style.visibility).toBe('');
-    expect([img.style.width, img.style.height, img.style.left, img.style.top].map((v) => parseFloat(v).toFixed(1)))
-      .toEqual(['333.3', '222.2', '-150.0', '0.0']);
+    expect(
+      [img.style.width, img.style.height, img.style.left, img.style.top].map((v) =>
+        parseFloat(v).toFixed(1),
+      ),
+    ).toEqual(['333.3', '222.2', '-150.0', '0.0']);
   });
 
   it('pads less or more with cropPadding, and leaves the box alone at 0', () => {
@@ -126,6 +162,8 @@ describe('ui-avatar crop', () => {
     (f.nativeElement as HTMLElement).querySelector('img')!.dispatchEvent(new Event('error'));
     f.detectChanges();
     expect((f.nativeElement as HTMLElement).querySelector('img')).toBeNull();
-    expect((f.nativeElement as HTMLElement).querySelector('.initials')?.textContent?.trim()).toBe('GH');
+    expect((f.nativeElement as HTMLElement).querySelector('.initials')?.textContent?.trim()).toBe(
+      'GH',
+    );
   });
 });

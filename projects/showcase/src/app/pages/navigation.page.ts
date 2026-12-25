@@ -473,7 +473,7 @@ import { uiStringsDv } from '@zouriel/ui';
         [api]="footerApi"
         anchor="nav-footer"
         summary="Site footer (contentinfo landmark) with [footer-brand], [footer-aside], and [footer-legal] slots, responsive link columns (grid at min 180px, collapsing into an accordion closed by default under 600px), emergency/key contacts as LTR tel: links, and container-aligned width. Reads semantic tokens only, so wrapping it in ui-theme-provider (such as addu-tourism-branding-ink) recolours the entire footer."
-        [shapes]="'interface UiFooterColumn { title: string; links: UiFooterLink[]; }
+        [shapes]="'interface UiFooterColumn { title: string; links: UiFooterLink[]; card?: boolean; }
 interface UiFooterLink { label: string; href: string; external?: boolean; value?: string /* bold, LTR, at the end */; }
 interface UiFooterContactRow { text: string; icon?: UiFooterContactIcon /* location, phone, web, mail, clock */; href?: string; ltr?: boolean; }
 interface UiFooterContact { label: string; value: string; href?: string; }'"
@@ -628,6 +628,7 @@ export class NavigationPage {
     { title: 'About', links: [{ label: 'The four districts', href: '#' }, { label: 'News', href: '#' }] },
     {
       title: 'Emergency',
+      card: true,
       links: [
         { label: 'Police', href: 'tel:119', value: '119' },
         { label: 'Ambulance', href: 'tel:102', value: '102' },
@@ -1013,7 +1014,7 @@ export class NavigationPage {
       name: 'columns',
       type: 'UiFooterColumn[]',
       default: '[]',
-      desc: 'Link columns; each renders as a named <nav> and collapses to an accordion under 600px.',
+      desc: 'Link columns; each renders as a named <nav> and collapses to an accordion under 600px. card: true draws one as a raised card (--ui-footer-card-bg, --ui-footer-card-title-color, --ui-footer-card-radius); --ui-footer-bg and --ui-footer-title-font set the footer itself.',
     },
     {
       name: 'contacts',

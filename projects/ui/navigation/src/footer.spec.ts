@@ -1,7 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { UiFooter, type UiFooterColumn, type UiFooterContact, type UiFooterContactRow, type UiFooterLink } from './footer';
+import {
+  UiFooter,
+  type UiFooterColumn,
+  type UiFooterContact,
+  type UiFooterContactRow,
+  type UiFooterLink,
+} from './footer';
 
 @Component({
   imports: [UiFooter],
@@ -13,7 +19,8 @@ import { UiFooter, type UiFooterColumn, type UiFooterContact, type UiFooterConta
       legal="© 2026 Addu City Council"
       label="Site footer"
       [size]="size()"
-      [phoneColumns]="phoneColumns()">
+      [phoneColumns]="phoneColumns()"
+    >
       <div footer-brand id="brand">Addu City</div>
       <div footer-aside id="aside">Subscribe</div>
       <div footer-legal id="legal-links">Privacy</div>
@@ -91,6 +98,36 @@ describe('UiFooter', () => {
     expect(inner.getAttribute('data-size')).toBe('md');
   });
 
+  it('draws a card column as a raised card with its own title colour and large values; the others stay plain', () => {
+    const f = TestBed.createComponent(FooterHost);
+    f.componentInstance.columns.set([
+      { title: 'Council', links: [{ label: 'Jobs', href: '/jobs' }] },
+      {
+        title: 'In an emergency',
+        card: true,
+        links: [{ label: 'Police', href: 'tel:119', value: '119' }],
+      },
+    ]);
+    f.detectChanges();
+    const [plain, card] = Array.from((f.nativeElement as HTMLElement).querySelectorAll('nav.col'));
+    expect(plain.classList.contains('card')).toBe(false);
+    expect(card.classList.contains('card')).toBe(true);
+    expect(card.querySelector('.link-value')!.textContent).toBe('119');
+    const css = (UiFooter as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles
+      .join('')
+      .replace(/%NS%/g, '')
+      .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain('background: var(--ui-footer-bg, var(--ui-color-bg));');
+    expect(css).toContain('font-family: var(--ui-footer-title-font, var(--ui-font-display));');
+    expect(css).toMatch(
+      /\.col\.card \{ align-self: start; padding: var\(--ui-space-5\) var\(--ui-space-6\); border-radius: var\(--ui-footer-card-radius, var\(--ui-radius-lg\)\); background: var\(--ui-footer-card-bg, var\(--ui-color-surface-raised\)\); \}/,
+    );
+    expect(css).toContain(
+      '.col.card .col-title { color: var(--ui-footer-card-title-color, var(--ui-color-text)); }',
+    );
+  });
+
   it('renders contacts as LTR tel: links', () => {
     const f = TestBed.createComponent(FooterHost);
     f.detectChanges();
@@ -136,11 +173,16 @@ describe('UiFooter', () => {
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelectorAll('button.col-toggle').length).toBe(0);
-    expect(Array.from(el.querySelectorAll('h3.col-title')).map((h) => h.textContent)).toEqual(['Services', 'Council']);
+    expect(Array.from(el.querySelectorAll('h3.col-title')).map((h) => h.textContent)).toEqual([
+      'Services',
+      'Council',
+    ]);
     const columns = el.querySelector('.columns') as HTMLElement;
     expect(columns.classList).toContain('open-pairs');
     expect(columns.classList).not.toContain('accordion');
-    expect(Array.from(el.querySelectorAll('.columns ul')).every((ul) => !ul.hasAttribute('hidden'))).toBe(true);
+    expect(
+      Array.from(el.querySelectorAll('.columns ul')).every((ul) => !ul.hasAttribute('hidden')),
+    ).toBe(true);
     // Back to the default, the same narrow footer folds again.
     f.componentInstance.phoneColumns.set('accordion');
     f.detectChanges();
@@ -154,7 +196,10 @@ describe('UiFooter', () => {
 
     const social = el.querySelector('ul.social')!;
     expect(social.getAttribute('aria-label')).toBe('Follow us');
-    expect(Array.from(social.querySelectorAll('a')).map((a) => a.textContent?.trim())).toEqual(['Photos', 'Videos']);
+    expect(Array.from(social.querySelectorAll('a')).map((a) => a.textContent?.trim())).toEqual([
+      'Photos',
+      'Videos',
+    ]);
     expect(social.querySelector('a')!.getAttribute('rel')).toBe('noopener noreferrer');
     expect(el.querySelector('.brand-wrap')!.contains(social)).toBe(true);
 
@@ -216,7 +261,9 @@ describe('UiFooter', () => {
       .join('\n')
       .replace(/\[_ng(content|host)-%COMP%\]/g, '')
       .replace(/\s+/g, ' ');
-    expect(css).toMatch(/\.inner\[data-size="?page"?\] \{ max-width: calc\(var\(--ui-page-max-width\) \+ 2 \* var\(--ui-page-gutter\)\); padding-inline: var\(--ui-page-gutter\); \}/);
+    expect(css).toMatch(
+      /\.inner\[data-size="?page"?\] \{ max-width: calc\(var\(--ui-page-max-width\) \+ 2 \* var\(--ui-page-gutter\)\); padding-inline: var\(--ui-page-gutter\); \}/,
+    );
     // The other sizes keep their fixed widths.
     expect(css).toMatch(/\.inner\[data-size="?xl"?\] \{ max-width: 1320px; \}/);
   });
@@ -234,14 +281,21 @@ describe('UiFooter', () => {
       [contactRows]="rows"
       [legalLinks]="legalLinks"
       [stripe]="true"
-      legal="© 2026 Harbourside City Council">
+      legal="© 2026 Harbourside City Council"
+    >
       <div footer-brand>Harbourside City</div>
     </ui-footer>
   `,
 })
 class SiteFooterHost {
   columns: UiFooterColumn[] = [
-    { title: 'Services', links: [{ label: 'All services', href: '/services' }, { label: 'Report a problem', href: '/report' }] },
+    {
+      title: 'Services',
+      links: [
+        { label: 'All services', href: '/services' },
+        { label: 'Report a problem', href: '/report' },
+      ],
+    },
     { title: 'Emergency', links: [{ label: 'Police', href: 'tel:119', value: '119' }] },
   ];
   social: UiFooterLink[] = [
@@ -258,4 +312,3 @@ class SiteFooterHost {
     { label: 'Privacy', href: '/privacy' },
   ];
 }
-

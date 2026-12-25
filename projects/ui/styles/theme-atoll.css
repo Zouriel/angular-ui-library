@@ -148,6 +148,7 @@
   --ui-color-accent-contrast: #19344d; /* --ui-atoll-navy-700 */
   --ui-color-accent-subtle: #e3efd0; /* --ui-atoll-tint-lime */
   --ui-color-accent-strong: #207040; /* --ui-atoll-text-link */
+  --ui-avatar-primary-color: #c4db6a; /* --ui-atoll-action-lime: staff initials, lime on navy (07.01) */
   /* Status pairs (brand guide): in review, done, action needed, failed. Always with a written label. */
   --ui-color-info: #244b73; /* --ui-atoll-status-review-fg */
   --ui-color-info-contrast: #ffffff; /* --ui-atoll-surface-white */
@@ -587,6 +588,13 @@
  * white main action with navy text. White text is 16.8:1 on the page; navy-200 9.6:1; lime 10.8:1.
  */
 [data-theme="atoll-dark"] {
+  /* The footer (v2 "Footer"): footer navy, Figtree titles, the emergency card raised with an amber title. */
+  --ui-footer-bg: #172538; /* --ui-atoll-footer-navy */
+  --ui-footer-card-bg: #1e3048; /* --ui-atoll-footer-navy-raised */
+  --ui-footer-card-title-color: #f5b542; /* --ui-atoll-footer-amber */
+  --ui-footer-card-radius: var(--ui-atoll-space-24);
+  --ui-footer-card-value-size: var(--ui-atoll-type-desktop-heading-4-size); /* the numbers, Lexend 20 */
+  --ui-footer-title-font: var(--ui-font-default);
   color-scheme: dark;
   --ui-glass-sheet-floor: 0;
   --ui-glass-sheet-ceiling: 0.43;

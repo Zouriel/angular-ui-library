@@ -41,7 +41,7 @@ export function uiAvatarCropLayout(crop: UiAvatarCrop | null | undefined, paddin
   selector: 'ui-avatar',
   imports: [UiReposition],
   template: `
-    <span class="ui-avatar" [attr.data-size]="size()" [class.square]="square()"
+    <span class="ui-avatar" [attr.data-size]="size()" [attr.data-tone]="tone() === 'neutral' ? null : tone()" [class.square]="square()"
           [style.width.px]="dimension() ?? null" [style.height.px]="dimension() ?? null"
           [style.font-size.px]="dimension() ? Math.round(dimension()! * 0.38) : null" role="img" [attr.aria-label]="alt() || name() || 'avatar'">
       @if (src() && !failed()) {
@@ -70,6 +70,10 @@ export function uiAvatarCropLayout(crop: UiAvatarCrop | null | undefined, paddin
       font-family: var(--ui-font-default); font-weight: 600; font-size: var(--ui-font-size-sm);
       user-select: none;
     }
+    /* tone: a person's initials on the theme's colours. accent: accent fill, its contrast text (a resident);
+       primary: primary fill, text from --ui-avatar-primary-color (a staff member; atoll: lime on navy). */
+    .ui-avatar[data-tone="accent"] { background: var(--ui-color-accent); color: var(--ui-color-accent-contrast); border-color: transparent; }
+    .ui-avatar[data-tone="primary"] { background: var(--ui-color-primary); color: var(--ui-avatar-primary-color, var(--ui-color-primary-contrast)); border-color: transparent; }
     .ui-avatar.square { border-radius: var(--ui-radius); }
     .ui-avatar[data-size="sm"] { width: var(--ui-size-sm); height: var(--ui-size-sm); font-size: 11px; }
     .ui-avatar[data-size="lg"] { width: var(--ui-size-lg); height: var(--ui-size-lg); font-size: var(--ui-font-size-md); }
@@ -88,6 +92,8 @@ export class UiAvatar {
   /** A pixel size, for a profile photo bigger than xl (e.g. 96 or 128); overrides `size`. */
   dimension = input<number | null>(null);
   square = input(false);
+  /** The initials' colours: `neutral` (default) raised surface, `accent` the accent fill, `primary` the primary fill. */
+  tone = input<'neutral' | 'accent' | 'primary'>('neutral');
   /** A box of the image, as fractions, to fill the avatar (e.g. a face); null shows the whole image. */
   crop = input<UiAvatarCrop | null>(null);
   /** How much of the box's size to add on every side so the whole face and hair show. */

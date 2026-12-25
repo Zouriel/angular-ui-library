@@ -109,6 +109,20 @@ describe('atoll theme', () => {
     expect(value(light, '--ui-color-secondary-hover')).toBe(value(light, '--ui-atoll-navy-100'));
   });
 
+  it('gives atoll-dark footers the v2 footer: footer navy, a raised emergency card with an amber title, Figtree titles', () => {
+    expect(value(dark, '--ui-footer-bg')).toBe(value(dark, '--ui-atoll-footer-navy'));
+    expect(value(dark, '--ui-footer-card-bg')).toBe(value(dark, '--ui-atoll-footer-navy-raised'));
+    expect(value(dark, '--ui-footer-card-title-color')).toBe(
+      value(dark, '--ui-atoll-footer-amber'),
+    );
+    expect(dark['--ui-footer-title-font']).toBe('var(--ui-font-default)');
+    expect(value(dark, '--ui-footer-card-value-size')).toBe('20px');
+  });
+
+  it('writes staff initials in lime on navy (07.01)', () => {
+    expect(value(light, '--ui-avatar-primary-color')).toBe(value(light, '--ui-atoll-action-lime'));
+  });
+
   it('makes the accent button the design main button: action lime with navy-700 text, in both sets', () => {
     // The screens draw "Start this application", "Give your view"... in action/lime #c4db6a (not the logo lime).
     for (const set of [light, dark]) {

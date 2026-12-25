@@ -774,7 +774,7 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
       </doc-section>
 
       <doc-section name="Badge, chip, avatar" selector="ui-badge · ui-chip · ui-avatar · ui-avatar-group" [api]="badgeApi" [outputs]="chipOut"
-        summary="Status, token and identity primitives. ui-badge holds a short label or count, or a bare dot; tier makes it a plan tier's metal, gold, platinum or premium, the same in every theme. In Dhivehi (lang=&quot;dv&quot;) or a right-to-left page a badge grows to fit Thaana marks below the line. ui-chip can show a remove button; it only emits remove, so the host removes the chip. ui-avatar shows src, or initials from name when there is no image or it fails to load; sizes sm to xl (26 to 56px), or dimension for any pixel size (a profile photo). crop shows one box of the image, given as fractions (x, y, w, h, each 0 to 1), filling the circle, so a face from a photo needs no cropped file; cropPadding adds room around the box (0.25 of its size per side) and the box is kept inside the image. ui-avatar-group overlaps its avatars by --ui-avatar-overlap and rings them in --ui-avatar-ring.">
+        summary="Status, token and identity primitives. ui-badge holds a short label or count, or a bare dot; tier makes it a plan tier's metal, gold, platinum or premium, the same in every theme. In Dhivehi (lang=&quot;dv&quot;) or a right-to-left page a badge grows to fit Thaana marks below the line. ui-chip can show a remove button; it only emits remove, so the host removes the chip. ui-avatar shows src, or initials from name when there is no image or it fails to load; tone puts the initials on the accent or primary fill (a resident, a staff member); sizes sm to xl (26 to 56px), or dimension for any pixel size (a profile photo). crop shows one box of the image, given as fractions (x, y, w, h, each 0 to 1), filling the circle, so a face from a photo needs no cropped file; cropPadding adds room around the box (0.25 of its size per side) and the box is kept inside the image. ui-avatar-group overlaps its avatars by --ui-avatar-overlap and rings them in --ui-avatar-ring.">
         <doc-demo code="<ui-badge tone=&quot;success&quot;>live</ui-badge>
 <ui-badge tone=&quot;danger&quot; [dot]=&quot;true&quot; role=&quot;img&quot; aria-label=&quot;Offline&quot; />
 <ui-badge tier=&quot;gold&quot;>Gold pass</ui-badge>
@@ -823,6 +823,8 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-avatar src="demo/sunset.jpg" alt="Whole photo" [dimension]="64" />
             <ui-avatar src="demo/sunset.jpg" alt="Cropped to a box" [crop]="cropBox" [dimension]="64" />
             <ui-avatar src="demo/sunset.jpg" alt="Cropped, no padding" [crop]="cropBox" [cropPadding]="0" [dimension]="64" />
+            <ui-avatar name="Sara Hussain" tone="accent" />
+            <ui-avatar name="Musa Rasheed" tone="primary" />
             <ui-avatar src="demo/sunset.jpg" alt="Cropped" [crop]="cropBox" size="sm" />
             <ui-avatar src="demo/sunset.jpg" alt="Cropped" [crop]="cropBox" size="xl" />
             <ui-avatar-group class="on-surface"><ui-avatar name="Ada Lovelace" /><ui-avatar name="Grace Hopper" /><ui-avatar name="Alan Turing" /></ui-avatar-group>
@@ -1595,6 +1597,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'avatar: size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", desc: 'Avatar size: 26, 30, 38 or 56px.' },
     { name: 'avatar: dimension', type: 'number | null', default: 'null', desc: 'Any pixel size (96, 128 for a profile photo); overrides size, and the initials scale with it.' },
     { name: 'avatar: crop', type: 'UiAvatarCrop | null', default: 'null', desc: 'A box of the image as fractions of its width and height ({ x, y, w, h }, each 0 to 1) that fills the avatar, centred; a box that is not square in pixels is covered by its larger side. Leave null for the whole image. The image is read on load to keep it undistorted and stays hidden until then.' },
+    { name: 'avatar: tone', type: "'neutral' | 'accent' | 'primary'", default: "'neutral'", desc: 'The initials fill: raised surface, the accent with its contrast text, or primary with --ui-avatar-primary-color text.' },
     { name: 'avatar: cropPadding', type: 'number', default: '0.25', desc: 'Room added around the crop box on every side, as a fraction of its size, kept inside the image; 0 fits the box exactly.' },
     { name: 'avatar: position / repositionable', type: 'UiRepositionPosition / boolean', default: 'center / false', desc: 'Saved cover focal point and shared in-place editing state; save emits positionSave and cancel emits repositionCancel.' },
     { name: 'avatar: square', type: 'boolean', default: 'false', desc: 'Rounded square instead of a circle.' },

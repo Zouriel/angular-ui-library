@@ -31,6 +31,8 @@ export interface UiFooterContactRow {
 export interface UiFooterColumn {
   title: string;
   links: UiFooterLink[];
+  /** Draw the column as a raised card (emergency numbers): its own surface, title colour and large values. */
+  card?: boolean;
 }
 
 export interface UiFooterContact {
@@ -70,7 +72,7 @@ let footerSeq = 0;
         @if (columns().length) {
           <div class="columns" [class.accordion]="compact()" [class.open-pairs]="phoneColumns() === 'open'">
             @for (col of columns(); track col.title; let i = $index) {
-              <nav class="col" [attr.aria-label]="col.title">
+              <nav class="col" [class.card]="!!col.card" [attr.aria-label]="col.title">
                 @if (compact()) {
                   <button
                     type="button"
@@ -165,8 +167,9 @@ let footerSeq = 0;
   `,
   styles: `
     :host { display: block; }
+    /* --ui-footer-bg: a theme's own footer colour (atoll-dark: footer navy); the page colour otherwise. */
     .ui-footer {
-      background: var(--ui-color-bg);
+      background: var(--ui-footer-bg, var(--ui-color-bg));
       color: var(--ui-color-text);
       border-top: 1px solid var(--ui-color-border);
       font-family: var(--ui-font-default);
@@ -246,7 +249,7 @@ let footerSeq = 0;
 
     .col-title {
       margin: 0 0 var(--ui-space-3);
-      font-family: var(--ui-font-display);
+      font-family: var(--ui-footer-title-font, var(--ui-font-display));
       font-size: var(--ui-font-size-sm);
       font-weight: var(--ui-font-weight-control);
       color: var(--ui-color-text);
@@ -298,6 +301,16 @@ let footerSeq = 0;
       box-shadow: var(--ui-focus-ring);
     }
     .link.has-value { display: flex; justify-content: space-between; gap: var(--ui-space-3); max-width: 15rem; }
+    /* A card column (emergency numbers): raised, its title in the card's colour, the numbers large. */
+    .col.card {
+      align-self: start;
+      padding: var(--ui-space-5) var(--ui-space-6);
+      border-radius: var(--ui-footer-card-radius, var(--ui-radius-lg));
+      background: var(--ui-footer-card-bg, var(--ui-color-surface-raised));
+    }
+    .col.card .col-title { color: var(--ui-footer-card-title-color, var(--ui-color-text)); }
+    .col.card .link.has-value { max-width: none; }
+    .col.card .link-value { font-family: var(--ui-font-display); font-size: var(--ui-footer-card-value-size, var(--ui-font-size-lg)); font-weight: 500; }
     .link-value { color: var(--ui-color-text); font-weight: var(--ui-font-weight-control); unicode-bidi: isolate; }
 
     ul.contact-rows[role="list"] {
