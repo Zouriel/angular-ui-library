@@ -103,6 +103,9 @@ import SentIcon from '@hugeicons/core-free-icons/SentIcon';
     .attach:hover:not(:disabled) {
       background: var(--ui-color-surface-hover);
     }
+    .send hugeicons-icon {
+      color: inherit;
+    }
     .send {
       width: 44px;
       height: 44px;

@@ -556,6 +556,9 @@ describe('ui-chat-widget over an app\'s own bars (0.133)', () => {
     f.detectChanges();
     expect(el.querySelector('.avatar path[stroke-width]')).not.toBeNull();
     expect(el.querySelector('header .icon path[stroke-width]')).not.toBeNull();
+    // tokens.css colours every icon for the page; on the filled circles that is too dark to see.
+    const css = ((UiChatWidget as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/\.launcher\S*\s+hugeicons-icon[^{]*\.avatar\S*\s+hugeicons-icon[^{]*\{\s*color: inherit/);
   });
 
   it('turns a ring and says so while the assistant works with the chat closed', () => {

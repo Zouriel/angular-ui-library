@@ -304,6 +304,12 @@ const EDGE = 16;
       touch-action: none;
       user-select: none;
     }
+    /* On a filled circle the icon takes the circle's text colour, not the page's icon colour. */
+    .launcher hugeicons-icon,
+    .avatar hugeicons-icon,
+    .drop hugeicons-icon {
+      color: inherit;
+    }
     .launcher:hover {
       box-shadow: var(--ui-shadow-3);
     }
