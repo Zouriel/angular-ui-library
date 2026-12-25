@@ -268,6 +268,53 @@ for (const touch of [false, true]) {
     check(await page.evaluate(() => !document.getElementById('ui-transform-drag-cursor')), 'mouse drag: the sheet is gone after it');
   }
 
+  // A bar with a keyframe on each end: beside the mark trims, the mark itself moves; so at 0 and at the very end too.
+  for (const id of ['date', 'bg']) {
+    for (const end of ['start', 'end']) {
+      for (const part of ['edge', 'mark']) {
+        await page.goto(`${base}/design-tools`, { waitUntil: 'networkidle' });
+        const l = page.locator('ui-sequencer').first();
+        await bring(l);
+        const bar = l.locator(`.bar[data-row="${id}"]`);
+        const state = () => bar.evaluate((e) => ({ range: e.getAttribute('aria-label'), marks: [...e.querySelectorAll('.diamond')].map((d) => d.getAttribute('aria-label')).join() }));
+        const at = await bar.evaluate((e, end) => {
+          const box = [...e.closest('ui-sequencer').querySelectorAll('*')].find((x) => x.querySelector('.ruler') && ['auto', 'scroll'].includes(getComputedStyle(x).overflowX));
+          box.scrollTo({ left: end === 'start' ? 0 : box.scrollWidth, behavior: 'instant' });
+          const r = e.getBoundingClientRect();
+          return { x: end === 'start' ? r.left : r.right, y: r.top + r.height / 2 };
+        }, end);
+        const out = end === 'start' ? -1 : 1;
+        // How far beside the mark the grip can be pressed.
+        const wide = await bar.evaluate((e, [at, out, end]) => [...Array(40).keys()].filter((i) => e.querySelector(`.edge.${end}`) === document.elementFromPoint(at.x + out * i, at.y)).length, [at, out, end]);
+        if (part === 'edge') check(wide >= (touch ? 14 : id === 'bg' ? 5 : 7), `${how} timeline: the ${end} grip of ${id} is clear of its keyframe`, wide);
+        const was = await state();
+        await drag(at.x + (part === 'edge' ? out * (touch ? 15 : 10) : 0), at.y, -out * 40, 0);
+        const now = await state();
+        check((now.range !== was.range) === (part === 'edge') && (now.marks !== was.marks) === (part === 'mark'), `${how} timeline: pressing the ${end} ${part} of ${id}`, [was, now]);
+      }
+    }
+  }
+
+  // Titles keep the bottoms of their letters: how deep g, y and p reach, against where the title's box cuts.
+  for (const path of ['design-tools', 'layout']) {
+    await page.goto(`${base}/${path}`, { waitUntil: 'networkidle' });
+    const titles = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const pen = document.createElement('canvas').getContext('2d');
+      return [...document.querySelectorAll('ui-panel-section .title')].filter((e) => e.getClientRects().length).map((e) => {
+        const css = getComputedStyle(e), range = document.createRange();
+        range.selectNodeContents(e);
+        pen.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+        const m = pen.measureText(css.textTransform === 'uppercase' ? 'Q' : 'gypq');
+        const text = range.getBoundingClientRect();
+        const spare = e.getBoundingClientRect().bottom - (text.top + m.fontBoundingBoxAscent + m.actualBoundingBoxDescent);
+        return { title: e.textContent, spare: +spare.toFixed(2), row: e.closest('.head').getBoundingClientRect().height };
+      });
+    });
+    if (touch && path === 'design-tools') continue; // the editor there has no side panel on a phone
+    check(titles.length > 0 && titles.every((t) => t.spare >= 0), `${how} ${path}: section titles are not cut under the letters`, titles);
+  }
+
   // Suggestions that come after the search.
   await page.goto(`${base}/forms`, { waitUntil: 'networkidle' });
   const place = page.locator('ui-search-input', { has: page.getByLabel('Find a place') });

@@ -176,10 +176,6 @@ const END_GRIP_PX = 10;
                 [class.selected]="row.id === selectedRowId()" [class.muted]="row.muted" [class.locked]="row.locked" [class.lifted]="liftedId() === row.id" [class.quiet]="row.quiet"
                 [style.left.%]="pct(row.start)" [style.width.%]="pct(row.end - row.start)"
                 (pointerdown)="startBar($event, row, 'move')" (keydown)="onBarKey($event, row)" (focus)="selectRow(row.id)">
-                @if (!row.fixed) {
-                  <span class="edge start" (pointerdown)="startBar($event, row, 'start')"></span>
-                  <span class="edge end" (pointerdown)="startBar($event, row, 'end')"></span>
-                }
                 @for (k of row.keyframes ?? []; track k.id) {
                   <span class="diamond" tabindex="0" role="button"
                     [class.selected]="k.id === selectedKeyframeId()" [style.left.%]="k.at * 100"
@@ -187,6 +183,10 @@ const END_GRIP_PX = 10;
                     [title]="k.label ?? ''"
                     (pointerdown)="startKeyframe($event, row, k)" (keydown)="onKeyframeKey($event, row, k)"
                     (contextmenu)="openKeyframeMenu($event, row, k)"></span>
+                }
+                @if (!row.fixed) {
+                  <span class="edge start" [class.marked]="marked(row, 0)" (pointerdown)="startBar($event, row, 'start')"></span>
+                  <span class="edge end" [class.marked]="marked(row, 1)" (pointerdown)="startBar($event, row, 'end')"></span>
                 }
               </div>
               @if (row.expandable && !showLabels()) {
@@ -248,7 +248,7 @@ const END_GRIP_PX = 10;
     </ng-template>
   `,
   styles: `
-    /* --inset: half a keyframe's 24px target, kept clear at each end of the timeline. */
+    /* --inset: kept clear at each end of the timeline, for half a keyframe's 24px target or, for a finger, an edge's grip. */
     :host { --inset: var(--ui-space-3); display: block; position: relative; min-height: 0; height: 100%; color: var(--ui-color-text);
       font: 12px/1.35 var(--ui-font-default); font-variant-numeric: tabular-nums; background: var(--ui-color-surface); user-select: none; }
     .scroller { position: absolute; inset: 0; overflow: auto; }
@@ -332,9 +332,12 @@ const END_GRIP_PX = 10;
     .bar.locked::before { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--ui-color-text) 8%, transparent) 5px 7px); }
     .bar:focus-visible { outline: none; }
     .bar:focus-visible::before { box-shadow: var(--ui-focus-ring); }
-    /* Mostly outside the bar: a keyframe at 0% or 100% sits over the inside, and keyframes win. */
-    .edge { position: absolute; top: 0; bottom: 0; width: 16px; cursor: ew-resize; z-index: 2; }
+    /* Mostly outside the bar. A keyframe's target reaches past the bar's end and wins there up to its
+       drawn mark (--mark); beyond that ::after, which lies over the keyframes, keeps the edge in reach. */
+    .edge { --mark: 7px; position: absolute; top: 0; bottom: 0; width: 16px; cursor: ew-resize; }
     .edge.start { left: -14px; } .edge.end { right: -14px; }
+    .edge::after { content: ''; position: absolute; top: 0; bottom: 0; z-index: 3; }
+    .edge.start::after { left: 0; right: calc(var(--mark) + 2px); } .edge.end::after { right: 0; left: calc(var(--mark) + 2px); }
     .bar.locked .edge { display: none; }
     /* A 24px target around a small diamond drawn by ::before. */
     .diamond { position: absolute; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; cursor: ew-resize; z-index: 3; }
@@ -399,14 +402,17 @@ const END_GRIP_PX = 10;
     /* Bars-only: a swipe scrolls both ways and a hold lifts a bar, so the browser keeps panning (never pinch, which zooms the timeline). */
     :host(.no-labels) .lane, :host(.no-labels) .bar { touch-action: pan-x pan-y; }
     @media (pointer: coarse) {
+      :host { --inset: var(--ui-space-6); }
       .playhead-knob { width: 18px; height: 18px; margin-left: -9px; }
       .playhead-knob::after, .diamond::after, .grip::after { content: ''; position: absolute; inset: -10px; }
       .grip { position: relative; padding: 0 6px; font-size: calc(14px * var(--ui-font-scale)); }
       .diamond::before { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
-      /* Outside the bar, so a keyframe diamond sitting at 0% or 100% can't cover them; shown on the selected bar. */
-      .edge { width: 22px; } .edge.start { left: -22px; } .edge.end { right: -22px; }
+      /* All outside the bar; shown on the selected bar, further out beside a keyframe on that end. */
+      .edge { --mark: 8px; width: 22px; } .edge.start { left: -22px; } .edge.end { right: -22px; }
+      .edge.start::after { right: var(--mark); } .edge.end::after { left: var(--mark); }
       .bar.selected .edge::before { content: ''; position: absolute; top: 20%; bottom: 20%; width: 4px; border-radius: 2px; background: var(--ui-color-primary); }
       .bar.selected .edge.start::before { right: 3px; } .bar.selected .edge.end::before { left: 3px; }
+      .bar.selected .edge.marked.start::before { right: 13px; } .bar.selected .edge.marked.end::before { left: 13px; }
       .fold:not(.on-bar) { width: 24px; height: 32px; } .fold:not(.on-bar)::after { inset: 0 -6px; } .fold-space { width: 24px; }
       .toggle { width: 32px; height: 32px; opacity: 1; }
     }
@@ -598,6 +604,11 @@ export class UiSequencer implements OnDestroy {
     const px = ((row.end - row.start) / (this.length() || 1)) * w;
     if (px >= FOLD_PX * 2) return 0;
     return (row.start / (this.length() || 1)) * w + px + FOLD_GAP + FOLD_PX <= w ? px + FOLD_GAP : -FOLD_GAP - FOLD_PX;
+  }
+
+  /** A keyframe sits on this end of the bar. */
+  protected marked(row: UiSequencerRow, at: 0 | 1): boolean {
+    return !!row.keyframes?.some((k) => k.at === at);
   }
 
   /** Width of a marker's stretch, up to the next marker, in timeline units — so its label can't run into the next. */

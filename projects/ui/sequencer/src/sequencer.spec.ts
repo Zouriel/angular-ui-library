@@ -357,12 +357,16 @@ describe('UiSequencer, the open timeline', () => {
   let fixture: ComponentFixture<OpenTimelineHost>;
   let host: OpenTimelineHost;
   let scrolls: ScrollToOptions[];
+  let reduce = false;
   const q = (sel: string) => fixture.nativeElement.querySelector(sel) as HTMLElement | null;
   const height = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight')!;
   const scrollTo = Element.prototype.scrollTo;
 
   beforeEach(async () => {
     scrolls = [];
+    // Specs share one page: motion is what this one says, whatever another left behind.
+    reduce = false;
+    vi.stubGlobal('matchMedia', (media: string) => ({ matches: reduce && media.includes('reduce'), media, addEventListener() {}, removeEventListener() {} }));
     // 200 to see: a 40px ruler and four rows.
     Object.defineProperty(Element.prototype, 'clientHeight', { configurable: true, get: () => 200 });
     Element.prototype.scrollTo = function (this: Element, o?: ScrollToOptions | number) {
@@ -377,6 +381,7 @@ describe('UiSequencer, the open timeline', () => {
   afterEach(() => {
     Object.defineProperty(Element.prototype, 'clientHeight', height);
     Element.prototype.scrollTo = scrollTo;
+    vi.unstubAllGlobals();
   });
 
   it('brings the selected row to the nearest edge: at once on opening, gently after, and not for one picked in it', () => {
@@ -398,6 +403,13 @@ describe('UiSequencer, the open timeline', () => {
     expect(scrolls.length).toBe(2);
   });
 
+  it('a row chosen from outside comes at once under reduced motion', () => {
+    reduce = true;
+    host.selected.set('g');
+    fixture.detectChanges();
+    expect(scrolls.at(-1)).toEqual({ top: 0, behavior: 'instant' });
+  });
+
   it('a click on an empty place in a lane moves the playhead there; one on a bar does not', () => {
     const press = (el: Element, x: number) => el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: x }));
     const ruler = q('.ruler')!;
@@ -416,6 +428,19 @@ describe('UiSequencer, the open timeline', () => {
     expect(z('\\.ruler')).toBeGreaterThan(lanes);
     expect(z('\\.label')).toBeGreaterThan(lanes);
     expect(z('\\.corner')).toBeGreaterThan(z('\\.ruler'));
+  });
+
+  // Which of them a press reaches is measured in a real browser (audit:editor).
+  it('an edge comes after the keyframes, with a grip over them, and knows when one sits on it', () => {
+    host.rows.set([{ id: 'm', label: 'Marked', start: 10, end: 50, keyframes: [{ id: 'k', at: 0 }, { id: 'j', at: 0.9 }] }]);
+    fixture.detectChanges();
+    const bar = q('.bar[data-row="m"]')!;
+    const order = [...bar.querySelectorAll('.diamond, .edge')].map((e) => e.classList[0]);
+    expect(order).toEqual(['diamond', 'diamond', 'edge', 'edge']);
+    expect(bar.querySelector('.edge.start')!.classList).toContain('marked');
+    expect(bar.querySelector('.edge.end')!.classList).not.toContain('marked');
+    const css = ((UiSequencer as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/\.edge[^{},]*::after\s*\{[^}]*z-index:\s*3/);
   });
 
   it('waits for a row that is folded away', () => {

@@ -55,7 +55,8 @@ let panelSeq = 0;
     .toggle:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ui-color-border-focus); }
     .chev { flex: none; color: var(--ui-color-text-muted); transition: transform var(--ui-motion-fast) var(--ui-ease-standard); }
     :host(.open) .chev { transform: rotate(90deg); }
-    .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Room under the letters: the ellipsis needs the box to clip, and at the button's line height of 1 it cut g, y and p. */
+    .title { line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .badge { flex: none; padding: 0 var(--ui-space-1); border-radius: var(--ui-radius-pill); background: var(--ui-color-surface-subtle);
       color: var(--ui-color-text-muted); font-size: 11px; line-height: 16px; letter-spacing: 0; text-transform: none; font-weight: 600;
       font-variant-numeric: tabular-nums; }
