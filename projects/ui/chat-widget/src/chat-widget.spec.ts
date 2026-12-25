@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiChatBubble } from '@zouriel/ui/chat-bubble';
 import {
   UiChatActions,
@@ -14,6 +14,7 @@ import {
   type UiChatLauncherSize,
   type UiChatLauncher,
   type UiChatPosition,
+  type UiChatPreviewCloseReason,
 } from './public-api';
 
 // The placement tests set the window size; put the real one back so later specs keep a desktop window.
@@ -609,5 +610,258 @@ describe('ui-chat-widget over an app\'s own bars (0.133)', () => {
     f.detectChanges();
     expect(el.querySelector('.ring')).toBeNull();
     expect(head().getAttribute('aria-label')).toBe('Ask AI');
+  });
+});
+
+@Component({
+  imports: [UiChatWidget],
+  template: `
+    <ui-chat-widget
+      [(open)]="open"
+      [unread]="2"
+      [launcher]="launcher()"
+      [position]="position()"
+      [insets]="insets()"
+      [teaser]="teaser()"
+      [preview]="preview()"
+      [previewId]="previewId()"
+      [previewDuration]="duration()"
+      launcherLabel="Open chat"
+      (previewClosed)="closed.push($event)"
+    />
+  `,
+})
+class PreviewHost {
+  readonly open = signal(false);
+  readonly launcher = signal<UiChatLauncher>('floating');
+  readonly position = signal<UiChatPosition>('end');
+  readonly insets = signal<UiChatInsets>({});
+  readonly teaser = signal('');
+  readonly preview = signal<string | null>(null);
+  readonly previewId = signal<number | null>(null);
+  readonly duration = signal(6000);
+  readonly closed: UiChatPreviewCloseReason[] = [];
+}
+
+describe('ui-chat-widget message preview (0.135)', () => {
+  let f: ComponentFixture<PreviewHost>;
+  let el: HTMLElement;
+  const q = <T extends HTMLElement = HTMLElement>(s: string) => el.querySelector<T>(s);
+  const set = (fn: (h: PreviewHost) => void) => {
+    fn(f.componentInstance);
+    f.detectChanges();
+  };
+  const pass = (ms: number) => {
+    vi.advanceTimersByTime(ms);
+    f.detectChanges();
+  };
+  /** Up and readable: not merely still fading out. */
+  const shown = () => (q('.preview-slot:not(.leaving) .preview-text')?.textContent ?? '').trim();
+  const badge = () => q('.badge')?.textContent?.trim() ?? '';
+  const pointer = (target: HTMLElement, type: string, x = 0, y = 0) =>
+    target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    setViewport(1000, 800);
+    f = TestBed.createComponent(PreviewHost);
+    document.body.appendChild(f.nativeElement);
+    el = f.nativeElement;
+    f.detectChanges();
+  });
+  afterEach(() => {
+    f.destroy();
+    el.remove();
+    vi.useRealTimers();
+    restoreViewport();
+  });
+
+  it('shows a new message beside the launcher in place of the badge, then leaves the badge', () => {
+    expect(q('.preview')).toBeNull();
+    expect(badge()).toBe('2');
+    set((h) => h.preview.set('  Your permit is ready  '));
+    expect(shown()).toBe('Your permit is ready');
+    expect(q('.preview-text')!.getAttribute('dir')).toBe('auto');
+    expect(badge()).toBe('');
+    pass(5900);
+    expect(shown()).toBe('Your permit is ready');
+    pass(100);
+    // The badge comes in while the bubble is still fading.
+    expect(shown()).toBe('');
+    expect(q('.leaving .preview')).not.toBeNull();
+    expect(badge()).toBe('2');
+    pass(400);
+    expect(q('.preview')).toBeNull();
+    expect(f.componentInstance.closed).toEqual(['timeout']);
+  });
+
+  it('follows previewDuration, and 0 keeps it until it is dismissed', () => {
+    set((h) => (h.duration.set(1000), h.preview.set('One')));
+    pass(1000);
+    expect(shown()).toBe('');
+    set((h) => (h.duration.set(0), h.preview.set('Two')));
+    pass(60_000);
+    expect(shown()).toBe('Two');
+  });
+
+  it('shows the same words again for a new previewId, or after null, but not for nothing new', () => {
+    set((h) => (h.preview.set('Hi'), h.previewId.set(1)));
+    pass(7000);
+    set((h) => h.preview.set('Hi'));
+    expect(shown()).toBe('');
+    set((h) => h.previewId.set(2));
+    expect(shown()).toBe('Hi');
+    pass(7000);
+    set((h) => h.preview.set(null));
+    set((h) => h.preview.set('Hi'));
+    expect(shown()).toBe('Hi');
+  });
+
+  it('a second message takes the first one\'s place with a full stay of its own', () => {
+    set((h) => h.preview.set('One'));
+    pass(5000);
+    set((h) => h.preview.set('Two'));
+    pass(5000);
+    expect(shown()).toBe('Two');
+    pass(1000);
+    expect(shown()).toBe('');
+    expect(f.componentInstance.closed).toEqual(['timeout']);
+  });
+
+  it('null takes it away without previewClosed', () => {
+    set((h) => h.preview.set('One'));
+    set((h) => h.preview.set(null));
+    expect(shown()).toBe('');
+    pass(10_000);
+    expect(q('.preview')).toBeNull();
+    expect(f.componentInstance.closed).toEqual([]);
+  });
+
+  it('opens the chat when pressed, named after both, and is gone at once', () => {
+    set((h) => h.preview.set('Hello'));
+    const open = q('.preview-open')!;
+    expect(open.getAttribute('aria-label')).toBe('Open chat: Hello');
+    open.click();
+    f.detectChanges();
+    expect(f.componentInstance.open()).toBe(true);
+    expect(q('.preview')).toBeNull();
+    expect(f.componentInstance.closed).toEqual(['opened']);
+  });
+
+  it('is not shown for a message that arrives while the chat is open, then or later', () => {
+    set((h) => h.open.set(true));
+    set((h) => h.preview.set('Hello'));
+    expect(q('.preview')).toBeNull();
+    set((h) => h.open.set(false));
+    pass(100);
+    expect(q('.preview')).toBeNull();
+    expect(f.componentInstance.closed).toEqual([]);
+  });
+
+  it('its named close button and Escape dismiss it to the badge and give the focus to the launcher', () => {
+    for (const how of ['press', 'escape']) {
+      set((h) => (h.preview.set('Hello'), h.previewId.update((n) => (n ?? 0) + 1)));
+      const close = q('.preview-close')!;
+      expect(close.getAttribute('aria-label')).toBe('Dismiss the message');
+      expect(close.querySelector('path[stroke]')).not.toBeNull();
+      close.focus();
+      if (how === 'press') close.click();
+      else close.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      f.detectChanges();
+      expect(shown()).toBe('');
+      expect(badge()).toBe('2');
+      expect(f.componentInstance.open()).toBe(false);
+      expect(document.activeElement).toBe(q('.launcher'));
+      pass(400);
+    }
+    expect(f.componentInstance.closed).toEqual(['dismissed', 'dismissed']);
+  });
+
+  it('hover and focus stop the clock, which goes on when both are gone', () => {
+    set((h) => h.preview.set('Hello'));
+    pass(4000);
+    const box = q('.preview')!;
+    pointer(box, 'pointerenter');
+    pass(20_000);
+    expect(shown()).toBe('Hello');
+    q('.preview-open')!.focus();
+    pointer(box, 'pointerleave');
+    pass(20_000);
+    expect(shown()).toBe('Hello');
+    q('.preview-open')!.blur();
+    pass(1900);
+    expect(shown()).toBe('Hello');
+    pass(100);
+    expect(shown()).toBe('');
+  });
+
+  it('let go near its end, it still stays a second', () => {
+    set((h) => h.preview.set('Hello'));
+    pass(5990);
+    pointer(q('.preview')!, 'pointerenter');
+    pass(3000);
+    pointer(q('.preview')!, 'pointerleave');
+    pass(900);
+    expect(shown()).toBe('Hello');
+    pass(100);
+    expect(shown()).toBe('');
+  });
+
+  it('is announced through a status that was already there, and only while it is up', () => {
+    const status = q('[role=status]')!;
+    expect(status.textContent).toBe('');
+    set((h) => h.preview.set('Hello'));
+    expect(q('[role=status]')).toBe(status);
+    expect(status.textContent).toBe('Hello');
+    expect(q('.preview')!.closest('[role=status], [aria-live]')).toBeNull();
+    pass(6000);
+    expect(status.textContent).toBe('');
+  });
+
+  it('wins over the teaser, which is back afterwards', () => {
+    set((h) => h.teaser.set('Ask me'));
+    expect(q('.teaser')).not.toBeNull();
+    set((h) => h.preview.set('Hello'));
+    expect(q('.teaser')).toBeNull();
+    pass(6400);
+    expect(q('.teaser')).not.toBeNull();
+  });
+
+  it('draggable: on the side with room, inside the insets, hidden and held during a drag', () => {
+    set((h) => (h.launcher.set('draggable'), h.insets.set({ bottom: 100, side: 20 }), h.preview.set('Hello')));
+    const slot = () => q('.preview-slot')!;
+    // The bubble: x 1000 - 20 - 64 = 916, y 800 - 100 - 64 = 636.
+    expect(slot().style.right).toBe('96px');
+    expect(slot().style.left).toBe('');
+    expect(slot().style.bottom).toBe('100px');
+    expect(slot().style.maxWidth).toBe('260px');
+    pass(3000);
+
+    const launcher = q('.launcher')!;
+    pointer(launcher, 'pointerdown', 940, 660);
+    pointer(launcher, 'pointermove', 200, 100);
+    f.detectChanges();
+    expect(q('.preview')).toBeNull();
+    expect(q('[role=status]')!.textContent).toBe('Hello');
+    pass(20_000);
+    pointer(launcher, 'pointerup', 200, 100);
+    f.detectChanges();
+    // Now at the left, in the upper half.
+    expect(slot().classList).toContain('beside-left');
+    expect(slot().classList).toContain('hangs');
+    expect(slot().style.left).toBe(`${20 + 64 + 12}px`);
+    expect(slot().style.right).toBe('');
+    expect(slot().style.top).toBe('76px');
+    pass(2900);
+    expect(shown()).toBe('Hello');
+    pass(100);
+    expect(shown()).toBe('');
+  });
+
+  it('draggable at 320 wide: no wider than the room between the bubble and the far inset', () => {
+    setViewport(320, 640);
+    window.dispatchEvent(new Event('resize'));
+    set((h) => (h.launcher.set('draggable'), h.preview.set('Hello')));
+    expect(q('.preview-slot')!.style.maxWidth).toBe(`${320 - 16 - 64 - 12 - 16}px`);
   });
 });

@@ -1000,12 +1000,18 @@ provideUiConfig({ chatMineSide: 'right' })">
   <ui-chat-bubble>Hello! <ui-chat-source label=&quot;Guide&quot; href=&quot;#&quot; /></ui-chat-bubble>
   <div chat-quick-actions><ui-chat-actions [actions]=&quot;actions&quot; (pick)=&quot;onPick($event)&quot; /></div>
   <div chat-footer><ui-chat-composer (send)=&quot;onSend($event)&quot; /></div>
-</ui-chat-widget>">
+</ui-chat-widget>
+
+<!-- The last message beside the closed bubble, then the badge -->
+<ui-chat-widget [unread]=&quot;unread()&quot; [preview]=&quot;last()?.text ?? null&quot; [previewId]=&quot;last()?.id ?? null&quot; />">
           <div class="row fc-controls">
             <ui-segmented size="sm" label="Launcher mode" [options]="launcherModes" [value]="widgetLauncher()" (valueChange)="widgetLauncher.set($any($event))" />
             <ui-button size="sm" variant="outline" (click)="widgetOpen.set(!widgetOpen())">{{ widgetOpen() ? 'Close' : 'Open' }} widget</ui-button>
             <ui-button size="sm" variant="outline" (click)="widgetBusy.set(!widgetBusy())">{{ widgetBusy() ? 'Stop working' : 'Show it working' }}</ui-button>
             <ui-button size="sm" variant="outline" (click)="widgetSmall.set(!widgetSmall())">{{ widgetSmall() ? 'Usual size and place' : 'Small, 96px up' }}</ui-button>
+            <ui-button size="sm" variant="outline" (click)="widgetAtStart.set(!widgetAtStart())">{{ widgetAtStart() ? 'Dock at the end' : 'Dock at the start' }}</ui-button>
+            <ui-button size="sm" variant="outline" (click)="widgetMessage(false)">A new message</ui-button>
+            <ui-button size="sm" variant="outline" (click)="widgetMessage(true)">A long message</ui-button>
           </div>
           <div class="chat">
             <ui-chat-bubble>
@@ -1022,7 +1028,10 @@ provideUiConfig({ chatMineSide: 'right' })">
             [busy]="widgetBusy()"
             [size]="widgetSmall() ? 'sm' : 'md'"
             [insets]="widgetSmall() ? widgetRaised : widgetUsual"
-            [unread]="1"
+            [unread]="widgetUnread()"
+            [position]="widgetAtStart() ? 'start' : 'end'"
+            [preview]="widgetPreview()"
+            [previewId]="widgetPreviewId()"
             title="City Assistant"
             subtitle="AI · Usually replies instantly"
             notice="Answers come from an AI and cite their source."
@@ -1684,6 +1693,20 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   protected readonly widgetOpen = signal(false);
   protected readonly widgetBusy = signal(false);
   protected readonly widgetSmall = signal(false);
+  protected readonly widgetAtStart = signal(false);
+  protected readonly widgetUnread = signal(1);
+  protected readonly widgetPreview = signal<string | null>(null);
+  protected readonly widgetPreviewId = signal(0);
+  protected widgetMessage(long: boolean): void {
+    this.widgetOpen.set(false);
+    this.widgetUnread.update((n) => n + 1);
+    this.widgetPreviewId.update((n) => n + 1);
+    this.widgetPreview.set(
+      long
+        ? 'Your building permit was approved this morning. Bring the original site plan and your ID card to the counter on Hithadhoo before Thursday to collect it, or ask for it to be delivered.'
+        : 'Your permit is ready to collect.',
+    );
+  }
   protected readonly widgetUsual = {};
   protected readonly widgetRaised = { bottom: 96, side: 16 };
   protected readonly widgetLauncher = signal<UiChatLauncher>('floating');
@@ -1701,7 +1724,11 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'open', type: 'boolean (model)', default: 'false', desc: 'Two-way open state of the chat panel.' },
     { name: 'launcher', type: "'floating' | 'hover' | 'draggable'", default: "'floating'", desc: 'Launcher style: round corner button, expanding hover pill, or draggable head with edge snap and × drop zone.' },
     { name: 'position', type: "'start' | 'end'", default: "'end'", desc: 'Logical corner (mirrors in RTL).' },
-    { name: 'unread', type: 'number', default: '0', desc: 'Unread count badge on the launcher.' },
+    { name: 'unread', type: 'number', default: '0', desc: 'Unread count badge on the launcher. It waits while a message preview shows.' },
+    { name: 'preview', type: 'string | null', default: 'null', desc: 'A new message: its text shows in a small bubble beside the closed launcher (on the side with room), then fades into the unread badge. Shows on each new non-empty text or new previewId; one that arrives while the chat is open is not shown later. Pressing it opens the chat; its close button and Escape dismiss it. Plain text, cut after three lines. Wins over the teaser; hidden while the bubble is dragged.' },
+    { name: 'previewId', type: 'string | number | null', default: 'null', desc: 'The id of the message in preview. With it, the same words sent twice show twice (else set preview to null in between).' },
+    { name: 'previewDuration', type: 'number (ms)', default: '6000', desc: 'How long the preview stays. Hovering or focusing it stops the clock; 0 keeps it until it is closed.' },
+    { name: 'previewCloseLabel', type: 'string', default: "'Dismiss the message'", desc: 'Accessible name of the preview\'s close button.' },
     { name: 'insets', type: 'UiChatInsets: { top?, bottom?, side? }', default: '{}', desc: 'Pixels to keep free at the window edges, for an app with its own toolbar, sheet or timeline there. The panel shortens to fit, and the draggable bubble moves up when a sheet opens and back when it closes.' },
     { name: 'size', type: "'sm' | 'md'", default: "'md'", desc: 'The bubble: 52px, or 64px (52px docked on a phone).' },
     { name: 'closeOnBack', type: 'boolean', default: 'false', desc: 'The browser Back button closes the open chat instead of leaving the page. For anything else that covers the page, call uiCloseOnBack(open, close) from @zouriel/ui/behaviors.' },
@@ -1714,6 +1741,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   ];
   protected readonly chatWidgetOut: ApiRow[] = [
     { name: 'dismissed', type: 'void', default: '—', desc: 'Draggable launcher dropped onto the × dismiss zone.' },
+    { name: 'previewClosed', type: "UiChatPreviewCloseReason: 'timeout' | 'dismissed' | 'opened'", default: '—', desc: 'The message preview went away: its time was up, it was dismissed, or the chat was opened. Not emitted when the app clears preview.' },
     { name: 'teaserDismissed', type: 'void', default: '—', desc: 'One-time teaser bubble dismissed.' },
     { name: 'positionChange', type: 'UiChatHeadPosition', default: '—', desc: 'Draggable launcher snapped to a new { x, y } position.' },
   ];

@@ -10,6 +10,7 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
@@ -35,9 +36,18 @@ export interface UiChatInsets {
   side?: number;
 }
 
+/** Why a message preview went away: its time was up, the person closed it, or the chat was opened. */
+export type UiChatPreviewCloseReason = 'timeout' | 'dismissed' | 'opened';
+
 let nextWidgetId = 0;
 /** The draggable bubble's usual gap to the window's edges. */
 const EDGE = 16;
+/** The gap between the launcher and a message preview beside it. */
+const PREVIEW_GAP = 12;
+/** A preview resumed after a hover or focus stays at least this long. */
+const PREVIEW_RESUME = 1000;
+/** Longer than the fade in any theme, so the faded preview is only then taken out. */
+const PREVIEW_FADE = 320;
 
 /**
  * `ui-chat-widget` — a corner-docked or draggable chat launcher and panel with header,
@@ -50,6 +60,10 @@ const EDGE = 16;
  * Over an app's own bars (0.133): `insets` keeps the bubble and its panel clear of a toolbar, a sheet or a
  * timeline, and follows them as they change; `size="sm"` is a 52px bubble; `busy` turns a ring around the
  * closed bubble while the assistant works.
+ *
+ * Message preview (0.135): set `preview` to a new message's text and it shows in a small bubble beside the closed
+ * launcher for `previewDuration`, then fades into the `unread` badge. Give each message its own `previewId` (or set
+ * `preview` back to null in between) so the same words sent twice show twice.
  */
 @Component({
   selector: 'ui-chat-widget',
@@ -60,6 +74,7 @@ const EDGE = 16;
     '[class.drag-mode]': "launcher() === 'draggable'",
     '[class.tucked]': 'tucked()',
     '[class.sm]': "size() === 'sm'",
+    '[class.pill-mode]': "launcher() === 'hover'",
     '[style.--ui-chat-inset-bottom]': 'px(insets().bottom)',
     '[style.--ui-chat-inset-side]': 'px(insets().side)',
     '[style.--ui-chat-panel-trim]': 'px(panelTrim())',
@@ -109,7 +124,39 @@ const EDGE = 16;
         <footer><ng-content select="[chat-footer]" /></footer>
       </section>
     }
-    @if (teaser() && launcher() === 'floating' && !open() && !teaserGone()) {
+    <!-- Always there, so a preview put into it is announced, once, whatever the bubble does (a drag hides it). -->
+    <span class="preview-status" role="status">{{ previewUp() ? previewText() : '' }}</span>
+    @if (previewText() && !dragging()) {
+      <div
+        class="preview-slot"
+        [class.beside-left]="launcher() === 'draggable' && headOnLeft()"
+        [class.hangs]="launcher() === 'draggable' && opensDown()"
+        [class.leaving]="previewLeaving()"
+        [style.left.px]="launcher() === 'draggable' && headOnLeft() ? head().x + bubble() + previewGap : null"
+        [style.right.px]="launcher() === 'draggable' && !headOnLeft() ? win().w - head().x + previewGap : null"
+        [style.top.px]="launcher() === 'draggable' && opensDown() ? head().y : null"
+        [style.bottom.px]="launcher() === 'draggable' && !opensDown() ? win().h - head().y - bubble() : null"
+        [style.min-height.px]="launcher() === 'draggable' ? bubble() : null"
+        [style.max-width.px]="launcher() === 'draggable' ? previewRoom() : null"
+      >
+        <div
+          #previewBox
+          class="preview"
+          (pointerenter)="holdPreview('hover', true)"
+          (pointerleave)="holdPreview('hover', false)"
+          (focusin)="holdPreview('focus', true)"
+          (focusout)="holdPreview('focus', false)"
+        >
+          <button type="button" class="preview-open" [attr.aria-label]="launcherLabel() + ': ' + previewText()" (click)="setOpen(true)">
+            <span class="preview-text" dir="auto">{{ previewText() }}</span>
+          </button>
+          <button type="button" class="preview-close" [attr.aria-label]="previewCloseLabel()" (click)="endPreview('dismissed')">
+            <hugeicons-icon aria-hidden="true" [icon]="cancelIcon" [strokeWidth]="1.8" [size]="16" />
+          </button>
+        </div>
+      </div>
+    }
+    @if (teaser() && launcher() === 'floating' && !open() && !teaserGone() && !previewText()) {
       <div class="teaser" role="status">
         <span>{{ teaser() }}</span>
         <button type="button" aria-label="Dismiss" (click)="dismissTeaser()">
@@ -149,8 +196,8 @@ const EDGE = 16;
             <small>{{ hint() }}</small>
           </span>
         }
-        @if (unread() > 0 && !open()) {
-          <span class="badge" [attr.aria-label]="unread() + ' unread'">{{ unread() > 99 ? '99+' : unread() }}</span>
+        @if (unread() > 0 && !open() && !previewUp()) {
+          <span class="badge" [class.back]="previewed()" [attr.aria-label]="unread() + ' unread'">{{ unread() > 99 ? '99+' : unread() }}</span>
         }
       </button>
     }
@@ -305,6 +352,7 @@ const EDGE = 16;
       cursor: pointer;
       touch-action: none;
       user-select: none;
+      font-family: inherit;
     }
     /* On a filled circle the icon takes the circle's text colour, not the page's icon colour. */
     .launcher hugeicons-icon,
@@ -330,7 +378,7 @@ const EDGE = 16;
       pointer-events: none;
       animation: ring-turn 1.1s linear infinite;
     }
-    /* The pill clips what is outside it, so the ring goes around its icon. */
+    /* Inside the pill, the ring goes around its icon. */
     .pill .ring {
       inset: 3px auto 3px 3px;
       width: 58px;
@@ -389,19 +437,178 @@ const EDGE = 16;
       place-items: center;
       cursor: pointer;
     }
+    .badge.back {
+      animation: badge-back var(--ui-motion-base) var(--ui-ease-spring) backwards;
+    }
+    @keyframes badge-back {
+      from {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+    }
+    .preview-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    /* As tall as the launcher at least, so a short preview is level with it and a long one grows away from the
+       window's edge. --_launch is the widest the launcher gets. */
+    :host {
+      --_launch: 64px;
+    }
+    :host(.sm) {
+      --_launch: 52px;
+    }
+    :host(.pill-mode) {
+      --_launch: 340px;
+    }
+    .preview-slot {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: calc(100% + var(--ui-space-3));
+      min-height: 100%;
+      width: max-content;
+      max-width: min(
+        260px,
+        calc(
+          100vw - var(--_launch) - var(--ui-chat-inset-side, var(--ui-space-6)) - var(--ui-space-3) - var(--ui-space-4) -
+            env(safe-area-inset-left) - env(safe-area-inset-right)
+        )
+      );
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      --_from: 16px;
+    }
+    :host(.at-start) .preview-slot {
+      inset-inline-end: auto;
+      inset-inline-start: calc(100% + var(--ui-space-3));
+    }
+    :host(.drag-mode) .preview-slot {
+      position: fixed;
+      inset: auto;
+      transition:
+        top var(--ui-motion-base) var(--ui-ease-decelerate),
+        bottom var(--ui-motion-base) var(--ui-ease-decelerate);
+    }
+    .preview {
+      box-sizing: border-box;
+      min-width: 0;
+      max-width: 100%;
+      display: flex;
+      align-items: flex-start;
+      background: var(--ui-color-surface-raised);
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-lg);
+      box-shadow: var(--ui-shadow-2);
+      pointer-events: auto;
+      transform-origin: bottom right;
+      /* Out of the launcher. Only while it plays: a transform left behind would cut the page off from any glass here. */
+      animation: preview-in var(--ui-motion-slow) var(--ui-ease-spring) backwards;
+      transition: opacity var(--ui-motion-base) var(--ui-ease-standard);
+    }
+    /* The corner nearest the launcher is the tight one: right, or left when the launcher is on the left. */
+    :host(:not(.at-start):not(.drag-mode)) .preview {
+      border-end-end-radius: var(--ui-radius-xs);
+    }
+    :host(.at-start:not(.drag-mode)) .preview {
+      border-end-start-radius: var(--ui-radius-xs);
+    }
+    :host(.at-start:not(.drag-mode)) .preview-slot:dir(ltr),
+    :host(:not(.at-start):not(.drag-mode)) .preview-slot:dir(rtl),
+    .preview-slot.beside-left {
+      --_from: -16px;
+    }
+    :host(.at-start:not(.drag-mode)) .preview:dir(ltr),
+    :host(:not(.at-start):not(.drag-mode)) .preview:dir(rtl),
+    .beside-left .preview {
+      transform-origin: bottom left;
+    }
+    :host(.drag-mode) .preview {
+      border-bottom-right-radius: var(--ui-radius-xs);
+    }
+    :host(.drag-mode) .beside-left .preview {
+      border-bottom-right-radius: var(--ui-radius-lg);
+      border-bottom-left-radius: var(--ui-radius-xs);
+    }
+    :host(.drag-mode) .hangs .preview {
+      border-radius: var(--ui-radius-lg);
+      border-top-right-radius: var(--ui-radius-xs);
+      transform-origin: top right;
+    }
+    :host(.drag-mode) .hangs.beside-left .preview {
+      border-top-right-radius: var(--ui-radius-lg);
+      border-top-left-radius: var(--ui-radius-xs);
+      transform-origin: top left;
+    }
+    .leaving .preview {
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes preview-in {
+      from {
+        opacity: 0;
+        transform: translateX(var(--_from)) scale(0.6);
+      }
+    }
+    .preview-open,
+    .preview-close {
+      border: 0;
+      background: none;
+      font: inherit;
+      cursor: pointer;
+    }
+    .preview-open {
+      flex: 1;
+      min-width: 0;
+      padding: var(--ui-space-3);
+      padding-inline-end: var(--ui-space-1);
+      border-radius: inherit;
+      color: var(--ui-color-text);
+      font-size: var(--ui-font-size-sm);
+      line-height: 1.45;
+      text-align: start;
+    }
+    .preview-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .preview-close {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      margin: var(--ui-space-2);
+      margin-inline-start: 0;
+      padding: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ui-color-icon);
+    }
+    .preview-close:hover {
+      background: var(--ui-color-elevated-hover);
+    }
     .pill {
       width: auto;
       max-width: 64px;
       padding: 0 17px;
       border-radius: 32px;
       gap: 0;
-      overflow: hidden;
       transition:
         max-width var(--ui-motion-base) var(--ui-ease-standard),
         box-shadow var(--ui-motion-base) var(--ui-ease-standard);
     }
+    /* The copy is what is clipped, not the pill: the badge sits over the pill's edge. */
     .pill-copy {
+      min-width: 0;
       max-width: 0;
+      overflow: hidden;
       opacity: 0;
       white-space: nowrap;
       text-align: start;
@@ -496,12 +703,23 @@ const EDGE = 16;
       }
     }
     @media (max-width: 600px) {
+      :host(:not(.drag-mode)) {
+        --_launch: 52px;
+      }
       /* Phones: a smaller bubble, and out of the way while the person scrolls down through content (back on
          scrolling up, at the page's end, or when it has keyboard focus). */
       :host(:not(.drag-mode)) .launcher {
         width: 52px;
         height: 52px;
         transition: transform var(--ui-motion-base) var(--ui-ease-standard), opacity var(--ui-motion-base) var(--ui-ease-standard);
+      }
+      /* The pill is a plain bubble here, with no room for its words. */
+      :host(:not(.drag-mode)) .pill {
+        gap: 0;
+        padding: 0;
+      }
+      .pill .pill-copy {
+        display: none;
       }
       :host(.tucked:not(.open):not(.drag-mode)) .launcher:not(:focus-visible) {
         transform: translateY(calc(100% + var(--ui-space-8)));
@@ -534,8 +752,14 @@ const EDGE = 16;
     }
     @media (prefers-reduced-motion: reduce) {
       .panel,
-      .ring {
+      .ring,
+      .preview,
+      .badge.back {
         animation: none;
+      }
+      .preview,
+      :host(.drag-mode) .preview-slot {
+        transition: none;
       }
       .ring {
         border-color: var(--ui-color-accent);
@@ -580,6 +804,21 @@ export class UiChatWidget implements OnDestroy {
   /** The browser's Back button closes the open chat instead of leaving the page (see `uiCloseOnBack`). */
   readonly closeOnBack = input(false);
 
+  /**
+   * A new message's text, shown in a small bubble beside the closed launcher for `previewDuration`; the `unread` badge
+   * waits until it has gone. It shows when this becomes a new non-empty text (also a first one), or when `previewId`
+   * changes. Arriving while the chat is open, it is not shown later either. Back to null takes it away. Plain text, cut
+   * after three lines; it is announced in full, so keep it to a sentence or two.
+   */
+  readonly preview = input<string | null>(null);
+  /** The message's own id. With it, the same words sent twice show twice (else set `preview` to null in between). */
+  readonly previewId = input<string | number | null>(null);
+  /** How long the preview stays, in ms; hovering or focusing it stops the clock. 0 keeps it until it is closed. */
+  readonly previewDuration = input(6000);
+  readonly previewCloseLabel = input('Dismiss the message');
+
+  /** The preview went away by itself, was closed, or the chat was opened; not when the app took it away. */
+  readonly previewClosed = output<UiChatPreviewCloseReason>();
   readonly dismissed = output<void>();
   readonly teaserDismissed = output<void>();
   readonly positionChange = output<UiChatHeadPosition>();
@@ -604,16 +843,84 @@ export class UiChatWidget implements OnDestroy {
     if (Math.abs(delta) < 8) return;
     this.lastScrollY = y;
     const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
-    this.tucked.set(delta > 0 && !atEnd && !this.open());
+    this.tucked.set(delta > 0 && !atEnd && !this.open() && !this.previewUp());
   }
   protected readonly dragging = signal(false);
+
+  protected readonly previewGap = PREVIEW_GAP;
+  protected readonly previewText = signal('');
+  /** Fading out: still drawn, but no longer there for the badge, a screen reader or a finger. */
+  protected readonly previewLeaving = signal(false);
+  protected readonly previewUp = computed(() => this.previewText() !== '' && !this.previewLeaving());
+  /** A preview has come and gone, so the badge takes over from it with a small pop. */
+  protected readonly previewed = signal(false);
+  private readonly previewBox = viewChild<ElementRef<HTMLElement>>('previewBox');
+  private readonly previewHolds = new Set<'hover' | 'focus' | 'drag'>();
+  private previewLeft = 0;
+  private previewSince = 0;
+  private previewTimer?: ReturnType<typeof setTimeout>;
+
+  private showPreview(text: string): void {
+    if (typeof window === 'undefined') return;
+    if (!text) {
+      if (this.previewUp()) this.fadePreview();
+      return;
+    }
+    if (this.open() || this.hidden()) return;
+    if (!this.previewUp()) this.previewHolds.clear();
+    this.previewText.set(text);
+    this.previewLeaving.set(false);
+    this.tucked.set(false);
+    this.previewLeft = this.previewDuration();
+    this.runPreview();
+  }
+
+  /** (Re)starts the clock for what is left of it, unless something holds it. */
+  private runPreview(): void {
+    clearTimeout(this.previewTimer);
+    this.previewSince = Date.now();
+    if (this.previewHolds.size || this.previewDuration() <= 0) return;
+    this.previewTimer = setTimeout(() => this.endPreview('timeout'), this.previewLeft);
+  }
+
+  protected holdPreview(why: 'hover' | 'focus' | 'drag', on: boolean): void {
+    if (!this.previewUp() || on === this.previewHolds.has(why)) return;
+    const held = this.previewHolds.size > 0;
+    if (on) this.previewHolds.add(why);
+    else this.previewHolds.delete(why);
+    if (!held) this.previewLeft -= Date.now() - this.previewSince;
+    else if (!this.previewHolds.size) this.previewLeft = Math.max(this.previewLeft, PREVIEW_RESUME);
+    this.runPreview();
+  }
+
+  protected endPreview(reason: UiChatPreviewCloseReason): void {
+    if (!this.previewUp()) return;
+    // Closed from the keyboard, the focus goes to what is left: the launcher.
+    if (reason === 'dismissed' && this.previewBox()?.nativeElement.contains(document.activeElement)) this.launch()?.nativeElement.focus();
+    this.fadePreview();
+    if (reason === 'opened' || this.hidden()) this.dropPreview();
+    this.previewClosed.emit(reason);
+  }
+
+  private fadePreview(): void {
+    clearTimeout(this.previewTimer);
+    this.previewed.set(true);
+    this.previewLeaving.set(true);
+    this.previewTimer = setTimeout(() => this.dropPreview(), PREVIEW_FADE);
+  }
+
+  private dropPreview(): void {
+    clearTimeout(this.previewTimer);
+    this.previewText.set('');
+    this.previewLeaving.set(false);
+  }
 
   /**
    * The height of an assistance bar pinned to the bottom of the screen (`--ui-assistance-bar-height` on the root),
    * so the draggable bubble's resting place is above it; it follows the bar as it grows, appears or hides.
    */
   private readonly barHeight = signal(0);
-  private readonly win = signal({ w: 1024, h: 768 });
+  protected readonly win = signal({ w: 1024, h: 768 });
   /** Where the bubble is while it is dragged; let go, it rests on a side. */
   private readonly dragAt = signal<UiChatHeadPosition | null>(null);
   private readonly headSide = signal<'left' | 'right' | null>(null);
@@ -635,6 +942,11 @@ export class UiChatWidget implements OnDestroy {
     return { x: side === 'left' ? b.left : b.right, y: Math.min(Math.max(b.top, y), b.bottom) };
   });
   protected readonly headOnLeft = computed(() => this.head().x + this.bubble() / 2 < this.win().w / 2);
+  /** The widest a preview beside the draggable bubble may be, keeping the insets on its far side too. */
+  protected readonly previewRoom = computed(() => {
+    const b = this.bounds();
+    return Math.max(0, Math.min(260, b.right - b.left - PREVIEW_GAP));
+  });
   /** How much shorter than usual the panel is, so it fits between the insets with the bubble beside it. */
   protected readonly panelTrim = computed(() => {
     const drag = this.launcher() === 'draggable';
@@ -694,10 +1006,16 @@ export class UiChatWidget implements OnDestroy {
       this.setClearance(!this.hidden(), usual ? undefined : `calc(${this.bubble()}px + ${gap} + var(--ui-space-4) + env(safe-area-inset-bottom))`);
     });
     effect(() => {
+      const text = (this.preview() ?? '').trim();
+      this.previewId();
+      untracked(() => this.showPreview(text));
+    });
+    effect(() => {
       const isOpen = this.open();
       if (isOpen === this.wasOpen) return;
       this.wasOpen = isOpen;
       if (isOpen) {
+        untracked(() => this.endPreview('opened'));
         // Opened from elsewhere on the page after the bubble was dismissed: bring the bubble back to its corner,
         // so the panel opens beside a bubble instead of floating where the bubble was dropped.
         if (this.hidden()) {
@@ -722,6 +1040,7 @@ export class UiChatWidget implements OnDestroy {
 
   ngOnDestroy(): void {
     this.setClearance(false);
+    clearTimeout(this.previewTimer);
     this.observer?.disconnect();
     this.resizing?.disconnect();
   }
@@ -811,11 +1130,12 @@ export class UiChatWidget implements OnDestroy {
     this.open.set(v);
   }
 
-  /** Only with focus in the chat: Escape anywhere else on the page belongs to the page. */
+  /** Only with focus in the chat (or its preview): Escape anywhere else on the page belongs to the page. */
   protected escape(e: Event): void {
-    if (!this.open() || e.defaultPrevented) return;
+    if (e.defaultPrevented || !(this.open() || this.previewUp())) return;
     e.stopPropagation();
-    this.setOpen(false);
+    if (this.open()) this.setOpen(false);
+    else this.endPreview('dismissed');
   }
 
   protected dismissTeaser(): void {
@@ -848,6 +1168,7 @@ export class UiChatWidget implements OnDestroy {
     const dy = e.clientY - this.start.y;
     if (Math.hypot(dx, dy) > 5) {
       this.dragging.set(true);
+      this.holdPreview('drag', true);
       this.moved = true;
     }
     if (!this.dragging()) return;
@@ -865,6 +1186,7 @@ export class UiChatWidget implements OnDestroy {
     const half = this.bubble() / 2;
     if (this.dragging() && this.dismissible() && Math.hypot(h.x + half - w / 2, h.y + half - (ht - 56 - (this.insets().bottom ?? 0))) < 56) {
       this.hidden.set(true);
+      this.endPreview('dismissed');
       this.dismissed.emit();
     } else if (this.dragging()) {
       const velocity = (e.clientX - this.start.x) / Math.max(1, performance.now() - this.start.t);
@@ -872,6 +1194,7 @@ export class UiChatWidget implements OnDestroy {
     }
     this.dragAt.set(null);
     this.dragging.set(false);
+    this.holdPreview('drag', false);
     this.start = undefined;
   }
 
