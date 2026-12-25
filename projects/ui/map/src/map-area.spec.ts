@@ -2,7 +2,7 @@ import { ApplicationRef, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type * as Leaflet from 'leaflet';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { UI_STRINGS, defaultUiStrings } from '@zouriel/ui';
 import {
   UiMap, uiMapAreaBounds, uiMapAreaStep, uiMapFormatRadius, uiMapMetersPerPx, uiMapNiceRadius, type UiMapArea,
@@ -14,6 +14,8 @@ globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {
 
 const C = { lat: 4.1755, lng: 73.5093 };
 
+const matchMediaBefore = window.matchMedia;
+afterEach(() => { window.matchMedia = matchMediaBefore; });
 beforeEach(() => {
   window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
 });

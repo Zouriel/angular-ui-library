@@ -29,9 +29,6 @@ let reduced = false;
 let now = 0;
 let revoked: string[] = [];
 let urlNumber = 0;
-let originalWindowRaf: typeof window.requestAnimationFrame;
-let originalWindowCancelRaf: typeof window.cancelAnimationFrame;
-let originalWindowMatchMedia: typeof window.matchMedia;
 
 function flushFrame(time: number): void {
   now = time;
@@ -56,9 +53,6 @@ async function settle(fixture: Pick<ComponentFixture<Host>, 'detectChanges' | 'w
 
 describe('ui-glass-backdrop transitions', () => {
   beforeEach(() => {
-    originalWindowRaf = window.requestAnimationFrame;
-    originalWindowCancelRaf = window.cancelAnimationFrame;
-    originalWindowMatchMedia = window.matchMedia;
     vi.useFakeTimers();
     frames = [];
     reduced = false;
@@ -75,9 +69,9 @@ describe('ui-glass-backdrop transitions', () => {
       frames.push(callback);
       return frames.length;
     };
-    Object.defineProperty(window, 'matchMedia', { configurable: true, value: matchMedia });
-    Object.defineProperty(window, 'requestAnimationFrame', { configurable: true, value: requestAnimationFrame });
-    Object.defineProperty(window, 'cancelAnimationFrame', { configurable: true, value: () => {} });
+    vi.stubGlobal('matchMedia', matchMedia);
+    vi.stubGlobal('requestAnimationFrame', requestAnimationFrame);
+    vi.stubGlobal('cancelAnimationFrame', () => {});
     vi.spyOn(performance, 'now').mockImplementation(() => now);
     vi.stubGlobal('Image', class {
       naturalWidth = 400;
@@ -96,12 +90,8 @@ describe('ui-glass-backdrop transitions', () => {
   });
 
   afterEach(() => {
-    if (originalWindowRaf) Object.defineProperty(window, 'requestAnimationFrame', { configurable: true, value: originalWindowRaf });
-    else delete (window as { requestAnimationFrame?: typeof window.requestAnimationFrame }).requestAnimationFrame;
-    if (originalWindowCancelRaf) Object.defineProperty(window, 'cancelAnimationFrame', { configurable: true, value: originalWindowCancelRaf });
-    else delete (window as { cancelAnimationFrame?: typeof window.cancelAnimationFrame }).cancelAnimationFrame;
-    if (originalWindowMatchMedia) Object.defineProperty(window, 'matchMedia', { configurable: true, value: originalWindowMatchMedia });
-    else delete (window as { matchMedia?: typeof window.matchMedia }).matchMedia;
+    // Before the real timers come back: a frame function left read-only makes that fail half way, and every spec after it.
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     vi.useRealTimers();
   });

@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiScrubber } from './scrubber';
 
 @Component({
@@ -25,6 +25,9 @@ describe('UiScrubber fit and thumbnails (0.132.0)', () => {
   };
 
   beforeEach(() => {
+    // Specs share one page, and another may have left it without animation frames.
+    vi.stubGlobal('requestAnimationFrame', () => 1);
+    vi.stubGlobal('cancelAnimationFrame', () => {});
     // The strip is 500px wide: 4 units to a pixel.
     globalThis.ResizeObserver = class {
       constructor(cb: ResizeObserverCallback) { cb([{ contentRect: { width: 500 } } as ResizeObserverEntry], this as unknown as ResizeObserver); }
@@ -34,7 +37,7 @@ describe('UiScrubber fit and thumbnails (0.132.0)', () => {
     host = fixture.componentInstance;
     fixture.detectChanges();
   });
-  afterEach(() => { globalThis.ResizeObserver = original; });
+  afterEach(() => { globalThis.ResizeObserver = original; vi.unstubAllGlobals(); });
 
   it('shows the whole length, and the playhead moves over it', () => {
     expect(strip().querySelector<HTMLElement>('.track')!.style.width).toBe('500px');

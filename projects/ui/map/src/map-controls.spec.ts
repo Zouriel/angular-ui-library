@@ -32,6 +32,8 @@ const rule = (selector: string) => {
 const prop = (block: string, p: string) => block.match(new RegExp(`(?:^|[\\s;])${p}:\\s*([^;]+);`))?.[1].trim();
 
 const offsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')!;
+const matchMediaBefore = window.matchMedia;
+afterEach(() => { window.matchMedia = matchMediaBefore; });
 beforeEach(() => {
   window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
   Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import type * as Leaflet from 'leaflet';
 import CenterFocusIcon from '@hugeicons/core-free-icons/CenterFocusIcon';
 import { UI_STRINGS, defaultUiStrings } from '@zouriel/ui';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiMap, uiMapLabelShown, UI_MAP_SELECTED_DOT, type UiLatLng, type UiMapControl, type UiMapMarker, type UiMapMarkerLabels } from './map';
 
 /*
@@ -30,6 +30,8 @@ const rule = (selector: string) => {
 };
 const prop = (block: string, p: string) => block.match(new RegExp(`(?:^|[\\s;])${p}:\\s*([^;]+);`))?.[1].trim();
 
+const matchMediaBefore = window.matchMedia;
+afterEach(() => { window.matchMedia = matchMediaBefore; });
 let reduce = true;
 beforeEach(() => {
   reduce = true;

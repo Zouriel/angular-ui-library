@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type * as Leaflet from 'leaflet';
 import CenterFocusIcon from '@hugeicons/core-free-icons/CenterFocusIcon';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiMap, type UiLatLng, type UiMapControl, type UiMapMarker, type UiMapUserLocation } from './map';
 
 /* 0.43.1: mapTap reports only a tap on the map background. */
@@ -13,6 +13,8 @@ globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {
 const C: UiLatLng = { lat: 4.1755, lng: 73.5093 };
 const MARKER: UiMapMarker = { id: 'nurse', lat: 4.1762, lng: 73.5105, label: 'Aminath Hassan, RN' };
 
+const matchMediaBefore = window.matchMedia;
+afterEach(() => { window.matchMedia = matchMediaBefore; });
 beforeEach(() => {
   window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
 });
