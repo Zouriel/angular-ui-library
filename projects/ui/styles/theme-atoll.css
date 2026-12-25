@@ -144,8 +144,8 @@
   --ui-color-secondary: #e8eef3; /* --ui-atoll-navy-100 */
   --ui-color-secondary-hover: #b8c6d3; /* --ui-atoll-navy-200 */
   --ui-color-secondary-contrast: #19344d; /* --ui-atoll-navy-700 */
-  --ui-color-accent: #bfda70; /* --ui-atoll-logo-lime; navy text on it, never white */
-  --ui-color-accent-contrast: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-color-accent: #c4db6a; /* --ui-atoll-action-lime: the design's main buttons; navy text on it, never white */
+  --ui-color-accent-contrast: #19344d; /* --ui-atoll-navy-700 */
   --ui-color-accent-subtle: #e3efd0; /* --ui-atoll-tint-lime */
   --ui-color-accent-strong: #207040; /* --ui-atoll-text-link */
   /* Status pairs (brand guide): in review, done, action needed, failed. Always with a written label. */
@@ -643,8 +643,8 @@
   --ui-color-secondary: #2b4a66; /* --ui-atoll-navy-600 */
   --ui-color-secondary-hover: #365a7a; /* not in the design: navy-600 one step lighter */
   --ui-color-secondary-contrast: #ffffff; /* --ui-atoll-surface-white */
-  --ui-color-accent: #bfda70; /* --ui-atoll-logo-lime */
-  --ui-color-accent-contrast: #0b1f2e; /* --ui-atoll-navy-900 */
+  --ui-color-accent: #c4db6a; /* --ui-atoll-action-lime */
+  --ui-color-accent-contrast: #19344d; /* --ui-atoll-navy-700 */
   --ui-color-accent-subtle: #2b4a66; /* --ui-atoll-bg-accent */
   --ui-color-accent-strong: #bfda70; /* --ui-atoll-text-link */
   /* Not in the design (it has no dark status pairs): light tones on navy that keep 6.8:1 or more. */

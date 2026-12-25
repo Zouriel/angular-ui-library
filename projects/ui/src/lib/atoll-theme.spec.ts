@@ -100,6 +100,14 @@ describe('atoll theme', () => {
     expect(value(light, '--ui-color-border-focus')).toBe('#19344d');
   });
 
+  it('makes the accent button the design main button: action lime with navy-700 text, in both sets', () => {
+    // The screens draw "Start this application", "Give your view"... in action/lime #c4db6a (not the logo lime).
+    for (const set of [light, dark]) {
+      expect(value(set, '--ui-color-accent')).toBe(value(set, '--ui-atoll-action-lime'));
+      expect(value(set, '--ui-color-accent-contrast')).toBe(value(set, '--ui-atoll-navy-700'));
+    }
+  });
+
   it('holds each library role at exactly the value of the design token its comment names, in both sets', () => {
     // Library roles hold literal colours (the contrast tooling reads them), each marked with its source token.
     let checked = 0;
