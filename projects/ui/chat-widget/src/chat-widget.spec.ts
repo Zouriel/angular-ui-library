@@ -431,7 +431,7 @@ describe('draggable bubble resting above a pinned assistance bar', () => {
 
 @Component({
   imports: [UiChatWidget],
-  template: `<ui-chat-widget [(open)]="open" [launcher]="launcher()" [insets]="insets()" [size]="size()" [busy]="busy()" busyLabel="Working on it" launcherLabel="Ask AI" [dismissible]="false" (positionChange)="last = $event" />`,
+  template: `<ui-chat-widget [(open)]="open" [launcher]="launcher()" [insets]="insets()" [size]="size()" [busy]="busy()" busyLabel="Working on it" launcherLabel="Ask AI" [dismissible]="dismissible()" (positionChange)="last = $event" />`,
 })
 class InsetHost {
   readonly open = signal(false);
@@ -439,6 +439,7 @@ class InsetHost {
   readonly insets = signal<UiChatInsets>({});
   readonly size = signal<UiChatLauncherSize>('sm');
   readonly busy = signal(false);
+  readonly dismissible = signal(false);
   last: UiChatHeadPosition | null = null;
 }
 
@@ -477,6 +478,14 @@ describe('ui-chat-widget over an app\'s own bars (0.133)', () => {
     host.insets.set({ top: 60, bottom: 130, side: 10 });
     f.detectChanges();
     expect(head().style.top).toBe('562px');
+  });
+
+  it('can still be dropped on the X, which rises with the bottom inset', () => {
+    const { f, el, head } = setup((x) => { x.insets.set({ bottom: 200 }); x.dismissible.set(true); });
+    // bubble at (322, 592); the X is centred 56px above the inset: (195, 588)
+    drag(head(), [348, 618], [195, 588]);
+    f.detectChanges();
+    expect(el.querySelector('.launcher')).toBeNull();
   });
 
   it('cannot be left above the top inset', () => {

@@ -470,7 +470,7 @@ const EDGE = 16;
     }
     .drop {
       position: fixed;
-      inset-block-end: calc(28px + env(safe-area-inset-bottom));
+      inset-block-end: calc(28px + var(--ui-chat-inset-bottom, 0px) + env(safe-area-inset-bottom));
       left: 50%;
       translate: -50% 0;
       width: 56px;
@@ -857,7 +857,7 @@ export class UiChatWidget implements OnDestroy {
     const h = this.head();
     const { w, h: ht } = this.win();
     const half = this.bubble() / 2;
-    if (this.dragging() && this.dismissible() && Math.hypot(h.x + half - w / 2, h.y + half - (ht - 56)) < 56) {
+    if (this.dragging() && this.dismissible() && Math.hypot(h.x + half - w / 2, h.y + half - (ht - 56 - (this.insets().bottom ?? 0))) < 56) {
       this.hidden.set(true);
       this.dismissed.emit();
     } else if (this.dragging()) {
