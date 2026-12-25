@@ -1004,6 +1004,8 @@ provideUiConfig({ chatMineSide: 'right' })">
           <div class="row fc-controls">
             <ui-segmented size="sm" label="Launcher mode" [options]="launcherModes" [value]="widgetLauncher()" (valueChange)="widgetLauncher.set($any($event))" />
             <ui-button size="sm" variant="outline" (click)="widgetOpen.set(!widgetOpen())">{{ widgetOpen() ? 'Close' : 'Open' }} widget</ui-button>
+            <ui-button size="sm" variant="outline" (click)="widgetBusy.set(!widgetBusy())">{{ widgetBusy() ? 'Stop working' : 'Show it working' }}</ui-button>
+            <ui-button size="sm" variant="outline" (click)="widgetSmall.set(!widgetSmall())">{{ widgetSmall() ? 'Usual size and place' : 'Small, 96px up' }}</ui-button>
           </div>
           <div class="chat">
             <ui-chat-bubble>
@@ -1017,6 +1019,9 @@ provideUiConfig({ chatMineSide: 'right' })">
           <ui-chat-widget
             [(open)]="widgetOpen"
             [launcher]="widgetLauncher()"
+            [busy]="widgetBusy()"
+            [size]="widgetSmall() ? 'sm' : 'md'"
+            [insets]="widgetSmall() ? widgetRaised : widgetUsual"
             [unread]="1"
             title="City Assistant"
             subtitle="AI · Usually replies instantly"
@@ -1677,6 +1682,10 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { term: 'Total', detail: 'USD 157.80', ltr: true, total: true },
   ];
   protected readonly widgetOpen = signal(false);
+  protected readonly widgetBusy = signal(false);
+  protected readonly widgetSmall = signal(false);
+  protected readonly widgetUsual = {};
+  protected readonly widgetRaised = { bottom: 96, side: 16 };
   protected readonly widgetLauncher = signal<UiChatLauncher>('floating');
   protected readonly widgetLastAction = signal('');
   protected readonly launcherModes = [
@@ -1693,6 +1702,9 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'launcher', type: "'floating' | 'hover' | 'draggable'", default: "'floating'", desc: 'Launcher style: round corner button, expanding hover pill, or draggable head with edge snap and × drop zone.' },
     { name: 'position', type: "'start' | 'end'", default: "'end'", desc: 'Logical corner (mirrors in RTL).' },
     { name: 'unread', type: 'number', default: '0', desc: 'Unread count badge on the launcher.' },
+    { name: 'insets', type: 'UiChatInsets: { top?, bottom?, side? }', default: '{}', desc: 'Pixels to keep free at the window edges, for an app with its own toolbar, sheet or timeline there. The panel shortens to fit, and the draggable bubble moves up when a sheet opens and back when it closes.' },
+    { name: 'size', type: "'sm' | 'md'", default: "'md'", desc: 'The bubble: 52px, or 64px (52px docked on a phone).' },
+    { name: 'busy / busyLabel', type: 'boolean / string', default: "false / 'Working'", desc: 'A ring turns around the closed bubble while the assistant works, and its accessible name says so.' },
     { name: 'title / subtitle / notice', type: 'string', default: "'Assistant' / '' / ''", desc: 'Header title, subtitle, and optional notice strip.' },
     { name: 'launcherLabel / closeLabel', type: 'string', default: "'Open the assistant' / 'Close the assistant'", desc: 'Accessible names for the launcher button and panel close button.' },
     { name: 'teaser / label / hint', type: 'string', default: "'' / 'Ask the Assistant' / …", desc: 'One-time teaser above floating launcher; two-line copy in hover pill.' },

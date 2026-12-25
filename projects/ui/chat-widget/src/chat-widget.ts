@@ -22,12 +22,22 @@ import SparklesIcon from '@hugeicons/core-free-icons/SparklesIcon';
 
 export type UiChatLauncher = 'hover' | 'floating' | 'draggable';
 export type UiChatPosition = 'start' | 'end';
+export type UiChatLauncherSize = 'sm' | 'md';
 export interface UiChatHeadPosition {
   x: number;
   y: number;
 }
+/** Room kept free between the window's edges and the chat, in pixels. An edge left out keeps its usual gap. */
+export interface UiChatInsets {
+  top?: number;
+  bottom?: number;
+  /** The docked side; for the draggable bubble, both sides. */
+  side?: number;
+}
 
 let nextWidgetId = 0;
+/** The draggable bubble's usual gap to the window's edges. */
+const EDGE = 16;
 
 /**
  * `ui-chat-widget` — a corner-docked or draggable chat launcher and panel with header,
@@ -36,6 +46,10 @@ let nextWidgetId = 0;
  * Page clearance: while the launcher shows, `--ui-chat-clearance` is set on the root element (0px otherwise).
  * Pad the page's main content and footer with it (`padding-block-end: var(--ui-chat-clearance)`); bottom
  * `ui-toast-host` stacks already sit above it.
+ *
+ * Over an app's own bars (0.133): `insets` keeps the bubble and its panel clear of a toolbar, a sheet or a
+ * timeline, and follows them as they change; `size="sm"` is a 52px bubble; `busy` turns a ring around the
+ * closed bubble while the assistant works.
  */
 @Component({
   selector: 'ui-chat-widget',
@@ -45,8 +59,13 @@ let nextWidgetId = 0;
     '[class.at-start]': "position() === 'start'",
     '[class.drag-mode]': "launcher() === 'draggable'",
     '[class.tucked]': 'tucked()',
-    '(document:keydown.escape)': 'escape()',
+    '[class.sm]': "size() === 'sm'",
+    '[style.--ui-chat-inset-bottom]': 'px(insets().bottom)',
+    '[style.--ui-chat-inset-side]': 'px(insets().side)',
+    '[style.--ui-chat-panel-trim]': 'px(panelTrim())',
+    '(keydown.escape)': 'escape($event)',
     '(window:scroll)': 'onPageScroll()',
+    '(window:resize)': 'measure()',
   },
   template: `
     @if (open()) {
@@ -104,7 +123,7 @@ let nextWidgetId = 0;
         class="launcher"
         [class.pill]="launcher() === 'hover'"
         [class.dragging]="dragging()"
-        [attr.aria-label]="launcherLabel()"
+        [attr.aria-label]="busy() && !open() ? launcherLabel() + ', ' + busyLabel() : launcherLabel()"
         [attr.aria-expanded]="open()"
         [style.left.px]="launcher() === 'draggable' ? head().x : null"
         [style.top.px]="launcher() === 'draggable' ? head().y : null"
@@ -118,8 +137,11 @@ let nextWidgetId = 0;
         <hugeicons-icon
           aria-hidden="true"
           [icon]="open() ? downIcon : launcher() === 'hover' ? sparkIcon : chatIcon"
-          [size]="open() || launcher() === 'hover' ? 30 : 32"
+          [size]="size() === 'sm' ? 26 : open() || launcher() === 'hover' ? 30 : 32"
         />
+        @if (busy() && !open()) {
+          <span class="ring" aria-hidden="true"></span>
+        }
         @if (launcher() === 'hover') {
           <span class="pill-copy">
             <b>{{ label() }}</b>
@@ -142,8 +164,8 @@ let nextWidgetId = 0;
       position: fixed;
       z-index: 60;
       /* Above an assistance bar pinned to the bottom of the screen (it sets --ui-assistance-bar-height). */
-      inset-block-end: calc(var(--ui-space-6) + var(--ui-assistance-bar-height, 0px) + env(safe-area-inset-bottom));
-      inset-inline-end: calc(var(--ui-space-6) + env(safe-area-inset-right));
+      inset-block-end: calc(var(--ui-chat-inset-bottom, var(--ui-space-6)) + var(--ui-assistance-bar-height, 0px) + env(safe-area-inset-bottom));
+      inset-inline-end: calc(var(--ui-chat-inset-side, var(--ui-space-6)) + env(safe-area-inset-right));
       display: flex;
       flex-direction: column;
       align-items: flex-end;
@@ -153,12 +175,12 @@ let nextWidgetId = 0;
     }
     :host(.at-start) {
       inset-inline-end: auto;
-      inset-inline-start: calc(var(--ui-space-6) + env(safe-area-inset-left));
+      inset-inline-start: calc(var(--ui-chat-inset-side, var(--ui-space-6)) + env(safe-area-inset-left));
       align-items: flex-start;
     }
     .panel {
       width: 380px;
-      height: min(600px, calc(100dvh - 112px));
+      height: min(600px, calc(100dvh - 112px - var(--ui-chat-panel-trim, 0px)));
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -284,6 +306,32 @@ let nextWidgetId = 0;
     }
     .launcher:hover {
       box-shadow: var(--ui-shadow-3);
+    }
+    :host(.sm) .launcher:not(.pill) {
+      width: 52px;
+      height: 52px;
+    }
+    /* The assistant is working while its panel is closed. */
+    .ring {
+      position: absolute;
+      inset: -5.5px;
+      box-sizing: border-box;
+      border: 2.5px solid transparent;
+      border-block-start-color: var(--ui-color-accent);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: ring-turn 1.1s linear infinite;
+    }
+    /* The pill clips what is outside it, so the ring goes around its icon. */
+    .pill .ring {
+      inset: 3px auto 3px 3px;
+      width: 58px;
+      border-block-start-color: currentColor;
+    }
+    @keyframes ring-turn {
+      to {
+        transform: rotate(1turn);
+      }
     }
     .badge {
       position: absolute;
@@ -477,8 +525,15 @@ let nextWidgetId = 0;
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .panel {
+      .panel,
+      .ring {
         animation: none;
+      }
+      .ring {
+        border-color: var(--ui-color-accent);
+      }
+      .pill .ring {
+        border-color: currentColor;
       }
       .pill,
       .pill-copy,
@@ -506,6 +561,13 @@ export class UiChatWidget implements OnDestroy {
    * (`dismissed` fires). Turn it off where the assistant must stay reachable from the page itself.
    */
   readonly dismissible = input(true);
+  /** Room to keep between the window's edges and the chat: a toolbar along the bottom, an open sheet. */
+  readonly insets = input<UiChatInsets>({});
+  /** 'sm' is a 52px bubble at every width; 'md' is 64px (52px docked on a phone). */
+  readonly size = input<UiChatLauncherSize>('md');
+  /** The assistant is working: a ring turns around the closed bubble. */
+  readonly busy = input(false);
+  readonly busyLabel = input('Working');
 
   readonly dismissed = output<void>();
   readonly teaserDismissed = output<void>();
@@ -540,19 +602,49 @@ export class UiChatWidget implements OnDestroy {
    * so the draggable bubble's resting place is above it; it follows the bar as it grows, appears or hides.
    */
   private readonly barHeight = signal(0);
-  private readonly headX = signal<number | null>(null);
+  private readonly win = signal({ w: 1024, h: 768 });
+  /** Where the bubble is while it is dragged; let go, it rests on a side. */
+  private readonly dragAt = signal<UiChatHeadPosition | null>(null);
+  private readonly headSide = signal<'left' | 'right' | null>(null);
+  /** The height the person left it at. Insets move the bubble, never this, so it goes back when there is room. */
   private readonly headY = signal<number | null>(null);
-  protected readonly head = computed<UiChatHeadPosition>(() => {
-    const x = this.headX() ?? (this.position() === 'start' ? 16 : Math.max(16, this.winWidth() - 80));
-    const y = this.headY() ?? Math.max(16, this.winHeight() - 80 - this.barHeight());
-    return { x, y };
+  /** The bubble's width and height. */
+  protected readonly bubble = computed(() => (this.size() === 'sm' ? 52 : 64));
+  private readonly bounds = computed(() => {
+    const { w, h } = this.win();
+    const { top = EDGE, bottom = EDGE, side = EDGE } = this.insets();
+    return { left: side, right: Math.max(side, w - this.bubble() - side), top, bottom: Math.max(top, h - this.bubble() - bottom) };
   });
-  protected readonly headOnLeft = computed(() => this.head().x + 32 < this.winWidth() / 2);
+  protected readonly head = computed<UiChatHeadPosition>(() => {
+    const drag = this.dragAt();
+    if (drag) return drag;
+    const b = this.bounds();
+    const side = this.headSide() ?? (this.position() === 'start' ? 'left' : 'right');
+    const y = this.headY() ?? b.bottom - this.barHeight();
+    return { x: side === 'left' ? b.left : b.right, y: Math.min(Math.max(b.top, y), b.bottom) };
+  });
+  protected readonly headOnLeft = computed(() => this.head().x + this.bubble() / 2 < this.win().w / 2);
+  /** How much shorter than usual the panel is, so it fits between the insets with the bubble beside it. */
+  protected readonly panelTrim = computed(() => {
+    const drag = this.launcher() === 'draggable';
+    const { top, bottom, side } = this.insets();
+    if (top === undefined && bottom === undefined && side === undefined && this.size() === 'md') return 0;
+    return (top === undefined ? 0 : top - (drag ? EDGE : 12)) + (bottom === undefined ? 0 : bottom - (drag ? EDGE : 24)) + this.bubble() - 64;
+  });
+
+  protected px(value: number | undefined): string | null {
+    return value ? `${value}px` : value === 0 ? '0px' : null;
+  }
+
+  protected measure(): void {
+    if (typeof window !== 'undefined') this.win.set({ w: window.innerWidth, h: window.innerHeight });
+  }
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly launch = viewChild<ElementRef<HTMLButtonElement>>('launch');
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
   private observer?: MutationObserver;
+  private resizing?: ResizeObserver;
   private wasOpen = false;
   private start?: { x: number; y: number; hx: number; hy: number; t: number };
   private moved = false;
@@ -565,15 +657,16 @@ export class UiChatWidget implements OnDestroy {
   static readonly clearance = 'calc(64px + var(--ui-space-6) + var(--ui-space-4) + env(safe-area-inset-bottom))';
   private ownsClearance = false;
 
-  private setClearance(on: boolean): void {
-    if (typeof document === 'undefined' || on === this.ownsClearance) return;
+  private setClearance(on: boolean, value = UiChatWidget.clearance): void {
+    if (typeof document === 'undefined' || (!on && !this.ownsClearance)) return;
     this.ownsClearance = on;
     const root = document.documentElement.style;
-    if (on) root.setProperty('--ui-chat-clearance', UiChatWidget.clearance);
+    if (on) root.setProperty('--ui-chat-clearance', value);
     else root.removeProperty('--ui-chat-clearance');
   }
 
   constructor() {
+    this.measure();
     if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
       const root = document.documentElement;
       const read = () => this.barHeight.set(parseFloat(root.style.getPropertyValue('--ui-assistance-bar-height')) || 0);
@@ -582,7 +675,12 @@ export class UiChatWidget implements OnDestroy {
       watch.observe(root, { attributes: true, attributeFilter: ['style'] });
       inject(DestroyRef).onDestroy(() => watch.disconnect());
     }
-    effect(() => this.setClearance(!this.hidden()));
+    effect(() => {
+      const bottom = this.insets().bottom;
+      const usual = bottom === undefined && this.size() === 'md';
+      const gap = bottom === undefined ? 'var(--ui-space-6)' : `${bottom}px`;
+      this.setClearance(!this.hidden(), usual ? undefined : `calc(${this.bubble()}px + ${gap} + var(--ui-space-4) + env(safe-area-inset-bottom))`);
+    });
     effect(() => {
       const isOpen = this.open();
       if (isOpen === this.wasOpen) return;
@@ -592,7 +690,7 @@ export class UiChatWidget implements OnDestroy {
         // so the panel opens beside a bubble instead of floating where the bubble was dropped.
         if (this.hidden()) {
           this.hidden.set(false);
-          this.headX.set(null);
+          this.headSide.set(null);
           this.headY.set(null);
         }
         this.pinned = true;
@@ -604,6 +702,7 @@ export class UiChatWidget implements OnDestroy {
         });
       } else {
         this.observer?.disconnect();
+        this.resizing?.disconnect();
         queueMicrotask(() => this.launch()?.nativeElement.focus());
       }
     });
@@ -612,23 +711,16 @@ export class UiChatWidget implements OnDestroy {
   ngOnDestroy(): void {
     this.setClearance(false);
     this.observer?.disconnect();
-  }
-
-  protected winWidth(): number {
-    return typeof window !== 'undefined' ? window.innerWidth : 1024;
-  }
-
-  protected winHeight(): number {
-    return typeof window !== 'undefined' ? window.innerHeight : 768;
+    this.resizing?.disconnect();
   }
 
   /** The bubble's centre is in the upper half of the window, so the panel hangs below it rather than above. */
   protected opensDown(): boolean {
-    return this.head().y + 32 < this.winHeight() / 2;
+    return this.head().y + this.bubble() / 2 < this.win().h / 2;
   }
 
   private panelHeight(): number {
-    return Math.min(600, this.winHeight() - 112);
+    return Math.min(600, this.win().h - 112 - this.panelTrim());
   }
 
   /**
@@ -637,34 +729,36 @@ export class UiChatWidget implements OnDestroy {
    */
   protected stacked(): boolean {
     const y = this.head().y;
+    const { top = EDGE, bottom = EDGE } = this.insets();
     return this.opensDown()
-      ? y + 64 + 12 + this.panelHeight() <= this.winHeight() - 16
-      : y - 12 - this.panelHeight() >= 16;
+      ? y + this.bubble() + 12 + this.panelHeight() <= this.win().h - bottom
+      : y - 12 - this.panelHeight() >= top;
   }
 
   protected panelLeft(): number {
-    return this.stacked() ? this.head().x : this.head().x + 76;
+    return this.stacked() ? this.head().x : this.head().x + this.bubble() + 12;
   }
 
   protected panelRight(): number {
-    return this.stacked() ? this.winWidth() - this.head().x - 64 : this.winWidth() - this.head().x + 12;
+    return this.stacked() ? this.win().w - this.head().x - this.bubble() : this.win().w - this.head().x + 12;
   }
 
   /**
    * Top edge of the draggable panel. Stacked: just below or above the bubble. Beside: level with the bubble's
-   * top when opening down, with its bottom when opening up. Then clamped so the whole panel stays in the window.
+   * top when opening down, with its bottom when opening up. Then clamped so the whole panel stays between the insets.
    */
   protected panelTop(): number {
     const height = this.panelHeight();
     const y = this.head().y;
+    const { top = EDGE, bottom = EDGE } = this.insets();
     const wanted = this.stacked()
       ? this.opensDown()
-        ? y + 64 + 12
+        ? y + this.bubble() + 12
         : y - 12 - height
       : this.opensDown()
         ? y
-        : y + 64 - height;
-    return Math.min(Math.max(16, wanted), Math.max(16, this.winHeight() - height - 16));
+        : y + this.bubble() - height;
+    return Math.min(Math.max(top, wanted), Math.max(top, this.win().h - height - bottom));
   }
 
   private syncObserver(): void {
@@ -673,6 +767,11 @@ export class UiChatWidget implements OnDestroy {
     this.observer?.disconnect();
     this.observer = new MutationObserver(() => this.autoscroll());
     this.observer.observe(el, { childList: true, subtree: true });
+    // The phone's keyboard or a growing composer makes the log shorter: its newest message stays in view.
+    if (typeof ResizeObserver === 'undefined') return;
+    this.resizing?.disconnect();
+    this.resizing = new ResizeObserver(() => this.autoscroll());
+    this.resizing.observe(el);
   }
 
   /**
@@ -700,8 +799,11 @@ export class UiChatWidget implements OnDestroy {
     this.open.set(v);
   }
 
-  protected escape(): void {
-    if (this.open()) this.setOpen(false);
+  /** Only with focus in the chat: Escape anywhere else on the page belongs to the page. */
+  protected escape(e: Event): void {
+    if (!this.open() || e.defaultPrevented) return;
+    e.stopPropagation();
+    this.setOpen(false);
   }
 
   protected dismissTeaser(): void {
@@ -722,6 +824,7 @@ export class UiChatWidget implements OnDestroy {
     if (this.launcher() !== 'draggable') return;
     const target = e.currentTarget as HTMLElement;
     target.setPointerCapture?.(e.pointerId);
+    this.measure();
     const h = this.head();
     this.start = { x: e.clientX, y: e.clientY, hx: h.x, hy: h.y, t: performance.now() };
     this.moved = false;
@@ -735,29 +838,27 @@ export class UiChatWidget implements OnDestroy {
       this.dragging.set(true);
       this.moved = true;
     }
-    const maxX = Math.max(16, this.winWidth() - 80);
-    const maxY = Math.max(16, this.winHeight() - 80);
-    this.headX.set(Math.max(8, Math.min(maxX + 8, this.start.hx + dx)));
-    this.headY.set(Math.max(8, Math.min(maxY + 8, this.start.hy + dy)));
+    if (!this.dragging()) return;
+    const b = this.bounds();
+    this.dragAt.set({
+      x: Math.max(b.left - 8, Math.min(b.right + 8, this.start.hx + dx)),
+      y: Math.max(b.top - 8, Math.min(b.bottom + 8, this.start.hy + dy)),
+    });
   }
 
   protected up(e: PointerEvent): void {
     if (!this.start) return;
     const h = this.head();
-    const w = this.winWidth();
-    const ht = this.winHeight();
-    if (this.dragging() && this.dismissible() && Math.hypot(h.x + 32 - w / 2, h.y + 32 - (ht - 56)) < 56) {
+    const { w, h: ht } = this.win();
+    const half = this.bubble() / 2;
+    if (this.dragging() && this.dismissible() && Math.hypot(h.x + half - w / 2, h.y + half - (ht - 56)) < 56) {
       this.hidden.set(true);
       this.dismissed.emit();
     } else if (this.dragging()) {
       const velocity = (e.clientX - this.start.x) / Math.max(1, performance.now() - this.start.t);
-      const rightEdge = Math.max(16, w - 80);
-      const x = Math.abs(velocity) > 0.5 ? (velocity < 0 ? 16 : rightEdge) : h.x + 32 < w / 2 ? 16 : rightEdge;
-      const y = Math.max(16, Math.min(Math.max(16, ht - 80), h.y));
-      this.headX.set(x);
-      this.headY.set(y);
-      this.positionChange.emit({ x, y });
+      this.rest(Math.abs(velocity) > 0.5 ? (velocity < 0 ? 'left' : 'right') : h.x + half < w / 2 ? 'left' : 'right', h.y);
     }
+    this.dragAt.set(null);
     this.dragging.set(false);
     this.start = undefined;
   }
@@ -765,13 +866,17 @@ export class UiChatWidget implements OnDestroy {
   protected launcherKey(e: KeyboardEvent): void {
     if (this.launcher() !== 'draggable' || !e.altKey || !e.key.startsWith('Arrow')) return;
     e.preventDefault();
-    const h = this.head();
-    const rightEdge = Math.max(16, this.winWidth() - 80);
-    const bottomEdge = Math.max(16, this.winHeight() - 80);
-    const x = e.key === 'ArrowLeft' ? 16 : e.key === 'ArrowRight' ? rightEdge : h.x;
-    const y = e.key === 'ArrowUp' ? 16 : e.key === 'ArrowDown' ? bottomEdge : h.y;
-    this.headX.set(x);
-    this.headY.set(y);
-    this.positionChange.emit({ x, y });
+    const b = this.bounds();
+    const side = e.key === 'ArrowLeft' ? 'left' : e.key === 'ArrowRight' ? 'right' : this.headOnLeft() ? 'left' : 'right';
+    this.rest(side, e.key === 'ArrowUp' ? b.top : e.key === 'ArrowDown' ? b.bottom : this.head().y);
+  }
+
+  /** Puts the bubble on a side at a height, inside the insets, and says where. */
+  private rest(side: 'left' | 'right', y: number): void {
+    const b = this.bounds();
+    const inside = Math.min(Math.max(b.top, y), b.bottom);
+    this.headSide.set(side);
+    this.headY.set(inside);
+    this.positionChange.emit({ x: side === 'left' ? b.left : b.right, y: inside });
   }
 }

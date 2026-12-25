@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UiChatBubble } from '@zouriel/ui/chat-bubble';
 import {
   UiChatActions,
@@ -10,6 +10,8 @@ import {
   UiChatWidget,
   type UiChatAction,
   type UiChatHeadPosition,
+  type UiChatInsets,
+  type UiChatLauncherSize,
   type UiChatLauncher,
   type UiChatPosition,
 } from './public-api';
@@ -161,7 +163,14 @@ describe('ui-chat-widget & pieces', () => {
     expect(el.querySelector('#hdr-act')).toBeTruthy();
     expect(document.activeElement).toBe(panel);
 
+    // Escape pressed elsewhere on the page is the page's own.
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(f.componentInstance.open()).toBe(true);
+    const page = vi.fn();
+    document.addEventListener('keydown', page);
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.removeEventListener('keydown', page);
+    expect(page).not.toHaveBeenCalled();
     f.detectChanges();
     await Promise.resolve();
     expect(f.componentInstance.open()).toBe(false);
@@ -389,7 +398,7 @@ describe('ui-chat-widget & pieces', () => {
 describe('ui-chat-widget above a bottom assistance bar', () => {
   it('lifts the launcher by the pinned bar height', () => {
     const css = ((UiChatWidget as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
-    expect(css).toMatch(/inset-block-end: calc\(var\(--[^)]*ui-space-6\) \+ var\(--[^,]*ui-assistance-bar-height, 0px\)/);
+    expect(css).toMatch(/inset-block-end: calc\(var\(--ui-chat-inset-bottom, var\(--ui-space-6\)\) \+ var\(--[^,]*ui-assistance-bar-height, 0px\)/);
   });
 });
 
@@ -417,5 +426,140 @@ describe('draggable bubble resting above a pinned assistance bar', () => {
     document.documentElement.style.setProperty('--ui-assistance-bar-height', '0px');
     await settle();
     expect(head().style.top).toBe('764px');
+  });
+});
+
+@Component({
+  imports: [UiChatWidget],
+  template: `<ui-chat-widget [(open)]="open" [launcher]="launcher()" [insets]="insets()" [size]="size()" [busy]="busy()" busyLabel="Working on it" launcherLabel="Ask AI" [dismissible]="false" (positionChange)="last = $event" />`,
+})
+class InsetHost {
+  readonly open = signal(false);
+  readonly launcher = signal<UiChatLauncher>('draggable');
+  readonly insets = signal<UiChatInsets>({});
+  readonly size = signal<UiChatLauncherSize>('sm');
+  readonly busy = signal(false);
+  last: UiChatHeadPosition | null = null;
+}
+
+describe('ui-chat-widget over an app\'s own bars (0.133)', () => {
+  afterEach(restoreViewport);
+
+  const setup = (change: (host: InsetHost) => void = () => undefined, w = 390, h = 844) => {
+    setViewport(w, h);
+    const f = TestBed.createComponent(InsetHost);
+    change(f.componentInstance);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    return { f, host: f.componentInstance, el, widget: el.querySelector('ui-chat-widget') as HTMLElement, head: () => el.querySelector('.launcher') as HTMLElement };
+  };
+  const drag = (head: HTMLElement, from: [number, number], to: [number, number]) => {
+    head.dispatchEvent(new PointerEvent('pointerdown', { clientX: from[0], clientY: from[1], pointerId: 1 }));
+    head.dispatchEvent(new PointerEvent('pointermove', { clientX: to[0], clientY: to[1], pointerId: 1 }));
+    head.dispatchEvent(new PointerEvent('pointerup', { clientX: to[0], clientY: to[1], pointerId: 1 }));
+  };
+
+  it('rests inside the insets, at the small size', () => {
+    const { head } = setup((x) => x.insets.set({ bottom: 130, side: 10 }));
+    expect(head().style.left).toBe('328px'); // 390 - 52 - 10
+    expect(head().style.top).toBe('662px'); // 844 - 52 - 130
+  });
+
+  it('moves up for a sheet and goes back to where it was left when the sheet closes', () => {
+    const { f, host, head } = setup((x) => x.insets.set({ top: 60, bottom: 130, side: 10 }));
+    drag(head(), [354, 688], [60, 588]);
+    f.detectChanges();
+    expect([head().style.left, head().style.top]).toEqual(['10px', '562px']);
+    expect(host.last).toEqual({ x: 10, y: 562 });
+    host.insets.set({ top: 60, bottom: 500, side: 10 });
+    f.detectChanges();
+    expect(head().style.top).toBe('292px');
+    host.insets.set({ top: 60, bottom: 130, side: 10 });
+    f.detectChanges();
+    expect(head().style.top).toBe('562px');
+  });
+
+  it('cannot be left above the top inset', () => {
+    const { f, head } = setup((x) => x.insets.set({ top: 60, bottom: 130, side: 10 }));
+    drag(head(), [354, 688], [354, 5]);
+    f.detectChanges();
+    expect(head().style.top).toBe('60px');
+  });
+
+  it('stays on its side when the window changes size', () => {
+    const { f, head } = setup();
+    expect(head().style.left).toBe('322px');
+    setViewport(844, 390);
+    window.dispatchEvent(new Event('resize'));
+    f.detectChanges();
+    expect([head().style.left, head().style.top]).toEqual(['776px', '322px']);
+  });
+
+  it('docked: the insets place it and shorten the panel to fit above the bubble', () => {
+    const { f, host, widget } = setup((x) => { x.launcher.set('floating'); }, 1280, 720);
+    const css = ((UiChatWidget as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+    expect(css).toMatch(/inset-block-end: calc\(var\(--ui-chat-inset-bottom, var\(--ui-space-6\)\)/);
+    expect(css).toMatch(/inset-inline-end: calc\(var\(--ui-chat-inset-side, var\(--ui-space-6\)\)/);
+    expect(css).toMatch(/height: min\(600px, calc\(100dvh - 112px - var\(--ui-chat-panel-trim, 0px\)\)\)/);
+    host.insets.set({ top: 72, bottom: 300, side: 12 });
+    f.detectChanges();
+    expect(widget.style.getPropertyValue('--ui-chat-inset-bottom')).toBe('300px');
+    expect(widget.style.getPropertyValue('--ui-chat-inset-side')).toBe('12px');
+    // 112 + 324 = 436 = 72 above + 12 gap + 52 bubble + 300 below
+    expect(widget.style.getPropertyValue('--ui-chat-panel-trim')).toBe('324px');
+  });
+
+  it('changes nothing for a chat that sets none of this', () => {
+    const { widget } = setup((x) => { x.launcher.set('floating'); x.size.set('md'); });
+    expect(widget.style.getPropertyValue('--ui-chat-inset-bottom')).toBe('');
+    expect(widget.style.getPropertyValue('--ui-chat-inset-side')).toBe('');
+    expect(widget.style.getPropertyValue('--ui-chat-panel-trim')).toBe('0px');
+    expect(widget.classList).not.toContain('sm');
+  });
+
+  it('keeps the newest message in view when the log gets shorter, unless the person scrolled up', async () => {
+    const real = globalThis.ResizeObserver;
+    let fire = () => undefined as void;
+    globalThis.ResizeObserver = class {
+      constructor(run: () => void) { fire = run; }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const { f, host, el } = setup();
+      host.open.set(true);
+      f.detectChanges();
+      await f.whenStable();
+      const log = el.querySelector('.log') as HTMLElement;
+      let top = 0;
+      Object.defineProperty(log, 'clientHeight', { get: () => 300 });
+      Object.defineProperty(log, 'scrollHeight', { get: () => 1200 });
+      Object.defineProperty(log, 'scrollTop', { get: () => top, set: (v: number) => { top = v; } });
+      fire();
+      await Promise.resolve();
+      expect(top).toBe(1200);
+      top = 100;
+      log.dispatchEvent(new Event('scroll'));
+      fire();
+      await Promise.resolve();
+      expect(top).toBe(100);
+    } finally {
+      globalThis.ResizeObserver = real;
+    }
+  });
+
+  it('turns a ring and says so while the assistant works with the chat closed', () => {
+    const { f, host, el, head } = setup();
+    expect(el.querySelector('.ring')).toBeNull();
+    expect(head().getAttribute('aria-label')).toBe('Ask AI');
+    host.busy.set(true);
+    f.detectChanges();
+    expect(el.querySelector('.ring')!.getAttribute('aria-hidden')).toBe('true');
+    expect(head().getAttribute('aria-label')).toBe('Ask AI, Working on it');
+    host.open.set(true);
+    f.detectChanges();
+    expect(el.querySelector('.ring')).toBeNull();
+    expect(head().getAttribute('aria-label')).toBe('Ask AI');
   });
 });
