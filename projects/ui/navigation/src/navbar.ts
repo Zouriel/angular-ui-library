@@ -1,5 +1,17 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, inject, input, model, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  PLATFORM_ID,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  model,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import Menu01Icon from '@hugeicons/core-free-icons/Menu01Icon';
 import { UI_CONFIG, injectUiStrings } from '@zouriel/ui';
@@ -52,6 +64,9 @@ import { observeFit } from './fit';
     '[class.ui-navbar-overlay]': 'overlay()',
   },
   template: `
+    @if (stripe()) {
+      <div class="stripe" aria-hidden="true"></div>
+    }
     <nav
       class="ui-navbar"
       [attr.aria-label]="label() || null"
@@ -67,7 +82,16 @@ import { observeFit } from './fit';
       #bar
     >
       <div class="brand"><ng-content select="[navbar-brand]" /></div>
-      <div class="links" #links [class.end]="linksAlign() === 'end'" uiScrollFade [uiScrollFadeSize]="32"><ng-content /></div>
+      <div
+        class="links"
+        #links
+        [class.end]="linksAlign() === 'end'"
+        [class.center]="linksAlign() === 'center'"
+        uiScrollFade
+        [uiScrollFadeSize]="32"
+      >
+        <ng-content />
+      </div>
       <div class="actions">
         <ng-content select="[navbar-actions]" />
         @if (menu()) {
@@ -84,35 +108,80 @@ import { observeFit } from './fit';
       </div>
     </nav>
     @if (menu()) {
-      <ui-drawer [(open)]="menuOpen" side="end" [size]="menuLayout() === 'fullscreen' ? 'full' : 'default'" [title]="menuLabel() || strings.menu">
-        <div class="drawer-body" (click)="closeOnLink($event)"><ng-content select="[navbar-drawer]" /></div>
+      <ui-drawer
+        [(open)]="menuOpen"
+        side="end"
+        [size]="menuLayout() === 'fullscreen' ? 'full' : 'default'"
+        [title]="menuLabel() || strings.menu"
+      >
+        <div class="drawer-body" (click)="closeOnLink($event)">
+          <ng-content select="[navbar-drawer]" />
+        </div>
       </ui-drawer>
     }
   `,
   styles: `
     /* The theme's brand colour, kept for primary buttons over the photo (their fill turns white there). */
-    :host { display: block; --navbar-brand: var(--ui-color-primary); }
-    .ui-navbar {
-      display: flex; align-items: center; gap: var(--ui-space-4);
-      height: var(--ui-navbar-height); padding: 0 var(--ui-space-4);
-      background: var(--ui-color-surface);
-      border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius);
-      font-family: var(--ui-font-default); line-height: 1.35;
-      color: var(--ui-color-text);
-      transition: background-color var(--ui-motion-base) var(--ui-ease-standard), border-color var(--ui-motion-base) var(--ui-ease-standard), color var(--ui-motion-base) var(--ui-ease-standard);
+    :host {
+      display: block;
+      --navbar-brand: var(--ui-color-primary);
     }
-    .ui-navbar.no-radius { border-radius: 0; }
-    .ui-navbar.glass { background: var(--ui-glass-bg); backdrop-filter: blur(var(--ui-glass-blur)); border-color: var(--ui-glass-border); box-shadow: var(--ui-glass-highlight); }
-    :host(.ui-navbar-sticky) { position: sticky; top: 0; z-index: var(--ui-z-docked); }
+    .stripe {
+      height: var(--ui-brand-stripe-height);
+      background: var(--ui-brand-stripe);
+    }
+    .ui-navbar {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-4);
+      height: var(--ui-navbar-height);
+      padding: 0 var(--ui-space-4);
+      background: var(--ui-color-surface);
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius);
+      font-family: var(--ui-font-default);
+      line-height: 1.35;
+      color: var(--ui-color-text);
+      transition:
+        background-color var(--ui-motion-base) var(--ui-ease-standard),
+        border-color var(--ui-motion-base) var(--ui-ease-standard),
+        color var(--ui-motion-base) var(--ui-ease-standard);
+    }
+    .ui-navbar.no-radius {
+      border-radius: 0;
+    }
+    .ui-navbar.glass {
+      background: var(--ui-glass-bg);
+      backdrop-filter: blur(var(--ui-glass-blur));
+      border-color: var(--ui-glass-border);
+      box-shadow: var(--ui-glass-highlight);
+    }
+    :host(.ui-navbar-sticky) {
+      position: sticky;
+      top: 0;
+      z-index: var(--ui-z-docked);
+    }
 
     /* Overlay: the bar takes no room, so what follows (the hero) starts under it. */
-    :host(.ui-navbar-overlay) { position: relative; z-index: var(--ui-z-docked); margin-block-end: calc(-1 * var(--ui-navbar-height)); }
-    :host(.ui-navbar-overlay.ui-navbar-sticky) { position: sticky; }
-    .ui-navbar.solid { border-inline: 0; border-block-start: 0; box-shadow: 0 1px 0 var(--ui-color-border); }
+    :host(.ui-navbar-overlay) {
+      position: relative;
+      z-index: var(--ui-z-docked);
+      margin-block-end: calc(-1 * var(--ui-navbar-height));
+    }
+    :host(.ui-navbar-overlay.ui-navbar-sticky) {
+      position: sticky;
+    }
+    .ui-navbar.solid {
+      border-inline: 0;
+      border-block-start: 0;
+      box-shadow: 0 1px 0 var(--ui-color-border);
+    }
     /* Over the photo: no fill, white text and controls. Every projected link, button and icon reads
        these tokens, so they turn white with the bar. */
     .ui-navbar.transparent {
-      background: transparent; border-color: transparent; box-shadow: none;
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
       --ui-color-text: var(--ui-color-text-inverse);
       --ui-color-text-secondary: var(--ui-color-text-inverse);
       --ui-color-text-muted: var(--ui-color-text-inverse);
@@ -126,56 +195,137 @@ import { observeFit } from './fit';
       --ui-color-border-focus: var(--ui-color-text-inverse);
     }
 
-    .brand { font-weight: 700; color: var(--ui-color-text); letter-spacing: var(--ui-tracking-tight); display: flex; align-items: center; gap: var(--ui-space-2); }
+    .brand {
+      font-weight: 700;
+      color: var(--ui-color-text);
+      letter-spacing: var(--ui-tracking-tight);
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-2);
+    }
     /* --ui-navbar-links-gap: the space between links (a theme or page sets it, e.g. 24px for an airy header). */
-    .links { display: flex; align-items: center; gap: var(--ui-navbar-links-gap, var(--ui-space-2)); flex: 1; min-width: 0; }
+    .links {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-navbar-links-gap, var(--ui-space-2));
+      flex: 1;
+      min-width: 0;
+    }
     /* linksAlign="end": the links sit beside the actions, away from the brand. */
-    .links.end { justify-content: safe flex-end; }
-    .actions { display: flex; align-items: center; gap: var(--ui-space-2); }
+    .links.end {
+      justify-content: safe flex-end;
+    }
+    /* linksAlign="center": the links centred in the room between the brand and the actions (a site header). */
+    .links.center {
+      justify-content: safe center;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-2);
+    }
     /* With the links in the menu, the actions still sit at the far end of the bar, not next to the brand. */
-    .has-menu .actions { margin-inline-start: auto; }
+    .has-menu .actions {
+      margin-inline-start: auto;
+    }
     /* A projected wrapper would otherwise be one flex child and swallow the gap — see modal's .ft. */
-    .actions ::ng-deep > div[navbar-actions], .actions ::ng-deep > span[navbar-actions] {
-      display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-2); }
+    .actions ::ng-deep > div[navbar-actions],
+    .actions ::ng-deep > span[navbar-actions] {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--ui-space-2);
+    }
 
-    .upper .links { text-transform: uppercase; letter-spacing: var(--ui-nav-letter-spacing); font-size: var(--ui-nav-font-size); font-weight: 600; }
-    .upper .links:lang(dv) { text-transform: none; letter-spacing: 0; }
+    .upper .links {
+      text-transform: uppercase;
+      letter-spacing: var(--ui-nav-letter-spacing);
+      font-size: var(--ui-nav-font-size);
+      font-weight: 600;
+    }
+    .upper .links:lang(dv) {
+      text-transform: none;
+      letter-spacing: 0;
+    }
     /* Header links are words in a row, not links in running text: no underline until hovered, in every
        case (some underlined and some not, by how ui-link styles external links, read as broken). Beats a
        projected ui-link's own underline. With navCase="upper" the current page's link stays underlined. */
-    .links ::ng-deep a { text-decoration: none; }
-    .links ::ng-deep a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
-    .upper .links ::ng-deep [aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+    .links ::ng-deep a {
+      text-decoration: none;
+    }
+    .links ::ng-deep a:hover {
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      text-decoration-thickness: 1px;
+    }
+    .upper .links ::ng-deep [aria-current='page'] {
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      text-decoration-thickness: 1.5px;
+    }
 
     /* Page width: the bar runs edge to edge, its content on the page column (--ui-page-max-width with
        --ui-page-gutter), lined up with the official banner and page sections above and below it. */
     .ui-navbar.page {
       padding-inline: max(var(--ui-page-gutter), calc((100% - var(--ui-page-max-width)) / 2));
-      border-inline: 0; border-block-start: 0; border-radius: 0;
+      border-inline: 0;
+      border-block-start: 0;
+      border-radius: 0;
     }
 
     .menu-btn {
-      display: none; place-items: center; inline-size: var(--ui-size-touch); block-size: var(--ui-size-touch);
-      padding: 0; border: 1px solid var(--ui-color-border); border-radius: var(--ui-button-radius);
-      background: transparent; color: var(--ui-color-text); cursor: pointer;
+      display: none;
+      place-items: center;
+      inline-size: var(--ui-size-touch);
+      block-size: var(--ui-size-touch);
+      padding: 0;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-button-radius);
+      background: transparent;
+      color: var(--ui-color-text);
+      cursor: pointer;
     }
-    .menu-btn:hover { background: var(--ui-color-surface-hover); }
-    .menu-btn:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
-    .drawer-body { display: flex; flex-direction: column; gap: var(--ui-space-2); }
+    .menu-btn:hover {
+      background: var(--ui-color-surface-hover);
+    }
+    .menu-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--ui-focus-ring);
+    }
+    .drawer-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-2);
+    }
 
     @media (max-width: 63.99rem) {
-      .has-menu:not(.fit) .links { display: none; }
-      .has-menu:not(.fit) .menu-btn { display: inline-grid; }
+      .has-menu:not(.fit) .links {
+        display: none;
+      }
+      .has-menu:not(.fit) .menu-btn {
+        display: inline-grid;
+      }
     }
     /* menuWhen="overflow": links never wrap; when they do not all fit the bar becomes the menu bar. The links
        stay laid out (hidden, out of the flow and out of reach) so their width can still be measured. */
-    .fit .links { white-space: nowrap; }
-    .fit .links ::ng-deep > * { flex-shrink: 0; }
-    .fit.collapsed .links {
-      position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1px; overflow: hidden;
-      visibility: hidden; pointer-events: none;
+    .fit .links {
+      white-space: nowrap;
     }
-    .fit.collapsed .menu-btn { display: inline-grid; }
+    .fit .links ::ng-deep > * {
+      flex-shrink: 0;
+    }
+    .fit.collapsed .links {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: 1px;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .fit.collapsed .menu-btn {
+      display: inline-grid;
+    }
 
     /*
      * On a narrow screen a single fixed-height row silently truncates: the last links and the whole
@@ -185,30 +335,60 @@ import { observeFit } from './fit';
      * links are in the drawer.
      */
     @media (max-width: 48rem) {
-      .ui-navbar:not(.has-menu) { height: auto; flex-wrap: wrap; padding-block: var(--ui-space-2); gap: var(--ui-space-2); }
-      .ui-navbar:not(.has-menu) .brand { flex: 1 0 auto; }
+      .ui-navbar:not(.has-menu) {
+        height: auto;
+        flex-wrap: wrap;
+        padding-block: var(--ui-space-2);
+        gap: var(--ui-space-2);
+      }
+      .ui-navbar:not(.has-menu) .brand {
+        flex: 1 0 auto;
+      }
       /* nowrap so a two-word link scrolls out of view rather than stacking into a tall column and
          dragging the whole bar down with it. */
       /* Padding/negative-margin pair: room for focus rings the scroller would otherwise clip, at no extra height.
          The row also starts a ghost button's padding (space-3) further left, so the first link's
          label lines up with the brand above it rather than sitting 12px in. */
-      .ui-navbar:not(.has-menu) .links { order: 1; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
-        padding: var(--ui-space-1); margin: calc(var(--ui-space-1) * -1);
-        margin-inline-start: calc((var(--ui-space-1) + var(--ui-space-3)) * -1); }
-      .links::-webkit-scrollbar { display: none; }
-      .actions { flex: 0 0 auto; }
-      .has-menu .brand { flex: 1 1 auto; min-width: 0; }
+      .ui-navbar:not(.has-menu) .links {
+        order: 1;
+        flex-basis: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        white-space: nowrap;
+        padding: var(--ui-space-1);
+        margin: calc(var(--ui-space-1) * -1);
+        margin-inline-start: calc((var(--ui-space-1) + var(--ui-space-3)) * -1);
+      }
+      .links::-webkit-scrollbar {
+        display: none;
+      }
+      .actions {
+        flex: 0 0 auto;
+      }
+      .has-menu .brand {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
     }
 
     /* Transparency is a preference: a solid bar for those who ask for less, and in forced colours. */
     @media (prefers-reduced-transparency: reduce) {
-      .ui-navbar.transparent { background: var(--ui-color-surface); --ui-color-text: inherit; }
+      .ui-navbar.transparent {
+        background: var(--ui-color-surface);
+        --ui-color-text: inherit;
+      }
     }
     @media (forced-colors: active) {
-      .ui-navbar.transparent { background: Canvas; color: CanvasText; border-color: CanvasText; }
+      .ui-navbar.transparent {
+        background: Canvas;
+        color: CanvasText;
+        border-color: CanvasText;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
-      .ui-navbar { transition: none; }
+      .ui-navbar {
+        transition: none;
+      }
     }
   `,
 })
@@ -217,6 +397,8 @@ export class UiNavbar {
   protected readonly strings = injectUiStrings();
   protected readonly menuIcon = Menu01Icon;
   sticky = input(false);
+  /** The theme's brand stripe (`--ui-brand-stripe`) along the top edge, a site header's signature. */
+  stripe = input(false);
   /** Accessible name for the <nav>. Set it when the page has more than one navigation landmark. */
   label = input<string>();
   glass = input<boolean>(this.config.glass);
@@ -235,8 +417,11 @@ export class UiNavbar {
   menuLayout = input<'drawer' | 'fullscreen'>('drawer');
   /** The menu button's name and the drawer's title (default: the library's "Menu"). */
   menuLabel = input<string>();
-  /** `start` (default): the links follow the brand. `end`: they sit at the far side, next to the actions (mirrored in RTL). */
-  linksAlign = input<'start' | 'end'>('start');
+  /**
+   * `start` (default): the links follow the brand. `end`: they sit at the far side, next to the actions (mirrored in
+   * RTL). `center`: centred in the room between the brand and the actions.
+   */
+  linksAlign = input<'start' | 'end' | 'center'>('start');
   /** With `menu`: `narrow` switches to the menu under 64rem; `overflow` switches when the links stop fitting. */
   menuWhen = input<'narrow' | 'overflow'>('narrow');
   /** Whether the menu drawer is open. */
@@ -248,7 +433,9 @@ export class UiNavbar {
   private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
   private readonly linksBox = viewChild.required<ElementRef<HTMLElement>>('links');
   /** Transparent only over the hero: an overlay bar, not scrolled, menu closed. */
-  protected readonly transparent = computed(() => this.overlay() && !this.scrolled() && !this.menuOpen());
+  protected readonly transparent = computed(
+    () => this.overlay() && !this.scrolled() && !this.menuOpen(),
+  );
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
@@ -256,7 +443,12 @@ export class UiNavbar {
     afterNextRender(() => {
       const bar = this.bar().nativeElement;
       const links = this.linksBox().nativeElement;
-      observeFit(() => [bar, ...Array.from(bar.querySelectorAll('.brand, .actions'))], links, () => this.measure(), destroyRef);
+      observeFit(
+        () => [bar, ...Array.from(bar.querySelectorAll('.brand, .actions'))],
+        links,
+        () => this.measure(),
+        destroyRef,
+      );
     });
     const view = inject(DOCUMENT).defaultView;
     if (!view) return;
@@ -275,13 +467,23 @@ export class UiNavbar {
     const gap = parseFloat(style.columnGap) || 0;
     const width = (element: Element | null) => element?.getBoundingClientRect().width ?? 0;
     const items = Array.from(links.children);
-    const linksWidth = items.reduce((sum, item) => sum + width(item), 0) + Math.max(items.length - 1, 0) * (parseFloat(getComputedStyle(links).columnGap) || 0);
+    const linksWidth =
+      items.reduce((sum, item) => sum + width(item), 0) +
+      Math.max(items.length - 1, 0) * (parseFloat(getComputedStyle(links).columnGap) || 0);
     const actions = bar.querySelector('.actions');
     const menuButton = actions?.querySelector('.menu-btn') ?? null;
     const menuShown = !!menuButton && getComputedStyle(menuButton).display !== 'none';
-    const actionsWidth = width(actions) - (menuShown ? width(menuButton) + (parseFloat(getComputedStyle(actions!).columnGap) || 0) : 0);
-    const needed = (parseFloat(style.paddingInlineStart) || 0) + (parseFloat(style.paddingInlineEnd) || 0)
-      + width(bar.querySelector('.brand')) + gap + linksWidth + gap + actionsWidth;
+    const actionsWidth =
+      width(actions) -
+      (menuShown ? width(menuButton) + (parseFloat(getComputedStyle(actions!).columnGap) || 0) : 0);
+    const needed =
+      (parseFloat(style.paddingInlineStart) || 0) +
+      (parseFloat(style.paddingInlineEnd) || 0) +
+      width(bar.querySelector('.brand')) +
+      gap +
+      linksWidth +
+      gap +
+      actionsWidth;
     this.overflowing.set(needed > bar.clientWidth + 0.5);
   }
 

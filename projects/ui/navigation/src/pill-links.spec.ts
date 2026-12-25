@@ -16,6 +16,10 @@ import { UiPillLink, UiPillLinks } from './pill-links';
     <ui-pill-links id="plain" ariaLabel="Shortcuts" appearance="surface"
       ><ui-pill-link href="/a" label="A"
     /></ui-pill-links>
+    <ui-pill-links id="tabs" ariaLabel="Connect Addu" appearance="tabs">
+      <ui-pill-link href="/services" label="Services" [current]="true" />
+      <ui-pill-link href="/my" label="My applications" />
+    </ui-pill-links>
   `,
 })
 class Host {
@@ -69,6 +73,29 @@ describe('ui-pill-links', () => {
     expect(plain.querySelector('.label')).toBeNull();
     expect(plain.getAttribute('data-appearance')).toBe('surface');
     expect(el.querySelector('ui-pill-links')!.getAttribute('data-appearance')).toBe('media');
+  });
+
+  it('tabs: marks the current pill as the current page and tints it (accent tint, link colour); the others plain', () => {
+    const el = setup();
+    const tabs = el.querySelector('#tabs')!;
+    expect(tabs.getAttribute('data-appearance')).toBe('tabs');
+    const [current, other] = Array.from(tabs.querySelectorAll('ui-pill-link'));
+    expect(current.getAttribute('data-current')).not.toBeNull();
+    expect(current.querySelector('a')!.getAttribute('aria-current')).toBe('page');
+    expect(other.hasAttribute('data-current')).toBe(false);
+    expect(other.querySelector('a')!.hasAttribute('aria-current')).toBe(false);
+    const css = [UiPillLinks, UiPillLink]
+      .flatMap((c) => (c as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles)
+      .join('\n')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain('--ui-pill-link-current-color: var(--ui-link-color)');
+    expect(css).toContain('--ui-pill-link-current-bg: var(--ui-color-accent-subtle)');
+    expect(css).toMatch(
+      /\[data-appearance=.?tabs.?\][^{]*\{ --ui-pill-link-color: var\(--ui-color-text\); --ui-pill-link-bg: transparent; --ui-pill-link-border: transparent;/,
+    );
+    expect(css).toMatch(
+      /\[data-current\][^{]*\.pill[^{]*\{ font-weight: 600; color: var\(--ui-pill-link-current-color\); background: var\(--ui-pill-link-current-bg\);/,
+    );
   });
 
   it('hands a plain click to the app navigator, and leaves a Ctrl-click to the browser', () => {

@@ -98,7 +98,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
   <ui-button navbar-actions variant="primary">Sign in</ui-button>
 </ui-navbar>'
         >
-          <ui-navbar [glass]="false" label="Demo navbar">
+          <ui-navbar [glass]="false" [stripe]="true" label="Demo navbar">
             <ui-text navbar-brand variant="label">Acme</ui-text>
             <ui-button variant="ghost" size="sm" href="/navigation">Navigation</ui-button>
             <ui-button variant="ghost" size="sm" href="/data">Data</ui-button>
@@ -337,7 +337,7 @@ interface UiSideNavItem { label: string; value: string; icon?: string | IconSvgO
         selector="ui-pill-links · ui-pill-link"
         [api]="pillLinksApi"
         anchor="nav-pill-links"
-        summary='A short row of quick links as pills under a word such as "Popular": the most used tasks inside a photo hero, under its search. One navigation landmark named by that word; each pill is a real link (handed to the app link navigator), with an optional icon. emphasis makes one pill the way onward ("All services"): filled, with an arrow that points the reading way. From 600px the pills wrap; on phones they are one row that swipes sideways to the screen edges, fading where more pills are past the edge. appearance="media" (default) is for a photo under a scrim (see-through white pills, the emphasised one solid white); appearance="surface" is for the page.'
+        summary='A short row of quick links as pills under a word such as "Popular": the most used tasks inside a photo hero, under its search. One navigation landmark named by that word; each pill is a real link (handed to the app link navigator), with an optional icon. emphasis makes one pill the way onward ("All services"): filled, with an arrow that points the reading way. From 600px the pills wrap; on phones they are one row that swipes sideways to the screen edges, fading where more pills are past the edge. appearance="media" (default) is for a photo under a scrim (see-through white pills, the emphasised one solid white); appearance="surface" is for the page; appearance="tabs" is a section&apos;s own menu (plain words, the current pill tinted in the link colour, marked aria-current="page").'
       >
         <doc-demo code='<ui-pill-links label="Popular">
   <ui-pill-link href="/report" [icon]="flagIcon" label="Report a problem" />
@@ -358,6 +358,11 @@ interface UiSideNavItem { label: string; value: string; icon?: string | IconSvgO
               <ui-pill-link href="/navigation" [icon]="flagIcon" label="Report a problem" />
               <ui-pill-link href="/navigation" [icon]="billIcon" label="Pay a bill or fee" />
               <ui-pill-link href="/navigation" label="All services" [emphasis]="true" />
+            </ui-pill-links>
+            <ui-pill-links ariaLabel="Section menu" appearance="tabs">
+              <ui-pill-link href="/navigation" label="Categories" [current]="true" />
+              <ui-pill-link href="/navigation" label="My requests" />
+              <ui-pill-link href="/navigation" label="Payments" />
             </ui-pill-links>
           </div>
         </doc-demo>
@@ -696,6 +701,8 @@ export class NavigationPage {
     { name: '[banner-details]', type: 'slot', default: '—', desc: 'The advice the disclosure opens (two columns from 44rem).' },
   ];
   protected readonly navbarApi: ApiRow[] = [
+    { name: 'stripe', type: 'boolean', default: 'false', desc: 'The theme brand stripe (--ui-brand-stripe) along the top edge (0.137.0).' },
+    { name: 'linksAlign', type: "'start' | 'end' | 'center'", default: "'start'", desc: 'Links after the brand, beside the actions (end), or centred between the brand and the actions (center, 0.137.0).' },
     { name: 'menuLayout', type: "'drawer' | 'fullscreen'", default: "'drawer'", desc: 'With menu: a side drawer, or a menu that covers the whole screen (0.129.0); pair it with ui-nav-rows.' },
     { name: 'overlay', type: 'boolean', default: 'false', desc: 'Lie over the hero (takes no room: --ui-navbar-height), transparent with white text until the page scrolls past overlayThreshold or the menu opens; solid under prefers-reduced-transparency and forced colours.' },
     { name: 'overlayThreshold', type: 'number', default: '24', desc: 'Pixels of scroll before an overlay bar turns solid.' },
@@ -870,11 +877,12 @@ export class NavigationPage {
   protected readonly pillLinksApi: ApiRow[] = [
     { name: 'label', type: 'string', default: 'null', desc: 'ui-pill-links: the word before the pills ("Popular"); names the landmark.' },
     { name: 'ariaLabel', type: 'string', default: 'null', desc: 'ui-pill-links: the landmark name when there is no visible label.' },
-    { name: 'appearance', type: "'media' | 'surface'", default: "'media'", desc: 'ui-pill-links: over a photo (white, see-through) or on the page.' },
+    { name: 'appearance', type: "'media' | 'surface' | 'tabs'", default: "'media'", desc: 'ui-pill-links: over a photo (white, see-through), on the page, or a section menu (tabs: plain words, the current pill tinted).' },
     { name: 'href', type: 'string (required)', default: '—', desc: 'ui-pill-link: where it goes.' },
     { name: 'label', type: 'string (required)', default: '—', desc: 'ui-pill-link: its text.' },
     { name: 'icon', type: 'IconSvgObject', default: 'null', desc: 'ui-pill-link: a HugeIcons icon before the text (decorative).' },
     { name: 'emphasis', type: 'boolean', default: 'false', desc: 'ui-pill-link: the way onward, filled with an arrow.' },
+    { name: 'current', type: 'boolean', default: 'false', desc: 'ui-pill-link: the page being shown (aria-current="page"); a tinted pill in tabs (0.137.0).' },
     { name: 'target', type: 'string', default: 'null', desc: 'ui-pill-link: the link target.' },
   ];
   protected readonly navRowsApi: ApiRow[] = [

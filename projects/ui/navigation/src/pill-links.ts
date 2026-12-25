@@ -12,9 +12,19 @@ import { UiScrollFade } from '@zouriel/ui/behaviors';
 @Component({
   selector: 'ui-pill-link',
   imports: [HugeiconsIconComponent],
-  host: { role: 'listitem', '[attr.data-emphasis]': 'emphasis() || null' },
+  host: {
+    role: 'listitem',
+    '[attr.data-emphasis]': 'emphasis() || null',
+    '[attr.data-current]': 'current() || null',
+  },
   template: `
-    <a class="pill" [attr.href]="href()" [attr.target]="target()" (click)="follow($event)">
+    <a
+      class="pill"
+      [attr.href]="href()"
+      [attr.target]="target()"
+      [attr.aria-current]="current() ? 'page' : null"
+      (click)="follow($event)"
+    >
       @if (icon(); as i) {
         <hugeicons-icon
           class="icon"
@@ -81,6 +91,12 @@ import { UiScrollFade } from '@zouriel/ui/behaviors';
       background: var(--ui-pill-link-strong-bg);
       border-color: var(--ui-pill-link-strong-bg);
     }
+    :host([data-current]) .pill {
+      font-weight: 600;
+      color: var(--ui-pill-link-current-color);
+      background: var(--ui-pill-link-current-bg);
+      border-color: var(--ui-pill-link-current-bg);
+    }
     :host([data-emphasis]) .pill:hover {
       background: var(--ui-pill-link-strong-bg-hover);
       border-color: var(--ui-pill-link-strong-bg-hover);
@@ -107,6 +123,8 @@ export class UiPillLink {
   readonly icon = input<IconSvgObject | null>(null);
   /** The row's way onward ("See everything"): filled, with an arrow. */
   readonly emphasis = input(false);
+  /** The page being shown (its section): marked as the current page, a tinted pill in `tabs`. */
+  readonly current = input(false);
   readonly target = input<string | null>(null);
 
   protected follow(event: MouseEvent): void {
@@ -121,7 +139,8 @@ export class UiPillLink {
  *
  * `appearance="media"` (default) is for a photo under a scrim: see-through white pills with white text, the
  * emphasised one solid white with primary text. `appearance="surface"` is for the page: outlined pills in the
- * page's colours, the emphasised one primary.
+ * page's colours, the emphasised one primary. `appearance="tabs"` is a section's own menu (a portal bar): plain words
+ * without outlines, the `current` pill tinted (accent tint, link colour).
  *
  *   <ui-pill-links label="Popular">
  *     <ui-pill-link href="/report" [icon]="flagIcon" label="Report a problem" />
@@ -148,6 +167,8 @@ export class UiPillLink {
     :host {
       display: block;
       min-width: 0;
+      --ui-pill-link-current-color: var(--ui-link-color);
+      --ui-pill-link-current-bg: var(--ui-color-accent-subtle);
       --ui-pill-link-color: var(--ui-media-on-scrim);
       --ui-pill-link-bg: color-mix(in srgb, var(--ui-media-on-scrim) 14%, transparent);
       --ui-pill-link-border: color-mix(in srgb, var(--ui-media-on-scrim) 40%, transparent);
@@ -170,6 +191,20 @@ export class UiPillLink {
       --ui-pill-link-strong-color: var(--ui-color-primary-contrast);
       --ui-pill-link-strong-bg: var(--ui-color-primary);
       --ui-pill-link-strong-bg-hover: var(--ui-color-primary-hover);
+    }
+    /* A section's own menu (a portal bar): plain words, the current page a tinted pill in the link colour. */
+    :host([data-appearance='tabs']) {
+      --ui-pill-link-color: var(--ui-color-text);
+      --ui-pill-link-bg: transparent;
+      --ui-pill-link-border: transparent;
+      --ui-pill-link-bg-hover: var(--ui-color-surface-hover);
+      --ui-pill-link-border-hover: transparent;
+      --ui-pill-link-strong-color: var(--ui-color-primary-contrast);
+      --ui-pill-link-strong-bg: var(--ui-color-primary);
+      --ui-pill-link-strong-bg-hover: var(--ui-color-primary-hover);
+    }
+    :host([data-appearance='tabs']) .pills {
+      gap: var(--ui-space-1);
     }
     .row {
       display: flex;
@@ -226,7 +261,7 @@ export class UiPillLinks {
   readonly label = input<string | null | undefined>(null);
   /** The landmark's name when there is no visible `label`. */
   readonly ariaLabel = input<string | null>(null);
-  readonly appearance = input<'media' | 'surface'>('media');
+  readonly appearance = input<'media' | 'surface' | 'tabs'>('media');
 }
 
 let seq = 0;

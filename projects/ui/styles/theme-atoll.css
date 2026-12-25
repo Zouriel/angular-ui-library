@@ -141,8 +141,8 @@
   --ui-color-primary-hover: #10293e; /* --ui-atoll-action-primary-hover */
   --ui-color-primary-active: #0b1f2e; /* --ui-atoll-action-primary-pressed */
   --ui-color-primary-contrast: #ffffff; /* --ui-atoll-text-on-action */
-  --ui-color-secondary: #e8eef3; /* --ui-atoll-navy-100 */
-  --ui-color-secondary-hover: #b8c6d3; /* --ui-atoll-navy-200 */
+  --ui-color-secondary: #f1f4f6; /* --ui-atoll-surface-cool: the design's icon buttons */
+  --ui-color-secondary-hover: #e8eef3; /* --ui-atoll-navy-100 */
   --ui-color-secondary-contrast: #19344d; /* --ui-atoll-navy-700 */
   --ui-color-accent: #c4db6a; /* --ui-atoll-action-lime: the design's main buttons; navy text on it, never white */
   --ui-color-accent-contrast: #19344d; /* --ui-atoll-navy-700 */
@@ -546,7 +546,7 @@
   :is([data-theme="atoll"], [data-theme="atoll-dark"]) { --ui-page-gutter: var(--ui-atoll-grid-tablet-margin); --ui-page-max-width: calc(var(--ui-atoll-grid-desktop-frame) - 2 * var(--ui-atoll-grid-desktop-margin) + 2 * var(--ui-atoll-grid-tablet-margin)); }
 }
 @media (min-width: 1024px) {
-  :is([data-theme="atoll"], [data-theme="atoll-dark"]) { --ui-section-pad-block: var(--ui-atoll-space-96); --ui-navbar-height: 76px; }
+  :is([data-theme="atoll"], [data-theme="atoll-dark"]) { --ui-section-pad-block: var(--ui-atoll-space-96); --ui-navbar-height: var(--ui-atoll-space-96); }
 }
 
 /* Dhivehi: Thaana typefaces, a larger reading size and line height, no tracking or upper case. */

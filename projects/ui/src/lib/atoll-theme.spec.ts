@@ -100,6 +100,15 @@ describe('atoll theme', () => {
     expect(value(light, '--ui-color-border-focus')).toBe('#19344d');
   });
 
+  it('draws the header 96px tall from 1024px (the v2 header frame) and icon buttons on surface/cool', () => {
+    expect(code).toMatch(
+      /@media \(min-width: 1024px\) \{\s*:is\(\[data-theme="atoll"\], \[data-theme="atoll-dark"\]\) \{[^}]*--ui-navbar-height: var\(--ui-atoll-space-96\);/,
+    );
+    expect(shared['--ui-atoll-space-96']).toBe('96px');
+    expect(value(light, '--ui-color-secondary')).toBe(value(light, '--ui-atoll-surface-cool'));
+    expect(value(light, '--ui-color-secondary-hover')).toBe(value(light, '--ui-atoll-navy-100'));
+  });
+
   it('makes the accent button the design main button: action lime with navy-700 text, in both sets', () => {
     // The screens draw "Start this application", "Give your view"... in action/lime #c4db6a (not the logo lime).
     for (const set of [light, dark]) {
