@@ -1704,6 +1704,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'unread', type: 'number', default: '0', desc: 'Unread count badge on the launcher.' },
     { name: 'insets', type: 'UiChatInsets: { top?, bottom?, side? }', default: '{}', desc: 'Pixels to keep free at the window edges, for an app with its own toolbar, sheet or timeline there. The panel shortens to fit, and the draggable bubble moves up when a sheet opens and back when it closes.' },
     { name: 'size', type: "'sm' | 'md'", default: "'md'", desc: 'The bubble: 52px, or 64px (52px docked on a phone).' },
+    { name: 'closeOnBack', type: 'boolean', default: 'false', desc: 'The browser Back button closes the open chat instead of leaving the page. For anything else that covers the page, call uiCloseOnBack(open, close) from @zouriel/ui/behaviors.' },
     { name: 'busy / busyLabel', type: 'boolean / string', default: "false / 'Working'", desc: 'A ring turns around the closed bubble while the assistant works, and its accessible name says so.' },
     { name: 'title / subtitle / notice', type: 'string', default: "'Assistant' / '' / ''", desc: 'Header title, subtitle, and optional notice strip.' },
     { name: 'launcherLabel / closeLabel', type: 'string', default: "'Open the assistant' / 'Close the assistant'", desc: 'Accessible names for the launcher button and panel close button.' },

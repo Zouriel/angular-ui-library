@@ -8,4 +8,5 @@ export * from './gestures';
 export * from './swipe';
 export * from './pinch';
 export * from './scroll-fade';
+export * from './close-on-back';
 export * from './slide-transition';

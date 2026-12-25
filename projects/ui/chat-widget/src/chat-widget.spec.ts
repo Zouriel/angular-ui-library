@@ -431,7 +431,7 @@ describe('draggable bubble resting above a pinned assistance bar', () => {
 
 @Component({
   imports: [UiChatWidget],
-  template: `<ui-chat-widget [(open)]="open" [launcher]="launcher()" [insets]="insets()" [size]="size()" [busy]="busy()" busyLabel="Working on it" launcherLabel="Ask AI" [dismissible]="dismissible()" (positionChange)="last = $event" />`,
+  template: `<ui-chat-widget [(open)]="open" [launcher]="launcher()" [insets]="insets()" [size]="size()" [busy]="busy()" busyLabel="Working on it" launcherLabel="Ask AI" [dismissible]="dismissible()" [closeOnBack]="closeOnBack()" (positionChange)="last = $event" />`,
 })
 class InsetHost {
   readonly open = signal(false);
@@ -440,6 +440,7 @@ class InsetHost {
   readonly size = signal<UiChatLauncherSize>('sm');
   readonly busy = signal(false);
   readonly dismissible = signal(false);
+  readonly closeOnBack = signal(false);
   last: UiChatHeadPosition | null = null;
 }
 
@@ -556,6 +557,32 @@ describe('ui-chat-widget over an app\'s own bars (0.133)', () => {
     } finally {
       globalThis.ResizeObserver = real;
     }
+  });
+
+  it('closes from its round picture as well as from the arrow', () => {
+    const { f, host, el } = setup();
+    host.open.set(true);
+    f.detectChanges();
+    (el.querySelector('.avatar') as HTMLElement).click();
+    f.detectChanges();
+    expect(host.open()).toBe(false);
+  });
+
+  it('closes on Back only when asked to', async () => {
+    const settle = async (f: { detectChanges(): void }) => { f.detectChanges(); await new Promise((r) => setTimeout(r, 40)); f.detectChanges(); };
+    const { f, host } = setup();
+    const push = vi.spyOn(window.history, 'pushState');
+    host.open.set(true);
+    await settle(f);
+    expect(push).not.toHaveBeenCalled();
+    host.closeOnBack.set(true);
+    await settle(f);
+    expect(push).toHaveBeenCalledTimes(1);
+    push.mockRestore();
+    window.history.back();
+    await settle(f);
+    await settle(f);
+    expect(host.open()).toBe(false);
   });
 
   it('draws its icons: the bubble, the avatar and the way to close it', () => {

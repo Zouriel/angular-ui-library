@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
-import { UiScrollFade } from '@zouriel/ui/behaviors';
+import { uiCloseOnBack, UiScrollFade } from '@zouriel/ui/behaviors';
 import AiChat02Icon from '@hugeicons/core-free-icons/AiChat02Icon';
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
@@ -82,7 +82,8 @@ const EDGE = 16;
         [class.opens-down]="launcher() === 'draggable' && opensDown()"
       >
         <header>
-          <div class="avatar">
+          <!-- A second place to press for the pointer; the arrow is the one that is read out and focused. -->
+          <div class="avatar" (click)="setOpen(false)">
             <ng-content select="[chat-avatar]" />
             <hugeicons-icon class="avatar-fallback" aria-hidden="true" [icon]="sparkIcon" [strokeWidth]="1.8" [size]="26" />
           </div>
@@ -217,6 +218,7 @@ const EDGE = 16;
       place-items: center;
       background: var(--ui-color-primary);
       color: var(--ui-color-primary-contrast);
+      cursor: pointer;
     }
     .avatar:has([chat-avatar]) .avatar-fallback {
       display: none;
@@ -575,6 +577,9 @@ export class UiChatWidget implements OnDestroy {
   readonly busy = input(false);
   readonly busyLabel = input('Working');
 
+  /** The browser's Back button closes the open chat instead of leaving the page (see `uiCloseOnBack`). */
+  readonly closeOnBack = input(false);
+
   readonly dismissed = output<void>();
   readonly teaserDismissed = output<void>();
   readonly positionChange = output<UiChatHeadPosition>();
@@ -673,6 +678,7 @@ export class UiChatWidget implements OnDestroy {
 
   constructor() {
     this.measure();
+    uiCloseOnBack(() => this.closeOnBack() && this.open(), () => this.setOpen(false));
     if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
       const root = document.documentElement;
       const read = () => this.barHeight.set(parseFloat(root.style.getPropertyValue('--ui-assistance-bar-height')) || 0);
