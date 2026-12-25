@@ -119,6 +119,17 @@ describe('atoll theme', () => {
     expect(value(dark, '--ui-footer-card-value-size')).toBe('20px');
   });
 
+  it('sets the admin sidebar as 07.01: lime group words in Figtree 13 semibold, white items in medium', () => {
+    expect(value(dark, '--ui-side-nav-group-color')).toBe(value(dark, '--ui-atoll-action-lime'));
+    expect(dark['--ui-side-nav-group-font']).toBe('var(--ui-font-default)');
+    expect(dark['--ui-side-nav-group-size']).toBe('13px');
+    expect(dark['--ui-side-nav-group-weight']).toBe('600');
+    expect(dark['--ui-side-nav-group-transform']).toBe('none');
+    expect(dark['--ui-side-nav-group-tracking']).toBe('normal');
+    expect(dark['--ui-side-nav-item-color']).toBe('var(--ui-color-text)');
+    expect(dark['--ui-side-nav-item-weight']).toBe('500');
+  });
+
   it('writes staff initials in lime on navy (07.01)', () => {
     expect(value(light, '--ui-avatar-primary-color')).toBe(value(light, '--ui-atoll-action-lime'));
   });

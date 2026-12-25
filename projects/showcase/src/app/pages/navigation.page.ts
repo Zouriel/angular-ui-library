@@ -236,7 +236,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
         [api]="sideApi"
         [outputs]="sideOut"
         anchor="nav-side"
-        summary='Vertical grouped navigation (powers this docs sidebar). active is a two-way model; listen to (navigate) to route. The active item gets aria-current="page". An icon may be a HugeIcons icon or a short string. Items with href render as real links (crawlable, open in new tab); a plain click still emits (navigate) and prevents the browser navigation, while modified clicks are left to the browser.'
+        summary='Vertical grouped navigation (powers this docs sidebar). active is a two-way model; listen to (navigate) to route. The active item gets aria-current="page". An icon may be a HugeIcons icon or a short string. Items with href render as real links (crawlable, open in new tab); a plain click still emits (navigate) and prevents the browser navigation, while modified clicks are left to the browser. A theme sets the group labels with --ui-side-nav-group-font, -size, -weight, -transform, -tracking and -color, and the items with --ui-side-nav-item-color and -weight (atoll-dark: lime words over white items).'
         [shapes]="'interface UiSideNavGroup { label?: string; items: UiSideNavItem[]; }
 interface UiSideNavItem { label: string; value: string; icon?: string | IconSvgObject; badge?: string|number; disabled?: boolean; href?: string; }'"
       >
@@ -244,6 +244,9 @@ interface UiSideNavItem { label: string; value: string; icon?: string | IconSvgO
           code='<ui-side-nav [groups]="groups" [(active)]="active" (navigate)="go($event)" />'
         >
           <div class="boxed"><ui-side-nav [groups]="navGroups" [(active)]="active" /></div>
+          <ui-theme-provider theme="atoll-dark"
+            ><div class="boxed"><ui-side-nav [groups]="navGroups" [(active)]="active" /></div
+          ></ui-theme-provider>
         </doc-demo>
       </doc-section>
 

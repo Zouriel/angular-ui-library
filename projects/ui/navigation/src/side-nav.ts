@@ -83,12 +83,15 @@ export interface UiSideNavGroup {
     :host { display: block; }
     .ui-side-nav { display: flex; flex-direction: column; gap: var(--ui-space-4); font-family: var(--ui-font-default); line-height: 1.35; }
     .group { display: flex; flex-direction: column; gap: var(--ui-space-1); }
-    .group-label { font-family: var(--ui-font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em;
-      color: var(--ui-color-text-muted); padding: 0 var(--ui-space-3); margin-bottom: 2px; }
+    /* Group labels: small mono capitals by default; a theme can set them as plain words (--ui-side-nav-group-*). */
+    .group-label { font-family: var(--ui-side-nav-group-font, var(--ui-font-mono));
+      font-size: var(--ui-side-nav-group-size, 11px); font-weight: var(--ui-side-nav-group-weight, 400);
+      text-transform: var(--ui-side-nav-group-transform, uppercase); letter-spacing: var(--ui-side-nav-group-tracking, 0.16em);
+      color: var(--ui-side-nav-group-color, var(--ui-color-text-muted)); padding: 0 var(--ui-space-3); margin-bottom: 2px; }
     ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
     .item { position: relative; display: flex; align-items: center; gap: var(--ui-space-2); width: 100%;
       padding: var(--ui-space-1) var(--ui-space-3); background: none; border: none; border-radius: var(--ui-radius);
-      color: var(--ui-color-text-muted); font: inherit; font-size: var(--ui-font-size-sm); text-align: start; text-decoration: none; cursor: pointer;
+      color: var(--ui-side-nav-item-color, var(--ui-color-text-muted)); font: inherit; font-size: var(--ui-font-size-sm); font-weight: var(--ui-side-nav-item-weight, inherit); text-align: start; text-decoration: none; cursor: pointer;
       box-sizing: border-box;
       transition: background var(--ui-motion-fast) var(--ui-ease-standard), color var(--ui-motion-fast) var(--ui-ease-standard); }
     .item:hover:not(:disabled):not([aria-disabled='true']) { background: var(--ui-color-surface-hover); color: var(--ui-color-text); }

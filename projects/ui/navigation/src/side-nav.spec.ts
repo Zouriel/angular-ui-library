@@ -4,7 +4,11 @@ import { UiSideNav, UiSideNavGroup, UiSideNavItem } from './side-nav';
 
 @Component({
   imports: [UiSideNav],
-  template: `<ui-side-nav [groups]="groups" [(active)]="active" (navigate)="chosen.push($event)" />`,
+  template: `<ui-side-nav
+    [groups]="groups"
+    [(active)]="active"
+    (navigate)="chosen.push($event)"
+  />`,
 })
 class Host {
   active = 'one';
@@ -59,7 +63,12 @@ describe('UiSideNav links', () => {
       preventedByNav = e.defaultPrevented;
       e.preventDefault();
     });
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
+    const click = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+      ctrlKey: true,
+    });
     two.dispatchEvent(click);
     expect(preventedByNav).toBe(false);
     expect(host.chosen).toEqual([]);
@@ -87,5 +96,25 @@ describe('UiSideNav links', () => {
     f.detectChanges();
     const item = (f.nativeElement as HTMLElement).querySelector<HTMLElement>('.item')!;
     expect(getComputedStyle(item).textAlign).toBe('start');
+  });
+});
+
+describe('UiSideNav theme tokens', () => {
+  it('lets a theme set the group labels and items (font, size, weight, case, tracking, colour), keeping the defaults', () => {
+    const css = (UiSideNav as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles
+      .join('')
+      .replace(/%NS%/g, '')
+      .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+      .replace(/\s+/g, ' ');
+    const label = css.match(/\.group-label \{([^}]*)\}/)![1];
+    expect(label).toContain('font-family: var(--ui-side-nav-group-font, var(--ui-font-mono));');
+    expect(label).toContain('font-size: var(--ui-side-nav-group-size, 11px);');
+    expect(label).toContain('font-weight: var(--ui-side-nav-group-weight, 400);');
+    expect(label).toContain('text-transform: var(--ui-side-nav-group-transform, uppercase);');
+    expect(label).toContain('letter-spacing: var(--ui-side-nav-group-tracking, 0.16em);');
+    expect(label).toContain('color: var(--ui-side-nav-group-color, var(--ui-color-text-muted));');
+    const item = css.match(/\.item \{([^}]*)\}/)![1];
+    expect(item).toContain('color: var(--ui-side-nav-item-color, var(--ui-color-text-muted));');
+    expect(item).toContain('font-weight: var(--ui-side-nav-item-weight, inherit);');
   });
 });

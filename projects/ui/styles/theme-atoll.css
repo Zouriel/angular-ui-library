@@ -588,6 +588,15 @@
  * white main action with navy text. White text is 16.8:1 on the page; navy-200 9.6:1; lime 10.8:1.
  */
 [data-theme="atoll-dark"] {
+  /* The admin sidebar (07.01): group labels as lime words in Figtree 13 semibold, items white in Figtree 14 medium. */
+  --ui-side-nav-group-font: var(--ui-font-default);
+  --ui-side-nav-group-size: 13px;
+  --ui-side-nav-group-weight: 600;
+  --ui-side-nav-group-transform: none;
+  --ui-side-nav-group-tracking: normal;
+  --ui-side-nav-group-color: #c4db6a; /* --ui-atoll-action-lime */
+  --ui-side-nav-item-color: var(--ui-color-text);
+  --ui-side-nav-item-weight: 500;
   /* The footer (v2 "Footer"): footer navy, Figtree titles, the emergency card raised with an amber title. */
   --ui-footer-bg: #172538; /* --ui-atoll-footer-navy */
   --ui-footer-card-bg: #1e3048; /* --ui-atoll-footer-navy-raised */
