@@ -1,4 +1,8 @@
-import { Component, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { UiBadge, type UiBadgeTone } from '@zouriel/ui/badge';
+import type { UiRepositionPosition } from '@zouriel/ui/reposition';
+import { UiSkeleton } from '@zouriel/ui/skeleton';
 import { UI_PHOTO_LIST } from './photo-list';
 
 /**
@@ -12,6 +16,15 @@ import { UI_PHOTO_LIST } from './photo-list';
  * "Hithadhoo Town Office"); the bottoms line up across a row.
  * `size="tall"` (0.129.1) is a portrait card (a destination in a row of three): 4:5, at least 360px high, with a
  * larger title from 48rem; on a phone's swipe row it keeps the same shape.
+ * `size="wide"` (0.140.0) is one big card across the page (a photographer's finished gallery above the guests'
+ * photos): 3:2, and 21:9 (at most 400px high) from 40rem of its OWN width. It grows with its text, its scrim starts
+ * above the words so they read on any photo, and without a picture (or when it fails) it is a low band in the
+ * primary colour. It fills the width it is given: in a flex row, size it.
+ * Without `href` the card is a button: listen to `(activate)`. With `href`, `(activate)` gets the click first, so a
+ * router can take it (`$event.preventDefault()`) while Ctrl/Cmd click still opens a tab.
+ *
+ *   <ui-photo-card size="wide" [src]="cover" title="Our wedding" description="by Studio Reef · 312 photos"
+ *     badge="Not shown to guests" (activate)="open()" />
  *
  *   <ui-photo-grid variant="row">
  *     <ui-photo-card href="/services" src="/img/street.jpg" title="Council services" description="Permits, payments, certificates" />
@@ -19,21 +32,38 @@ import { UI_PHOTO_LIST } from './photo-list';
  */
 @Component({
   selector: 'ui-photo-card',
+  imports: [NgTemplateOutlet, UiBadge, UiSkeleton],
   host: { '[attr.data-size]': 'size()', '[attr.data-layout]': 'layout()', '[attr.role]': 'listItem ? "listitem" : null' },
   template: `
-    <a class="card" [attr.href]="href()" [attr.target]="target()">
-      @if (src()) { <img class="photo" [src]="src()" [alt]="alt()" [style.object-position]="focal()" [attr.loading]="loading()" [attr.fetchpriority]="loading() === 'eager' ? 'high' : null" decoding="async" /> }
-      @if (layout() === 'overlay') { <span class="shade" aria-hidden="true"></span> }
+    @if (pending()) {
+      <div class="card pending" role="status" [attr.aria-label]="pendingLabel()"><ui-skeleton width="100%" height="100%" /></div>
+    } @else if (href()) {
+      <a class="card" [class.bare]="bare()" [attr.href]="href()" [attr.target]="target()" [attr.aria-label]="label() || null" (click)="activate.emit($event)">
+        <ng-container [ngTemplateOutlet]="body" />
+      </a>
+    } @else {
+      <button type="button" class="card" [class.bare]="bare()" [attr.aria-label]="label() || null" (click)="activate.emit($event)">
+        <ng-container [ngTemplateOutlet]="body" />
+      </button>
+    }
+    <ng-template #body>
+      @if (src() && !failed()) { <img class="photo" [src]="src()" [alt]="alt()" [style.object-position]="place()" [attr.loading]="loading()" [attr.fetchpriority]="loading() === 'eager' ? 'high' : null" decoding="async" (error)="failed.set(true)" /> }
+      @if (layout() === 'overlay' && size() !== 'wide') { <span class="shade" aria-hidden="true"></span> }
       <span class="copy">
         @if (kicker()) { <span class="kicker">{{ kicker() }}</span> }
         <span class="bottom">
           <span class="title">{{ title() }}</span>
-          @if (description()) { <span class="desc">{{ description() }}</span> }
+          @if (description() || badge()) {
+            <span class="line">
+              @if (description()) { <span class="desc">{{ description() }}</span> }
+              @if (badge()) { <ui-badge [tone]="badgeTone()">{{ badge() }}</ui-badge> }
+            </span>
+          }
           <ng-content />
         </span>
         @if (layout() === 'stacked' && linkLabel()) { <span class="more">{{ linkLabel() }}</span> }
       </span>
-    </a>
+    </ng-template>
   `,
   styles: `
     :host { display: block; min-width: 0; --ui-photo-card-height: 180px; }
@@ -53,6 +83,10 @@ import { UI_PHOTO_LIST } from './photo-list';
       height: 100%; min-height: var(--ui-photo-card-height); border-radius: var(--ui-radius-lg);
       background: var(--ui-gradient-hero); color: var(--ui-media-on-scrim); text-decoration: none; font-family: var(--ui-font-default);
     }
+    button.card { width: 100%; padding: 0; border: 0; font-size: inherit; text-align: start; cursor: pointer; }
+    .card.pending { background: none; }
+    .card.pending ui-skeleton { position: absolute; inset: 0; border-radius: inherit; }
+    .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1) var(--ui-space-3); }
     .card:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
     .shade { position: absolute; inset: 0; z-index: -1; background: var(--ui-scrim-bottom); }
@@ -66,6 +100,34 @@ import { UI_PHOTO_LIST } from './photo-list';
       .copy { padding: var(--ui-space-5) var(--ui-space-6); }
       :host([data-size="xl"]) .title, :host([data-size="lg"]) .title { font-size: var(--ui-font-size-h2); }
       :host([data-size="tall"]) .title { font-size: var(--ui-font-size-h3); }
+    }
+    /* Wide (0.140.0): shaped by the card's own width. clip, not hidden, so min-height:auto still grows it with its text. */
+    :host([data-size="wide"][data-layout="overlay"]) { container-type: inline-size; width: 100%; }
+    :host([data-size="wide"][data-layout="overlay"]) .card { height: auto; min-height: auto; aspect-ratio: 3 / 2; overflow: clip; }
+    :host([data-size="wide"][data-layout="overlay"]) .copy { padding: 0; gap: 0; }
+    :host([data-size="wide"][data-layout="overlay"]) .kicker {
+      padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-8); color: inherit;
+      background: linear-gradient(to top, transparent 0, color-mix(in srgb, var(--ui-media-scrim) 60%, transparent) var(--ui-space-8));
+    }
+    /* The scrim belongs to the words: 60% before the first line, so white reads on a white photo however long they run. */
+    :host([data-size="wide"][data-layout="overlay"]) .bottom {
+      gap: var(--ui-space-1); padding: var(--ui-space-8) var(--ui-space-4) var(--ui-space-4);
+      background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--ui-media-scrim) 60%, transparent) var(--ui-space-8), color-mix(in srgb, var(--ui-media-scrim) 88%, transparent) 100%);
+    }
+    :host([data-size="wide"][data-layout="overlay"]) .title {
+      font-size: var(--ui-font-size-h3); max-width: none; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 0.1em;
+    }
+    :host([data-size="wide"][data-layout="overlay"]) .desc { color: inherit; max-width: none; overflow-wrap: anywhere; }
+    :host([data-size="wide"][data-layout="overlay"]) .card.bare {
+      aspect-ratio: auto; height: 100%; min-height: 128px; background: var(--ui-color-primary); color: var(--ui-color-primary-contrast);
+    }
+    :host([data-size="wide"][data-layout="overlay"]) .card.bare :is(.bottom, .kicker) { background: none; }
+    @container (min-width: 40rem) {
+      :host([data-size="wide"][data-layout="overlay"]) .card:not(.bare) { aspect-ratio: 21 / 9; max-height: 400px; }
+      :host([data-size="wide"][data-layout="overlay"]) .bottom { padding-inline: var(--ui-space-6); padding-bottom: var(--ui-space-5); }
+      :host([data-size="wide"][data-layout="overlay"]) .kicker { padding-inline: var(--ui-space-6); padding-top: var(--ui-space-5); }
+      :host([data-size="wide"][data-layout="overlay"]) .title { font-size: var(--ui-font-size-h2); }
     }
     /* Stacked: the photo on top of a bordered card, the text under it in the page's colours. */
     :host([data-layout="stacked"]) .card {
@@ -92,6 +154,8 @@ import { UI_PHOTO_LIST } from './photo-list';
     @media (prefers-reduced-motion: no-preference) {
       .photo { transition: transform 0.6s var(--ui-ease-standard); }
       .card:hover .photo { transform: scale(1.03); }
+      :host([data-size="wide"]) .card { transition: transform var(--ui-motion-fast) var(--ui-ease-standard); }
+      :host([data-size="wide"]) .card:active:not(.pending) { transform: scale(0.99); }
     }
   `,
 })
@@ -102,7 +166,8 @@ export class UiPhotoCard {
    */
   readonly loading = input<'lazy' | 'eager'>('lazy');
   protected readonly listItem = inject(UI_PHOTO_LIST, { optional: true }) ?? false;
-  readonly href = input.required<string>();
+  /** Where the card goes. Without it the card is a button and `(activate)` says what it does. */
+  readonly href = input<string | null | undefined>(null);
   readonly title = input.required<string>();
   readonly description = input<string | null | undefined>(null);
   readonly kicker = input<string | null | undefined>(null);
@@ -110,8 +175,27 @@ export class UiPhotoCard {
   /** Alternative text; empty (default) marks the picture decorative (the title names the link). */
   readonly alt = input('');
   readonly focal = input('50% 50%');
+  /** The focal point as `ui-reposition` saves it (percent); wins over `focal`. */
+  readonly position = input<UiRepositionPosition | null | undefined>(null);
+  /** A short state beside the description, e.g. "Not shown to guests". */
+  readonly badge = input<string | null | undefined>(null);
+  readonly badgeTone = input<UiBadgeTone>('neutral');
+  /** The accessible name, when the card's own words are not enough. It replaces them, so include them. */
+  readonly label = input<string | null | undefined>(null);
+  /** Nothing to show yet: a shimmer in the card's shape, read out as `pendingLabel`, with no link or button. */
+  readonly pending = input(false);
+  readonly pendingLabel = input('Loading');
+  /** The click on the card, link or button. */
+  readonly activate = output<MouseEvent>();
+  /** The picture failed to load; resets when `src` changes. */
+  protected readonly failed = linkedSignal({ source: this.src, computation: () => false });
+  protected readonly bare = computed(() => this.size() === 'wide' && this.layout() === 'overlay' && (!this.src() || this.failed()));
+  protected readonly place = computed(() => {
+    const p = this.position();
+    return p ? `${p.x}% ${p.y}%` : this.focal();
+  });
   /** Height, and the span in a bento grid. */
-  readonly size = input<'sm' | 'md' | 'lg' | 'xl' | 'tall'>('md');
+  readonly size = input<'sm' | 'md' | 'lg' | 'xl' | 'tall' | 'wide'>('md');
   readonly target = input<string | null>(null);
   /** `overlay` (default): text on the photo under a scrim. `stacked`: photo on top, text under it (0.127.0). */
   readonly layout = input<'overlay' | 'stacked'>('overlay');

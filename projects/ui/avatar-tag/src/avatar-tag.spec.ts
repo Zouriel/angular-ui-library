@@ -1,3 +1,4 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { provideUiConfig } from '@zouriel/ui';
@@ -106,5 +107,27 @@ describe('UiAvatarTag', () => {
     const name = rule('.name');
     for (const d of ['min-width: 0', 'overflow: hidden', 'text-overflow: ellipsis', 'white-space: nowrap']) expect(name).toContain(d);
     expect(rule('.pic')).toContain('flex: none');
+  });
+});
+
+@Component({
+  imports: [UiAvatarTag],
+  template: `<ui-avatar-tag variant="plain" prefix="by" [showPrefix]="show()" name="Studio Reef" />`,
+})
+class CreditHost {
+  show = signal(true);
+}
+
+describe('ui-avatar-tag showPrefix', () => {
+  it('shows "by Studio Reef" with the letter of the name, not of "by"', () => {
+    const f = TestBed.createComponent(CreditHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.name')!.textContent).toBe('by Studio Reef');
+    expect(el.querySelector('.letter')!.textContent).toBe('S');
+    expect(el.querySelector('ui-avatar-tag')!.getAttribute('aria-label')).toBe('by Studio Reef');
+    f.componentInstance.show.set(false);
+    f.detectChanges();
+    expect(el.querySelector('.name')!.textContent).toBe('Studio Reef');
   });
 });

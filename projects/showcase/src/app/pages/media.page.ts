@@ -301,6 +301,7 @@ function grad(a: string, b: string): string {
             </div>
             <div class="at-row">
               <ui-avatar-tag variant="plain" name="Bandos Hall" />
+              <ui-avatar-tag variant="plain" prefix="by" [showPrefix]="true" name="Studio Reef" />
               <ui-avatar-tag variant="plain" size="xs" name="Bandos Hall" />
               <ui-avatar-tag variant="plain" [glass]="true" name="Glass, plain" [src]="avatarTagLogo" />
             </div>
@@ -682,7 +683,8 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
   protected readonly avatarTagApi: ApiRow[] = [
     { name: 'name', type: 'string', default: "''", desc: 'The name shown, ellipsised when long; its first letter is the fallback picture.' },
     { name: 'src', type: 'string | null', default: 'null', desc: "The picture's URL (decorative). Missing or failing: the first letter." },
-    { name: 'prefix', type: 'string | null', default: 'null', desc: 'Words read before the name, e.g. "At" for "At Coco Palm". Not shown.' },
+    { name: 'prefix', type: 'string | null', default: 'null', desc: 'Words read before the name, e.g. "At" for "At Coco Palm". Not shown unless showPrefix.' },
+    { name: 'showPrefix', type: 'boolean', default: 'false', desc: 'Shows the prefix too, for a credit: "by Studio Reef". The letter still comes from the name (0.140.0).' },
     { name: 'variant', type: "'overlay' | 'plain'", default: "'overlay'", desc: 'overlay: dark see-through pill for photos; plain: for a normal surface.' },
     { name: 'size', type: "'sm' | 'xs'", default: "'sm'", desc: 'sm: 20px picture (a post); xs: 16px picture (a small tile corner).' },
     { name: 'glass', type: 'boolean', default: 'config.glass', desc: 'Blur what is behind the tag and light its rim.' },

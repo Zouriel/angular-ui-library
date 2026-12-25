@@ -23,7 +23,8 @@ export function uiAvatarTagLetter(name: string | null | undefined): string {
  *
  * `variant="overlay"` (the default) is a dark see-through pill that reads on any picture; with
  * `glass` (the library's `glass` config by default) it blurs the photo behind it and lights its rim.
- * `variant="plain"` sits on a normal surface. Read out as `prefix` + name, e.g. "At Coco Palm".
+ * `variant="plain"` sits on a normal surface. Read out as `prefix` + name, e.g. "At Coco Palm"; `showPrefix` shows
+ * the prefix as well, for a credit ("by Studio Reef"). Never put such a word in `name`: the letter would be its.
  *
  *   <ui-avatar-tag class="corner" size="xs" [name]="venue.name" [src]="venue.logo" prefix="At" />
  */
@@ -39,7 +40,7 @@ export function uiAvatarTagLetter(name: string | null | undefined): string {
           <span class="letter">{{ letter() }}</span>
         }
       </span>
-      <span class="name">{{ name() }}</span>
+      <span class="name">@if (prefixShown()) {<span class="prefix">{{ prefix() }}</span>&ngsp;}{{ name() }}</span>
     </span>
   `,
   styles: `
@@ -76,6 +77,7 @@ export function uiAvatarTagLetter(name: string | null | undefined): string {
     }
     .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .letter { font-size: calc(var(--tag-pic) * 0.55); line-height: 1; }
+    .prefix { font-weight: 400; }
     .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   `,
 })
@@ -87,8 +89,10 @@ export class UiAvatarTag {
   readonly src = input<string | null | undefined>(null);
   /** Focal point used when the tiny photo is cover-cropped. */
   readonly position = input<UiRepositionPosition>({ x: 50, y: 50 });
-  /** Words read before the name, e.g. "At" for "At Coco Palm". Not shown. */
+  /** Words read before the name, e.g. "At" for "At Coco Palm". Not shown unless `showPrefix`. */
   readonly prefix = input<string | null | undefined>(null);
+  /** Show the prefix too, in regular weight: "by Studio Reef". The letter still comes from the name (0.140.0). */
+  readonly showPrefix = input(false);
   readonly variant = input<UiAvatarTagVariant>('overlay');
   readonly size = input<UiAvatarTagSize>('sm');
   /** Blur what is behind the tag and light its rim. Defaults to the library's `glass` config. */
@@ -96,6 +100,7 @@ export class UiAvatarTag {
 
   /** The picture failed to load; resets when `src` changes. */
   protected readonly failed = linkedSignal({ source: this.src, computation: () => false });
+  protected readonly prefixShown = computed(() => this.showPrefix() && !!this.prefix()?.trim());
   protected readonly letter = computed(() => uiAvatarTagLetter(this.name()));
   protected readonly label = computed(() => [this.prefix()?.trim(), this.name().trim()].filter(Boolean).join(' ') || null);
 }
