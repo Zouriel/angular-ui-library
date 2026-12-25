@@ -71,7 +71,7 @@ import { UI_PHOTO_LIST } from './photo-list';
     :host([data-size="lg"]) { --ui-photo-card-height: 240px; }
     :host([data-size="xl"]) { --ui-photo-card-height: 210px; }
     :host([data-size="tall"]) { --ui-photo-card-height: 360px; }
-    :host([data-size="tall"]) .card { aspect-ratio: 4 / 5; height: auto; }
+    :host([data-size="tall"]) .card { aspect-ratio: 4 / 5; height: auto; width: 100%; }
     @media (min-width: 48rem) {
       :host([data-size="md"]) { --ui-photo-card-height: 240px; }
       :host([data-size="sm"]) { --ui-photo-card-height: 260px; }
@@ -101,9 +101,10 @@ import { UI_PHOTO_LIST } from './photo-list';
       :host([data-size="xl"]) .title, :host([data-size="lg"]) .title { font-size: var(--ui-font-size-h2); }
       :host([data-size="tall"]) .title { font-size: var(--ui-font-size-h3); }
     }
-    /* Wide (0.140.0): shaped by the card's own width. clip, not hidden, so min-height:auto still grows it with its text. */
+    /* Wide (0.140.0): shaped by the card's own width, and as tall as its words when they need more. A grid, not the
+       base flex: a row flex box keeps its aspect-ratio height and cuts the words off (measured in Chromium). */
     :host([data-size="wide"][data-layout="overlay"]) { container-type: inline-size; width: 100%; }
-    :host([data-size="wide"][data-layout="overlay"]) .card { height: auto; min-height: auto; aspect-ratio: 3 / 2; overflow: clip; }
+    :host([data-size="wide"][data-layout="overlay"]) .card { display: grid; height: auto; min-height: auto; aspect-ratio: 3 / 2; overflow: clip; }
     :host([data-size="wide"][data-layout="overlay"]) .copy { padding: 0; gap: 0; }
     :host([data-size="wide"][data-layout="overlay"]) .kicker {
       padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-8); color: inherit;

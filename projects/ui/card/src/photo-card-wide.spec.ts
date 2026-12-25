@@ -89,7 +89,7 @@ describe('ui-photo-card size="wide"', () => {
 
   it('takes its shape from its own width, grows with its text, and scrims the words themselves', () => {
     expect(css).toContain('[data-size=wide][data-layout=overlay] { container-type: inline-size; width: 100%; }');
-    expect(css).toContain('min-height: auto; aspect-ratio: 3 / 2; overflow: clip;');
+    expect(css).toContain('display: grid; height: auto; min-height: auto; aspect-ratio: 3 / 2; overflow: clip;');
     expect(css).toMatch(/@container \(min-width: 40rem\) \{[^}]*:not\(\.bare\) \{ aspect-ratio: 21 \/ 9; max-height: 400px; \}/);
     expect(css).toMatch(/\.bottom \{ gap: [^}]*transparent 0, color-mix\(in srgb, var\(--ui-media-scrim\) 60%, transparent\) var\(--ui-space-8\)/);
     const { el } = setup();
