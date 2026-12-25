@@ -61,7 +61,7 @@ export interface UiFormSummarySection {
               <span>{{ row.value }}</span>
               @if (row.marked) {
                 <span class="ai" [attr.title]="markedLabel()" [attr.aria-label]="markedLabel()">
-                  <hugeicons-icon aria-hidden="true" [icon]="sparkIcon" [size]="11" />
+                  <hugeicons-icon aria-hidden="true" [icon]="sparkIcon" [strokeWidth]="1.8" [size]="11" />
                 </span>
               }
             </dd>
@@ -72,7 +72,7 @@ export interface UiFormSummarySection {
     @if (hasMarked()) {
       <div class="legend">
         <span class="ai" aria-hidden="true">
-          <hugeicons-icon [icon]="sparkIcon" [size]="11" />
+          <hugeicons-icon [icon]="sparkIcon" [strokeWidth]="1.8" [size]="11" />
         </span>
         <span>{{ markedLabel() }}</span>
       </div>

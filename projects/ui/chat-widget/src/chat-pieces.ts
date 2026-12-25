@@ -27,7 +27,7 @@ export class UiChatTyping { readonly label = input('Assistant is typing'); }
   selector: 'ui-chat-source',
   imports: [HugeiconsIconComponent],
   host: { '[class.link]': '!!href()' },
-  template: `@if (href()) {<a [href]="href()"><hugeicons-icon aria-hidden="true" [icon]="icon" [size]="13"/><span>{{label()}}</span></a>} @else {<span class="plain"><hugeicons-icon aria-hidden="true" [icon]="icon" [size]="13"/><span>{{label()}}</span></span>}`,
+  template: `@if (href()) {<a [href]="href()"><hugeicons-icon aria-hidden="true" [icon]="icon" [strokeWidth]="1.8" [size]="13"/><span>{{label()}}</span></a>} @else {<span class="plain"><hugeicons-icon aria-hidden="true" [icon]="icon" [strokeWidth]="1.8" [size]="13"/><span>{{label()}}</span></span>}`,
   styles: `:host{display:inline-flex;max-width:100%}a,.plain{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 9px 3px 7px;border-radius:var(--ui-radius-pill);font:inherit;font-size:12px;color:var(--ui-color-text-secondary);background:var(--ui-color-surface);border:1px solid var(--ui-color-border);text-decoration:none}a:hover{border-color:var(--ui-color-border-strong);color:var(--ui-color-text)}a:focus-visible{outline:none;box-shadow:var(--ui-focus-ring)}span span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,
 })
 export class UiChatSource { readonly label = input.required<string>(); readonly href = input<string | null>(null); protected readonly icon = Link01Icon; }

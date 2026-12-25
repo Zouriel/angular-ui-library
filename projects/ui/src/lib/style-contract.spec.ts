@@ -1309,3 +1309,18 @@ describe('navy', () => {
     expect(fails).toEqual([]);
   });
 });
+
+describe('icons', () => {
+  it('sets a stroke width on every hugeicons-icon: without one the icon is drawn blank', () => {
+    let seen = 0;
+    const blank: string[] = [];
+    for (const { file, text } of sources) {
+      for (const m of text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/<hugeicons-icon\b(?:"[^"]*"|[^>"])*>/g)) {
+        seen++;
+        if (!m[0].includes('strokeWidth')) blank.push(`${file}: ${m[0].replace(/\s+/g, ' ')}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(200);
+    expect(blank).toEqual([]);
+  });
+});

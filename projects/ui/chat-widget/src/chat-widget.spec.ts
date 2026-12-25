@@ -549,6 +549,15 @@ describe('ui-chat-widget over an app\'s own bars (0.133)', () => {
     }
   });
 
+  it('draws its icons: the bubble, the avatar and the way to close it', () => {
+    const { f, host, el } = setup();
+    expect(el.querySelector('.launcher path[stroke-width]')).not.toBeNull();
+    host.open.set(true);
+    f.detectChanges();
+    expect(el.querySelector('.avatar path[stroke-width]')).not.toBeNull();
+    expect(el.querySelector('header .icon path[stroke-width]')).not.toBeNull();
+  });
+
   it('turns a ring and says so while the assistant works with the chat closed', () => {
     const { f, host, el, head } = setup();
     expect(el.querySelector('.ring')).toBeNull();

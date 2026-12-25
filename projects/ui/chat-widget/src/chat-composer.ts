@@ -19,7 +19,7 @@ import SentIcon from '@hugeicons/core-free-icons/SentIcon';
         [attr.aria-label]="attachLabel()"
         (click)="file.click()"
       >
-        <hugeicons-icon aria-hidden="true" [icon]="attachIcon" [size]="22" />
+        <hugeicons-icon aria-hidden="true" [icon]="attachIcon" [strokeWidth]="1.8" [size]="22" />
       </button>
       <input #file hidden type="file" [accept]="accept()" [multiple]="multiple()" (change)="picked($event)" />
     }
@@ -42,7 +42,7 @@ import SentIcon from '@hugeicons/core-free-icons/SentIcon';
       [attr.aria-label]="sendLabel()"
       (click)="submit()"
     >
-      <hugeicons-icon aria-hidden="true" [icon]="sendIcon" [size]="22" />
+      <hugeicons-icon aria-hidden="true" [icon]="sendIcon" [strokeWidth]="1.8" [size]="22" />
     </button>
   `,
   styles: `

@@ -25,7 +25,7 @@ const themeKey = (t: UiFeatureColorTheme | null) => (t ? `${t.surface}|${t.text}
  *
  *   <ui-feature-card title="Find a doctor" description="Book a visit at a clinic near you."
  *                    eyebrow="Clinics" actionLabel="Book now" tone="primary" (action)="go('doctors')">
- *     <hugeicons-icon feature-icon [icon]="stethoscope" />
+ *     <hugeicons-icon feature-icon [icon]="stethoscope" [strokeWidth]="1.8" />
  *   </ui-feature-card>
  *
  * With `actionLabel` (or `href`) the whole card is the target: the action is one real `<button>` (or

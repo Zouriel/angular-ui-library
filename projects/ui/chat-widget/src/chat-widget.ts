@@ -84,7 +84,7 @@ const EDGE = 16;
         <header>
           <div class="avatar">
             <ng-content select="[chat-avatar]" />
-            <hugeicons-icon class="avatar-fallback" aria-hidden="true" [icon]="sparkIcon" [size]="26" />
+            <hugeicons-icon class="avatar-fallback" aria-hidden="true" [icon]="sparkIcon" [strokeWidth]="1.8" [size]="26" />
           </div>
           <div class="who">
             <h2 [id]="titleId">{{ title() }}</h2>
@@ -94,12 +94,12 @@ const EDGE = 16;
           </div>
           <ng-content select="[chat-header-actions]" />
           <button class="icon" type="button" [attr.aria-label]="closeLabel()" (click)="setOpen(false)">
-            <hugeicons-icon aria-hidden="true" [icon]="downIcon" [size]="20" />
+            <hugeicons-icon aria-hidden="true" [icon]="downIcon" [strokeWidth]="1.8" [size]="20" />
           </button>
         </header>
         @if (notice()) {
           <div class="notice">
-            <hugeicons-icon aria-hidden="true" [icon]="infoIcon" [size]="15" />
+            <hugeicons-icon aria-hidden="true" [icon]="infoIcon" [strokeWidth]="1.8" [size]="15" />
             <span>{{ notice() }}</span>
           </div>
         }
@@ -112,7 +112,7 @@ const EDGE = 16;
       <div class="teaser" role="status">
         <span>{{ teaser() }}</span>
         <button type="button" aria-label="Dismiss" (click)="dismissTeaser()">
-          <hugeicons-icon aria-hidden="true" [icon]="cancelIcon" [size]="16" />
+          <hugeicons-icon aria-hidden="true" [icon]="cancelIcon" [strokeWidth]="1.8" [size]="16" />
         </button>
       </div>
     }
@@ -136,7 +136,7 @@ const EDGE = 16;
       >
         <hugeicons-icon
           aria-hidden="true"
-          [icon]="open() ? downIcon : launcher() === 'hover' ? sparkIcon : chatIcon"
+          [icon]="open() ? downIcon : launcher() === 'hover' ? sparkIcon : chatIcon" [strokeWidth]="1.8"
           [size]="size() === 'sm' ? 26 : open() || launcher() === 'hover' ? 30 : 32"
         />
         @if (busy() && !open()) {
@@ -155,7 +155,7 @@ const EDGE = 16;
     }
     @if (dragging() && dismissible()) {
       <div class="drop" aria-hidden="true">
-        <hugeicons-icon aria-hidden="true" [icon]="cancelIcon" [size]="22" />
+        <hugeicons-icon aria-hidden="true" [icon]="cancelIcon" [strokeWidth]="1.8" [size]="22" />
       </div>
     }
   `,
