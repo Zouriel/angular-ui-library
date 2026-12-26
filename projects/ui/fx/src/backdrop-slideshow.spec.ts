@@ -73,8 +73,10 @@ describe('ui-backdrop-slideshow', () => {
     };
   });
   afterEach(() => {
-    vi.useRealTimers();
+    // Stubs first: they were set over the fake clock, so the other way round leaves its requestAnimationFrame behind,
+    // and no frame ever runs again for the specs that share this window.
     vi.unstubAllGlobals();
+    vi.useRealTimers();
     delete (HTMLElement.prototype as unknown as { animate?: unknown }).animate;
     delete (HTMLElement.prototype as unknown as { clientWidth?: unknown }).clientWidth;
     delete (HTMLElement.prototype as unknown as { clientHeight?: unknown }).clientHeight;
