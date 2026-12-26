@@ -506,6 +506,49 @@ describe('ui-chat-widget over an app\'s own bars (0.133)', () => {
     expect([head().style.left, head().style.top]).toEqual(['776px', '322px']);
   });
 
+  it('rests on the left in a right-to-left page: position "end" is logical (Dhivehi mirrors it)', () => {
+    const root = document.documentElement;
+    root.setAttribute('dir', 'rtl');
+    try {
+      const { head } = setup();
+      expect([head().style.left, head().style.top]).toEqual(['16px', '776px']);
+    } finally {
+      root.removeAttribute('dir');
+    }
+    // And on the right again in a left-to-right page.
+    TestBed.resetTestingModule();
+    const { head } = setup();
+    expect(head().style.left).toBe('322px');
+  });
+
+  it('slides the draggable head off its side while the page scrolls down on a phone, never mid-drag', () => {
+    const { f, widget } = setup();
+    const root = document.documentElement;
+    Object.defineProperty(root, 'scrollHeight', { configurable: true, value: 5000 });
+    const scrollTo = (y: number) => {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
+      window.dispatchEvent(new Event('scroll'));
+      f.detectChanges();
+    };
+    try {
+      scrollTo(400);
+      expect(widget.classList).toContain('tucked');
+      expect(widget.classList).not.toContain('head-left');
+      scrollTo(300);
+      expect(widget.classList).not.toContain('tucked');
+    } finally {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+      delete (root as unknown as Record<string, unknown>)['scrollHeight'];
+    }
+    const css = ((UiChatWidget as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? [])
+      .join('\n')
+      .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+      .replace(/\s+/g, ' ');
+    const phone = css.slice(css.indexOf('@media (max-width: 600px)'));
+    expect(phone).toMatch(/tucked\.drag-mode[^{]*\.launcher:not\(:focus-visible\):not\(\.dragging\) \{ transform: translateX\(calc\(100% \+ var\(--ui-space-4\)\)\); opacity: 0;/);
+    expect(phone).toMatch(/tucked\.drag-mode\.head-left[^{]*\{ transform: translateX\(calc\(-100% - var\(--ui-space-4\)\)\); \}/);
+  });
+
   it('measures the window again when the page itself changes size, with no resize event (a phone page laid out wider at first)', () => {
     const real = globalThis.ResizeObserver;
     const watched = new Map<Element, () => void>();

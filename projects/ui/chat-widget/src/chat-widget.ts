@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { HugeiconsIconComponent } from '@hugeicons/angular';
+import { UiDirectionService } from '@zouriel/ui';
 import { uiCloseOnBack, UiScrollFade } from '@zouriel/ui/behaviors';
 import AiChat02Icon from '@hugeicons/core-free-icons/AiChat02Icon';
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
@@ -73,6 +74,7 @@ const PREVIEW_FADE = 320;
     '[class.at-start]': "position() === 'start'",
     '[class.drag-mode]': "launcher() === 'draggable'",
     '[class.tucked]': 'tucked()',
+    '[class.head-left]': "launcher() === 'draggable' && headOnLeft()",
     '[class.sm]': "size() === 'sm'",
     '[class.pill-mode]': "launcher() === 'hover'",
     '[style.--ui-chat-inset-bottom]': 'px(insets().bottom)',
@@ -721,6 +723,24 @@ const PREVIEW_FADE = 320;
       .pill .pill-copy {
         display: none;
       }
+      /* The draggable head too: it slides off its own side while the person scrolls down through content, so it never
+         sits over what they are reading, and comes back on scrolling up or at the page's end. */
+      :host(.tucked.drag-mode:not(.open)) .launcher:not(:focus-visible):not(.dragging) {
+        transform: translateX(calc(100% + var(--ui-space-4)));
+        opacity: 0;
+        pointer-events: none;
+      }
+      :host(.tucked.drag-mode.head-left:not(.open)) .launcher:not(:focus-visible):not(.dragging) {
+        transform: translateX(calc(-100% - var(--ui-space-4)));
+      }
+      :host(.drag-mode) .launcher {
+        transition:
+          left var(--ui-motion-base) var(--ui-ease-decelerate),
+          top var(--ui-motion-base) var(--ui-ease-decelerate),
+          transform var(--ui-motion-base) var(--ui-ease-standard),
+          opacity var(--ui-motion-base) var(--ui-ease-standard),
+          box-shadow var(--ui-motion-fast) var(--ui-ease-standard);
+      }
       :host(.tucked:not(.open):not(.drag-mode)) .launcher:not(:focus-visible) {
         transform: translateY(calc(100% + var(--ui-space-8)));
         opacity: 0;
@@ -843,7 +863,7 @@ export class UiChatWidget implements OnDestroy {
     if (Math.abs(delta) < 8) return;
     this.lastScrollY = y;
     const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
-    this.tucked.set(delta > 0 && !atEnd && !this.open() && !this.previewUp());
+    this.tucked.set(delta > 0 && !atEnd && !this.open() && !this.previewUp() && !this.dragging());
   }
   protected readonly dragging = signal(false);
 
@@ -937,10 +957,15 @@ export class UiChatWidget implements OnDestroy {
     const drag = this.dragAt();
     if (drag) return drag;
     const b = this.bounds();
-    const side = this.headSide() ?? (this.position() === 'start' ? 'left' : 'right');
+    const side = this.headSide() ?? this.restingSide();
     const y = this.headY() ?? b.bottom - this.barHeight();
     return { x: side === 'left' ? b.left : b.right, y: Math.min(Math.max(b.top, y), b.bottom) };
   });
+  private readonly direction = inject(UiDirectionService);
+  /** Where the bubble rests before the person moves it: position is logical, so "end" is the left in Dhivehi/Arabic. */
+  private readonly restingSide = computed<'left' | 'right'>(() =>
+    (this.position() === 'start') !== this.direction.rtl() ? 'left' : 'right',
+  );
   protected readonly headOnLeft = computed(() => this.head().x + this.bubble() / 2 < this.win().w / 2);
   /** The widest a preview beside the draggable bubble may be, keeping the insets on its far side too. */
   protected readonly previewRoom = computed(() => {
