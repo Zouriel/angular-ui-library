@@ -72,15 +72,15 @@ export type UiTimelineState = 'done' | 'current' | 'upcoming';
     .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; margin-top: 4px; background: var(--ui-color-primary); box-shadow: 0 0 0 2px var(--ui-timeline-ring, var(--ui-color-surface)); }
     .badge { box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
       font-size: 11px; font-weight: 600; line-height: 1;
-      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); box-shadow: 0 0 0 2px var(--ui-timeline-ring, var(--ui-color-surface)); }
+      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; box-shadow: 0 0 0 2px var(--ui-timeline-ring, var(--ui-color-surface)); }
     .dot[data-tone="success"], .badge[data-tone="success"] { background: var(--ui-color-success); }
     .dot[data-tone="warning"], .badge[data-tone="warning"] { background: var(--ui-color-warning); }
     .dot[data-tone="danger"], .badge[data-tone="danger"] { background: var(--ui-color-danger); }
     .dot[data-tone="neutral"], .badge[data-tone="neutral"] { background: var(--ui-color-secondary); }
-    .badge[data-tone="success"] { color: var(--ui-color-success-contrast); }
-    .badge[data-tone="warning"] { color: var(--ui-color-warning-contrast); }
-    .badge[data-tone="danger"] { color: var(--ui-color-danger-contrast); }
-    .badge[data-tone="neutral"] { color: var(--ui-color-secondary-contrast); }
+    .badge[data-tone="success"] { color: var(--ui-color-success-contrast); --ui-color-icon: currentColor; }
+    .badge[data-tone="warning"] { color: var(--ui-color-warning-contrast); --ui-color-icon: currentColor; }
+    .badge[data-tone="danger"] { color: var(--ui-color-danger-contrast); --ui-color-icon: currentColor; }
+    .badge[data-tone="neutral"] { color: var(--ui-color-secondary-contrast); --ui-color-icon: currentColor; }
     /* Current: a soft halo of its tone around the marker, and a heavier title. */
     .event[data-state="current"] :is(.dot, .badge) {
       box-shadow: 0 0 0 2px var(--ui-timeline-ring, var(--ui-color-surface)), 0 0 0 5px color-mix(in srgb, var(--ui-color-primary) 30%, transparent);

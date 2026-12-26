@@ -54,7 +54,7 @@ const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(
     .cell:not(.empty):hover:not(:disabled) { background: var(--ui-color-surface-hover); }
     .cell:not(.empty):active:not(:disabled) { transform: scale(var(--ui-scale-press)); }
     .cell.today { box-shadow: inset 0 0 0 1px var(--ui-color-border); }
-    .cell.selected { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    .cell.selected { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     .cell:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .cell:disabled:not(.empty) { opacity: .5; cursor: not-allowed; }
   `,

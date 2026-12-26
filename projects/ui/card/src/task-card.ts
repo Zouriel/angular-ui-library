@@ -67,7 +67,7 @@ let taskSeq = 0;
     :host([data-layout="tile"]) .go { position: absolute; inset-block-start: var(--ui-space-4); inset-inline-end: var(--ui-space-4);
       inline-size: 28px; block-size: 28px; border-radius: var(--ui-radius-pill); background: var(--ui-color-surface-subtle); color: var(--ui-color-text-muted); }
     :host([data-layout="tile"]) .card:hover { border-color: var(--ui-color-primary); box-shadow: var(--ui-shadow-3); }
-    :host([data-layout="tile"]) .card:hover .go { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    :host([data-layout="tile"]) .card:hover .go { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     @media (min-width: 1100px) {
       :host([data-layout="tile"]) .card { min-height: 136px; padding: var(--ui-space-5); }
       :host([data-layout="tile"]) .title { font-size: var(--ui-font-size-md); padding-inline-end: 0; }
@@ -81,7 +81,7 @@ let taskSeq = 0;
     :host([data-layout="card"]) .go { inline-size: 28px; block-size: 28px; border-radius: var(--ui-radius-pill);
       background: var(--ui-color-surface-subtle); color: var(--ui-color-text-muted); }
     :host([data-layout="card"]) .card:hover { border-color: var(--ui-color-primary); box-shadow: var(--ui-shadow-3); }
-    :host([data-layout="card"]) .card:hover .go { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    :host([data-layout="card"]) .card:hover .go { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     @media (min-width: 1100px) {
       :host([data-layout="card"]) .card { padding: var(--ui-space-4) var(--ui-space-5); }
       :host([data-layout="card"]) .title { font-size: var(--ui-font-size-md); }

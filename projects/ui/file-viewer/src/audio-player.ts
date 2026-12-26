@@ -31,7 +31,7 @@ function fmt(s: number): string {
       background: var(--ui-color-surface); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius);
       font-family: var(--ui-font-default); line-height: 1.35; }
     .play { box-sizing: border-box; position: relative; width: var(--ui-size-md); height: var(--ui-size-md); padding: 0; border-radius: var(--ui-radius-pill); border: none;
-      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); cursor: pointer; font: inherit; flex: none;
+      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; cursor: pointer; font: inherit; flex: none;
       display: flex; align-items: center; justify-content: center;
       transition: background var(--ui-motion-base) var(--ui-ease-standard), transform var(--ui-motion-fast) var(--ui-ease-standard); }
     @media (pointer: coarse) {

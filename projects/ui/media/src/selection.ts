@@ -113,7 +113,7 @@ export const UI_DOUBLE_TAP_SLOP = 24;
       border: 2px solid var(--ui-media-on-scrim);
       background: color-mix(in srgb, var(--ui-media-scrim) 35%, transparent);
       box-shadow: 0 0 3px color-mix(in srgb, var(--ui-media-scrim) 40%, transparent);
-      color: var(--ui-color-primary-contrast); pointer-events: none;
+      color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; pointer-events: none;
       transition: background var(--ui-motion-fast) var(--ui-ease-standard);
     }
     .mark.checked { background: var(--ui-color-primary); }

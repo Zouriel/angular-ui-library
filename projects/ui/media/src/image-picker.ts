@@ -18,6 +18,8 @@ export interface UiImagePickerItem {
   disabled?: boolean;
   /** Why it's disabled (shown on the tile, and read out), or anything more to say on hover. */
   hint?: string;
+  /** Still being made (0.146.0): a spinner stands where the picture will appear. It can't be picked; the others can. `src` may be empty. */
+  pending?: boolean;
 }
 
 /**
@@ -37,10 +39,12 @@ export interface UiImagePickerItem {
     <div class="grid" role="list" [style.--ui-image-picker-min]="minThumb()">
       @for (item of items(); track item.id) {
         <div role="listitem" class="cell">
-          <button type="button" class="tile" [class.busy]="busyId() === item.id" [class.selected]="selectedId() === item.id" [class.has-reason]="item.disabled && item.hint" [disabled]="item.disabled || (busyId() !== null && busyId() !== item.id)"
-            [attr.aria-label]="item.disabled && item.hint ? item.label + ', ' + item.hint : item.label" [attr.aria-busy]="busyId() === item.id" [attr.aria-pressed]="selectedId() === null ? null : selectedId() === item.id" [attr.title]="item.hint || item.label"
-            [attr.draggable]="dragType() && !item.disabled ? 'true' : null" (dragstart)="onDragStart($event, item)" (click)="pick.emit(item)">
-            @if (!broken().has(item.id)) {
+          <button type="button" class="tile" [class.busy]="busyId() === item.id" [class.selected]="selectedId() === item.id" [class.pending]="item.pending" [class.has-reason]="item.disabled && item.hint" [disabled]="item.disabled || item.pending || (busyId() !== null && busyId() !== item.id)"
+            [attr.aria-label]="item.disabled && item.hint ? item.label + ', ' + item.hint : item.label" [attr.aria-busy]="busyId() === item.id || !!item.pending" [attr.aria-pressed]="selectedId() === null ? null : selectedId() === item.id" [attr.title]="item.hint || item.label"
+            [attr.draggable]="dragType() && !item.disabled && !item.pending ? 'true' : null" (dragstart)="onDragStart($event, item)" (click)="pick.emit(item)">
+            @if (item.pending) {
+              <span class="wait"><ui-spinner size="sm" [label]="item.label" /></span>
+            } @else if (!broken().has(item.id)) {
               @if (item.video) {
                 <video [src]="item.src" [muted]="true" playsinline preload="metadata" aria-hidden="true" tabindex="-1" draggable="false" (error)="markBroken(item.id)"></video>
               } @else {
@@ -82,6 +86,8 @@ export interface UiImagePickerItem {
     .tile:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .tile:disabled { cursor: not-allowed; opacity: .5; }
     .tile.busy { opacity: 1; border-color: var(--ui-color-primary); }
+    .tile.pending { opacity: 1; cursor: default; background-image: none; background-color: var(--ui-color-surface-subtle); }
+    .wait { display: grid; place-items: center; height: 100%; }
     /* A disabled tile with a reason says why on the tile itself (a title tooltip never shows on
        touch): the art dims, the reason sits on a strip along the bottom at full strength. */
     .tile.has-reason { opacity: 1; }
@@ -95,12 +101,12 @@ export interface UiImagePickerItem {
       color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); line-height: 1.2; text-align: center; overflow: hidden; }
     .fallback span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .badge { position: absolute; top: var(--ui-space-1); inset-inline-end: var(--ui-space-1); padding: 0 var(--ui-space-1); border-radius: var(--ui-radius-pill);
-      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast);
+      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor;
       font-family: var(--ui-font-default); font-size: 11px; font-weight: 600; line-height: 16px; }
     .veil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       background: color-mix(in srgb, var(--ui-color-surface) 60%, transparent); }
     .caption { font-size: var(--ui-font-size-sm); line-height: 1.35; color: var(--ui-color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .selected-mark { position: absolute; top: var(--ui-space-1); inset-inline-end: var(--ui-space-1); display: grid; place-items: center; width: var(--ui-space-5); height: var(--ui-space-5); border-radius: var(--ui-radius-pill); background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    .selected-mark { position: absolute; top: var(--ui-space-1); inset-inline-start: var(--ui-space-1); display: grid; place-items: center; width: var(--ui-space-5); height: var(--ui-space-5); border-radius: var(--ui-radius-pill); background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     .status { display: flex; justify-content: center; padding: var(--ui-space-3); margin: 0; }
     .empty { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); text-align: center; }
     .sentinel { height: 1px; }
@@ -163,7 +169,7 @@ export class UiImagePicker {
 
   protected onDragStart(e: DragEvent, item: UiImagePickerItem): void {
     const type = this.dragType();
-    if (!type || item.disabled || !e.dataTransfer) return;
+    if (!type || item.disabled || item.pending || !e.dataTransfer) return;
     e.dataTransfer.setData(type, item.id);
     e.dataTransfer.effectAllowed = 'copy';
   }

@@ -253,7 +253,7 @@ interface PendingDelete {
        4px of its own (taken back by the margin) so focus rings aren't clipped by its scroller. */
     .sheet-inspector { height: 100%; --fb-inspector-pad: var(--ui-space-1); margin-inline: calc(var(--ui-space-1) * -1); }
     .fab { position: absolute; right: var(--ui-space-4); bottom: var(--ui-space-4); z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 var(--ui-space-4);
-      border: 0; border-radius: 22px; background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); font: inherit; font-size: calc(14px * var(--ui-font-scale)); font-weight: 600;
+      border: 0; border-radius: 22px; background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; font: inherit; font-size: calc(14px * var(--ui-font-scale)); font-weight: 600;
       box-shadow: var(--ui-shadow-2); cursor: pointer; }
     .fab:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .fab:active { transform: scale(0.97); }

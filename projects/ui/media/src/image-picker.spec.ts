@@ -73,6 +73,23 @@ describe('UiImagePicker', () => {
     expect(tile.querySelector('.selected-mark')).not.toBeNull();
   });
 
+  it('stands a spinner where a picture is still being made, and leaves the others pickable', () => {
+    const f = TestBed.createComponent(UiImagePicker);
+    f.componentRef.setInput('items', [{ id: 'new', src: '', label: 'Pink roses', pending: true }, { id: 'a', src: 'data:,', label: 'Lace' }]);
+    f.componentRef.setInput('dragType', 'application/x-test');
+    const picked: string[] = [];
+    f.componentInstance.pick.subscribe((i) => picked.push(i.id));
+    f.detectChanges();
+    const [wait, lace] = f.nativeElement.querySelectorAll('button.tile') as HTMLButtonElement[];
+    expect(wait.querySelector('ui-spinner')).not.toBeNull();
+    expect(wait.querySelector('img')).toBeNull();
+    expect([wait.disabled, wait.getAttribute('aria-busy'), wait.getAttribute('aria-label'), wait.getAttribute('draggable')]).toEqual([true, 'true', 'Pink roses', null]);
+    expect([lace.disabled, lace.querySelector('ui-spinner')]).toEqual([false, null]);
+    wait.click();
+    lace.click();
+    expect(picked).toEqual(['a']);
+  });
+
   it('omits pressed state when selectedId is null', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();

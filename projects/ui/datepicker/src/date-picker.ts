@@ -179,7 +179,7 @@ function iso(y: number, m: number, d: number): string {
     .mcell:hover { background: var(--ui-color-elevated-hover); }
     .mcell:active { transform: scale(var(--ui-scale-press)); }
     .mcell:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
-    .mcell.selected { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    .mcell.selected { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     /* 32px days, columns touching (a range band runs unbroken), 2px between weeks: as in Flutter. */
     .weekdays, .grid { display: grid; grid-template-columns: repeat(7, 32px); gap: 2px 0; }
     .wd { text-align: center; font-size: 11px; color: var(--ui-color-text-muted); padding: 2px 0; }
@@ -190,7 +190,7 @@ function iso(y: number, m: number, d: number): string {
     .cell:not(.empty):hover { background: var(--ui-color-elevated-hover); }
     .cell:not(.empty):active { transform: scale(var(--ui-scale-press)); }
     .cell.today { box-shadow: inset 0 0 0 1px var(--ui-color-border); }
-    .cell.selected { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    .cell.selected { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     .cell:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .cell:disabled { opacity: .5; cursor: not-allowed; }
     .cell:disabled:hover { background: transparent; }

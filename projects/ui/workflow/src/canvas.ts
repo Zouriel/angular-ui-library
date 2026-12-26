@@ -63,7 +63,7 @@ export class WfBuilderUi {
     .card.selected { border-color: var(--ui-color-primary); box-shadow: 0 0 0 1px var(--ui-color-primary); }
     .card.bad { border-color: color-mix(in srgb, var(--ui-color-danger) 55%, var(--ui-color-border)); }
     .ico { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px;
-      color: var(--ui-color-primary-contrast); background: var(--ui-color-primary); }
+      color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; background: var(--ui-color-primary); }
     .body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
     .kicker { font-size: 11px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ui-color-text-muted); }
     .title { font-size: calc(13.5px * var(--ui-font-scale)); font-weight: 600; line-height: 1.3; }
@@ -230,7 +230,7 @@ export class WfStepCard {
     .plus { position: relative; z-index: 1; align-self: center; display: grid; place-items: center; width: 20px; height: 20px; padding: 0;
       border: 1px solid var(--ui-color-border); border-radius: 50%; background: var(--ui-color-bg); color: var(--ui-color-text-muted); cursor: pointer;
       transition: transform var(--ui-motion-fast), color var(--ui-motion-fast), border-color var(--ui-motion-fast), background var(--ui-motion-fast); }
-    .plus:hover, .plus:focus-visible { color: var(--ui-color-primary-contrast); background: var(--ui-color-primary); border-color: var(--ui-color-primary); transform: scale(1.12); outline: none; }
+    .plus:hover, .plus:focus-visible { color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; background: var(--ui-color-primary); border-color: var(--ui-color-primary); transform: scale(1.12); outline: none; }
     @media (pointer: coarse) { :host { height: 34px; } .plus { width: 28px; height: 28px; } }
   `],
 })

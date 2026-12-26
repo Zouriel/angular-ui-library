@@ -139,7 +139,7 @@ export type UiMessengerSize = 'sm' | 'md';
       place-items: center;
       border-radius: 50%;
       background: var(--ui-color-success);
-      color: var(--ui-color-success-contrast);
+      color: var(--ui-color-success-contrast); --ui-color-icon: currentColor;
       box-shadow: 0 0 0 2px var(--ui-color-surface);
       pointer-events: none;
     }

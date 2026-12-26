@@ -370,10 +370,14 @@ function grad(a: string, b: string): string {
 
       <doc-section name="Image picker" selector="ui-image-picker" [api]="pickerApi" [outputs]="pickerOut"
         summary="A grid of tiles to choose from (search results, stock art). Each tile is a button named by its label; tap, click, Enter or Space picks it. While busyId is set, that tile shows a spinner and every other tile is disabled. With hasMore on, scrolling within 240px of the end emits (more), and it asks again after a page loads if the end is still in view. Thumbnails that fail to load fall back to the label. Tiles sit on a faint checkerboard so white or transparent art shows. With dragType set, tiles can be dragged (HTML drag and drop, so mouse only)."
-        [shapes]="'interface UiImagePickerItem { id: string; src: string; label: string; badge?: string; disabled?: boolean; hint?: string; }'">
+        [shapes]="'interface UiImagePickerItem { id: string; src: string; label: string; badge?: string; disabled?: boolean; hint?: string; pending?: boolean; }'">
         <doc-demo code="<ui-image-picker [items]=&quot;items&quot; [busyId]=&quot;busy&quot; [hasMore]=&quot;true&quot; (pick)=&quot;choose($event)&quot; (more)=&quot;loadMore()&quot; />">
           <ui-image-picker [items]="pickerItems()" [busyId]="busy()" [hasMore]="pickerItems().length < 24" [captions]="true" minThumb="88px"
             (pick)="choose($event)" (more)="loadMore()" />
+        </doc-demo>
+        <doc-demo code="<ui-image-picker [items]=&quot;[{ id: 'new', src: '', label: 'Pink roses', pending: true }, ...made]&quot; [selectedId]=&quot;chosen&quot; />">
+          <ui-button size="sm" variant="outline" (click)="making.set(!making())">{{ making() ? 'Stop making one' : 'Make one' }}</ui-button>
+          <ui-image-picker [items]="madeItems()" [selectedId]="chosenArt()" minThumb="88px" (pick)="chosenArt.set($event.id)" />
         </doc-demo>
       </doc-section>
     </doc-page>
@@ -516,6 +520,10 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
   protected readonly posterViewOut: ApiRow[] = [{ name: 'closed', type: 'void', default: '—', desc: 'Closed by Esc or the close button.' }];
   protected readonly pickerItems = signal<UiImagePickerItem[]>(this.page(0));
   protected readonly busy = signal<string | null>(null);
+  /** One chosen, and one still being made. */
+  protected readonly making = signal(false);
+  protected readonly madeItems = computed<UiImagePickerItem[]>(() => [...(this.making() ? [{ id: 'new', src: '', label: 'Being made', pending: true }] : []), ...this.page(0).slice(0, 3)]);
+  protected readonly chosenArt = signal<string | null>('0');
 
   private page(from: number): UiImagePickerItem[] {
     const colours = ['#3d5afe', '#e5484d', '#2faa6e', '#d9a521', '#8a8f98'];
@@ -552,6 +560,8 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
   protected readonly pickerApi: ApiRow[] = [
     { name: 'items', type: 'UiImagePickerItem[]', default: '[]', desc: 'The tiles; video: true shows a muted, still video (0.130.1).' },
     { name: 'busyId', type: 'string | null', default: 'null', desc: 'The tile being fetched; it shows a spinner and the others are disabled.' },
+    { name: 'selectedId', type: 'string | null', default: 'null', desc: 'The chosen tile: a ring and a tick.' },
+    { name: 'item: pending', type: 'boolean', default: 'false', desc: 'Still being made (0.146.0): a spinner stands where the picture will appear; the other tiles can be picked.' },
     { name: 'loading', type: 'boolean', default: 'false', desc: 'A page is loading (spinner under the grid).' },
     { name: 'hasMore', type: 'boolean', default: 'false', desc: 'Reaching the end emits (more), unless loading is on.' },
     { name: 'minThumb', type: 'string', default: "'96px'", desc: 'Min tile width.' },

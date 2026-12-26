@@ -153,7 +153,7 @@ interface DrawnEdge {
       border: 1px solid var(--ui-color-border); border-radius: 10px; background: var(--ui-color-surface); color: var(--ui-color-text-secondary);
       font: inherit; font-size: 11px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; z-index: 1; }
     .edge-label:hover { border-color: var(--ui-color-primary); color: var(--ui-color-text); }
-    .edge-label.on { border-color: var(--ui-color-primary); background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    .edge-label.on { border-color: var(--ui-color-primary); background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     .edge-label:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .state { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 4px 12px 4px 14px;
       border: 1px solid var(--ui-color-border); border-radius: 10px; background: var(--ui-color-surface); box-shadow: var(--ui-shadow-1); cursor: grab; user-select: none; touch-action: none; z-index: 2;
@@ -186,7 +186,7 @@ interface DrawnEdge {
     .any { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px var(--ui-space-2); border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border)); background: var(--ui-color-surface); }
     .any .wf-label { margin: 0; }
     .anychip { border: 0; cursor: pointer; font: inherit; font-size: 11.5px; height: 22px; }
-    .anychip.on { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    .anychip.on { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     .anychip.reset { display: inline-flex; align-items: center; gap: 4px; }
     .list { flex: 1; overflow: auto; padding: var(--ui-space-2); display: flex; flex-direction: column; gap: var(--ui-space-2); }
     .lstate { border: 1px solid var(--ui-color-border); border-left: 3px solid var(--wf-tone, var(--ui-color-border)); border-radius: var(--ui-radius); background: var(--ui-color-surface); }

@@ -337,7 +337,7 @@ const RUNS_POLL_MS = 15_000;
     .track li { display: flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 11.5px; color: var(--ui-color-text-muted); background: var(--ui-color-surface-hover); }
     /* Passed states read as done (a tint of success, like the stepper's), not as not reached. */
     .track li.done { color: var(--ui-color-success); background: color-mix(in srgb, var(--ui-color-success) 12%, transparent); }
-    .track li.here { color: var(--ui-color-primary-contrast); background: var(--ui-color-primary); font-weight: 600; }
+    .track li.here { color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; background: var(--ui-color-primary); font-weight: 600; }
     /* Compact: the panel's own gap spaces the blocks, without the stepper layouts' margins on top. */
     :host([data-layout="compact"]) { gap: var(--ui-space-2); }
     :host([data-layout="compact"]) .state, :host([data-layout="compact"]) .track, :host([data-layout="compact"]) .now { margin: 0; }

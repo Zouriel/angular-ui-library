@@ -339,7 +339,7 @@ export class UiTab {
     .tablist.pill .tab[aria-selected='true'] {
       background: var(--ui-color-primary);
       border-color: var(--ui-color-border);
-      color: var(--ui-color-primary-contrast);
+      color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor;
     }
     .tablist.pill .tab:focus-visible {
       box-shadow: var(--ui-focus-ring);
@@ -411,7 +411,7 @@ export class UiTab {
       box-sizing: border-box;
       border-radius: 999px;
       background: var(--ui-color-primary);
-      color: var(--ui-color-primary-contrast);
+      color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor;
       font-size: calc(12px * var(--ui-font-scale));
       font-weight: 600;
       line-height: 1;

@@ -407,7 +407,7 @@ function plainTextLength(html: string): number {
     .rt-pop-btn.primary {
       background: var(--ui-color-primary);
       border-color: var(--ui-color-primary);
-      color: var(--ui-color-on-primary);
+      color: var(--ui-color-on-primary); --ui-color-icon: currentColor;
     }
     .rt-pop-btn:focus-visible {
       outline: none;

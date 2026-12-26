@@ -105,7 +105,7 @@ let nextId = 0;
       display: inline-flex; align-items: center; padding: 0 var(--ui-space-3);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       border-radius: var(--ui-radius-pill); border: 1px solid var(--ui-color-primary);
-      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast);
+      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor;
       font-size: 12px; font-weight: 600; line-height: 1.2;
     }
     .card[data-tier] .ribbon { background: var(--_sheen); color: var(--_on); border-color: var(--_edge); }

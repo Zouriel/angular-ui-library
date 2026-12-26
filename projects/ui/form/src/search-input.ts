@@ -112,7 +112,7 @@ let searchSeq = 0;
     /* Submit button inside the field, at the inline end. */
     .wrap.has-submit { padding-inline-end: var(--ui-space-1); }
     .submit { flex: none; height: calc(100% - 2 * var(--ui-space-1)); padding: 0 var(--ui-space-4); border: 0; border-radius: var(--ui-button-radius);
-      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); font: inherit; font-weight: 600; cursor: pointer; }
+      background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; font: inherit; font-weight: 600; cursor: pointer; }
     .submit:hover:not(:disabled) { background: var(--ui-color-primary-hover); }
     .submit:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
 

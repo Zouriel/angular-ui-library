@@ -60,7 +60,7 @@ export type UiDateRange = { start: string | null; end: string | null };
     .cell:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .cell:disabled:not(.empty) { opacity: .5; cursor: not-allowed; }
     .cell.inrange { background: var(--ui-color-selected); border-radius: 0; }
-    .cell.start, .cell.end { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    .cell.start, .cell.end { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     /* Logical corners: the band runs from the start day toward the inline end (leftwards in RTL). */
     .grid.ranged .cell.start:not(.end) { border-radius: 0; border-start-start-radius: var(--ui-radius-xs); border-end-start-radius: var(--ui-radius-xs); }
     .grid.ranged .cell.end:not(.start) { border-radius: 0; border-start-end-radius: var(--ui-radius-xs); border-end-end-radius: var(--ui-radius-xs); }

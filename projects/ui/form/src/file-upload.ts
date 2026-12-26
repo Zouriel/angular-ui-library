@@ -77,7 +77,7 @@ import { UiButton } from '@zouriel/ui/button';
       background: color-mix(in srgb, var(--ui-color-surface) 88%, transparent); color: var(--ui-color-text); box-shadow: var(--ui-shadow-1);
       font-family: var(--ui-font-default); font-size: var(--ui-font-size-sm); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dz.has-preview:not(.disabled):hover { background: var(--ui-color-surface); }
-    .dz.has-preview:not(.disabled):hover .replace, .dz.has-preview.over .replace { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
+    .dz.has-preview:not(.disabled):hover .replace, .dz.has-preview.over .replace { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); --ui-color-icon: currentColor; }
     .remove { margin-top: var(--ui-space-2); display: inline-flex; align-items: center; gap: var(--ui-space-1); min-height: 36px;
       padding: 0 var(--ui-space-3); border: 0; border-radius: var(--ui-radius); background: transparent; color: var(--ui-color-text-muted);
       font-family: var(--ui-font-default); font-size: var(--ui-font-size-sm); cursor: pointer; }

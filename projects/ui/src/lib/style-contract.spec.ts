@@ -1311,6 +1311,25 @@ describe('navy', () => {
 });
 
 describe('icons', () => {
+  it('lets an icon on a filled surface follow the text colour: a theme icon colour is chosen for neutral surfaces', () => {
+    const contrast = /(?<![-\w])color:\s*(?:var\(--ui-color-(?:[\w-]*contrast|on-[\w-]+)\)|#fff\b|white\b)/;
+    const reset = /hugeicons-icon[^{}]*\{[^}]*(?<![-\w])color:\s*(?:inherit|currentColor)/i;
+    let seen = 0;
+    const wrong: string[] = [];
+    for (const { file, text } of sources) {
+      if (!text.includes('<hugeicons-icon')) continue;
+      const rules = withoutComments(componentCss(text));
+      if (reset.test(rules)) continue;
+      for (const m of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (!contrast.test(m[2])) continue;
+        seen++;
+        if (!m[2].includes('--ui-color-icon: currentColor')) wrong.push(`${file}: ${m[1].trim().replace(/\s+/g, ' ')}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(20);
+    expect(wrong).toEqual([]);
+  });
+
   it('sets a stroke width on every hugeicons-icon: without one the icon is drawn blank', () => {
     let seen = 0;
     const blank: string[] = [];
