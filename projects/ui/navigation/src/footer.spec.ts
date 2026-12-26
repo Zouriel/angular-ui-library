@@ -256,6 +256,27 @@ describe('UiFooter', () => {
     expect(document.activeElement).toBe(links[0]);
   });
 
+  it('phoneColumns="open": a card column (emergency numbers) takes the whole row on a phone, not half of it', () => {
+    const css = ((UiFooter as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? [])
+      .join('\n')
+      .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+      .replace(/\s+/g, ' ');
+    const phone = css.split('@media (max-width: 599px)')[1] ?? '';
+    expect(phone).toMatch(/^ \{ \.columns\.open-pairs \{[^}]*\} \.columns\.open-pairs \.col\.card \{ grid-column: 1 \/ -1; \} \}/);
+  });
+
+  it('links are at least 24px tall, with the link size, link gap, padding and row gap a theme sets (atoll: the v2 footer)', () => {
+    const css = ((UiFooter as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? [])
+      .join('\n')
+      .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toMatch(/\.link \{ display: inline-flex; align-items: center; min-block-size: 24px; font-size: var\(--ui-footer-link-size, inherit\);/);
+    expect(css).toMatch(/ul\[role="?list"?\] \{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var\(--ui-footer-link-gap, var\(--ui-space-2\)\); \}/);
+    expect(css).toContain('padding: var(--ui-footer-pad-block, var(--ui-space-8)) var(--ui-space-4);');
+    expect(css).toMatch(/\.inner \{[^}]*gap: var\(--ui-footer-gap, var\(--ui-space-6\)\); \}/);
+    expect(css).toContain('.main { display: flex; flex-direction: column; gap: var(--ui-footer-gap, var(--ui-space-6)); }');
+  });
+
   it('size page: the same column as ui-container size="page" (content at --ui-page-max-width, gutters outside), so it lines up with the header', () => {
     const css = ((UiFooter as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? [])
       .join('\n')

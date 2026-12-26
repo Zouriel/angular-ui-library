@@ -617,6 +617,12 @@
   --ui-footer-card-radius: var(--ui-atoll-space-24);
   --ui-footer-card-value-size: var(--ui-atoll-type-desktop-heading-4-size); /* the numbers, Lexend 20 */
   --ui-footer-title-font: var(--ui-font-default);
+  /* Its links Figtree 16 on 24, 14 apart; 48 above and below and 32 between its rows on phones (80 and 56 from 1024px,
+     below). */
+  --ui-footer-link-size: var(--ui-atoll-type-link-default-size);
+  --ui-footer-link-gap: 14px;
+  --ui-footer-pad-block: var(--ui-atoll-space-48);
+  --ui-footer-gap: var(--ui-atoll-space-32);
   color-scheme: dark;
   --ui-glass-sheet-floor: 0;
   --ui-glass-sheet-ceiling: 0.43;
@@ -724,6 +730,11 @@
   --ui-chart-4: #f2b441; /* --ui-atoll-sun-400 */
   --ui-chart-5: #d9a6d6; /* not in the design: plum lightened for navy */
   --ui-chart-6: #ff9d8f;
+}
+
+/* After the atoll-dark block, so it wins on wide screens: the v2 "Footer" padding (80) and row gap (56). */
+@media (min-width: 1024px) {
+  [data-theme="atoll-dark"] { --ui-footer-pad-block: 80px; --ui-footer-gap: 56px; }
 }
 
 [data-theme="atoll"] ::selection {

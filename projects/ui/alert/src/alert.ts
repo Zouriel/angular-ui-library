@@ -108,6 +108,17 @@ export type UiAlertAppearance = 'outline' | 'soft' | 'banner';
     .ui-alert[data-appearance="banner"] .title { display: inline; margin: 0; margin-inline-end: var(--ui-space-2); }
     .ui-alert[data-appearance="banner"] .body { display: inline; color: inherit; }
     .ui-alert[data-appearance="banner"] .action { color: color-mix(in srgb, var(--ui-alert-banner-tone) 85%, var(--ui-color-text)); }
+    /* The action link is a target of its own: never under 24px tall (WCAG 2.5.8). */
+    .ui-alert[data-appearance="banner"] .action ::ng-deep a { display: inline-flex; align-items: center; min-block-size: 24px; }
+    /* Phones: the action goes under the text and starts where the text starts, not under the icon at the edge (where
+       the wrapping row put it), and the dismiss button stays on the first line. */
+    @media (max-width: 40rem) {
+      .ui-alert[data-appearance="banner"] { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--ui-space-2); }
+      .ui-alert[data-appearance="banner"] .icon { grid-area: 1 / 1; }
+      .ui-alert[data-appearance="banner"] .content { grid-area: 1 / 2; }
+      .ui-alert[data-appearance="banner"] .action { grid-area: 2 / 2; justify-self: start; }
+      .ui-alert[data-appearance="banner"] .x { grid-area: 1 / 3; }
+    }
     .x {
       position: relative; flex: none;
       display: inline-flex; align-items: center; justify-content: center;

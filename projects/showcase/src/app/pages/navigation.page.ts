@@ -1064,12 +1064,12 @@ export class NavigationPage {
     },
   ];
   protected readonly footerApi: ApiRow[] = [
-    { name: 'phoneColumns', type: "'accordion' | 'open'", default: "'accordion'", desc: 'Under 600px: fold each column into a button (accordion), or keep them open two to a row (open, 0.129.0).' },
+    { name: 'phoneColumns', type: "'accordion' | 'open'", default: "'accordion'", desc: 'Under 600px: fold each column into a button (accordion), or keep them open two to a row (open, 0.129.0). With open, a card column takes the whole row.' },
     {
       name: 'columns',
       type: 'UiFooterColumn[]',
       default: '[]',
-      desc: 'Link columns; each renders as a named <nav> and collapses to an accordion under 600px. card: true draws one as a raised card (--ui-footer-card-bg, --ui-footer-card-title-color, --ui-footer-card-radius); --ui-footer-bg and --ui-footer-title-font set the footer itself.',
+      desc: 'Link columns; each renders as a named <nav> and collapses to an accordion under 600px. card: true draws one as a raised card (--ui-footer-card-bg, --ui-footer-card-title-color, --ui-footer-card-radius); --ui-footer-bg and --ui-footer-title-font set the footer itself; --ui-footer-link-size, --ui-footer-link-gap, --ui-footer-pad-block and --ui-footer-gap its link size, the space between links, its padding above and below and the gap between its rows. A link is never under 24px tall.',
     },
     {
       name: 'contacts',

@@ -176,14 +176,16 @@ let footerSeq = 0;
       font-size: var(--ui-font-size-sm);
       line-height: var(--ui-line-height-body);
     }
+    /* --ui-footer-pad-block and --ui-footer-gap: a theme's own room above and below the footer and between its rows
+       (atoll: 80 and 56 on wide screens, as the v2 "Footer"). */
     .inner {
       margin-inline: auto;
-      padding: var(--ui-space-8) var(--ui-space-4);
+      padding: var(--ui-footer-pad-block, var(--ui-space-8)) var(--ui-space-4);
       width: 100%;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      gap: var(--ui-space-6);
+      gap: var(--ui-footer-gap, var(--ui-space-6));
     }
     .inner[data-size="sm"] { max-width: 640px; }
     .inner[data-size="md"] { max-width: 860px; }
@@ -194,7 +196,7 @@ let footerSeq = 0;
        outside it, so the footer lines up with the header and page sections. */
     .inner[data-size="page"] { max-width: calc(var(--ui-page-max-width) + 2 * var(--ui-page-gutter)); padding-inline: var(--ui-page-gutter); }
 
-    .main { display: flex; flex-direction: column; gap: var(--ui-space-6); }
+    .main { display: flex; flex-direction: column; gap: var(--ui-footer-gap, var(--ui-space-6)); }
 
     .top {
       display: flex;
@@ -236,6 +238,9 @@ let footerSeq = 0;
     /* phoneColumns="open": under 600px the columns stay open, two to a row. */
     @media (max-width: 599px) {
       .columns.open-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-6) var(--ui-space-4); }
+      /* A card column (emergency numbers) takes the whole row: in half a phone its labels wrapped beside the numbers
+         and the other half stayed empty. */
+      .columns.open-pairs .col.card { grid-column: 1 / -1; }
     }
     .columns.accordion {
       display: flex;
@@ -275,21 +280,26 @@ let footerSeq = 0;
     .chev { flex: none; color: var(--ui-color-text-muted); transition: transform var(--ui-motion-fast) var(--ui-ease-standard); }
     .chev.open { transform: rotate(180deg); }
 
+    /* --ui-footer-link-gap: the space between a column's links (atoll: 14, as the v2 "Footer"). */
     ul[role="list"] {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: var(--ui-space-2);
+      gap: var(--ui-footer-link-gap, var(--ui-space-2));
     }
     ul[role="list"][hidden] { display: none; }
     .columns.accordion ul[role="list"]:not([hidden]) {
       padding-bottom: var(--ui-space-4);
     }
+    /* --ui-footer-link-size: a theme's own size for the column links (atoll: 16 on 24, as the v2 "Footer"); a link is
+       never less than 24px tall, so a column of them is a list of targets a finger can hit (WCAG 2.5.8). */
     .link {
       display: inline-flex;
       align-items: center;
+      min-block-size: 24px;
+      font-size: var(--ui-footer-link-size, inherit);
       color: var(--ui-color-text-secondary);
       text-decoration: none;
       border-radius: var(--ui-radius-xs);

@@ -506,6 +506,31 @@ describe('ui-chat-widget over an app\'s own bars (0.133)', () => {
     expect([head().style.left, head().style.top]).toEqual(['776px', '322px']);
   });
 
+  it('measures the window again when the page itself changes size, with no resize event (a phone page laid out wider at first)', () => {
+    const real = globalThis.ResizeObserver;
+    const watched = new Map<Element, () => void>();
+    globalThis.ResizeObserver = class {
+      constructor(private run: () => void) {}
+      observe(target: Element) { watched.set(target, this.run); }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      setViewport(669, 1448);
+      const f = TestBed.createComponent(InsetHost);
+      f.detectChanges();
+      const head = () => (f.nativeElement as HTMLElement).querySelector('.launcher') as HTMLElement;
+      expect(head().style.left).toBe('601px');
+      expect(watched.has(document.documentElement)).toBe(true);
+      setViewport(390, 844);
+      watched.get(document.documentElement)!();
+      f.detectChanges();
+      expect([head().style.left, head().style.top]).toEqual(['322px', '776px']);
+    } finally {
+      globalThis.ResizeObserver = real;
+    }
+  });
+
   it('docked: the insets place it and shorten the panel to fit above the bubble', () => {
     const { f, host, widget } = setup((x) => { x.launcher.set('floating'); }, 1280, 720);
     const css = ((UiChatWidget as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');

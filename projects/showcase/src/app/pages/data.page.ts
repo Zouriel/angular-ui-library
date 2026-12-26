@@ -1032,7 +1032,7 @@ provideUiConfig({ chatMineSide: 'right' })">
       </doc-section>
 
       <doc-section name="Chat widget" anchor="chat-widget" selector="ui-chat-widget" [api]="chatWidgetApi" [outputs]="chatWidgetOut"
-        summary="From @zouriel/ui/chat-widget. Corner launcher (floating, hover pill, or draggable head) that opens a chat panel with header, optional notice line, auto-scrolling message log, quick-actions slot (ui-chat-actions), typing indicator (ui-chat-typing), citation chips (ui-chat-source), and multiline composer (ui-chat-composer). While the launcher shows it sets --ui-chat-clearance on the page root: pad the page's main content and footer with padding-block-end: var(--ui-chat-clearance) so nothing ends up under it; bottom toast stacks already sit above it. The log fades at an edge with more messages past it and follows a long reply to its end.">
+        summary="From @zouriel/ui/chat-widget. Corner launcher (floating, hover pill, or draggable head) that opens a chat panel with header, optional notice line, auto-scrolling message log, quick-actions slot (ui-chat-actions), typing indicator (ui-chat-typing), citation chips (ui-chat-source), and multiline composer (ui-chat-composer). While the launcher shows it sets --ui-chat-clearance on the page root: pad the page's main content and footer with padding-block-end: var(--ui-chat-clearance) so nothing ends up under it; bottom toast stacks already sit above it. The log fades at an edge with more messages past it and follows a long reply to its end. The draggable head measures the window again whenever the page changes size, so a phone page that was laid out wider at first never leaves it off screen.">
         <doc-demo code="<ui-chat-widget [(open)]=&quot;open&quot; title=&quot;City Assistant&quot; notice=&quot;Answers come from an AI and cite their source.&quot;>
   <ui-chat-bubble>Hello! <ui-chat-source label=&quot;Guide&quot; href=&quot;#&quot; /></ui-chat-bubble>
   <div chat-quick-actions><ui-chat-actions [actions]=&quot;actions&quot; (pick)=&quot;onPick($event)&quot; /></div>
@@ -1603,7 +1603,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'card: (activate)', type: 'output<void>', default: '—', desc: 'Emitted when an interactive card is clicked or activated with Enter/Space.' },
     { name: 'card: [card-header] / [card-footer]', type: 'slot', default: '—', desc: 'Header and footer; hidden when empty.' },
     { name: 'ui-card-actions: align', type: "'start' | 'center' | 'end' | 'stretch' | 'between'", default: "'start'", desc: 'Wrapping footer action row. stretch gives actions equal width; no accessibility role is added.' },
-    { name: 'ui-card-actions: divided', type: 'boolean', default: 'false', desc: 'Keep the footer divider and top padding band; by default actions continue the card body.' },
+    { name: 'ui-card-actions: divided', type: 'boolean', default: 'false', desc: 'Keep the footer divider and top padding band; by default actions continue the card body, at every padding (sm, md, lg) one padding below the last line.' },
     { name: 'stat: label', type: 'string', default: "''", desc: 'Caption above the value.' },
     { name: 'stat: value', type: 'string | number', default: "''", desc: 'The KPI value.' },
     { name: 'stat: delta', type: 'string | number', default: '—', desc: 'Change indicator; hidden when unset.' },

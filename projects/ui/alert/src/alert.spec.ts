@@ -62,6 +62,17 @@ describe('ui-alert appearance="banner"', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 
+  it('puts the action under the text on phones, lined up with the text, not under the icon at the edge', () => {
+    const phone = stylesOf().split('@media (max-width: 40rem)')[1] ?? '';
+    expect(phone).toMatch(/^ \{ \.ui-alert\[data-appearance=("?)banner\1\] \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\);/);
+    expect(phone).toMatch(/banner"?\] \.content \{ grid-area: 1 \/ 2; \}/);
+    expect(phone).toMatch(/banner"?\] \.action \{ grid-area: 2 \/ 2; justify-self: start; \}/);
+  });
+
+  it('keeps the action link at least 24px tall', () => {
+    expect(stylesOf()).toMatch(/banner"?\] \.action [^{]*a \{ display: inline-flex; align-items: center; min-block-size: 24px; \}/);
+  });
+
   it('runs the heading into the text on one line', () => {
     expect(stylesOf()).toMatch(/banner"?\] \.title \{ display: inline;/);
   });

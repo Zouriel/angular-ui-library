@@ -960,7 +960,9 @@ export class UiChatWidget implements OnDestroy {
   }
 
   protected measure(): void {
-    if (typeof window !== 'undefined') this.win.set({ w: window.innerWidth, h: window.innerHeight });
+    if (typeof window === 'undefined') return;
+    const { w, h } = this.win();
+    if (w !== window.innerWidth || h !== window.innerHeight) this.win.set({ w: window.innerWidth, h: window.innerHeight });
   }
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
@@ -990,6 +992,14 @@ export class UiChatWidget implements OnDestroy {
 
   constructor() {
     this.measure();
+    // A phone's window can change size with no resize event: a page laid out wider than the screen at first (a bar
+    // not yet folded into its menu) widens the layout viewport, and when it narrows again only the root element's
+    // size changes. The bubble rests on the edge of the window it measured, so it was left off screen.
+    if (typeof document !== 'undefined' && typeof ResizeObserver !== 'undefined') {
+      const root = new ResizeObserver(() => this.measure());
+      root.observe(document.documentElement);
+      inject(DestroyRef).onDestroy(() => root.disconnect());
+    }
     uiCloseOnBack(() => this.closeOnBack() && this.open(), () => this.setOpen(false));
     if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
       const root = document.documentElement;

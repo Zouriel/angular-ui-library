@@ -261,7 +261,7 @@ type UiAlertAppearance = 'outline' | 'soft';`;
 
   protected readonly alertApi: ApiRow[] = [
     { name: 'tone', type: 'UiAlertTone', default: "'info'", desc: 'Colour, ARIA role and icon.' },
-    { name: 'appearance', type: 'UiAlertAppearance', default: "'outline'", desc: "'outline' draws a bordered card with a 3px start accent; 'soft' uses a subtle tinted fill; 'banner' is a full-width strip in the soft colours with a hairline below, content held to the page width (--ui-page-max-width, --ui-page-gutter), the heading run into the text and an [alert-action] link at the end." },
+    { name: 'appearance', type: 'UiAlertAppearance', default: "'outline'", desc: "'outline' draws a bordered card with a 3px start accent; 'soft' uses a subtle tinted fill; 'banner' is a full-width strip in the soft colours with a hairline below, content held to the page width (--ui-page-max-width, --ui-page-gutter), the heading run into the text and an [alert-action] link at the end (on phones, under the text and lined up with it; never under 24px tall)." },
     { name: 'heading', type: 'string', default: '—', desc: 'Optional bold title.' },
     { name: 'dismissible', type: 'boolean', default: 'false', desc: 'Show a Dismiss button.' },
     { name: 'radius', type: 'boolean', default: 'UiConfig.radius', desc: 'Rounded corners.' },
