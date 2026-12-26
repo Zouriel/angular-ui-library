@@ -16,7 +16,7 @@ let heroSeq = 0;
  *   the bottom (`--ui-site-hero-overlap`) for the next panel to sit over the photo with
  *   `margin-block-start: calc(-1 * var(--ui-site-hero-overlap))`.
  * - `size="section"`: shorter, for a section's landing page, `[hero-breadcrumbs]` above the heading;
- *   centred from 64rem.
+ *   centred from 64rem, unless `copy="narrow"`, which keeps the copy at the start side.
  *
  * `copy="narrow"` (0.129.1) holds the heading, lede, search and anything projected to a ~640px column on the start
  * side (a two-line heading over a row of links that wraps), instead of the page width.
@@ -145,7 +145,12 @@ let heroSeq = 0;
       :host([data-size="section"]) .lede { font-size: var(--ui-font-size-lead); }
     }
 
-    /* Narrow copy: one column of about 640px at the start side. */
+    /* Narrow copy: one column of about 640px at the start side, in a section hero too (0.141.1): centring it there put
+       the column in the middle of the page, away from the panels and the page grid below it. */
+    @media (min-width: 64rem) {
+      :host([data-size="section"][data-copy="narrow"]) .hero { text-align: start; }
+      :host([data-size="section"][data-copy="narrow"]) .inner { align-items: flex-start; }
+    }
     /* ::ng-deep so projected children (a row of links) are held too, not only the hero's own title and lede. */
     :host([data-copy="narrow"]) .inner ::ng-deep > * { max-width: 640px; }
     :host([data-copy="narrow"]) .lede { max-width: 32em; }
@@ -198,7 +203,7 @@ export class UiSiteHero {
   readonly lede = input<string | null | undefined>(null);
   /** A small upper-case line above the heading (from 48rem). */
   readonly eyebrow = input<string | null | undefined>(null);
-  /** `home`: tall, bottom-aligned, with search; `section`: shorter, centred from 64rem. */
+  /** `home`: tall, bottom-aligned, with search; `section`: shorter, centred from 64rem (start-aligned with `copy="narrow"`). */
   readonly size = input<'home' | 'section'>('home');
   /** `wide` (default): the copy may span the page; `narrow`: held to a ~640px column at the start side. */
   readonly copy = input<'wide' | 'narrow'>('wide');

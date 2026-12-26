@@ -160,7 +160,7 @@ function grad(a: string, b: string): string {
       </doc-section>
 
       <doc-section name="Site hero" selector="ui-site-hero" [api]="siteHeroApi"
-        summary="A website's photo hero: the picture under the --ui-scrim-hero scrim, the h1 (heading) with a lede and an eyebrow, all in white and held to the page width, with room at the top for an overlay navbar. size=home is tall with [hero-search] and a [hero-caption] at the inline end (64rem+); overlap leaves --ui-site-hero-overlap at the bottom for a panel that sits over the photo. size=section is shorter with [hero-breadcrumbs], centred from 64rem. The picture is decorative unless alt is set, and loads with high priority; give srcset for phones.">
+        summary="A website's photo hero: the picture under the --ui-scrim-hero scrim, the h1 (heading) with a lede and an eyebrow, all in white and held to the page width, with room at the top for an overlay navbar. size=home is tall with [hero-search] and a [hero-caption] at the inline end (64rem+); overlap leaves --ui-site-hero-overlap at the bottom for a panel that sits over the photo. size=section is shorter with [hero-breadcrumbs], centred from 64rem; with copy=narrow it keeps the copy at the start side, over the page grid. The picture is decorative unless alt is set, and loads with high priority; give srcset for phones.">
         <doc-demo code='<ui-site-hero src="/img/harbour.jpg" srcset="/img/harbour-800.jpg 800w, /img/harbour-1600.jpg 1600w"
   heading="Services for residents" lede="Pay, apply and report online." [overlap]="true">
   <ui-search-input hero-search label="Search services" [submit]="true" />
@@ -170,6 +170,7 @@ function grad(a: string, b: string): string {
   <ui-breadcrumbs hero-breadcrumbs [items]="crumbs" />
 </ui-site-hero>
 <ui-site-hero copy="narrow" src="/img/road.jpg" heading="Open. Simple. Close to home." />
+<ui-site-hero size="section" copy="narrow" src="/img/hall.jpg" heading="Have your say" lede="Tell the council what you think before it decides." />
 <ui-site-hero [fullscreen]="true" src="/img/road.jpg" video="/video/road.mp4" heading="Open. Simple. Close to home." />'>
           <div class="site-hero-demos">
             <ui-site-hero [src]="coverPicture" heading="Services for residents" lede="Pay, apply and report online." eyebrow="City council" [overlap]="true">
@@ -177,6 +178,7 @@ function grad(a: string, b: string): string {
               <span hero-caption>The harbour at dawn</span>
             </ui-site-hero>
             <ui-site-hero size="section" [src]="coverPicture" heading="Your council" lede="Members, meetings and decisions." />
+            <ui-site-hero size="section" copy="narrow" [src]="coverPicture" heading="Have your say" lede="Tell the council what you think before it decides." />
             <ui-site-hero copy="narrow" [src]="coverPicture" heading="Open. Simple. Close to home." lede="Everything the council does for you, in one place.">
               <ui-search-input hero-search label="Search services" [submit]="true" />
             </ui-site-hero>

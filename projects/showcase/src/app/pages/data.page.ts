@@ -646,6 +646,10 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-card><ui-text variant="label">Longer card</ui-text><ui-text variant="body">More text makes this card taller, but its actions remain aligned with the other cards.</ui-text><ui-card-actions align="stretch"><ui-button size="sm">View</ui-button><ui-button size="sm" variant="outline">Edit</ui-button></ui-card-actions></ui-card>
             <ui-card><ui-text variant="label">Another card</ui-text><ui-text variant="body">Three cards can share a grid row.</ui-text><ui-card-actions align="stretch"><ui-button size="sm">View</ui-button></ui-card-actions></ui-card>
           </div>
+          <p class="hint">On a padded card (padding="sm" or "lg") the actions follow the text at the same spacing as any other line of the body; set divided on ui-card-actions for a footer band.</p>
+          <div class="cols3">
+            <ui-card padding="lg"><ui-text variant="label">The full report</ui-text><ui-text variant="body">Every line, for all six areas.</ui-text><ui-card-actions><ui-button variant="outline">Download the PDF</ui-button></ui-card-actions></ui-card>
+          </div>
         </doc-demo>
         <doc-demo code="<ui-card href=&quot;/categories/design&quot; ariaLabel=&quot;Design, 12 items&quot;>
   <ui-text variant=&quot;label&quot;>Design</ui-text>
@@ -1078,7 +1082,7 @@ provideUiConfig({ chatMineSide: 'right' })">
       </doc-section>
 
       <doc-section name="Timeline" selector="ui-timeline" [api]="timelineApi"
-        summary="Vertical sequence of events in an ordered list, joined by a connector line. Each event shows a tone-coloured dot, or a marker holding its icon when icon is set (a HugeIcons icon or a short string such as a step number). Markers are decorative; the title and description carry the meaning. eyebrow puts a short line such as a year above the title (primary colour, kept left-to-right). In a flow, give items a state: done (as without one), current (aria-current=&quot;step&quot; and a halo) or upcoming (muted, with a hollow dot)."
+        summary="Vertical sequence of events in an ordered list, joined by a connector line. Each event shows a tone-coloured dot, or a marker holding its icon when icon is set (a HugeIcons icon or a short string such as a step number). Markers are decorative; the title and description carry the meaning. eyebrow puts a short line such as a year above the title (primary colour, kept left-to-right). In a flow, give items a state: done (as without one), current (aria-current=&quot;step&quot; and a halo) or upcoming (muted, with a hollow dot). size=lg is for a few big numbered steps that carry a page section."
         [shapes]="TIMELINE">
         <doc-demo code="<ui-timeline [items]=&quot;events&quot; />
 
@@ -1092,6 +1096,9 @@ events: UiTimelineItem[] = [
             <ui-timeline [items]="timelineFlow" />
             <ui-timeline [items]="timelineHistory" />
           </div>
+        </doc-demo>
+        <doc-demo code="<ui-timeline size=&quot;lg&quot; [items]=&quot;steps&quot; />">
+          <ui-timeline size="lg" [items]="timelineSteps" />
         </doc-demo>
       </doc-section>
 
@@ -1352,6 +1359,11 @@ interface UiTreeTableColumn { key: string; header: string; align?: 'left' | 'rig
     { title: 'On the way', meta: 'Now', state: 'current' as const },
     { title: 'Visit', state: 'upcoming' as const },
     { title: 'Payment', state: 'upcoming' as const },
+  ];
+  protected readonly timelineSteps = [
+    { title: 'You answer', description: 'It takes a few minutes.', icon: '1', tone: 'success' as const },
+    { title: 'The office decides', description: 'It reads every answer and gives its reasons.', icon: '2', tone: 'neutral' as const },
+    { title: 'You see the result', description: 'It is published here within 30 days.', icon: '3', tone: 'neutral' as const },
   ];
   protected readonly timelineIcons = [
     { title: 'Created', meta: 'Mon', icon: Flag01Icon },
@@ -1804,6 +1816,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   ];
   protected readonly timelineApi: ApiRow[] = [
     { name: 'items', type: 'UiTimelineItem[]', default: '[]', desc: 'Events, top to bottom.' },
+    { name: 'size', type: "'md' | 'lg'", default: "'md'", desc: 'lg (0.141.1): a short numbered process on a page (How it works): 36px markers, headline-font titles, body-size descriptions.' },
     { name: 'item.state', type: "UiTimelineState: 'done' | 'current' | 'upcoming'", default: '—', desc: 'Place in a flow. current is aria-current=&quot;step&quot; with a halo; upcoming is muted with a hollow dot; unset or done look as before.' },
     { name: '--ui-timeline-ring', type: 'CSS colour', default: 'var(--ui-color-surface)', desc: 'Ring around each marker; set it to the colour behind the timeline.' },
   ];

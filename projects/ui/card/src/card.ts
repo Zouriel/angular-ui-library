@@ -420,8 +420,10 @@ export type UiCardAlign = 'stretch' | 'start' | 'center' | 'end';
     .ft {
       border-top: 1px solid var(--ui-color-border);
     }
-    /* Actions continue the card body by default; [divided] opts back into the regular footer band. */
-    .ft:has(> ui-card-actions:not([data-divided])) {
+    /* Actions continue the card body by default; [divided] opts back into the regular footer band.
+       Led by .ui-card so it outranks the padding="sm|lg" rules above: without it a padded card kept the full footer
+       padding on top of the body's, a double gap between the text and its button (0.141.1). */
+    .ui-card .ft:has(> ui-card-actions:not([data-divided])) {
       border-top: 0;
       padding-top: 0;
     }

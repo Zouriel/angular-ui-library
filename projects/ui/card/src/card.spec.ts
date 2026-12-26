@@ -154,6 +154,19 @@ describe('UiCard', () => {
     expect(actions.getAttribute('data-divided')).toBe('true');
   });
 
+  it('drops the footer top padding under undivided actions on padded cards too (no double gap)', () => {
+    @Component({
+      imports: [UiCard, UiCardActions],
+      template: `<ui-card padding="lg"><span>Body</span><ui-card-actions><button>Go</button></ui-card-actions></ui-card>`,
+    })
+    class PaddedActionsHost {}
+    const fixture = TestBed.createComponent(PaddedActionsHost);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.ft ui-card-actions')).not.toBeNull();
+    // The rule must outrank `.ui-card[data-pad='lg'] .ft { padding }`, so it is led by .ui-card as well.
+    expect(css()).toMatch(/\.ui-card[^{,]*\.ft[^{,]*:has\(> ui-card-actions:not\(\[data-divided\]\)\)/);
+  });
+
   it('keeps card-footer projection and collapses an empty footer', () => {
     @Component({
       imports: [UiCard],

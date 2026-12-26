@@ -25,10 +25,14 @@ export interface UiTimelineItem {
 /** A timeline item's place in a flow. */
 export type UiTimelineState = 'done' | 'current' | 'upcoming';
 
-/** `ui-timeline` — vertical sequence of events with connector line. */
+/**
+ * `ui-timeline` — vertical sequence of events with connector line. `size="lg"` (0.141.1) is for a short numbered
+ * process on a page ("How it works", "What happens next"): 36px markers, headline-font titles and body-size text.
+ */
 @Component({
   selector: 'ui-timeline',
   imports: [HugeiconsIconComponent],
+  host: { '[attr.data-size]': "size() === 'lg' ? 'lg' : null" },
   template: `
     <ol class="ui-timeline">
       @for (item of items(); track $index) {
@@ -36,7 +40,7 @@ export type UiTimelineState = 'done' | 'current' | 'upcoming';
           <span class="mark" aria-hidden="true">
             @if (item.icon) {
               <span class="badge" [attr.data-tone]="item.tone || 'primary'">
-                @if (isSvg(item.icon)) { <hugeicons-icon [icon]="item.icon" [size]="12" [strokeWidth]="2" /> } @else { {{ item.icon }} }
+                @if (isSvg(item.icon)) { <hugeicons-icon [icon]="item.icon" [size]="size() === 'lg' ? 18 : 12" [strokeWidth]="2" /> } @else { {{ item.icon }} }
               </span>
             } @else {
               <span class="dot" [attr.data-tone]="item.tone || 'primary'"></span>
@@ -92,10 +96,23 @@ export type UiTimelineState = 'done' | 'current' | 'upcoming';
     .meta { font-size: 12px; color: var(--ui-color-text-muted); font-variant-numeric: tabular-nums; }
     .desc { font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); margin-top: 2px; }
     .eyebrow { display: block; margin-bottom: 2px; font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-color-primary); font-variant-numeric: tabular-nums; }
+    /* Large: a few big numbered steps that carry a page section, not a log. */
+    :host([data-size="lg"]) .ui-timeline { --ui-tl-mark: 16px; }
+    :host([data-size="lg"]) .ui-timeline:has(.badge) { --ui-tl-mark: 36px; }
+    :host([data-size="lg"]) .event { gap: var(--ui-space-4); padding-bottom: var(--ui-space-6); }
+    :host([data-size="lg"]) .event::before { top: var(--ui-space-10); }
+    :host([data-size="lg"]) .dot { width: 16px; height: 16px; margin-top: 4px; }
+    :host([data-size="lg"]) .badge { width: 36px; height: 36px; font-size: var(--ui-font-size-md); }
+    :host([data-size="lg"]) .title { font-family: var(--ui-font-display); font-size: var(--ui-font-size-lg); color: var(--ui-heading-color, var(--ui-color-text)); }
+    :host([data-size="lg"]) .event[data-state="upcoming"] .title { color: var(--ui-color-text-muted); }
+    :host([data-size="lg"]) .desc { font-size: var(--ui-font-size-md); color: var(--ui-color-text-secondary); margin-top: var(--ui-space-1); }
+    :host([data-size="lg"]) .event:has(.badge) .body { padding-top: var(--ui-space-1); }
   `,
 })
 export class UiTimeline {
   items = input<UiTimelineItem[]>([]);
+  /** `md` (default): a compact log. `lg`: 36px markers, headline-font titles and body-size descriptions. */
+  size = input<'md' | 'lg'>('md');
 
   /** A HugeIcons icon is an array of [tag, attributes] pairs; a text icon is a string. */
   protected isSvg(icon: string | IconSvgObject | undefined): icon is IconSvgObject {

@@ -99,6 +99,14 @@ describe('ui-site-hero', () => {
     expect(css).toContain('[data-size="home"] .hero { min-height: 620px; }');
   });
 
+  it('section size with narrow copy keeps the copy at the start side from 64rem (Figma v2 page heroes)', () => {
+    const css = stylesOf();
+    expect(css).toMatch(/\[data-size="section"\]\[data-copy="narrow"\][^{]*\.hero \{ text-align: start; \}/);
+    expect(css).toMatch(/\[data-size="section"\]\[data-copy="narrow"\][^{]*\.inner \{ align-items: flex-start; \}/);
+    // It comes after the centring rule, and is more specific, so it wins.
+    expect(css.indexOf('[data-copy="narrow"]')).toBeGreaterThan(css.indexOf('justify-content: center; text-align: center;'));
+  });
+
   it('RTL: logical padding and the caption at the inline end; Dhivehi eyebrow without upper case', () => {
     const css = stylesOf();
     expect(css).toContain('padding-inline: var(--ui-site-hero-pad)');

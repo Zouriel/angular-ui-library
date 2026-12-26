@@ -50,3 +50,23 @@ describe('UiTimeline eyebrow', () => {
     expect(events[1].querySelector('.eyebrow')).toBeNull();
   });
 });
+
+describe('UiTimeline size', () => {
+  const css = () => ((UiTimeline as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join('\n');
+
+  it('lg: marks the host and grows the numbered markers to 36px with headline titles and body-size text', () => {
+    const fixture = TestBed.createComponent(UiTimeline);
+    fixture.componentRef.setInput('items', [{ title: 'You answer', description: 'It takes a few minutes.', icon: '1' }]);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.getAttribute('data-size')).toBeNull();
+    fixture.componentRef.setInput('size', 'lg');
+    fixture.detectChanges();
+    expect(host.getAttribute('data-size')).toBe('lg');
+    const styles = css();
+    expect(styles).toMatch(/\[data-size="lg"\][^{]*\.ui-timeline[^{]*:has\(\.badge\)\s*\{\s*--ui-tl-mark: 36px;/);
+    expect(styles).toMatch(/\[data-size="lg"\][^{]*\.badge[^{]*\{[^}]*width: 36px;[^}]*height: 36px;[^}]*font-size: var\(--ui-font-size-md\);/);
+    expect(styles).toMatch(/\[data-size="lg"\][^{]*\.title[^{]*\{[^}]*font-family: var\(--ui-font-display\);[^}]*font-size: var\(--ui-font-size-lg\);/);
+    expect(styles).toMatch(/\[data-size="lg"\][^{]*\.desc[^{]*\{[^}]*font-size: var\(--ui-font-size-md\);/);
+  });
+});
