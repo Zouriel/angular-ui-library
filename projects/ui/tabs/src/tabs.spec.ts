@@ -391,3 +391,42 @@ describe('UiTabs scroll buttons', () => {
     expect(el.querySelectorAll('.scroll-btn').length).toBe(0);
   });
 });
+
+@Component({
+  imports: [UiTabs, UiTab],
+  template: `
+    <ui-tabs label="Assistant">
+      <ui-tab label="Chat" controls="the-chat" />
+      <ui-tab label="Pictures" [busy]="busy()" />
+      <ui-tab label="Notes" [icon]="icon" [iconOnly]="true" [badge]="2" [busy]="busy()" busyLabel="Drawing" />
+    </ui-tabs>
+  `,
+})
+class BusyHost {
+  icon = ICON;
+  readonly busy = signal(true);
+}
+
+describe('UiTab busy and controls (0.145.0)', () => {
+  it('turns a ring after the label and says so, until the work is done', () => {
+    const fixture = TestBed.createComponent(BusyHost);
+    fixture.detectChanges();
+    const [chat, pictures, notes] = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]');
+    expect(chat.querySelector('.tab__busy')).toBeNull();
+    expect(pictures.querySelector('.tab__busy')!.getAttribute('aria-hidden')).toBe('true');
+    expect(pictures.querySelector('.tab__sr')!.textContent).toBe('Working');
+    expect(notes.getAttribute('aria-label')).toBe('Notes, 2, Drawing');
+    fixture.componentInstance.busy.set(false);
+    fixture.detectChanges();
+    expect(pictures.querySelector('.tab__busy, .tab__sr')).toBeNull();
+    expect(notes.getAttribute('aria-label')).toBe('Notes, 2');
+  });
+
+  it('points at a panel kept outside the tabs', () => {
+    const fixture = TestBed.createComponent(BusyHost);
+    fixture.detectChanges();
+    const [chat, pictures] = (fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]');
+    expect(chat.getAttribute('aria-controls')).toBe('the-chat');
+    expect(pictures.hasAttribute('aria-controls')).toBe(false);
+  });
+});
