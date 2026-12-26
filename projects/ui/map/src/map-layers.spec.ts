@@ -188,17 +188,23 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
     expect((host.querySelectorAll('input')[1] as HTMLInputElement).checked).toBe(false);
   });
 
-  it('starts the legend beside the zoom buttons, not over them', async () => {
+  it('keeps the legend beside the zoom buttons in their shared corner, not over them', async () => {
     const { host } = await setup();
-    expect(host.querySelector('ui-map')?.hasAttribute('data-zoom-buttons')).toBe(true);
-    const css = readFileSync(join(process.cwd(), 'projects/ui/map/src/map.css'), 'utf8');
-    // Past the zoom column: its corner gap, its width and a small gap, for mouse and touch sizes.
-    expect(css).toMatch(
-      /\.ui-map\[data-zoom-buttons\] \.ui-map-layer-control \{ inset-inline-start: calc\([^;]*var\(--ui-size-lg\) \+ var\(--ui-space-2\)\)/,
-    );
-    expect(css).toMatch(
-      /@media \(pointer: coarse\) \{\s*\.ui-map\[data-zoom-buttons\] \.ui-map-layer-control \{ inset-inline-start: calc\([^;]*var\(--ui-size-touch\)/,
-    );
+    const map = host.querySelector('ui-map') as HTMLElement;
+    expect(map.hasAttribute('data-zoom-buttons')).toBe(true);
+    const css = readFileSync(join(process.cwd(), 'projects/ui/map/src/map.css'), 'utf8').replace(/\s+/g, ' ');
+    // Moved past Leaflet's 10px margin and the button's width; touch maps use the touch-size buttons.
+    expect(css).toMatch(/\.ui-map\[data-zoom-buttons\] \.ui-map-layer-control \{ --ui-map-zoom-room: calc\(10px \+ var\(--ui-size-lg\) \+ var\(--ui-space-2\)\); inset-inline-start: calc\(var\(--ui-map-inset-start, 0px\) \+ var\(--ui-space-3\) \+ var\(--ui-map-zoom-room\)\);/);
+    expect(css).toMatch(/@media \(pointer: coarse\) \{ \.ui-map\[data-zoom-buttons\] \.ui-map-layer-control \{ --ui-map-zoom-room: calc\(10px \+ var\(--ui-size-touch\) \+ var\(--ui-space-2\)\); \}/);
+  });
+
+  it('keeps the legend in the corner itself when the map has no zoom buttons', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: UI_MAP_LEAFLET, useValue: async () => (await import('leaflet')) as unknown as typeof Leaflet }] });
+    @Component({ imports: [UiMap], template: `<ui-map [center]="center" [zoomButtons]="false" layerControl />` })
+    class NoZoom { center = CENTER; }
+    const fixture = TestBed.createComponent(NoZoom);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('ui-map')!.hasAttribute('data-zoom-buttons')).toBe(false);
   });
 
   it('places the RTL legend at the inline-start corner', () => {

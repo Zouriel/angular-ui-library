@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { UiButton } from '@zouriel/ui/button';
 import { UiCard, type UiCardAlign, type UiCardGap } from './card';
 import { UiGlassBackdrop } from './glass-backdrop';
 import { UiCardActions } from './card-actions';
@@ -129,6 +130,27 @@ describe('UiCard', () => {
     expect(styles).toMatch(/data-align="?center"?\][^{]*\{\s*justify-content: center/);
     expect(styles).toContain('flex: 1 1 0');
     expect(host.getAttribute('role')).toBeNull();
+  });
+
+  it('makes a stretched ui-button fill its share, not just its host', async () => {
+    @Component({
+      imports: [UiCardActions, UiButton],
+      template: `<ui-card-actions align="stretch"
+        ><ui-button>Send for approval</ui-button><ui-button>Later</ui-button></ui-card-actions
+      >`,
+    })
+    class StretchHost {}
+    const fixture = TestBed.createComponent(StretchHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const styles = (
+      (UiCardActions as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []
+    ).join('\n');
+    // The rule reaches the button inside each ui-button host.
+    expect(styles).toMatch(/data-align="?stretch"?\][^{]*> ui-button > \.ui-btn\s*\{\s*width: 100%/);
+    const button = (fixture.nativeElement as HTMLElement).querySelector('ui-button > .ui-btn') as HTMLElement;
+    expect(button).not.toBeNull();
+    expect(getComputedStyle(button).width).toBe('100%');
   });
 
   it('defaults to an undivided action footer and restores the footer band when divided', () => {

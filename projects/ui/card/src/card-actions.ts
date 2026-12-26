@@ -40,6 +40,11 @@ export type UiCardActionsAlign = 'start' | 'center' | 'end' | 'stretch' | 'betwe
     :host([data-align='stretch']) ::ng-deep > * {
       flex: 1 1 0;
     }
+    /* A ui-button's host takes the share, but its own button kept its text width inside it, so the
+       actions looked unstretched. The button fills the share it was given. */
+    :host([data-align='stretch']) ::ng-deep > ui-button > .ui-btn {
+      width: 100%;
+    }
   `,
 })
 export class UiCardActions {

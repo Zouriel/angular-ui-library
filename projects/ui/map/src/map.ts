@@ -629,7 +629,7 @@ export function uiMapMarkerHtml(m: { tone?: UiStatus | UiMapLayerTone; label?: s
 @Component({
   selector: 'ui-map',
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'ui-map', '[attr.data-preview]': 'preview() || null', '[attr.data-dark]': 'dark() || null', '[attr.data-dark-tiles]': '(dark() && !!tileUrlDark()) || null', '[class.ui-map-fill]': 'fill()', '[attr.data-zoom-buttons]': '(zoomButtons() && !preview()) || null', role: 'region', '[attr.aria-label]': 'ariaLabel()' },
+  host: { class: 'ui-map', '[attr.data-preview]': 'preview() || null', '[attr.data-zoom-buttons]': '(zoomButtons() && !preview()) || null', '[attr.data-dark]': 'dark() || null', '[attr.data-dark-tiles]': '(dark() && !!tileUrlDark()) || null', '[class.ui-map-fill]': 'fill()', role: 'region', '[attr.aria-label]': 'ariaLabel()' },
   imports: [NgTemplateOutlet, HugeiconsIconComponent, UiTooltip, UiShutterLoader],
   template: `<div class="ui-map-canvas" #canvas></div>
     @if (layerControl() && layers().length && !preview()) {

@@ -187,7 +187,7 @@ const PAGE_CODE = `<div class="page"> <!-- position: fixed; inset: 0 -->
       </doc-section>
 
       <doc-section name="GeoJSON layers" anchor="geojson-layers" selector="ui-map [layers] · layerControl · uiMapFeatureDetails" [api]="layerApi"
-        summary="GeoJSON layers keep data and presentation together: points use the map's marker dot, lines are stroked, and polygons get a light token-backed fill. The legend is a keyboard-friendly checkbox list with a swatch and feature count, in the top-start corner beside the zoom buttons (never over them); visibleLayersChange lets an app persist the choice. Features are real Tab stops: Enter or Space selects one, applies a highlight and opens the projected details panel. The panel is a side card on wide maps and a bottom sheet on narrow maps; Escape or Close clears it."
+        summary="GeoJSON layers keep data and presentation together: points use the map's marker dot, lines are stroked, and polygons get a light token-backed fill. The legend is a keyboard-friendly checkbox list with a swatch and feature count, beside the zoom buttons in the top-start corner; visibleLayersChange lets an app persist the choice. Features are real Tab stops: Enter or Space selects one, applies a highlight and opens the projected details panel. The panel is a side card on wide maps and a bottom sheet on narrow maps; Escape or Close clears it."
         >
         <doc-demo lang="ts + html" [code]="LAYERS_CODE">
           <div class="map-wrap layers-wrap">
@@ -640,7 +640,7 @@ export class MapPage {
   protected readonly layerApi: ApiRow[] = [
     { name: 'layers', type: 'UiMapLayer[]', default: '[]', desc: 'GeoJSON FeatureCollections of Point, MultiPoint, LineString, MultiLineString, Polygon or MultiPolygon features. properties.title names each feature.' },
     { name: 'UiMapLayer.tone', type: "'brand' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'neutral'", default: "'brand'", desc: 'Maps to the theme colour tokens; areas use a light fill.' },
-    { name: 'layerControl', type: 'boolean', default: 'false', desc: 'Shows the collapsible, keyboard-friendly legend with a checkbox, swatch and feature count per layer.' },
+    { name: 'layerControl', type: 'boolean', default: 'false', desc: 'Shows the collapsible, keyboard-friendly legend with a checkbox, swatch and feature count per layer. It sits in the top-start corner, beside the zoom buttons when they are shown (never over them).' },
     { name: 'visibleLayers', type: 'string[] | null', default: 'null', desc: 'Controlled visible layer ids; null uses each layer.visible value (true by default).' },
     { name: '(visibleLayersChange)', type: 'string[]', default: '—', desc: 'Emits the visible layer ids in input order after a legend toggle.' },
     { name: 'uiMapFeatureDetails', type: 'ng-template let-selection', default: '—', desc: 'Projected details template. Features are Tab stops; Enter or Space selects them. Escape closes the side card or bottom sheet.' },
