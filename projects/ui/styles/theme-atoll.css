@@ -502,6 +502,12 @@
   --ui-size-xl: 56px;
   --ui-size-touch: var(--ui-atoll-size-touch-target);
   --ui-field-size: var(--ui-atoll-size-control-height);
+  /* Status pills (v2 "Status · …"): Figtree 13 semibold on 24, 10 at the sides. Count bubbles 12 on 18. */
+  --ui-badge-font-size: var(--ui-atoll-type-label-small-size);
+  --ui-badge-height: 24px;
+  --ui-badge-pad-inline: 10px;
+  --ui-icon-button-badge-size: 12px;
+  --ui-icon-button-badge-box: 18px;
 
   /* ── Type: the text styles above. Phone sizes here, desktop from 1024px below. ── */
   --ui-font-default: var(--ui-atoll-type-body-default-family);
@@ -597,6 +603,13 @@
   --ui-side-nav-group-color: #c4db6a; /* --ui-atoll-action-lime */
   --ui-side-nav-item-color: var(--ui-color-text);
   --ui-side-nav-item-weight: 500;
+  /* Its items (07.01): Figtree 14 on 34 (8 above and below), 18px icons 10 from the label; a long label wraps to a
+     second line (50 tall) instead of being cut off. */
+  --ui-side-nav-item-size: 14px;
+  --ui-side-nav-item-pad-block: var(--ui-atoll-space-8);
+  --ui-side-nav-item-gap: 10px;
+  --ui-side-nav-icon-size: 18px;
+  --ui-side-nav-label-wrap: normal;
   /* The footer (v2 "Footer"): footer navy, Figtree titles, the emergency card raised with an amber title. */
   --ui-footer-bg: #172538; /* --ui-atoll-footer-navy */
   --ui-footer-card-bg: #1e3048; /* --ui-atoll-footer-navy-raised */

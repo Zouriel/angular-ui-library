@@ -89,9 +89,11 @@ export interface UiSideNavGroup {
       text-transform: var(--ui-side-nav-group-transform, uppercase); letter-spacing: var(--ui-side-nav-group-tracking, 0.16em);
       color: var(--ui-side-nav-group-color, var(--ui-color-text-muted)); padding: 0 var(--ui-space-3); margin-bottom: 2px; }
     ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
-    .item { position: relative; display: flex; align-items: center; gap: var(--ui-space-2); width: 100%;
-      padding: var(--ui-space-1) var(--ui-space-3); background: none; border: none; border-radius: var(--ui-radius);
-      color: var(--ui-side-nav-item-color, var(--ui-color-text-muted)); font: inherit; font-size: var(--ui-font-size-sm); font-weight: var(--ui-side-nav-item-weight, inherit); text-align: start; text-decoration: none; cursor: pointer;
+    /* A theme can size the items too (--ui-side-nav-item-size, -pad-block, -gap, --ui-side-nav-icon-size) and let long
+       labels wrap onto a second line instead of being cut off (--ui-side-nav-label-wrap: normal). */
+    .item { position: relative; display: flex; align-items: center; gap: var(--ui-side-nav-item-gap, var(--ui-space-2)); width: 100%;
+      padding: var(--ui-side-nav-item-pad-block, var(--ui-space-1)) var(--ui-space-3); background: none; border: none; border-radius: var(--ui-radius);
+      color: var(--ui-side-nav-item-color, var(--ui-color-text-muted)); font: inherit; font-size: var(--ui-side-nav-item-size, var(--ui-font-size-sm)); font-weight: var(--ui-side-nav-item-weight, inherit); text-align: start; text-decoration: none; cursor: pointer;
       box-sizing: border-box;
       transition: background var(--ui-motion-fast) var(--ui-ease-standard), color var(--ui-motion-fast) var(--ui-ease-standard); }
     .item:hover:not(:disabled):not([aria-disabled='true']) { background: var(--ui-color-surface-hover); color: var(--ui-color-text); }
@@ -107,8 +109,9 @@ export interface UiSideNavGroup {
     .item:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .item:disabled, .item[aria-disabled='true'] { opacity: .5; cursor: not-allowed; }
     @media (pointer: coarse) { .item { min-height: var(--ui-size-touch); } }
-    .icon { flex: none; width: 18px; display: inline-flex; align-items: center; justify-content: center; }
-    .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .icon { flex: none; width: max(18px, var(--ui-side-nav-icon-size, 16px)); display: inline-flex; align-items: center; justify-content: center; }
+    .icon ::ng-deep svg { width: var(--ui-side-nav-icon-size, 16px); height: var(--ui-side-nav-icon-size, 16px); }
+    .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: var(--ui-side-nav-label-wrap, nowrap); overflow-wrap: break-word; }
     .badge { flex: none; font-size: 11px; font-weight: 600; line-height: 16px; padding: 0 var(--ui-space-1); border-radius: var(--ui-radius-pill);
       font-variant-numeric: tabular-nums; background: var(--ui-color-surface-raised); color: var(--ui-color-text-muted); }
   `,

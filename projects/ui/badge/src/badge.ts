@@ -13,9 +13,10 @@ export type UiBadgeAppearance = 'solid' | 'soft';
     :host { display: inline-flex; }
     .ui-badge {
       display: inline-flex; align-items: center; gap: var(--ui-space-1);
-      box-sizing: border-box; height: calc(20px * var(--ui-density-scale)); padding: 0 var(--ui-space-2);
+      box-sizing: border-box; height: calc(var(--ui-badge-height, 20px) * var(--ui-density-scale)); padding: 0 var(--ui-badge-pad-inline, var(--ui-space-2));
       border-radius: var(--ui-radius-pill);
-      font-size: 11px; font-weight: 600; line-height: 16px; white-space: nowrap; font-variant-numeric: tabular-nums;
+      /* A theme sets the size (--ui-badge-font-size, -height, -pad-inline): atoll's status pills are Figtree 13 on 24. */
+      font-size: var(--ui-badge-font-size, 11px); font-weight: 600; line-height: 16px; white-space: nowrap; font-variant-numeric: tabular-nums;
       font-family: var(--ui-font-default);
       background: var(--ui-color-surface-raised); color: var(--ui-color-text);
       border: 1px solid var(--ui-color-border);
@@ -26,7 +27,7 @@ export type UiBadgeAppearance = 'solid' | 'soft';
        far as the text needs; Latin keeps 20px (compact: 20px, from 18px). Set lang="dv" on a Thaana badge in
        an English page to get the same. */
     .ui-badge:is(:lang(dv), :dir(rtl)) {
-      height: auto; min-height: calc(20px * var(--ui-density-scale));
+      height: auto; min-height: calc(var(--ui-badge-height, 20px) * var(--ui-density-scale));
       line-height: normal; padding-block: 0 1px;
     }
     .ui-badge.dot { width: 8px; height: 8px; min-height: 0; padding: 0; }

@@ -117,4 +117,20 @@ describe('UiSideNav theme tokens', () => {
     expect(item).toContain('color: var(--ui-side-nav-item-color, var(--ui-color-text-muted));');
     expect(item).toContain('font-weight: var(--ui-side-nav-item-weight, inherit);');
   });
+
+  it('lets a theme size the items and icons and wrap long labels, keeping one cut-off line by default', () => {
+    const css = (UiSideNav as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles
+      .join('')
+      .replace(/%NS%/g, '')
+      .replace(/\[_ng(content|host)-%COMP%\]/g, '')
+      .replace(/\s+/g, ' ');
+    const item = css.match(/\.item \{([^}]*)\}/)![1];
+    expect(item).toContain('font-size: var(--ui-side-nav-item-size, var(--ui-font-size-sm));');
+    expect(item).toContain('padding: var(--ui-side-nav-item-pad-block, var(--ui-space-1)) var(--ui-space-3);');
+    expect(item).toContain('gap: var(--ui-side-nav-item-gap, var(--ui-space-2));');
+    const label = css.match(/\.label \{([^}]*)\}/)![1];
+    expect(label).toContain('white-space: var(--ui-side-nav-label-wrap, nowrap);');
+    expect(label).toContain('text-overflow: ellipsis;');
+    expect(css).toMatch(/\.icon svg \{ width: var\(--ui-side-nav-icon-size, 16px\); height: var\(--ui-side-nav-icon-size, 16px\); \}/);
+  });
 });

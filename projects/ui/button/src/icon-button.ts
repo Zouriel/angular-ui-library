@@ -106,10 +106,11 @@ import type { UiButtonVariant } from './button';
     .ui-icon-btn[data-variant="brand"]:hover:not(:disabled) { background: var(--ui-gradient-brand, var(--ui-color-primary)); box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--ui-gradient-brand-contrast, var(--ui-color-primary-contrast)) 12%, transparent); }
     /* badge (0.44.0): a count bubble at the top-end corner, the bottom nav's badge look. Hidden from
        screen readers: the button's name carries it ("Chat, 2 unread"). */
-    .ui-badge { position: absolute; top: -6px; inset-inline-end: -6px; z-index: 1; min-width: 16px; height: 16px; padding: 0 var(--ui-space-1);
+    /* A theme can size the bubble (--ui-icon-button-badge-size for its text, -box for its height and least width). */
+    .ui-badge { position: absolute; top: -6px; inset-inline-end: -6px; z-index: 1; min-width: var(--ui-icon-button-badge-box, 16px); height: var(--ui-icon-button-badge-box, 16px); padding: 0 var(--ui-space-1);
       box-sizing: border-box; border-radius: var(--ui-radius-pill); pointer-events: none; white-space: nowrap;
       background: var(--ui-color-danger); color: var(--ui-color-danger-contrast);
-      font-family: var(--ui-font-default); font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+      font-family: var(--ui-font-default); font-size: var(--ui-icon-button-badge-size, 11px); font-weight: 600; line-height: var(--ui-icon-button-badge-box, 16px); text-align: center; font-variant-numeric: tabular-nums; letter-spacing: 0; }
     .ui-badge[data-tone="primary"] { background: var(--ui-color-primary); color: var(--ui-color-primary-contrast); }
     /* Projected icons carry the parent's content attribute, so they need ::ng-deep to be sized. */
     .ui-icon-btn ::ng-deep svg { width: 16px; height: 16px; flex: none; }

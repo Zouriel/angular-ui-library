@@ -64,3 +64,15 @@ describe('UiBadge tier', () => {
     expect(solidNeutral).toContain('border-color: transparent');
   });
 });
+
+describe('UiBadge size tokens', () => {
+  it('lets a theme size the pill (text, height, side padding), keeping 11px on 20 by default', () => {
+    const base = css().replace(/\s+/g, ' ').match(/\.ui-badge(?:\[_ngcontent-%COMP%\])? \{([^}]*)\}/)![1];
+    expect(base).toContain('font-size: var(--ui-badge-font-size, 11px);');
+    expect(base).toContain('height: calc(var(--ui-badge-height, 20px) * var(--ui-density-scale));');
+    expect(base).toContain('padding: 0 var(--ui-badge-pad-inline, var(--ui-space-2));');
+    // A Thaana pill grows from the same height.
+    expect(css().replace(/\s+/g, ' ')).toContain('min-height: calc(var(--ui-badge-height, 20px) * var(--ui-density-scale));');
+  });
+});
+

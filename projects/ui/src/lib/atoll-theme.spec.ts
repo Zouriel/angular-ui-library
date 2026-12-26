@@ -128,6 +128,20 @@ describe('atoll theme', () => {
     expect(dark['--ui-side-nav-group-tracking']).toBe('normal');
     expect(dark['--ui-side-nav-item-color']).toBe('var(--ui-color-text)');
     expect(dark['--ui-side-nav-item-weight']).toBe('500');
+    // Items Figtree 14 on 34 with 18px icons 10 from the label; long labels wrap instead of being cut off.
+    expect(dark['--ui-side-nav-item-size']).toBe('14px');
+    expect(value(dark, '--ui-side-nav-item-pad-block')).toBe('8px');
+    expect(dark['--ui-side-nav-item-gap']).toBe('10px');
+    expect(dark['--ui-side-nav-icon-size']).toBe('18px');
+    expect(dark['--ui-side-nav-label-wrap']).toBe('normal');
+  });
+
+  it('sizes status pills as v2 draws them (Figtree 13 on 24) and count bubbles 12 on 18', () => {
+    expect(value(shared, '--ui-badge-font-size')).toBe('13px');
+    expect(shared['--ui-badge-height']).toBe('24px');
+    expect(shared['--ui-badge-pad-inline']).toBe('10px');
+    expect(shared['--ui-icon-button-badge-size']).toBe('12px');
+    expect(shared['--ui-icon-button-badge-box']).toBe('18px');
   });
 
   it('writes staff initials in lime on navy (07.01)', () => {

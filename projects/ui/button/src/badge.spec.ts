@@ -90,4 +90,13 @@ describe('button badge (0.44.0)', () => {
     expect(getComputedStyle(btn('text')).overflow).toBe('visible');
     expect(getComputedStyle(btn('text')).position).toBe('relative');
   });
+
+  it('lets a theme size the icon button bubble, keeping 11px on 16 by default', () => {
+    const css = (UiIconButton as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join('').replace(/\s+/g, ' ');
+    const bubble = css.match(/\.ui-badge(?:\[_ngcontent-%COMP%\])? \{([^}]*)\}/)![1];
+    expect(bubble).toContain('font-size: var(--ui-icon-button-badge-size, 11px);');
+    expect(bubble).toContain('min-width: var(--ui-icon-button-badge-box, 16px);');
+    expect(bubble).toContain('height: var(--ui-icon-button-badge-box, 16px);');
+    expect(bubble).toContain('line-height: var(--ui-icon-button-badge-box, 16px);');
+  });
 });
