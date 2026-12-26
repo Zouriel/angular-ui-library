@@ -298,7 +298,7 @@ describe('ui-photo-grid itemWidth and keyboard', () => {
     cards.forEach((c, i) => (c.scrollIntoView = (o) => void calls.push([i, o])));
     const focus = (i: number, keyboard = true) => {
       const button = cards[i].querySelector('button')!;
-      button.matches = (q: string) => q === ':focus-visible' && keyboard;
+      button.matches = ((q: string) => q === ':focus-visible' && keyboard) as typeof button.matches;
       button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     };
     focus(0);
