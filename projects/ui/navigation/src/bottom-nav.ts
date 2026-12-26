@@ -81,7 +81,7 @@ let nextId = 0;
   imports: [HugeiconsIconComponent, UiTourAnchor],
   host: { '[class.floating]': 'floating()', '[class.raised]': '!!shown()' },
   template: `
-    <div #wrap class="wrap" [class.glass]="glass() && !floating()" [class.floating]="floating()">
+    <div #wrap class="wrap" [class.glass]="glass() && !floating()" [class.pill]="floating()">
       @if (shown()) {
         <div #shade class="shade" aria-hidden="true"><svg><path #shadePath /></svg></div>
         <div #skin class="skin" aria-hidden="true"></div>
@@ -168,12 +168,12 @@ let nextId = 0;
       --_shade: color-mix(in srgb, black 18%, transparent); }
     :host(.raised) .wrap { z-index: var(--ui-z-popover); }
     .wrap.glass { --_bg: var(--ui-glass-bg); --_line: var(--ui-glass-border); --_glass: blur(var(--ui-glass-blur)); --_rim: var(--ui-glass-highlight); }
-    .wrap.floating { --_bg: color-mix(in srgb, var(--ui-color-bg) 85%, transparent); --_glass: blur(10px); --_rim: var(--ui-glass-highlight); }
+    .wrap.pill { --_bg: color-mix(in srgb, var(--ui-color-bg) 85%, transparent); --_glass: blur(10px); --_rim: var(--ui-glass-highlight); }
     .bn { position: relative; display: flex; align-items: stretch; height: 56px; background: var(--ui-color-surface);
       border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); overflow: hidden; font-family: var(--ui-font-default); line-height: 1.35;
       padding-bottom: env(safe-area-inset-bottom); }
-    .glass > .bn, .floating > .bn { background: var(--_bg); backdrop-filter: var(--_glass); border-color: var(--_line); box-shadow: var(--_rim); }
-    .floating > .bn { box-sizing: border-box; border-radius: 999px; padding-bottom: 0; box-shadow: var(--_rim), 0 8px 28px var(--_shade); }
+    .glass > .bn, .pill > .bn { background: var(--_bg); backdrop-filter: var(--_glass); border-color: var(--_line); box-shadow: var(--_rim); }
+    .pill > .bn { box-sizing: border-box; border-radius: 999px; padding-bottom: 0; box-shadow: var(--_rim), 0 8px 28px var(--_shade); }
     /* While a blob is open the bar draws nothing of its own: one shape carries both, so there is no seam. */
     .wrap.lifted > .bn { background: transparent; backdrop-filter: none; border-color: transparent; box-shadow: none; }
     .item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;

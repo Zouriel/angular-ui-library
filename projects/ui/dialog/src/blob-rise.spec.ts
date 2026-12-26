@@ -61,6 +61,15 @@ describe('uiBlobRise', () => {
     expect(last.some((s) => Math.abs(s.x - (366 - touch.x)) < 1e-6 && Math.abs(s.y - touch.y) < 1e-6)).toBe(true);
   });
 
+  it('a card flush with its neck has no step beside it on the way', () => {
+    for (const progress of [0.2, 0.5, 0.7, 0.9, 1]) {
+      const { steps, card } = uiBlobRise({ ...base, neckLeft: 0, neckRight: 67, cardLeft: 0, cardRight: 240, progress });
+      // Up the left side: the card's own side is the neck's.
+      const side = steps.filter((s) => s.y < -2 && s.y > card.top + card.radius + 0.01 && s.x < 30).map((s) => s.x);
+      expect([...new Set(side)]).toEqual([card.left]);
+    }
+  });
+
   it('has no gaps, spikes or NaN at any moment, position or bar', () => {
     for (const barRadius of [0, 12, 28, 999]) for (const at of [0, 73, 146, 219, 292]) for (let p = 0; p <= 1.06; p += 0.05) {
       const mid = at + 36.6;

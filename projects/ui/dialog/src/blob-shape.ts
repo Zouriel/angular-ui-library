@@ -146,8 +146,9 @@ export function uiBlobRise(g: UiBlobRiseGeometry): UiBlobRise {
   const half = ((g.neckRight - g.neckLeft) / 2) * lerp(0.6, 1, pc);
   const nl = mid - half;
   const nr = mid + half;
-  const l = lerp(nl, Math.min(g.cardLeft, nl), pc);
-  const r = lerp(nr, Math.max(g.cardRight, nr), pc);
+  // A card that ends flush with the neck keeps to it all the way, so there is never a step between them.
+  const l = g.cardLeft >= g.neckLeft ? nl : lerp(nl, Math.min(g.cardLeft, nl), pc);
+  const r = g.cardRight <= g.neckRight ? nr : lerp(nr, Math.max(g.cardRight, nr), pc);
   const top = -(g.gap + g.cardHeight) * p;
   const bottom = -g.gap * pc;
   const rt = Math.max(0, Math.min(g.radius, (r - l) / 2, (bottom - top) * 0.6));
