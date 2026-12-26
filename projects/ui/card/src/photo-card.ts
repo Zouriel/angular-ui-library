@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { UiBadge, type UiBadgeTone } from '@zouriel/ui/badge';
 import type { UiRepositionPosition } from '@zouriel/ui/reposition';
 import { UiSkeleton } from '@zouriel/ui/skeleton';
@@ -204,26 +204,39 @@ export class UiPhotoCard {
   readonly linkLabel = input<string | null | undefined>(null);
 }
 
+const ITEM_WIDTH = /^(\d+|\d*\.\d+)(%|px|rem|em|ch|vw|vi)$/;
+
 /**
  * `ui-photo-grid` — lays out `ui-photo-card`s (or any cards).
- * - `row`: a sideways swipe row on phones (each card 72% wide, snapping), three columns from 48rem.
+ * - `row`: a sideways swipe row on phones (each card `itemWidth` wide, 72% by default, snapping), three
+ *   columns from 48rem.
  * - `bento`: two columns on phones (`xl`, `md` and the last `sm` full width), six from 48rem where
  *   `sm` spans 2, `md` 3 and `xl` all 6.
  * - `columns`: `columns` equal columns from 48rem (2, 3 or 4), a swipe row on phones.
  * - `mosaic`: four children: a tall feature, two tiles beside it and a wide fourth one under them
  *   (e.g. a map preview); from 900px three columns (1.35fr 1fr 1fr) on two fixed rows, the children
  *   filling their cells. On phones two columns, the first and the fourth full width.
+ *
+ * On phones the swipe row runs to the page's edges: it reaches out by `--ui-page-gutter` and starts and ends its
+ * cards that far in. A page with another side padding sets that variable to it. A card reached with the keyboard
+ * comes fully into view (0.143.0).
+ * It is a list: `label` names it. `ui-photo-card` and `ui-project-card` are its items; give any other child
+ * `role="listitem"`.
+ *
+ *   <ui-photo-grid variant="columns" [columns]="3" itemWidth="44%" label="Beach weddings"> … portrait cards … </ui-photo-grid>
  */
 @Component({
   selector: 'ui-photo-grid',
   providers: [{ provide: UI_PHOTO_LIST, useValue: true }],
-  host: { role: 'list', '[attr.data-variant]': 'variant()', '[attr.aria-label]': 'label() || null', '[style.--ui-photo-grid-columns]': 'columns()' },
+  host: { role: 'list', '[attr.data-variant]': 'variant()', '[attr.aria-label]': 'label() || null', '[style.--ui-photo-grid-columns]': 'columns()', '[style.--ui-photo-grid-item]': 'item()', '(focusin)': 'reveal($event)' },
   template: `<ng-content />`,
   styles: `
     :host { display: grid; gap: var(--ui-space-3); }
     :host([data-variant="row"]), :host([data-variant="columns"]) {
-      grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory;
-      margin-inline: calc(-1 * var(--ui-page-gutter)); padding: 0 var(--ui-page-gutter) var(--ui-space-1);
+      grid-auto-flow: column; grid-auto-columns: min(var(--ui-photo-grid-item), 100%); overflow-x: auto; scroll-snap-type: x mandatory;
+      /* A scroller clips up and down too: the padding is room for the focus ring, and the margins take it back. */
+      margin-block: calc(-1 * var(--ui-space-2)) calc(var(--ui-space-1) - var(--ui-space-2));
+      margin-inline: calc(-1 * var(--ui-page-gutter)); padding: var(--ui-space-2) var(--ui-page-gutter);
       scroll-padding-inline: var(--ui-page-gutter); scrollbar-width: none;
     }
     :host([data-variant="row"])::-webkit-scrollbar, :host([data-variant="columns"])::-webkit-scrollbar { display: none; }
@@ -259,5 +272,34 @@ export class UiPhotoGrid {
   readonly variant = input<'row' | 'bento' | 'columns' | 'mosaic'>('row');
   /** `columns` variant: how many from 48rem. */
   readonly columns = input<2 | 3 | 4>(4);
+  /** The list's name for a screen reader, e.g. the words of the heading above it. */
   readonly label = input<string>();
+  /**
+   * `row` and `columns` on phones: how wide each card is, as a percentage of the page's content ("44%") or a length
+   * ("160px", "10rem"), never wider than the content. Anything else is the default, 72% (0.143.0).
+   */
+  readonly itemWidth = input<string | null | undefined>('72%');
+  protected readonly item = computed(() => {
+    const width = String(this.itemWidth() ?? '').trim();
+    return ITEM_WIDTH.test(width) && parseFloat(width) > 0 ? width : '72%';
+  });
+
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /**
+   * The browser scrolls a focused card just into view, then the row snaps to the nearest card, which can push it
+   * back out. So a card reached with the keyboard that is not fully in view goes to the row's start.
+   */
+  protected reveal(event: FocusEvent): void {
+    const row = this.el;
+    let card = event.target as HTMLElement | null;
+    if (!card || row.scrollWidth <= row.clientWidth + 1 || !card.matches(':focus-visible')) return;
+    while (card && card.parentElement !== row) card = card.parentElement;
+    if (!card) return;
+    const edge = parseFloat(getComputedStyle(row).paddingInlineStart) || 0;
+    const a = card.getBoundingClientRect();
+    const b = row.getBoundingClientRect();
+    if (a.left >= b.left + edge - 1 && a.right <= b.right - edge + 1) return;
+    card.scrollIntoView({ block: 'nearest', inline: 'start' });
+  }
 }

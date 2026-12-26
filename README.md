@@ -95,6 +95,9 @@ keyboard support, CDK focus handling). About 140 components and directives acros
   0.75.1: bottom-nav items (`UiBottomNavItem.anchor`) and tabs (`ui-tab [anchor]`) take a tour anchor id for the
   buttons the library builds itself; `uiTourAnchor` now lives in the core entry point (`@zouriel/ui`, still
   re-exported from `@zouriel/ui/guidance`), so they don't pull the tour into the first paint.
+- **Photo grid card width** (`@zouriel/ui/card`, 0.143.0): `ui-photo-grid` takes `itemWidth` ("44%", "160px"; default
+  72%) for its swipe row on phones. A card reached with the keyboard comes fully into view with its whole focus ring, and
+  the row starts and ends at `--ui-page-gutter`. Flutter: `UiPhotoGrid` (new there) with `itemWidth` and `gutter`.
 - **Bottom nav choices and floating bar** (`@zouriel/ui/navigation`, 0.142.0): `UiBottomNavItem.actions` makes an item
   a menu button: a blob grows up out of it, one shape with the bar, and the choice comes out of `(action)`. `floating`
   makes the bar a see-through pill over the page (`UI_BOTTOM_NAV_FLOATING_SPACE` is the room to leave). `uiAfterBack`

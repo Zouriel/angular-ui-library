@@ -436,7 +436,7 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
       </doc-section>
 
       <doc-section name="Photo cards, help band, leader & projects" selector="ui-photo-card · ui-photo-grid · ui-help-band · ui-leader-block · ui-project-card" [api]="photoApi"
-        summary="ui-photo-card: one link over a photo (lazy, decorative unless alt) with white text on the bottom scrim and a slight zoom on hover (not under reduced motion). size=wide is one big card across the page, 3:2 and 21:9 from 40rem of its own width, with a badge, a scrim that starts above the words, a plain band without a picture and a pending shimmer; without href a card is a button with (activate). ui-photo-grid: row (a snapping swipe row on phones, 3 columns from 48rem), bento (2 then 6 columns; sm spans 2, md 3, lg 4, xl 6), columns (columns=2|3|4) or mosaic (a tall feature, two tiles and a wide fourth, e.g. a map preview, on two rows from 900px). ui-help-band: a photo callout named by its h2, the start scrim mirrored in RTL; bridge paints the band half page, half --ui-help-band-under so it straddles the footer; layout=split is a light bordered card with the photo beside the copy (on top on phones), for a feature in the page. ui-leader-block: portrait or placeholder, quote, name and role, and [leader-links]. ui-project-card: picture, tag (a chip on the photo; a coloured line without one), title (a link with href), stage and a progress bar with its percentage isolated left-to-right.">
+        summary="ui-photo-card: one link over a photo (lazy, decorative unless alt) with white text on the bottom scrim and a slight zoom on hover (not under reduced motion). size=wide is one big card across the page, 3:2 and 21:9 from 40rem of its own width, with a badge, a scrim that starts above the words, a plain band without a picture and a pending shimmer; without href a card is a button with (activate). ui-photo-grid: row (a snapping swipe row on phones, its cards itemWidth wide, 3 columns from 48rem; a card reached with the keyboard comes fully into view), bento (2 then 6 columns; sm spans 2, md 3, lg 4, xl 6), columns (columns=2|3|4) or mosaic (a tall feature, two tiles and a wide fourth, e.g. a map preview, on two rows from 900px). ui-help-band: a photo callout named by its h2, the start scrim mirrored in RTL; bridge paints the band half page, half --ui-help-band-under so it straddles the footer; layout=split is a light bordered card with the photo beside the copy (on top on phones), for a feature in the page. ui-leader-block: portrait or placeholder, quote, name and role, and [leader-links]. ui-project-card: picture, tag (a chip on the photo; a coloured line without one), title (a link with href), stage and a progress bar with its percentage isolated left-to-right.">
         <doc-demo code='<ui-photo-card size="wide" [src]="album.cover" [position]="album.focus" title="Our wedding"
   description="by Studio Reef · 312 photos" badge="Not shown to guests" (activate)="open(album)" />
 <ui-photo-card size="wide" title="" [pending]="true" pendingLabel="Loading the album" />'>
@@ -448,6 +448,21 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             </ui-photo-grid>
             <ui-photo-card size="wide" title="No picture yet" description="by Studio Reef" badge="Not shown to guests" (activate)="cardHits.set(cardHits() + 1)" />
             <ui-photo-card size="wide" title="" [pending]="true" pendingLabel="Loading the album" />
+          </div>
+        </doc-demo>
+        <doc-demo code='<ui-photo-grid variant="columns" [columns]="3" itemWidth="44%" label="Beach weddings">
+  <ui-photo-card size="tall" [src]="design.cover" [title]="design.name" (activate)="open(design)" />
+</ui-photo-grid>'>
+          <div class="task-demo" style="--ui-page-gutter: var(--ui-space-4)">
+            <ui-segmented size="sm" label="Card width on phones" [options]="gridWidths" [value]="gridWidth()" (valueChange)="gridWidth.set($any($event))" />
+            <ui-photo-grid variant="columns" [columns]="3" [itemWidth]="gridWidth()" label="Beach weddings">
+              <ui-photo-card size="tall" [src]="portraits[0]" title="Sea glass" (activate)="cardHits.set(cardHits() + 1)" />
+              <ui-photo-card size="tall" [src]="portraits[1]" title="Lagoon at dusk" (activate)="cardHits.set(cardHits() + 1)" />
+              <ui-photo-card size="tall" [src]="portraits[2]" title="White sand" (activate)="cardHits.set(cardHits() + 1)" />
+            </ui-photo-grid>
+            <ui-photo-grid variant="columns" [columns]="3" [itemWidth]="gridWidth()" label="Garden weddings">
+              <ui-photo-card size="tall" [src]="portraits[0]" title="Sea glass" (activate)="cardHits.set(cardHits() + 1)" />
+            </ui-photo-grid>
           </div>
         </doc-demo>
         <doc-demo code='<ui-photo-grid variant="bento" label="Explore">
@@ -1518,6 +1533,10 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     '<rect width="900" height="600" fill="#fff"/>',
     '<pattern id="p" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#fff"/><path d="M0 0h30v30H0zM30 30h30v30H30z"/></pattern><rect width="900" height="600" fill="url(#p)"/>',
   ].map((x) => 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">' + x + '</svg>'));
+  protected readonly gridWidth = signal('44%');
+  protected readonly gridWidths = [{ value: '44%', label: '44%' }, { value: '72%', label: '72%' }];
+  /** Upright 390 x 844 pictures, the shape of a phone screen. */
+  protected readonly portraits = [['#bfe3e0', '#1f5b66'], ['#f6c08a', '#7c3b4c'], ['#f7efe2', '#b08a5b']].map(([a, b]) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844"><linearGradient id="g" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect width="390" height="844" fill="url(#g)"/><circle cx="195" cy="300" r="90" fill="#fff" fill-opacity=".5"/><path d="M0 844V640q195-90 390 0v204Z" fill="${b}"/></svg>`));
   protected readonly photoApi: ApiRow[] = [
     { name: 'ui-photo-card title', type: 'string (required)', default: '—', desc: 'The name of the card.' },
     { name: 'ui-photo-card href / (activate)', type: 'string | null / MouseEvent', default: 'null', desc: 'With href the card is a link and (activate) gets its click first (preventDefault to route it yourself). Without href it is a button (0.140.0).' },
@@ -1529,7 +1548,8 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'ui-photo-card src / alt / focal', type: 'string', default: "null / '' / '50% 50%'", desc: 'Lazy picture; decorative unless alt.' },
     { name: 'ui-photo-card layout / linkLabel', type: "'overlay' | 'stacked' / string", default: "'overlay' / null", desc: 'overlay: text on the photo under a scrim. stacked: the photo on top of a bordered card, the text under it and a link line at the bottom.' },
     { name: 'ui-photo-card size', type: "'sm' | 'md' | 'lg' | 'xl' | 'tall' | 'wide'", default: "'md'", desc: 'Height; bento span 2 / 3 / 4 / 6. tall: a 4:5 portrait card, at least 360px, a larger title (0.129.1). wide: 3:2, and 21:9 up to 400px high from 40rem of its own width (0.140.0).' },
-    { name: 'ui-photo-grid variant / columns / label', type: "'row'|'bento'|'columns'|'mosaic' / 2|3|4 / string", default: "'row' / 4 / —", desc: 'Layout of the cards.' },
+    { name: 'ui-photo-grid variant / columns / label', type: "'row'|'bento'|'columns'|'mosaic' / 2|3|4 / string", default: "'row' / 4 / —", desc: 'Layout of the cards; label names the list for a screen reader.' },
+    { name: 'ui-photo-grid itemWidth', type: 'string', default: "'72%'", desc: 'row and columns on phones: how wide each card is, a percentage of the page content or a length (160px, 10rem), never wider than the content. Anything else is the default. The row starts and ends at --ui-page-gutter, so set that where a page has another side padding (0.143.0).' },
     { name: 'ui-help-band heading / text / src / alt / bridge', type: 'string / string / string / string / boolean', default: "— / null / null / '' / false", desc: 'The callout; [help-actions] slot.' },
     { name: 'ui-help-band layout', type: "'overlay' | 'split'", default: "'overlay'", desc: 'overlay: copy over the photo under a scrim. split: a light card, the photo beside the copy.' },
     { name: 'ui-help-band [help-brand]', type: 'slot', default: '—', desc: 'A logo or mark at the top of the copy, above the eyebrow and heading (0.129.2).' },

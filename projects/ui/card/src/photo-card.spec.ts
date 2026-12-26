@@ -84,7 +84,7 @@ describe('ui-photo-card and ui-photo-grid', () => {
 
   it('row and columns: a snapping swipe row on phones that bleeds to the page edge (logical margins), a grid from 48rem', () => {
     const s = css(UiPhotoGrid);
-    expect(s).toContain('grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory;');
+    expect(s).toContain('grid-auto-columns: min(var(--ui-photo-grid-item), 100%); overflow-x: auto; scroll-snap-type: x mandatory;');
     expect(s).toContain('margin-inline: calc(-1 * var(--ui-page-gutter));');
     expect(s).toContain('[data-variant=columns] { grid-template-columns: repeat(var(--ui-photo-grid-columns), minmax(0, 1fr)); }');
   });
@@ -238,5 +238,76 @@ describe('ui-photo-card and ui-project-card outside a ui-photo-grid', () => {
     const { el: inGrid } = setup();
     expect(inGrid.querySelector('ui-photo-grid > ui-photo-card')!.getAttribute('role')).toBe('listitem');
     expect(inGrid.querySelector('ui-photo-grid > ui-project-card')!.getAttribute('role')).toBe('listitem');
+  });
+});
+
+@Component({
+  imports: [UiPhotoCard, UiPhotoGrid],
+  template: `
+    <ui-photo-grid variant="columns" [columns]="3" label="Beach weddings" [itemWidth]="width()">
+      <ui-photo-card title="One" /><ui-photo-card title="Two" /><ui-photo-card title="Three" />
+    </ui-photo-grid>
+    <ui-photo-grid label="Defaults"><ui-photo-card title="Four" /></ui-photo-grid>
+  `,
+})
+class WidthHost {
+  width = signal<string | null | undefined>('44%');
+}
+
+describe('ui-photo-grid itemWidth and keyboard', () => {
+  const start = () => {
+    const f = TestBed.createComponent(WidthHost);
+    f.detectChanges();
+    const grids = (f.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('ui-photo-grid');
+    return { f, grid: grids[0], plain: grids[1] };
+  };
+  const item = (el: HTMLElement) => el.style.getPropertyValue('--ui-photo-grid-item');
+
+  it('takes a percentage or a length; anything else is 72%, as without it', () => {
+    const { f, grid, plain } = start();
+    expect(item(plain)).toBe('72%');
+    expect(item(grid)).toBe('44%');
+    for (const [value, expected] of [
+      ['160px', '160px'], [' 10rem ', '10rem'], ['.5em', '.5em'], ['62.5%', '62.5%'],
+      ['44', '72%'], ['0%', '72%'], ['-20%', '72%'], ['wide', '72%'], ['', '72%'], ['44% 10%', '72%'], [null, '72%'], [undefined, '72%'],
+    ] as const) {
+      f.componentInstance.width.set(value);
+      f.detectChanges();
+      expect(item(grid), String(value)).toBe(expected);
+    }
+  });
+
+  it('leaves room for the focus ring without moving anything, and none of it from 48rem', () => {
+    const s = css(UiPhotoGrid);
+    expect(s).toContain('margin-block: calc(-1 * var(--ui-space-2)) calc(var(--ui-space-1) - var(--ui-space-2));');
+    expect(s).toContain('padding: var(--ui-space-2) var(--ui-page-gutter);');
+    expect(s).toMatch(/min-width: 48rem\)[^@]*grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; margin: 0; padding: 0;/);
+  });
+
+  it('brings a card reached with the keyboard fully into view, and leaves one that already is, or a click, alone', () => {
+    const { grid } = start();
+    const rect = (left: number, right: number) => () => ({ left, right }) as DOMRect;
+    grid.style.paddingInlineStart = '20px';
+    const cards = grid.querySelectorAll<HTMLElement>('ui-photo-card');
+    Object.defineProperty(grid, 'clientWidth', { value: 390 });
+    Object.defineProperty(grid, 'scrollWidth', { value: 600, configurable: true });
+    grid.getBoundingClientRect = rect(0, 390);
+    cards[0].getBoundingClientRect = rect(20, 174);
+    cards[2].getBoundingClientRect = rect(352, 506);
+    const calls: unknown[] = [];
+    cards.forEach((c, i) => (c.scrollIntoView = (o) => void calls.push([i, o])));
+    const focus = (i: number, keyboard = true) => {
+      const button = cards[i].querySelector('button')!;
+      button.matches = (q: string) => q === ':focus-visible' && keyboard;
+      button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    };
+    focus(0);
+    focus(2, false);
+    expect(calls).toEqual([]);
+    focus(2);
+    expect(calls).toEqual([[2, { block: 'nearest', inline: 'start' }]]);
+    Object.defineProperty(grid, 'scrollWidth', { value: 390 });
+    focus(2);
+    expect(calls).toHaveLength(1);
   });
 });
