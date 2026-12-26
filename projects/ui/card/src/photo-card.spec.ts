@@ -95,6 +95,13 @@ describe('ui-photo-card and ui-photo-grid', () => {
     expect(s).toMatch(/prefers-reduced-motion: no-preference\) \{[^@]*scale\(1\.03\)/);
     expect(s).toContain('.card:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }');
   });
+
+  it('a kicker at the top gets its own band of 65% scrim, layered over the bottom scrim', () => {
+    const rule = css(UiPhotoCard).match(/\.card:has\(\.kicker\) \.shade \{([^}]*)\}/);
+    expect(rule).not.toBeNull();
+    expect(rule![1]).toMatch(/linear-gradient\( ?to bottom, color-mix\(in srgb, var\(--ui-media-scrim\) 65%, transparent\) 0/);
+    expect(rule![1]).toContain('var(--ui-scrim-bottom)');
+  });
 });
 
 @Component({

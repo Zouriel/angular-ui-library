@@ -90,6 +90,11 @@ import { UI_PHOTO_LIST } from './photo-list';
     .card:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
     .photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
     .shade { position: absolute; inset: 0; z-index: -1; background: var(--ui-scrim-bottom); }
+    /* A kicker sits at the top, where the bottom scrim is clear: a band of 65% scrim behind it, so white reads on a
+       white sky or wall (it was 1.3:1 on bright photos; 65% keeps it above 4.5:1 on pure white). */
+    .card:has(.kicker) .shade {
+      background: linear-gradient(to bottom, color-mix(in srgb, var(--ui-media-scrim) 65%, transparent) 0, color-mix(in srgb, var(--ui-media-scrim) 65%, transparent) var(--ui-space-8), transparent var(--ui-space-20)), var(--ui-scrim-bottom);
+    }
     .copy { display: flex; flex-direction: column; justify-content: space-between; gap: var(--ui-space-2); width: 100%; padding: var(--ui-space-4) var(--ui-space-5); }
     .kicker { font-size: var(--ui-font-size-sm); font-weight: 600; color: color-mix(in srgb, var(--ui-media-on-scrim) 88%, transparent); }
     .bottom { display: flex; flex-direction: column; gap: 2px; margin-top: auto; }

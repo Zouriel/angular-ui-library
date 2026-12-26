@@ -498,6 +498,7 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
   <ui-project-card title="Harbour works" tag="North ward" stage="Building" [progress]="45" progressText="complete" src="/img/harbour.jpg" />
 </ui-photo-grid>'>
           <div class="task-demo">
+            <ui-photo-card size="lg" href="/data" [src]="widePhotos[1]" kicker="Kicker on a white photo" title="The kicker keeps its own scrim" description="A band of scrim at the top, over the bottom one." />
             <ui-photo-grid variant="row" label="Entry cards">
               <ui-photo-card href="/data" title="Services" description="Permits, payments and certificates" />
               <ui-photo-card href="/data" title="Explore" description="Nature, heritage and the map" />
@@ -643,6 +644,7 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
         <doc-demo code="Card grid with ui-card-actions: put buttons inside ui-card-actions in each ui-card.">
           <div class="cols3">
             <ui-card><ui-text variant="label">Short card</ui-text><ui-text variant="body">A compact description.</ui-text><ui-card-actions align="stretch"><ui-button size="sm">View</ui-button><ui-button size="sm" variant="outline">Edit</ui-button></ui-card-actions></ui-card>
+            <ui-card padding="lg"><ui-text variant="label">padding="lg"</ui-text><ui-text variant="body">Actions follow the body with one gap, at every padding.</ui-text><ui-card-actions><ui-button size="sm">View</ui-button></ui-card-actions></ui-card>
             <ui-card><ui-text variant="label">Longer card</ui-text><ui-text variant="body">More text makes this card taller, but its actions remain aligned with the other cards.</ui-text><ui-card-actions align="stretch"><ui-button size="sm">View</ui-button><ui-button size="sm" variant="outline">Edit</ui-button></ui-card-actions></ui-card>
             <ui-card><ui-text variant="label">Another card</ui-text><ui-text variant="body">Three cards can share a grid row.</ui-text><ui-card-actions align="stretch"><ui-button size="sm">View</ui-button></ui-card-actions></ui-card>
           </div>
