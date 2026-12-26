@@ -3,10 +3,14 @@ import {
   DestroyRef,
   ElementRef,
   OnDestroy,
+  afterRenderEffect,
+  booleanAttribute,
   computed,
+  contentChildren,
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -16,6 +20,7 @@ import {
 import { HugeiconsIconComponent } from '@hugeicons/angular';
 import { UiDirectionService } from '@zouriel/ui';
 import { uiCloseOnBack, UiScrollFade } from '@zouriel/ui/behaviors';
+import { UiTab, UiTabs } from '@zouriel/ui/tabs';
 import AiChat02Icon from '@hugeicons/core-free-icons/AiChat02Icon';
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
@@ -41,6 +46,7 @@ export interface UiChatInsets {
 export type UiChatPreviewCloseReason = 'timeout' | 'dismissed' | 'opened';
 
 let nextWidgetId = 0;
+let nextPanelId = 0;
 /** The draggable bubble's usual gap to the window's edges. */
 const EDGE = 16;
 /** The gap between the launcher and a message preview beside it. */
@@ -49,6 +55,110 @@ const PREVIEW_GAP = 12;
 const PREVIEW_RESUME = 1000;
 /** Longer than the fade in any theme, so the faded preview is only then taken out. */
 const PREVIEW_FADE = 320;
+
+/** The name of the chat's own tab in `UiChatWidget.tab`. */
+const CHAT = 'chat';
+
+/**
+ * `ui-chat-panel` — another tab in a `ui-chat-widget`, beside the chat (0.145.0). Put it straight inside the widget; the
+ * body scrolls by itself, and an element with `panel-footer` stays below it, above the phone's keyboard. A plain panel:
+ * it opens at its top, never jumps to its end, and nothing in it is announced as a message.
+ */
+@Component({
+  selector: 'ui-chat-panel',
+  imports: [UiScrollFade],
+  host: {
+    role: 'tabpanel',
+    '[id]': 'id',
+    '[attr.aria-label]': 'label()',
+    '[attr.inert]': "shown() ? null : ''",
+    '[class.away]': '!shown()',
+    '[class.unopened]': '!opened()',
+  },
+  template: `
+    <div #body class="body" role="group" [attr.aria-label]="label()" tabindex="0" uiScrollFade uiScrollFadeAxis="y"><ng-content /></div>
+    <footer><ng-content select="[panel-footer]" /></footer>
+  `,
+  styles: `
+    :host {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Still laid out, so what was typed, the scroll place and the size stay as they were. */
+    :host(.away) {
+      visibility: hidden;
+      opacity: 0;
+    }
+    /* Not opened yet: its pictures needn't load. */
+    :host(.unopened) {
+      display: none;
+    }
+    .body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--ui-space-4);
+    }
+    .body:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--ui-color-border-focus);
+    }
+    footer {
+      flex: none;
+      padding: var(--ui-space-3) var(--ui-space-4);
+      border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+    }
+    footer:empty {
+      display: none;
+    }
+    @media (max-width: 600px) {
+      footer {
+        padding-bottom: calc(var(--ui-space-3) + var(--ui-chat-safe-bottom, env(safe-area-inset-bottom)));
+      }
+      .body:has(+ footer:empty) {
+        padding-bottom: calc(var(--ui-space-4) + var(--ui-chat-safe-bottom, env(safe-area-inset-bottom)));
+      }
+    }
+  `,
+})
+export class UiChatPanel {
+  private readonly widget = inject<UiChatWidget>(UiChatWidget);
+  /** Its name in the widget's `tab`. Not 'chat', which is the chat's own. */
+  readonly value = input.required<string>();
+  /** The words on its tab. */
+  readonly label = input.required<string>();
+  /** A small count after the label; nothing shows for null, '' or 0. */
+  readonly badge = input<string | number | null | undefined>(null);
+  /** What a screen reader hears for the badge ("2 new"); the count itself when left out. */
+  readonly badgeLabel = input<string | undefined>(undefined);
+  /** Something is working in this tab: a small ring turns beside its label. */
+  readonly busy = input(false, { transform: booleanAttribute });
+
+  /** @internal `value`, or '' before the app's template has set it: the widget looks at its panels a moment earlier. */
+  readonly name = computed(() => {
+    try {
+      return this.value();
+    } catch {
+      return '';
+    }
+  });
+  /** @internal */
+  readonly id = `ui-chat-panel-${++nextPanelId}`;
+  protected readonly shown = computed(() => this.widget.current() === this.name());
+  protected readonly opened = linkedSignal<boolean, boolean>({
+    source: this.shown,
+    computation: (shown, before) => shown || !!before?.value,
+  });
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+
+  /** @internal Where the focus goes when the app opens this tab. */
+  focusTarget(): HTMLElement {
+    return this.body().nativeElement;
+  }
+}
 
 /**
  * `ui-chat-widget` — a corner-docked or draggable chat launcher and panel with header,
@@ -65,12 +175,20 @@ const PREVIEW_FADE = 320;
  * Message preview (0.135): set `preview` to a new message's text and it shows in a small bubble beside the closed
  * launcher for `previewDuration`, then fades into the `unread` badge. Give each message its own `previewId` (or set
  * `preview` back to null in between) so the same words sent twice show twice.
+ *
+ * Tabs (0.145): put `ui-chat-panel`s straight inside and a strip shows under the header, the chat first (`chatLabel`),
+ * then each panel. `[(tab)]` is the open one, 'chat' or a panel's `value`; the others keep their scroll place and what
+ * was typed. Without a panel there is no strip. A pressed preview opens the chat, the launcher the last tab.
  */
 @Component({
   selector: 'ui-chat-widget',
-  imports: [HugeiconsIconComponent, UiScrollFade],
+  imports: [HugeiconsIconComponent, UiScrollFade, UiTab, UiTabs],
   host: {
     '[class.open]': 'open()',
+    '[class.keyboard]': 'keyboard() !== null',
+    '[style.--ui-chat-view-top]': 'px(keyboard()?.top)',
+    '[style.--ui-chat-view-height]': 'px(keyboard()?.height)',
+    '[style.--ui-chat-safe-bottom]': "keyboard() ? '0px' : null",
     '[class.at-start]': "position() === 'start'",
     '[class.drag-mode]': "launcher() === 'draggable'",
     '[class.tucked]': 'tucked()',
@@ -80,6 +198,7 @@ const PREVIEW_FADE = 320;
     '[style.--ui-chat-inset-bottom]': 'px(insets().bottom)',
     '[style.--ui-chat-inset-side]': 'px(insets().side)',
     '[style.--ui-chat-panel-trim]': 'px(panelTrim())',
+    '(focusin)': 'focused($event)',
     '(keydown.escape)': 'escape($event)',
     '(window:scroll)': 'onPageScroll()',
     '(window:resize)': 'measure()',
@@ -121,9 +240,30 @@ const PREVIEW_FADE = 320;
             <span>{{ notice() }}</span>
           </div>
         }
-        <div #log class="log" role="log" aria-live="polite" tabindex="0" uiScrollFade uiScrollFadeAxis="y" (scroll)="logScrolled()"><ng-content /></div>
-        <div class="quick"><ng-content select="[chat-quick-actions]" /></div>
-        <footer><ng-content select="[chat-footer]" /></footer>
+        @if (panels().length) {
+          <ui-tabs class="strip" align="fill" [label]="title()" [selectedIndex]="tabIndex()" (selectedIndexChange)="pickTab($event)">
+            <ui-tab [label]="chatLabel()" [controls]="chatId" />
+            @for (p of panels(); track p) {
+              <ui-tab [label]="p.label()" [badge]="p.badge()" [badgeLabel]="p.badgeLabel()" [busy]="p.busy()" [controls]="p.id" />
+            }
+          </ui-tabs>
+        }
+        <div class="tabs">
+          <div
+            #chat
+            class="chat"
+            [class.away]="current() !== 'chat'"
+            [id]="chatId"
+            [attr.role]="panels().length ? 'tabpanel' : null"
+            [attr.aria-label]="panels().length ? chatLabel() : null"
+            [attr.inert]="current() === 'chat' ? null : ''"
+          >
+            <div #log class="log" role="log" aria-live="polite" tabindex="0" uiScrollFade uiScrollFadeAxis="y" (scroll)="logScrolled()"><ng-content /></div>
+            <div class="quick"><ng-content select="[chat-quick-actions]" /></div>
+            <footer><ng-content select="[chat-footer]" /></footer>
+          </div>
+          <ng-content select="ui-chat-panel" />
+        </div>
       </section>
     }
     <!-- Always there, so a preview put into it is announced, once, whatever the bubble does (a drag hides it). -->
@@ -149,7 +289,7 @@ const PREVIEW_FADE = 320;
           (focusin)="holdPreview('focus', true)"
           (focusout)="holdPreview('focus', false)"
         >
-          <button type="button" class="preview-open" [attr.aria-label]="launcherLabel() + ': ' + previewText()" (click)="setOpen(true)">
+          <button type="button" class="preview-open" [attr.aria-label]="launcherLabel() + ': ' + previewText()" (click)="openPreview()">
             <span class="preview-text" dir="auto">{{ previewText() }}</span>
           </button>
           <button type="button" class="preview-close" [attr.aria-label]="previewCloseLabel()" (click)="endPreview('dismissed')">
@@ -320,6 +460,25 @@ const PREVIEW_FADE = 320;
     .notice hugeicons-icon {
       flex: none;
       color: var(--ui-color-info);
+    }
+    .strip {
+      flex: none;
+    }
+    .tabs {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+    .chat {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Still laid out behind the open tab, so it goes on following its newest message. */
+    .chat.away {
+      visibility: hidden;
+      opacity: 0;
     }
     .log {
       flex: 1;
@@ -767,7 +926,12 @@ const PREVIEW_FADE = 320;
         padding-top: calc(14px + env(safe-area-inset-top));
       }
       .panel footer {
-        padding-bottom: env(safe-area-inset-bottom);
+        padding-bottom: var(--ui-chat-safe-bottom, env(safe-area-inset-bottom));
+      }
+      /* The keyboard covers the window's bottom without making it shorter: the chat takes what is left to see. */
+      :host(.open.keyboard) {
+        inset: var(--ui-chat-view-top, 0px) 0 auto;
+        height: var(--ui-chat-view-height);
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -821,6 +985,11 @@ export class UiChatWidget implements OnDestroy {
   readonly busy = input(false);
   readonly busyLabel = input('Working');
 
+  /** The open tab: 'chat', or the `value` of a `ui-chat-panel`. Back to 'chat' when that panel is taken out. */
+  readonly tab = model<string>(CHAT);
+  /** The words on the chat's own tab, shown once there is a `ui-chat-panel`. */
+  readonly chatLabel = input('Chat');
+
   /** The browser's Back button closes the open chat instead of leaving the page (see `uiCloseOnBack`). */
   readonly closeOnBack = input(false);
 
@@ -844,6 +1013,67 @@ export class UiChatWidget implements OnDestroy {
   readonly positionChange = output<UiChatHeadPosition>();
 
   protected readonly titleId = `ui-chat-title-${++nextWidgetId}`;
+  protected readonly chatId = `ui-chat-tab-${nextWidgetId}`;
+  protected readonly panels = contentChildren(UiChatPanel);
+  /** @internal The tab that shows: `tab`, or the chat while there is no such panel. */
+  readonly current = computed(() => {
+    const tab = this.tab();
+    return this.panels().some((p) => p.name() === tab) ? tab : CHAT;
+  });
+  protected readonly tabIndex = computed(() => this.panels().findIndex((p) => p.name() === this.current()) + 1);
+  private readonly chat = viewChild<ElementRef<HTMLElement>>('chat');
+  /** What had the focus in each tab when the app, not the person, opened another. */
+  private readonly focusIn = new Map<string, HTMLElement>();
+
+  protected pickTab(index: number): void {
+    this.tab.set(this.panels()[index - 1]?.name() ?? CHAT);
+  }
+
+  /** The message in the preview is in the chat, whichever tab was open last. */
+  protected openPreview(): void {
+    this.tab.set(CHAT);
+    this.setOpen(true);
+  }
+
+  private tabElement(tab: string): HTMLElement | undefined {
+    if (tab === CHAT) return this.chat()?.nativeElement;
+    const panel = this.panels().find((p) => p.name() === tab);
+    return panel && document.getElementById(panel.id) || undefined;
+  }
+
+  /**
+   * The app opened another tab while the person was in this one: a hidden field can't keep the focus, so it goes to
+   * where it last was in the new tab, or to its top. A press on the strip leaves the focus on the strip.
+   */
+  private moveFocus(from: string, to: string): void {
+    if (typeof document === 'undefined' || !this.open()) return;
+    const active = document.activeElement;
+    const left = this.tabElement(from);
+    // Gone with its panel, the focus is on the page: bring it back into the chat.
+    const lost = !left && !!this.lastFocus && !this.lastFocus.isConnected && (!active || active === document.body);
+    if (!lost && !(active instanceof HTMLElement && left?.contains(active))) return;
+    if (!lost) this.focusIn.set(from, active as HTMLElement);
+    queueMicrotask(() => {
+      const place = this.tabElement(to);
+      const kept = this.focusIn.get(to);
+      const top = to === CHAT ? this.log()?.nativeElement : this.panels().find((p) => p.name() === to)?.focusTarget();
+      (kept && place?.contains(kept) ? kept : top)?.focus({ preventScroll: true });
+    });
+  }
+  private lastFocus: HTMLElement | null = null;
+
+  /** What the phone's keyboard leaves to see of the window, or null while there is none. */
+  protected readonly keyboard = signal<{ top: number; height: number } | null>(null);
+
+  private readKeyboard(): void {
+    const vv = window.visualViewport;
+    // Less than 120px is the browser's own bars settling; a pinch makes the viewport smaller too.
+    const up = !!vv && vv.scale < 1.05 && window.innerHeight - vv.height > 120;
+    const next = up ? { top: Math.max(0, Math.round(vv.offsetTop)), height: Math.round(vv.height) } : null;
+    const now = this.keyboard();
+    if (next?.top !== now?.top || next?.height !== now?.height) this.keyboard.set(next);
+  }
+
   protected readonly chatIcon = AiChat02Icon;
   protected readonly sparkIcon = SparklesIcon;
   protected readonly downIcon = ArrowDown01Icon;
@@ -1025,6 +1255,34 @@ export class UiChatWidget implements OnDestroy {
       root.observe(document.documentElement);
       inject(DestroyRef).onDestroy(() => root.disconnect());
     }
+    if (typeof window !== 'undefined' && window.visualViewport) {
+      const vv = window.visualViewport;
+      const read = () => this.readKeyboard();
+      read();
+      vv.addEventListener('resize', read);
+      vv.addEventListener('scroll', read);
+      inject(DestroyRef).onDestroy(() => {
+        vv.removeEventListener('resize', read);
+        vv.removeEventListener('scroll', read);
+      });
+    }
+    // Before the tabs are drawn, while the focus is still where the person left it.
+    let shownTab: string | undefined;
+    effect(() => {
+      const now = this.current();
+      const before = shownTab;
+      shownTab = now;
+      if (before !== undefined && before !== now) untracked(() => this.moveFocus(before, now));
+    });
+    // The open panel was taken out: `tab` says 'chat' too. A panel that is not there yet is waited for.
+    let known: string[] = [];
+    afterRenderEffect(() => {
+      const values = this.panels().map((p) => p.name());
+      const tab = untracked(this.tab);
+      const gone = known.includes(tab) && !values.includes(tab);
+      known = values;
+      if (gone) this.tab.set(CHAT);
+    });
     uiCloseOnBack(() => this.closeOnBack() && this.open(), () => this.setOpen(false));
     if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
       const root = document.documentElement;
@@ -1159,6 +1417,10 @@ export class UiChatWidget implements OnDestroy {
         el.scrollTop = el.scrollHeight;
       });
     }
+  }
+
+  protected focused(e: FocusEvent): void {
+    this.lastFocus = e.target as HTMLElement;
   }
 
   protected setOpen(v: boolean): void {

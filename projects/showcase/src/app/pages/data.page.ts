@@ -48,7 +48,7 @@ import {
   type UiTreeNode, type UiTreeMove, type UiTreeRename, type UiTreeTableRow, type UiTreeTableColumn, type UiTimelineItem, type UiDescriptionItem,
 } from '@zouriel/ui/data';
 import { UiChatBubble } from '@zouriel/ui/chat-bubble';
-import { UiChatActions, UiChatComposer, UiChatSource, UiChatTyping, UiChatWidget, type UiChatAction, type UiChatLauncher } from '@zouriel/ui/chat-widget';
+import { UiChatActions, UiChatComposer, UiChatPanel, UiChatSource, UiChatTyping, UiChatWidget, type UiChatAction, type UiChatLauncher } from '@zouriel/ui/chat-widget';
 import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 
 interface Row extends Record<string, unknown> { name: string; role: string; score: number | null; email: string | null; }
@@ -58,7 +58,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
   selector: 'page-data',
   imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiFigureBand, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard,
     UiText, UiLtr, UiDatePipe, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiMetaLine, UiDeadlineList, UiDeadlineRow, UiTopicFilter, UiFacts, UiThemeProvider, UiDateTile, UiContactList, UiPersonCard, UiStepCards, UiStepCard, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
-    UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
+    UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatPanel, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
   template: `
     <doc-page eyebrow="Components" title="Data display"
@@ -1050,12 +1050,22 @@ provideUiConfig({ chatMineSide: 'right' })">
   <div chat-footer><ui-chat-composer (send)=&quot;onSend($event)&quot; /></div>
 </ui-chat-widget>
 
+<!-- More tabs beside the chat (0.145.0) -->
+<ui-chat-widget [(open)]=&quot;open&quot; [(tab)]=&quot;tab&quot; chatLabel=&quot;Chat&quot;>
+  …the chat, as above…
+  <ui-chat-panel value=&quot;pictures&quot; label=&quot;Pictures&quot; [badge]=&quot;2&quot; badgeLabel=&quot;2 new&quot; [busy]=&quot;drawing()&quot;>
+    Anything, scrolling by itself
+    <div panel-footer>Stays below it</div>
+  </ui-chat-panel>
+</ui-chat-widget>
+
 <!-- The last message beside the closed bubble, then the badge -->
 <ui-chat-widget [unread]=&quot;unread()&quot; [preview]=&quot;last()?.text ?? null&quot; [previewId]=&quot;last()?.id ?? null&quot; />">
           <div class="row fc-controls">
             <ui-segmented size="sm" label="Launcher mode" [options]="launcherModes" [value]="widgetLauncher()" (valueChange)="widgetLauncher.set($any($event))" />
             <ui-button size="sm" variant="outline" (click)="widgetOpen.set(!widgetOpen())">{{ widgetOpen() ? 'Close' : 'Open' }} widget</ui-button>
             <ui-button size="sm" variant="outline" (click)="widgetBusy.set(!widgetBusy())">{{ widgetBusy() ? 'Stop working' : 'Show it working' }}</ui-button>
+            <ui-button size="sm" variant="outline" (click)="widgetPictures.set(!widgetPictures())">{{ widgetPictures() ? 'Take the tab out' : 'Add a Pictures tab' }}</ui-button>
             <ui-button size="sm" variant="outline" (click)="widgetSmall.set(!widgetSmall())">{{ widgetSmall() ? 'Usual size and place' : 'Small, 96px up' }}</ui-button>
             <ui-button size="sm" variant="outline" (click)="widgetAtStart.set(!widgetAtStart())">{{ widgetAtStart() ? 'Dock at the end' : 'Dock at the start' }}</ui-button>
             <ui-button size="sm" variant="outline" (click)="widgetMessage(false)">A new message</ui-button>
@@ -1072,6 +1082,7 @@ provideUiConfig({ chatMineSide: 'right' })">
           </div>
           <ui-chat-widget
             [(open)]="widgetOpen"
+            [(tab)]="widgetTab"
             [launcher]="widgetLauncher()"
             [busy]="widgetBusy()"
             [size]="widgetSmall() ? 'sm' : 'md'"
@@ -1088,6 +1099,16 @@ provideUiConfig({ chatMineSide: 'right' })">
             <ui-chat-bubble>Hello! How can I help today?</ui-chat-bubble>
             <div chat-quick-actions><ui-chat-actions [actions]="widgetActions" (pick)="widgetLastAction.set($event)" /></div>
             <div chat-footer><ui-chat-composer [attach]="true" (send)="widgetLastAction.set($event)" /></div>
+            @if (widgetPictures()) {
+              <ui-chat-panel value="pictures" label="Pictures" [badge]="2" badgeLabel="2 new" [busy]="widgetBusy()">
+                <ui-list>
+                  @for (photo of widgetPhotos; track photo) {
+                    <ui-list-item>{{ photo }}</ui-list-item>
+                  }
+                </ui-list>
+                <div panel-footer><ui-input placeholder="Describe a picture" ariaLabel="Describe a picture" /></div>
+              </ui-chat-panel>
+            }
           </ui-chat-widget>
         </doc-demo>
       </doc-section>
@@ -1766,6 +1787,9 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   protected readonly widgetOpen = signal(false);
   protected readonly widgetBusy = signal(false);
   protected readonly widgetSmall = signal(false);
+  protected readonly widgetPictures = signal(false);
+  protected readonly widgetTab = signal('chat');
+  protected readonly widgetPhotos = ['Harbour at dawn', 'Link road', 'Reef edge', 'Town square', 'Fish market', 'Old mosque', 'Palm garden', 'Night ferry'];
   protected readonly widgetAtStart = signal(false);
   protected readonly widgetUnread = signal(1);
   protected readonly widgetPreview = signal<string | null>(null);
@@ -1795,6 +1819,8 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
   ];
   protected readonly chatWidgetApi: ApiRow[] = [
     { name: 'open', type: 'boolean (model)', default: 'false', desc: 'Two-way open state of the chat panel.' },
+    { name: 'tab', type: 'string (model)', default: "'chat'", desc: "The open tab: 'chat', or the value of a ui-chat-panel. Back to 'chat' when that panel is taken out. A pressed preview opens 'chat', the launcher the last tab." },
+    { name: 'chatLabel', type: 'string', default: "'Chat'", desc: "The words on the chat's own tab. The strip shows once there is a ui-chat-panel." },
     { name: 'launcher', type: "'floating' | 'hover' | 'draggable'", default: "'floating'", desc: 'Launcher style: round corner button, expanding hover pill, or draggable head with edge snap and × drop zone.' },
     { name: 'position', type: "'start' | 'end'", default: "'end'", desc: 'Logical corner (mirrors in RTL).' },
     { name: 'unread', type: 'number', default: '0', desc: 'Unread count badge on the launcher. It waits while a message preview shows.' },
@@ -1809,6 +1835,7 @@ const cols: UiColumn[] = [{ key: 'name', header: 'Name', sortable: true }];`;
     { name: 'title / subtitle / notice', type: 'string', default: "'Assistant' / '' / ''", desc: 'Header title, subtitle, and optional notice strip.' },
     { name: 'launcherLabel / closeLabel', type: 'string', default: "'Open the assistant' / 'Close the assistant'", desc: 'Accessible names for the launcher button and panel close button.' },
     { name: 'teaser / label / hint', type: 'string', default: "'' / 'Ask the Assistant' / …", desc: 'One-time teaser above floating launcher; two-line copy in hover pill.' },
+    { name: 'ui-chat-panel', type: 'value, label, badge, badgeLabel, busy; slots: default, [panel-footer]', default: '—', desc: 'Another tab beside the chat, straight inside the widget (0.145.0); it may come and go with @if. The body scrolls by itself and opens at its top; the footer stays below it, above the phone keyboard. busy turns a small ring beside the label. Tabs keep their scroll place and what was typed.' },
     { name: 'ui-chat-composer', type: 'attach, accept, multiple, disabled, busy, placeholder, inputLabel, attachLabel, sendLabel', default: '—', desc: 'Multiline auto-growing input (Enter sends, Shift+Enter newline) and optional file picker; emits send and files.' },
     { name: 'ui-chat-typing / ui-chat-actions / ui-chat-source', type: 'label / actions, disabled / label, href', default: '—', desc: 'Typing indicator, quick-reply chips (pick), and citation chip/link.' },
   ];

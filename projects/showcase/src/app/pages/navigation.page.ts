@@ -836,6 +836,8 @@ export class NavigationPage {
       default: '—',
       desc: 'What screen readers hear for the badge instead of the bare number ("3 new").',
     },
+    { name: 'tab: busy / busyLabel', type: 'boolean / string', default: "false / 'Working'", desc: 'A small quiet ring turns after the label while something works behind the tab, and screen readers hear busyLabel (0.145.0).' },
+    { name: 'tab: controls', type: 'string', default: '—', desc: 'The id of a panel the app keeps outside ui-tabs, for aria-controls (0.145.0).' },
     { name: 'tab: disabled', type: 'boolean', default: 'false', desc: 'Disable the tab.' },
     {
       name: 'tab: icon',

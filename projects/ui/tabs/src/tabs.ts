@@ -67,6 +67,12 @@ export class UiTab {
    */
   badge = input<string | number | null | undefined>(null);
   badgeLabel = input<string | undefined>(undefined);
+  /** Something is working behind this tab: a small quiet ring turns after the label (0.145.0). */
+  busy = input(false);
+  /** What a screen reader hears after the label while `busy`. */
+  busyLabel = input('Working');
+  /** The id of a panel the app keeps outside `ui-tabs`, for `aria-controls` (0.145.0). */
+  controls = input<string | undefined>(undefined);
   /** The badge as shown, or null when there is none. */
   readonly badgeText = computed(() => {
     const b = this.badge();
@@ -77,6 +83,13 @@ export class UiTab {
   readonly stripOnly = signal(false);
   readonly tabId = `ui-tab-${tabSeq}`;
   readonly panelId = `ui-tabpanel-${tabSeq++}`;
+
+  /** @internal What an icon-only tab is called: its label, then the badge and `busyLabel`. */
+  readonly spoken = computed(() =>
+    [this.label(), this.badgeText() ? (this.badgeLabel() ?? this.badgeText()) : null, this.busy() ? this.busyLabel() : null]
+      .filter(Boolean)
+      .join(', '),
+  );
 
   /** @internal */
   panelEl(): HTMLElement | null {
@@ -131,16 +144,12 @@ export class UiTab {
           class="tab"
           [uiTourAnchor]="tab.anchor()"
           [id]="tab.tabId"
-          [attr.aria-controls]="stripOnly() ? null : tab.panelId"
+          [attr.aria-controls]="tab.controls() ?? (stripOnly() ? null : tab.panelId)"
           [attr.aria-selected]="selectedIndex() === i"
           [attr.tabindex]="selectedIndex() === i ? 0 : -1"
           [disabled]="tab.disabled()"
           [class.tab--icon]="tab.iconOnly() && !!tab.icon()"
-          [attr.aria-label]="
-            tab.iconOnly() && tab.icon()
-              ? tab.label() + (tab.badgeText() ? ', ' + (tab.badgeLabel() ?? tab.badgeText()) : '')
-              : null
-          "
+          [attr.aria-label]="tab.iconOnly() && tab.icon() ? tab.spoken() : null"
           [attr.title]="tab.iconOnly() && tab.icon() ? tab.label() : null"
           (click)="select(i)"
           (keydown)="onKeydown($event, i)"
@@ -176,6 +185,12 @@ export class UiTab {
               @if (!tab.iconOnly() || !tab.icon()) {
                 <span class="tab__sr">{{ bl }}</span>
               }
+            }
+          }
+          @if (tab.busy()) {
+            <span class="tab__busy" aria-hidden="true"></span>
+            @if (!tab.iconOnly() || !tab.icon()) {
+              <span class="tab__sr">{{ tab.busyLabel() }}</span>
             }
           }
         </button>
@@ -414,6 +429,28 @@ export class UiTab {
       color: inherit;
       font-size: inherit;
       font-weight: inherit;
+    }
+    /* In the tab's own colour, so it stays quiet beside the label. */
+    .tab__busy {
+      flex: none;
+      box-sizing: border-box;
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: tab-busy 1.1s linear infinite;
+    }
+    @keyframes tab-busy {
+      to {
+        rotate: 360deg;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tab__busy {
+        animation: none;
+        border-color: currentColor;
+      }
     }
     .tab__sr {
       position: absolute;

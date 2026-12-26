@@ -95,6 +95,11 @@ keyboard support, CDK focus handling). About 140 components and directives acros
   0.75.1: bottom-nav items (`UiBottomNavItem.anchor`) and tabs (`ui-tab [anchor]`) take a tour anchor id for the
   buttons the library builds itself; `uiTourAnchor` now lives in the core entry point (`@zouriel/ui`, still
   re-exported from `@zouriel/ui/guidance`), so they don't pull the tour into the first paint.
+- **Tabs in the chat widget** (`@zouriel/ui/chat-widget`, 0.145.0): put `ui-chat-panel`s (`value`, `label`, `badge`,
+  `busy`, a `[panel-footer]` slot) inside `ui-chat-widget` and a strip shows under its header, the chat first
+  (`chatLabel`), with `[(tab)]` for the open one. Each tab keeps its scroll place and what was typed; without a panel
+  nothing changes. On a phone the open chat now fits above the keyboard. `ui-tab` takes `busy` (a small quiet ring) and
+  `controls`. Flutter: `UiChatWidget.panels` / `tab` / `onTabChanged` / `chatLabel`, `UiChatPanel`, `UiTab.busy`.
 - **Photo grid card width** (`@zouriel/ui/card`, 0.143.0): `ui-photo-grid` takes `itemWidth` ("44%", "160px"; default
   72%) for its swipe row on phones. A card reached with the keyboard comes fully into view with its whole focus ring, and
   the row starts and ends at `--ui-page-gutter`. Flutter: `UiPhotoGrid` (new there) with `itemWidth` and `gutter`.
