@@ -1,7 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { uiAfterBack, uiCloseOnBack } from './close-on-back';
+// The built copy, as the components use: spec files share a window, and a second copy of this module there would
+// take the entries of the first for its own leftovers.
+import { uiAfterBack, uiCloseOnBack } from '@zouriel/ui/behaviors';
 
 @Component({ template: '' })
 class Host {
