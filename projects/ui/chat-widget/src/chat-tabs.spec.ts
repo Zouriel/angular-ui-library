@@ -206,6 +206,12 @@ describe('ui-chat-widget tabs', () => {
     expect(host.tab()).toBe('chat');
   });
 
+  it('on a phone the panel lies within the host, which the keyboard shortens, with a draggable launcher too', () => {
+    const css = (UiChatWidget as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join('\n').replace(/\[_ng(host|content)-[^\]]*\]/g, '').replace(/\s+/g, ' ');
+    const phone = css.slice(css.lastIndexOf('@media (max-width: 600px)') < 0 ? css.lastIndexOf('@media(max-width:600px)') : css.lastIndexOf('@media (max-width: 600px)'));
+    expect(phone).toMatch(/\.open\.drag-mode ?\.panel ?\{ ?position: ?absolute/);
+  });
+
   it('fits what the phone keyboard leaves to see, and not a pinch or the browser bars', async () => {
     const real = Object.getOwnPropertyDescriptor(window, 'visualViewport');
     const vv = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0, scale: 1 });

@@ -919,6 +919,10 @@ export class UiChatPanel {
         border: 0;
         border-radius: 0;
       }
+      /* Within the host, not the window: the host is what gives way to the keyboard. */
+      :host(.open.drag-mode) .panel {
+        position: absolute;
+      }
       :host(.open) .launcher {
         display: none;
       }
