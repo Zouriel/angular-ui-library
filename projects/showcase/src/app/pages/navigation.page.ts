@@ -1,5 +1,5 @@
 import { UiLink } from '@zouriel/ui/link';
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import Home01Icon from '@hugeicons/core-free-icons/Home01Icon';
 import Search01Icon from '@hugeicons/core-free-icons/Search01Icon';
 import Notification01Icon from '@hugeicons/core-free-icons/Notification01Icon';
@@ -11,9 +11,12 @@ import CreditCardIcon from '@hugeicons/core-free-icons/CreditCardIcon';
 import Flag01Icon from '@hugeicons/core-free-icons/Flag01Icon';
 import Invoice01Icon from '@hugeicons/core-free-icons/Invoice01Icon';
 import File01Icon from '@hugeicons/core-free-icons/File01Icon';
+import Album02Icon from '@hugeicons/core-free-icons/Album02Icon';
+import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
+import PlusSignIcon from '@hugeicons/core-free-icons/PlusSignIcon';
 import { uiStringsDv } from '@zouriel/ui';
 import { UiText } from '@zouriel/ui/text';
-import { UiButton } from '@zouriel/ui/button';
+import { UiButton, UiSegmented } from '@zouriel/ui/button';
 import { UiThemeProvider } from '@zouriel/ui/theme';
 import {
   UiNavbar,
@@ -32,6 +35,7 @@ import {
   UiNavRows,
   UiNavRow,
   type UiBreadcrumb,
+  type UiBottomNavAction,
   type UiBottomNavItem,
   type UiSideNavGroup,
   type UiAnchorItem,
@@ -52,6 +56,7 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
     UiText,
     UiLink,
     UiButton,
+    UiSegmented,
     UiThemeProvider,
     UiNavbar,
     UiOfficialBanner,
@@ -412,12 +417,26 @@ interface UiMenubarItem { label: string; value: string; disabled?: boolean; }'"
         name="Bottom nav"
         selector="ui-bottom-nav"
         [api]="bottomApi"
+        [outputs]="bottomOut"
         anchor="nav-bottom"
-        summary='Mobile-style bottom bar: a nav of buttons, the active one marked aria-current="page". active is a two-way model; map it to a route yourself. It is not fixed to the screen; place it. Give each item a HugeIcons icon: it is drawn in currentColor, so it follows the theme and the active state. A short string still works, but emoji draw in the platform&apos;s own colours.'
-        [shapes]="'interface UiBottomNavItem { label: string; value: string; icon?: string | IconSvgObject; badge?: string|number; anchor?: string; }'"
+        summary='Mobile-style bottom bar: a nav of buttons, the active one marked aria-current="page". active is a two-way model; map it to a route yourself. It is not fixed to the screen; place it, or set floating for a pill over the page at the bottom of the window (leave UI_BOTTOM_NAV_FLOATING_SPACE under your content). An item with actions is a menu button: pressing it leaves active alone and grows a blob up out of the button with the choices in it, one shape with the bar. A second press, a press outside, Escape or Back closes it; the arrow keys, Home and End move between the choices. Give each item a HugeIcons icon: it is drawn in currentColor, so it follows the theme and the active state. A short string still works, but emoji draw in the platform&apos;s own colours.'
+        [shapes]="'interface UiBottomNavItem { label: string; value: string; icon?: string | IconSvgObject; badge?: string|number; anchor?: string; actions?: UiBottomNavAction[]; }
+interface UiBottomNavAction { label: string; value: string; icon?: string | IconSvgObject; description?: string; }
+interface UiBottomNavActionEvent { item: string; action: string; }'"
       >
         <doc-demo code='<ui-bottom-nav [items]="items" [(active)]="active" label="Sections" />'>
           <ui-bottom-nav [items]="bottom" [(active)]="bottomActive" label="Demo sections" />
+        </doc-demo>
+        <doc-demo lang="ts + html" [code]="bottomActionsCode">
+          <div class="nav-actions-demo">
+            <div class="nav-actions-set">
+              <ui-segmented label="Choices" [options]="choiceCounts" [(value)]="choiceCount" />
+              <ui-segmented label="Bar" [options]="barStyles" [(value)]="barStyle" />
+              <span class="step-note" role="status">{{ navChosen() }}</span>
+            </div>
+            <ui-bottom-nav [items]="bottomNew()" [(active)]="bottomNewActive" [floating]="barStyle() === 'floating'" label="Demo with choices"
+                           (action)="navChosen.set('Chosen: ' + $event.action)" />
+          </div>
         </doc-demo>
       </doc-section>
 
@@ -552,6 +571,8 @@ interface UiFooterContact { label: string; value: string; href?: string; }'"
     .nav-rows-demo, .step-list-demo { max-width: 420px; display: flex; flex-direction: column; gap: var(--ui-space-4); }
     .overlay-demo { position: relative; border-radius: var(--ui-radius); overflow: hidden; }
     .overlay-hero { min-height: 220px; display: flex; align-items: flex-end; padding: calc(var(--ui-navbar-height) + var(--ui-space-6)) var(--ui-space-5) var(--ui-space-6); background: var(--ui-scrim-hero), var(--ui-gradient-hero); }
+    .nav-actions-demo { display: flex; flex-direction: column; gap: var(--ui-space-20); }
+    .nav-actions-set { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-4); }
     .step-note {
       font-size: 12.5px;
       color: var(--ui-color-text-muted);
@@ -679,6 +700,33 @@ export class NavigationPage {
     { label: 'Alerts', value: 'alerts', icon: Notification01Icon, badge: 3 },
     { label: 'Profile', value: 'profile', icon: UserCircleIcon },
   ];
+  protected readonly bottomNewActive = signal('home');
+  protected readonly barStyle = signal('placed');
+  protected readonly barStyles = [{ value: 'placed', label: 'Placed' }, { value: 'floating', label: 'Floating' }];
+  protected readonly navChosen = signal('');
+  protected readonly choiceCount = signal('2');
+  protected readonly choiceCounts = [{ value: '2', label: '2 choices' }, { value: '3', label: '3 choices' }];
+  private readonly newChoices: UiBottomNavAction[] = [
+    { label: 'Event', value: 'event', icon: Calendar03Icon, description: 'Invitations, replies and an album' },
+    { label: 'Album for a client', value: 'album', icon: Album02Icon, description: 'Share the photos you took' },
+    { label: 'Template', value: 'template', icon: File01Icon },
+  ];
+  protected readonly bottomNew = computed<UiBottomNavItem[]>(() => [
+    { label: 'Home', value: 'home', icon: Home01Icon },
+    { label: 'Alerts', value: 'alerts', icon: Notification01Icon, badge: 3 },
+    { label: 'New', value: 'new', icon: PlusSignIcon, actions: this.newChoices.slice(0, Number(this.choiceCount())) },
+    { label: 'Search', value: 'search', icon: Search01Icon },
+    { label: 'Profile', value: 'profile', icon: UserCircleIcon },
+  ]);
+  protected readonly bottomActionsCode = `items: UiBottomNavItem[] = [
+  { label: 'Home', value: 'home', icon: Home01Icon },
+  { label: 'New', value: 'new', icon: PlusSignIcon, actions: [
+    { label: 'Event', value: 'event', icon: Calendar03Icon, description: 'Invitations, replies and an album' },
+    { label: 'Album for a client', value: 'album', icon: Album02Icon },
+  ] },
+];
+
+<ui-bottom-nav floating [items]="items" [(active)]="active" (action)="create($event.action)" />`;
   protected readonly navGroups: UiSideNavGroup[] = [
     {
       label: 'Main',
@@ -951,7 +999,7 @@ export class NavigationPage {
       name: 'items',
       type: 'UiBottomNavItem[]',
       default: '[]',
-      desc: "Destinations. A truthy badge shows as a red pill with its text; anchor is a uiTourAnchor id for that item's button, so a tour step can point at it.",
+      desc: "Destinations. actions turns one into a menu button (see above). A truthy badge shows as a red pill with its text; anchor is a uiTourAnchor id for that item's button, so a tour step can point at it.",
     },
     {
       name: 'active',
@@ -960,12 +1008,16 @@ export class NavigationPage {
       desc: 'Two-way (`[(active)]`). Value of the active item; set on click.',
     },
     { name: 'glass', type: 'boolean', default: 'UiConfig.glass', desc: 'Glass surface.' },
+    { name: 'floating', type: 'boolean', default: 'false', desc: 'A see-through pill fixed at the bottom of the window (380px at most, 12px from the edges and the safe area), whatever glass says.' },
     {
       name: 'iconSize',
       type: 'number',
       default: '22',
       desc: 'Drawn-icon size in px. String icons ignore it.',
     },
+  ];
+  protected readonly bottomOut: ApiRow[] = [
+    { name: 'action', type: 'UiBottomNavActionEvent', default: '—', desc: "{ item, action }: a choice in an item's blob was made. The blob has closed and focus is back on the button." },
   ];
   protected readonly anchorApi: ApiRow[] = [
     { name: 'appearance', type: "'list' | 'tabs'", default: "'list'", desc: 'tabs: a horizontal tab bar under a page hero; scrolls sideways on phones, centred from 900px; the current tab is underlined and has aria-current.' },

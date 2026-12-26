@@ -7,3 +7,4 @@ export * from './bottom-sheet';
 export * from './task-progress';
 export * from './action-sheet';
 export * from './blob-toast';
+export { UiBlobSpring, uiBlobRise, uiBlobStepsPath, type UiBlobRise, type UiBlobRiseGeometry, type UiBlobStep } from './blob-shape';

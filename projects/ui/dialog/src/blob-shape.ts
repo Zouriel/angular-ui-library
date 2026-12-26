@@ -97,6 +97,133 @@ export function uiBlobPath(g: UiBlobGeometry): string {
   }).join('');
 }
 
+/**
+ * The blob grown upwards out of a bar: the bar, a neck that rises from one button, and a card on top
+ * of it, as one outline. Same join, corners and spring as the toast; `progress` 0 is the bar alone.
+ *
+ * Coordinates start at the bar's top left corner, so the card is at negative y, and at negative x too
+ * when it is wider than the bar on that side.
+ */
+export interface UiBlobRiseGeometry {
+  barWidth: number;
+  barHeight: number;
+  /** Corner radius of the bar; capped at half its height, as CSS does. */
+  barRadius: number;
+  /** The neck's sides when open: the part of the button the card stands on. */
+  neckLeft: number;
+  neckRight: number;
+  /** The card's sides when open. They hold the neck between them. */
+  cardLeft: number;
+  cardRight: number;
+  cardHeight: number;
+  /** Space between the bar and the card, crossed by the neck. */
+  gap: number;
+  progress: number;
+  /** Corner radius of the card. */
+  radius: number;
+  /** Radius of the concave joins, bar to neck and neck to card. */
+  fillet: number;
+}
+
+/** One step of the outline: move, line, or an arc of radius `r` (`cw` false for the concave joins). */
+export type UiBlobStep = { kind: 'move' | 'line'; x: number; y: number } | { kind: 'arc'; x: number; y: number; r: number; cw: boolean };
+
+export interface UiBlobRise {
+  /** The outline, clockwise, one closed contour. */
+  steps: UiBlobStep[];
+  /** The card as it is now, for clipping what stands on it. */
+  card: { left: number; top: number; right: number; bottom: number; radius: number };
+}
+
+/** The outline of a bar with a card growing up out of one of its buttons. */
+export function uiBlobRise(g: UiBlobRiseGeometry): UiBlobRise {
+  const { barWidth: W, barHeight: H, fillet: F } = g;
+  const R = Math.max(0, Math.min(g.barRadius, W / 2, H / 2));
+  const p = Math.max(0, g.progress);
+  const pc = Math.min(1, p);
+  // The neck starts narrower than the button and swells to it.
+  const mid = (g.neckLeft + g.neckRight) / 2;
+  const half = ((g.neckRight - g.neckLeft) / 2) * lerp(0.6, 1, pc);
+  const nl = mid - half;
+  const nr = mid + half;
+  const l = lerp(nl, Math.min(g.cardLeft, nl), pc);
+  const r = lerp(nr, Math.max(g.cardRight, nr), pc);
+  const top = -(g.gap + g.cardHeight) * p;
+  const bottom = -g.gap * pc;
+  const rt = Math.max(0, Math.min(g.radius, (r - l) / 2, (bottom - top) * 0.6));
+  const rb = Math.max(0, Math.min(g.radius, (r - l) / 2, (bottom - top) * 0.4));
+
+  /** One side, in distances outwards from the neck and inwards from the bar's own edge `e`. */
+  const side = (shoulder: number, e: number) => {
+    const join = Math.min(F, -bottom / 2);
+    // Too narrow a shoulder for the corner and the join: both shrink together.
+    const k = rb + join > 0 ? Math.min(1, shoulder / (rb + join)) : 0;
+    const flush = shoulder < 0.5;
+    const corner = flush ? 0 : rb * k;
+    const upper = flush ? 0 : join * k;
+    const f = Math.max(0, Math.min(F, flush ? -top - rt : -bottom - upper));
+    // The lower join touches the bar's flat top, or its rounded corner when the neck stands over it.
+    const cx = e - f;
+    if (cx >= R || f <= 0) return { corner, upper, f, rise: f, touchX: cx, touchY: f > 0 || e >= R ? 0 : R - Math.sqrt(R * R - (R - e) * (R - e)), over: cx < R };
+    const cy = R - Math.sqrt(Math.max(0, (R + f) * (R + f) - (R - cx) * (R - cx)));
+    const s = R / (R + f);
+    return { corner, upper, f, rise: -cy, touchX: R + (cx - R) * s, touchY: R + (cy - R) * s, over: true };
+  };
+
+  const steps: UiBlobStep[] = [];
+  const line = (x: number, y: number) => steps.push({ kind: 'line', x, y });
+  const arc = (x: number, y: number, radius: number, cw = true) => {
+    if (radius < 0.01) line(x, y);
+    else steps.push({ kind: 'arc', x, y, r: radius, cw });
+  };
+  const card = { left: l, top, right: r, bottom, radius: rt };
+  steps.push({ kind: 'move', x: 0, y: R });
+  if (p <= 0 || g.cardHeight <= 0) {
+    arc(R, 0, R);
+    line(W - R, 0);
+    arc(W, R, R);
+  } else {
+    const a = side(nl - l, nl);
+    const b = side(r - nr, W - nr);
+    if (a.over) arc(a.touchX, a.touchY, R);
+    else {
+      arc(R, 0, R);
+      line(a.touchX, 0);
+    }
+    arc(nl, a.f > 0 ? -a.rise : a.touchY, a.f, false);
+    line(nl, bottom + a.upper);
+    arc(nl - a.upper, bottom, a.upper, false);
+    line(l + a.corner, bottom);
+    arc(l, bottom - a.corner, a.corner);
+    line(l, top + rt);
+    arc(l + rt, top, rt);
+    line(r - rt, top);
+    arc(r, top + rt, rt);
+    line(r, bottom - b.corner);
+    arc(r - b.corner, bottom, b.corner);
+    line(nr + b.upper, bottom);
+    arc(nr, bottom + b.upper, b.upper, false);
+    line(nr, b.f > 0 ? -b.rise : b.touchY);
+    arc(W - b.touchX, b.touchY, b.f, false);
+    if (!b.over) line(W - R, 0);
+    arc(W, R, R);
+  }
+  line(W, H - R);
+  arc(W - R, H, R);
+  line(R, H);
+  arc(0, H - R, R);
+  return { steps, card };
+}
+
+/** Outline steps as SVG path data, moved by (`dx`, `dy`). */
+export function uiBlobStepsPath(steps: readonly UiBlobStep[], dx = 0, dy = 0): string {
+  return steps.map((s) => {
+    const at = `${n(s.x + dx)} ${n(s.y + dy)}`;
+    if (s.kind === 'arc') return `A${n(s.r)} ${n(s.r)} 0 0 ${s.cw ? 1 : 0} ${at}`;
+    return `${s.kind === 'move' ? 'M' : 'L'}${at}`;
+  }).join('') + 'Z';
+}
+
 /** A damped spring stepped by hand, so the toast can overshoot a little as the card lands. */
 export class UiBlobSpring {
   value = 0;

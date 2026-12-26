@@ -95,6 +95,10 @@ keyboard support, CDK focus handling). About 140 components and directives acros
   0.75.1: bottom-nav items (`UiBottomNavItem.anchor`) and tabs (`ui-tab [anchor]`) take a tour anchor id for the
   buttons the library builds itself; `uiTourAnchor` now lives in the core entry point (`@zouriel/ui`, still
   re-exported from `@zouriel/ui/guidance`), so they don't pull the tour into the first paint.
+- **Bottom nav choices and floating bar** (`@zouriel/ui/navigation`, 0.142.0): `UiBottomNavItem.actions` makes an item
+  a menu button: a blob grows up out of it, one shape with the bar, and the choice comes out of `(action)`. `floating`
+  makes the bar a see-through pill over the page (`UI_BOTTOM_NAV_FLOATING_SPACE` is the room to leave). `uiAfterBack`
+  (`@zouriel/ui/behaviors`) runs something once a layer that closed with `uiCloseOnBack` is out of the history.
 - **Filter** (`@zouriel/ui/filter`, 0.59.0): `ui-filter` (one Filter button, a panel of sections as a bottom
   sheet on phones or a popover wider), `ui-filter-chips`, and the parts `ui-filter-button`, `ui-filter-panel`, `ui-filter-footer`
 - **Blob toast** (`@zouriel/ui/dialog`, 0.88.0): `toast.blob(title, { tone, message, action, content })` draws a toast as

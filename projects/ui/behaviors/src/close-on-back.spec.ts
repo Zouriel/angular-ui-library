@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { uiCloseOnBack } from './close-on-back';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { uiAfterBack, uiCloseOnBack } from './close-on-back';
 
 @Component({ template: '' })
 class Host {
@@ -99,6 +99,51 @@ describe('uiCloseOnBack', () => {
     await back();
     expect(f.componentInstance.sheet()).toBe(false);
     expect(window.location.hash).toBe('#here');
+  });
+
+  it('undoes the jump to the top a router makes of its own step back, once', async () => {
+    // jsdom doesn't scroll: a stand-in that does.
+    let y = 900;
+    vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => y);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(((_x: number, to: number) => { y = to; }) as never);
+    const restoration = window.history.scrollRestoration;
+    const top = () => { y = 0; window.dispatchEvent(new Event('scroll')); };
+    try {
+      window.history.scrollRestoration = 'manual';
+      f.componentInstance.chat.set(true);
+      await settle();
+      window.history.back();
+      await wait(20);
+      top();
+      expect(y).toBe(900);
+      expect(document.documentElement.style.scrollBehavior).toBe('');
+      top();
+      expect(y).toBe(0);
+      // Going to another page is left alone.
+      y = 900;
+      window.history.back();
+      await wait(20);
+      top();
+      expect(y).toBe(0);
+      expect(scrollTo).toHaveBeenCalledTimes(1);
+    } finally {
+      window.history.scrollRestoration = restoration;
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('uiAfterBack waits for the step back of what just closed, and only for that', async () => {
+    const seen: unknown[] = [];
+    uiAfterBack(() => seen.push('now'));
+    expect(seen).toEqual(['now']);
+    f.componentInstance.chat.set(true);
+    await settle();
+    f.componentInstance.chat.set(false);
+    f.detectChanges();
+    uiAfterBack(() => seen.push(window.history.state));
+    expect(seen).toEqual(['now']);
+    await settle();
+    expect(seen).toEqual(['now', { page: 'here' }]);
   });
 
   it('leaves another page\'s history alone when it is taken away after going there', async () => {
