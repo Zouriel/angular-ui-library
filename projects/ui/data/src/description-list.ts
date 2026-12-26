@@ -49,6 +49,11 @@ export interface UiDescriptionItem {
     dt { font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); margin: 0; }
     dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--ui-font-size-md); color: var(--ui-color-text); }
     .ltr { unicode-bidi: isolate; }
+    /* Stacked: each pair is a small group (a label over its value), so the groups stand a step apart, and an
+       LTR-isolated value keeps to the start of the line, the right in RTL, like its term (UI audit 27 Dec 2026:
+       8px between groups read as one block, and "MVR 750.00" sat at the left of a Dhivehi card). */
+    .ui-dl:not(.row):not(.ruled) { gap: var(--ui-space-4); }
+    .ui-dl:not(.row) dd.ltr { align-self: flex-start; }
     .ui-dl.ruled { gap: 0; border-top: 1px solid var(--ui-color-border); }
     .ui-dl.ruled .pair { padding-block: var(--ui-space-3); border-bottom: 1px solid var(--ui-color-border); }
     .ui-dl.row .pair.has-action dd:not(.act) { flex: 1; }

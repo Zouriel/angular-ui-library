@@ -5,27 +5,89 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type * as Leaflet from 'leaflet';
 import { describe, expect, it } from 'vitest';
-import { UI_MAP_LEAFLET, UiMap, UiMapFeatureDetails, type UiLatLng, type UiMapFeatureSelection, type UiMapGeometry, type UiMapLayer } from './map';
+import {
+  UI_MAP_LEAFLET,
+  UiMap,
+  UiMapFeatureDetails,
+  type UiLatLng,
+  type UiMapFeatureSelection,
+  type UiMapGeometry,
+  type UiMapLayer,
+} from './map';
 
-globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
 
 const CENTER: UiLatLng = { lat: 4.1755, lng: 73.5093 };
-const feature = (title: string, geometry: UiMapGeometry): GeoJSON.Feature<UiMapGeometry> => ({ type: 'Feature', properties: { title }, geometry });
+const feature = (title: string, geometry: UiMapGeometry): GeoJSON.Feature<UiMapGeometry> => ({
+  type: 'Feature',
+  properties: { title },
+  geometry,
+});
 const layers = (): UiMapLayer[] => [
-  { id: 'places', label: 'Places', tone: 'info', features: { type: 'FeatureCollection', features: [
-    feature('Morrow Library', { type: 'Point', coordinates: [73.5093, 4.1755] }),
-    feature('Lantern Walk', { type: 'LineString', coordinates: [[73.501, 4.171], [73.515, 4.181]] }),
-  ] } },
-  { id: 'parks', label: 'Parks', tone: 'success', visible: false, features: { type: 'FeatureCollection', features: [
-    feature('Seaside Park', { type: 'Polygon', coordinates: [[[73.50, 4.17], [73.52, 4.17], [73.52, 4.19], [73.50, 4.17]]] }),
-  ] } },
+  {
+    id: 'places',
+    label: 'Places',
+    tone: 'info',
+    features: {
+      type: 'FeatureCollection',
+      features: [
+        feature('Morrow Library', { type: 'Point', coordinates: [73.5093, 4.1755] }),
+        feature('Lantern Walk', {
+          type: 'LineString',
+          coordinates: [
+            [73.501, 4.171],
+            [73.515, 4.181],
+          ],
+        }),
+      ],
+    },
+  },
+  {
+    id: 'parks',
+    label: 'Parks',
+    tone: 'success',
+    visible: false,
+    features: {
+      type: 'FeatureCollection',
+      features: [
+        feature('Seaside Park', {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [73.5, 4.17],
+              [73.52, 4.17],
+              [73.52, 4.19],
+              [73.5, 4.17],
+            ],
+          ],
+        }),
+      ],
+    },
+  },
 ];
 
 @Component({
   imports: [UiMap, UiMapFeatureDetails],
-  template: `<ui-map [center]="center" [layers]="layers()" layerControl [layerControlOpen]="legendOpen" [visibleLayers]="visible()"
-    (visibleLayersChange)="visible.set($event)" (featureSelected)="selection.set($event)" [drawMode]="mode()" [editGeometry]="edit()" (drawn)="drawn.set($event)" (drawCancelled)="cancelled = cancelled + 1">
-    <ng-template uiMapFeatureDetails let-selection><span class="detail">{{ selection.feature.properties?.['title'] }}</span></ng-template>
+  template: `<ui-map
+    [center]="center"
+    [layers]="layers()"
+    layerControl
+    [layerControlOpen]="legendOpen"
+    [visibleLayers]="visible()"
+    (visibleLayersChange)="visible.set($event)"
+    (featureSelected)="selection.set($event)"
+    [drawMode]="mode()"
+    [editGeometry]="edit()"
+    (drawn)="drawn.set($event)"
+    (drawCancelled)="cancelled = cancelled + 1"
+  >
+    <ng-template uiMapFeatureDetails let-selection
+      ><span class="detail">{{ selection.feature.properties?.['title'] }}</span></ng-template
+    >
   </ui-map>`,
 })
 class Host {
@@ -41,15 +103,26 @@ class Host {
 }
 
 async function setup(init?: (host: Host) => void) {
-  TestBed.configureTestingModule({ providers: [{ provide: UI_MAP_LEAFLET, useValue: async () => {
-    const mod = (await import('leaflet')) as unknown as { default?: typeof Leaflet } & typeof Leaflet;
-    ((mod.default ?? mod).Browser as { svg: boolean }).svg = true;
-    return mod;
-  } }] });
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: UI_MAP_LEAFLET,
+        useValue: async () => {
+          const mod = (await import('leaflet')) as unknown as {
+            default?: typeof Leaflet;
+          } & typeof Leaflet;
+          ((mod.default ?? mod).Browser as { svg: boolean }).svg = true;
+          return mod;
+        },
+      },
+    ],
+  });
   const fixture = TestBed.createComponent(Host);
   init?.(fixture.componentInstance);
   fixture.detectChanges();
-  const canvas = (fixture.nativeElement as HTMLElement).querySelector('.ui-map-canvas') as HTMLElement;
+  const canvas = (fixture.nativeElement as HTMLElement).querySelector(
+    '.ui-map-canvas',
+  ) as HTMLElement;
   Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 400 });
   Object.defineProperty(canvas, 'clientHeight', { configurable: true, value: 320 });
   TestBed.inject(ApplicationRef).tick();
@@ -80,8 +153,16 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
     await fixture.whenStable();
     expect(host.querySelector('.ui-map-geo-marker')).toBeNull();
     expect(host.querySelector('[aria-label="Seaside Park"]')).toBeTruthy();
-    expect(host.querySelector('path.ui-map-feature-path')?.getAttribute('data-tone')).toBe('success');
-    fixture.componentInstance.layers.set([{ ...layers()[0], features: { ...layers()[0].features, features: [layers()[0].features.features[0]] } }, layers()[1]]);
+    expect(host.querySelector('path.ui-map-feature-path')?.getAttribute('data-tone')).toBe(
+      'success',
+    );
+    fixture.componentInstance.layers.set([
+      {
+        ...layers()[0],
+        features: { ...layers()[0].features, features: [layers()[0].features.features[0]] },
+      },
+      layers()[1],
+    ]);
     fixture.detectChanges();
     await fixture.whenStable();
     expect((component as unknown as { map: Leaflet.Map }).map).toBe(map);
@@ -90,8 +171,12 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
 
   it('renders labels and counts, emits visibility changes, and toggles a layer with Space', async () => {
     const { fixture, host } = await setup();
-    expect([...host.querySelectorAll('.ui-map-layer-label')].map((el) => el.textContent?.trim())).toEqual(['Places', 'Parks']);
-    expect([...host.querySelectorAll('.ui-map-layer-count')].map((el) => el.textContent?.trim())).toEqual(['2', '1']);
+    expect(
+      [...host.querySelectorAll('.ui-map-layer-label')].map((el) => el.textContent?.trim()),
+    ).toEqual(['Places', 'Parks']);
+    expect(
+      [...host.querySelectorAll('.ui-map-layer-count')].map((el) => el.textContent?.trim()),
+    ).toEqual(['2', '1']);
     const checkbox = host.querySelector('input[type="checkbox"]') as HTMLInputElement;
     checkbox.click();
     fixture.detectChanges();
@@ -103,6 +188,19 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
     expect((host.querySelectorAll('input')[1] as HTMLInputElement).checked).toBe(false);
   });
 
+  it('starts the legend beside the zoom buttons, not over them', async () => {
+    const { host } = await setup();
+    expect(host.querySelector('ui-map')?.hasAttribute('data-zoom-buttons')).toBe(true);
+    const css = readFileSync(join(process.cwd(), 'projects/ui/map/src/map.css'), 'utf8');
+    // Past the zoom column: its corner gap, its width and a small gap, for mouse and touch sizes.
+    expect(css).toMatch(
+      /\.ui-map\[data-zoom-buttons\] \.ui-map-layer-control \{ inset-inline-start: calc\([^;]*var\(--ui-size-lg\) \+ var\(--ui-space-2\)\)/,
+    );
+    expect(css).toMatch(
+      /@media \(pointer: coarse\) \{\s*\.ui-map\[data-zoom-buttons\] \.ui-map-layer-control \{ inset-inline-start: calc\([^;]*var\(--ui-size-touch\)/,
+    );
+  });
+
   it('places the RTL legend at the inline-start corner', () => {
     const css = readFileSync(join(process.cwd(), 'projects/ui/map/src/map.css'), 'utf8');
     expect(css).toMatch(/\.ui-map \.ui-map-layer-control \{[^}]*inset-inline-start:/);
@@ -110,8 +208,14 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
 
   it('pans a selected feature clear of the details panel, so the panel never covers the marker it describes', async () => {
     const { fixture, host, map } = await setup((h) => h.visible.set(['places']));
-    const calls: [Leaflet.LatLng, Leaflet.PanOptions & { paddingTopLeft?: number[]; paddingBottomRight?: number[] }][] = [];
-    map.panInside = ((at: Leaflet.LatLng, options: never) => { calls.push([at, options]); return map; }) as typeof map.panInside;
+    const calls: [
+      Leaflet.LatLng,
+      Leaflet.PanOptions & { paddingTopLeft?: number[]; paddingBottomRight?: number[] },
+    ][] = [];
+    map.panInside = ((at: Leaflet.LatLng, options: never) => {
+      calls.push([at, options]);
+      return map;
+    }) as typeof map.panInside;
     key(host.querySelector('.ui-map-geo-marker') as HTMLElement, 'Enter');
     fixture.detectChanges();
     expect(calls.length).toBeGreaterThan(0);
@@ -148,7 +252,9 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
     expect(feature.tabIndex).toBe(0);
     key(feature, ' ');
     fixture.detectChanges();
-    expect(fixture.componentInstance.selection()?.feature.properties?.['title']).toBe('Morrow Library');
+    expect(fixture.componentInstance.selection()?.feature.properties?.['title']).toBe(
+      'Morrow Library',
+    );
     expect(host.querySelector('.detail')?.textContent).toContain('Morrow Library');
     (host.querySelector('.ui-map-feature-details-close') as HTMLButtonElement).click();
     expect(fixture.componentInstance.selection()).toBeNull();
@@ -177,8 +283,16 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
     fixture.componentInstance.drawn.set(null);
     fixture.detectChanges();
     await fixture.whenStable();
-    for (const [lat, lng] of [[4.18, 73.52], [4.19, 73.53], [4.18, 73.54]]) map.fire('click', { latlng: L.latLng(lat, lng) });
-    map.fire('dblclick', { latlng: L.latLng(4.18, 73.54), originalEvent: new MouseEvent('dblclick') });
+    for (const [lat, lng] of [
+      [4.18, 73.52],
+      [4.19, 73.53],
+      [4.18, 73.54],
+    ])
+      map.fire('click', { latlng: L.latLng(lat, lng) });
+    map.fire('dblclick', {
+      latlng: L.latLng(4.18, 73.54),
+      originalEvent: new MouseEvent('dblclick'),
+    });
     const ring = (fixture.componentInstance.drawn() as GeoJSON.Polygon).coordinates[0];
     expect(ring[0]).toEqual(ring.at(-1));
 
@@ -206,7 +320,13 @@ describe('ui-map GeoJSON layers, selection and drawing', () => {
     const L = await import('leaflet');
     map.fire('click', { latlng: L.latLng(4.18, 73.52) });
     expect(fixture.componentInstance.drawn()).toBeNull();
-    const geometry: GeoJSON.LineString = { type: 'LineString', coordinates: [[73.52, 4.18], [73.53, 4.19]] };
+    const geometry: GeoJSON.LineString = {
+      type: 'LineString',
+      coordinates: [
+        [73.52, 4.18],
+        [73.53, 4.19],
+      ],
+    };
     fixture.componentInstance.edit.set(geometry);
     fixture.detectChanges();
     expect(host.querySelector('.ui-map-drawing-controls')).toBeTruthy();

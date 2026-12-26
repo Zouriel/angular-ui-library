@@ -651,6 +651,15 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
             <ui-card padding="lg"><ui-text variant="label">The full report</ui-text><ui-text variant="body">Every line, for all six areas.</ui-text><ui-card-actions><ui-button variant="outline">Download the PDF</ui-button></ui-card-actions></ui-card>
           </div>
         </doc-demo>
+        <doc-demo code="<ui-card padding=&quot;sm&quot;>…<ui-card-actions>…</ui-card-actions></ui-card>
+<ui-card padding=&quot;lg&quot;>…<ui-card-actions>…</ui-card-actions></ui-card>">
+          <!-- Actions follow the body one padding apart whatever the card's padding (they used to sit a second padding lower on sm and lg). -->
+          <div class="cols3">
+            <ui-card padding="sm"><ui-text variant="label">Small padding</ui-text><ui-text variant="body">Actions one small padding below.</ui-text><ui-card-actions><ui-button size="sm">Open</ui-button></ui-card-actions></ui-card>
+            <ui-card><ui-text variant="label">Default padding</ui-text><ui-text variant="body">Actions one padding below.</ui-text><ui-card-actions><ui-button size="sm">Open</ui-button></ui-card-actions></ui-card>
+            <ui-card padding="lg"><ui-text variant="label">Large padding</ui-text><ui-text variant="body">Actions one large padding below.</ui-text><ui-card-actions><ui-button size="sm">Open</ui-button></ui-card-actions></ui-card>
+          </div>
+        </doc-demo>
         <doc-demo code="<ui-card href=&quot;/categories/design&quot; ariaLabel=&quot;Design, 12 items&quot;>
   <ui-text variant=&quot;label&quot;>Design</ui-text>
   <ui-text variant=&quot;caption&quot;>12 items</ui-text>
@@ -879,7 +888,7 @@ move(m: UiTreeMove) { /* take m.value out, insert it at m.index under m.parent *
       </doc-section>
 
       <doc-section name="Description list" selector="ui-description-list" [api]="dlApi"
-        summary="Term and detail pairs in a semantic dl. row puts each term beside its detail; stacked puts the term above. detailAlign=end puts a row's detail at the end so amounts line up (a fee table). total on an item draws it as the sum of the rows above: term and detail in bold over a heavier rule."
+        summary="Term and detail pairs in a semantic dl. row puts each term beside its detail; stacked puts the term above, each pair a step apart, an ltr detail kept to the start of the line (the right in RTL). detailAlign=end puts a row's detail at the end so amounts line up (a fee table). total on an item draws it as the sum of the rows above: term and detail in bold over a heavier rule."
         [shapes]="'interface UiDescriptionItem { term: string; detail: string; ltr?: boolean; action?: { label?: string; href?: string }; total?: boolean; }'">
         <doc-demo code="<ui-description-list [items]=&quot;items&quot; layout=&quot;row&quot; />
 <ui-description-list [items]=&quot;items&quot; layout=&quot;stacked&quot; />

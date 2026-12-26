@@ -187,7 +187,7 @@ const PAGE_CODE = `<div class="page"> <!-- position: fixed; inset: 0 -->
       </doc-section>
 
       <doc-section name="GeoJSON layers" anchor="geojson-layers" selector="ui-map [layers] · layerControl · uiMapFeatureDetails" [api]="layerApi"
-        summary="GeoJSON layers keep data and presentation together: points use the map's marker dot, lines are stroked, and polygons get a light token-backed fill. The legend is a keyboard-friendly checkbox list with a swatch and feature count; visibleLayersChange lets an app persist the choice. Features are real Tab stops: Enter or Space selects one, applies a highlight and opens the projected details panel. The panel is a side card on wide maps and a bottom sheet on narrow maps; Escape or Close clears it."
+        summary="GeoJSON layers keep data and presentation together: points use the map's marker dot, lines are stroked, and polygons get a light token-backed fill. The legend is a keyboard-friendly checkbox list with a swatch and feature count, in the top-start corner beside the zoom buttons (never over them); visibleLayersChange lets an app persist the choice. Features are real Tab stops: Enter or Space selects one, applies a highlight and opens the projected details panel. The panel is a side card on wide maps and a bottom sheet on narrow maps; Escape or Close clears it."
         >
         <doc-demo lang="ts + html" [code]="LAYERS_CODE">
           <div class="map-wrap layers-wrap">

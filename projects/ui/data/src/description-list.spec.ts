@@ -5,13 +5,22 @@ import { UiDescriptionList, type UiDescriptionItem } from './description-list';
 
 @Component({
   imports: [UiDescriptionList],
-  template: `<ui-description-list [items]="items()" [ruled]="true" (action)="changed.set($event.term)" />`,
+  template: `<ui-description-list
+    [items]="items()"
+    [ruled]="true"
+    (action)="changed.set($event.term)"
+  />`,
 })
 class Host {
   changed = signal('');
   items = signal<UiDescriptionItem[]>([
     { term: 'Plot number', detail: 'HDH-0412', ltr: true, action: {} },
-    { term: 'Amount', detail: 'MVR 1,578', ltr: true, action: { label: 'Edit', href: '/pay/land-rent?step=1' } },
+    {
+      term: 'Amount',
+      detail: 'MVR 1,578',
+      ltr: true,
+      action: { label: 'Edit', href: '/pay/land-rent?step=1' },
+    },
     { term: 'Holder', detail: 'A. Ahmed' },
   ]);
 }
@@ -52,8 +61,12 @@ describe('UiDescriptionList actions', () => {
     expect(total.classList.contains('total')).toBe(true);
     expect(getComputedStyle(total.querySelector('dt')!).fontWeight).toBe('700');
     expect(getComputedStyle(base.querySelector('dt')!).fontWeight).not.toBe('700');
-    const css = ((UiDescriptionList as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? []).join(' ').replace(/\s+/g, ' ');
-    expect(css).toMatch(/\.pair\.total[^{]*\{ border-block-start: 2px solid var\(--ui-color-text\);/);
+    const css = ((UiDescriptionList as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles ?? [])
+      .join(' ')
+      .replace(/\s+/g, ' ');
+    expect(css).toMatch(
+      /\.pair\.total[^{]*\{ border-block-start: 2px solid var\(--ui-color-text\);/,
+    );
     el.remove();
   });
 
@@ -108,6 +121,37 @@ describe('UiDescriptionList detailAlign', () => {
     fixture.detectChanges();
     expect(el.querySelector('dl')!.classList.contains('end')).toBe(false);
     expect(getComputedStyle(dt).flexGrow).toBe('0');
+    el.remove();
+  });
+});
+
+@Component({
+  imports: [UiDescriptionList],
+  template: `<ui-description-list [items]="items" [layout]="layout()" />`,
+})
+class StackedHost {
+  layout = signal<'stacked' | 'row'>('stacked');
+  items: UiDescriptionItem[] = [
+    { term: 'Assigned to', detail: 'Planning' },
+    { term: 'Fee paid', detail: 'MVR 750.00', ltr: true },
+  ];
+}
+
+describe('UiDescriptionList stacked', () => {
+  it('sets the stacked groups a step apart and keeps an LTR value at the start of the line (RTL too)', () => {
+    const fixture = TestBed.createComponent(StackedHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    const dl = el.querySelector('dl') as HTMLElement;
+    const amount = el.querySelector('dd.ltr') as HTMLElement;
+    expect(getComputedStyle(dl).gap).toBe('var(--ui-space-4)');
+    // align-self, not text-align: a dir="ltr" block would otherwise start at the left of a Dhivehi card.
+    expect(getComputedStyle(amount).alignSelf).toBe('flex-start');
+    fixture.componentInstance.layout.set('row');
+    fixture.detectChanges();
+    expect(getComputedStyle(dl).gap).toBe('var(--ui-space-2)');
+    expect(getComputedStyle(amount).alignSelf).not.toBe('flex-start');
     el.remove();
   });
 });
