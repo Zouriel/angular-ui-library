@@ -22,6 +22,10 @@ export interface UiFbStrings {
   back: string;
   /** One-question progress line (`{n}` of `{total}`). */
   questionOf: string;
+  /** One-question estimate of the time left, in whole minutes rounded up (`{n}`). */
+  timeLeftMinutes: string;
+  /** One-question estimate when under a minute is left. */
+  timeLeftUnderMinute: string;
   /** Read the current question aloud. */
   readAloud: string;
   /** Final review heading. */
@@ -198,6 +202,8 @@ export const UI_FB_STRINGS_EN: UiFbStrings = {
   next: 'Continue',
   back: 'Back',
   questionOf: 'Question {n} of {total}',
+  timeLeftMinutes: 'About {n} min left',
+  timeLeftUnderMinute: 'Less than a minute left',
   readAloud: 'Read this question aloud',
   review: 'Review your answers',
   saveAndExit: 'Save and exit',
@@ -314,6 +320,8 @@ export const UI_FB_STRINGS_DV: UiFbStrings = {
   next: 'ކުރިއަށް',
   back: 'ފަހަތަށް',
   questionOf: 'ސުވާލު {n} ގެ ނަންބަރު {total} ގެ ތެރޭގައި',
+  timeLeftMinutes: 'ގާތްގަނޑަކަށް {n} މިނިޓު ބާކީ',
+  timeLeftUnderMinute: 'އެއް މިނިޓަށްވުރެ މަދު ވަގުތު ބާކީ',
   readAloud: 'މި ސުވާލު ކިޔައިދީ',
   review: 'ޖަވާބުތައް ބަލާ',
   saveAndExit: 'ރައްކާކޮށް ނުކުމެލާ',

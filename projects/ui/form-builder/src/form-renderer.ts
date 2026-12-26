@@ -24,6 +24,7 @@ import { formatValue } from './format';
 import { UiFbFieldView, type UiFbUploader } from './renderer-field';
 import type { UiFbChange, UiFbElement, UiFbField, UiFbGroup, UiFbSubmissionLink, UiFormDefinition, UiFormSubmission } from './schema';
 import { fbLocaleDir, fbResolveLocale } from './localize';
+import { fbAnswerSeconds } from './definition';
 import { fbFormat, mergeFbStringOverrides, UI_FB_STRINGS_EN, UI_FORM_STRINGS, type UiFbStringOverrides } from './form-strings';
 import { UI_FB_VALIDATORS, type UiFbValidatorDef } from './validators';
 import { UI_FB_OPTION_SOURCES, type UiFbOptionSourceDef } from './option-sources';
@@ -102,7 +103,7 @@ const SPAN: Record<string, number> = { full: 12, 'two-thirds': 8, half: 6, third
             @if (def.settings?.showProgress !== false) {
               <div class="ui-fr-progress">
                 <div class="ui-fr-progress-track"><span [style.width.%]="questionProgress()"></span></div>
-                <p class="ui-fr-step">{{ fmt(s().questionOf, { n: questionCursor() + 1, total: questions().length }) }}</p>
+                <p class="ui-fr-step">{{ fmt(s().questionOf, { n: questionCursor() + 1, total: questions().length }) }}@if (timeLeft(); as t) {<span class="ui-fr-time"><span class="sep" aria-hidden="true">·</span>{{ t }}</span>}</p>
               </div>
             }
             <h3 class="ui-fr-question-title" [id]="uid + '-question-title'" #questionHeading tabindex="-1">{{ questionTitle(q) }}</h3>
@@ -286,6 +287,7 @@ const SPAN: Record<string, number> = { full: 12, 'two-thirds': 8, half: 6, third
     .ui-fr-steps .seg.on { background: var(--ui-color-primary); }
     .ui-fr-step { margin: 0; font-size: var(--ui-font-size-sm); color: var(--ui-color-text-secondary); font-weight: 500; }
     .ui-fr-step .sep { margin-inline-end: 2px; }
+    .ui-fr-time .sep { margin-inline: var(--ui-space-2); }
     .ui-fr-question { display: flex; flex-direction: column; gap: var(--ui-space-4); }
     .ui-fr-question-title { margin: 0; font-family: var(--ui-font-display); font-size: calc(22px * var(--ui-font-scale)); font-weight: 600; letter-spacing: var(--ui-tracking-tight, -0.01em); overflow-wrap: anywhere; }
     .ui-fr-question-title:focus { outline: none; }
@@ -391,6 +393,11 @@ export class UiFormRenderer {
   readonly showActions = input(true);
   /** Shows one visible question at a time, followed by a review screen. */
   readonly presentation = input<UiFbPresentation>('page');
+  /**
+   * In one-question mode, adds a rough "About n min left" to the progress line, from the questions still to answer
+   * (see `fbAnswerSeconds`). Hidden with the rest of the progress line when `settings.showProgress` is false.
+   */
+  readonly showTimeLeft = input(true);
   /** Lets the host offer a save-and-exit action alongside navigation. */
   readonly showSaveAndExit = input(false);
   readonly submitLabel = input<string | null>(null);
@@ -476,6 +483,13 @@ export class UiFormRenderer {
   protected readonly question = computed(() => this.questions()[this.questionCursor()] ?? null);
   protected readonly oneQuestion = computed(() => this.presentation() === 'one-question' && this.engine()?.mode !== 'view' && !!this.question());
   protected readonly oneReview = computed(() => this.presentation() === 'one-question' && this.engine()?.mode !== 'view' && this.questionCursor() >= this.questions().length);
+  /** The estimate for the current question and the ones after it: whole minutes rounded up, or under a minute. */
+  protected readonly timeLeft = computed(() => {
+    if (!this.showTimeLeft()) return null;
+    const seconds = this.questions().slice(this.questionCursor()).reduce((sum, q) => sum + q.elements.reduce((n, el) => n + fbAnswerSeconds(el), 0), 0);
+    if (seconds <= 0) return null;
+    return seconds < 60 ? this.s().timeLeftUnderMinute : fbFormat(this.s().timeLeftMinutes, { n: Math.ceil(seconds / 60) });
+  });
   protected readonly questionProgress = computed(() => {
     const total = this.questions().length;
     return total ? ((this.questionCursor() + 1) / (total + 1)) * 100 : 100;

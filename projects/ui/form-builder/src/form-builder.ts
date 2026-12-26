@@ -307,6 +307,11 @@ export class UiFormBuilder {
   readonly globalSettings = input<UiFormGlobalSettings | null>(null);
   /** Show the form's title in the top bar. Turn off when the host's own header already names the form. */
   readonly showTitle = input(true);
+  /**
+   * Treats a text missing in one of the form's languages as an error, so `problems()` blocks publishing until every
+   * text is translated. Off by default: missing translations are warnings.
+   */
+  readonly requireTranslations = input(false);
 
   /** Where the form's earlier published versions are kept. With one, a History button opens them and rolls one back into a draft. */
   readonly revisionStore = input<UiFbRevisionStore | null>(null);
@@ -367,6 +372,7 @@ export class UiFormBuilder {
     });
     effect(() => this.store.published.set(this.published()));
     effect(() => this.store.submissionCount.set(this.submissionCount()));
+    effect(() => this.store.requireTranslations.set(this.requireTranslations()));
     effect(() => this.store.agentInteractable.set(this.agentInteractable()));
     effect(() => {
       const v = this.store.agentInteractable();

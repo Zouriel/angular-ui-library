@@ -194,7 +194,9 @@ export class FbBuilderStore {
   }
 
   readonly index = computed(() => indexDefinition(this.def()));
-  readonly problems = computed(() => [...lintDefinition(this.def()), ...this.sourceProblems()]);
+  /** Missing translations are errors (they block publishing) rather than warnings. Set by `UiFormBuilder.requireTranslations`. */
+  readonly requireTranslations = signal(false);
+  readonly problems = computed(() => [...lintDefinition(this.def(), { requireTranslations: this.requireTranslations() }), ...this.sourceProblems()]);
   /** Sourced fields whose source this app doesn't offer, or whose required settings are empty. */
   private readonly sourceProblems = computed<UiFbProblem[]>(() => {
     const out: UiFbProblem[] = [];

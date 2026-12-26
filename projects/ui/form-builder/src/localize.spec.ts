@@ -1,6 +1,6 @@
 import { Component, Injector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { createDefinition, diffDefinitions, fbSubmissionFields, lintDefinition, migrateDefinition } from './definition';
+import { createDefinition, diffDefinitions, fbSubmissionFields, lintDefinition, lintTranslations, migrateDefinition } from './definition';
 import { UiFormEngine } from './engine';
 import { UiFormRenderer } from './form-renderer';
 import type { UiFbSubmissionLink, UiFormDefinition, UiFormSubmission } from './schema';
@@ -154,6 +154,29 @@ describe('form language tools', () => {
     expect(w.map((p) => p.targetId)).toEqual(['city']);
     expect(w[0].message).toContain('(dv)');
     expect(w[0].message).toContain('option 2');
+  });
+
+  it('makes missing translations errors that block publishing only when asked, with the same targets', () => {
+    const d = bilingual();
+    const warnings = lintTranslations(d);
+    expect(warnings.map((p) => p.severity)).toEqual(['warning']);
+    expect(lintDefinition(d).filter((p) => p.message.includes('translation')).map((p) => p.severity)).toEqual(['warning']);
+    const errors = lintTranslations(d, { requireTranslations: true });
+    expect(errors.map((p) => [p.severity, p.targetId])).toEqual([['error', 'city']]);
+    expect(errors[0].message).toContain(warnings[0].message);
+    expect(errors[0].message).toContain('before it can be published');
+    // The builder's jump to the missing language reads this part of the wording.
+    expect(errors[0].message).toMatch(/\(dv\) translation for:/);
+    expect(lintDefinition(d, { requireTranslations: true }).filter((p) => p.message.includes('translation')).map((p) => p.severity)).toEqual(['error']);
+    expect(lintTranslations(d, { requireTranslations: false })).toEqual(warnings);
+  });
+
+  it('has nothing to require when every text is translated or the form has one language', () => {
+    const d = bilingual();
+    expect(lintTranslations({ ...d, supportedLocales: [{ code: 'en' }] }, { requireTranslations: true })).toEqual([]);
+    const city = d.pages[0].elements.find((el) => el.id === 'city')!;
+    d.pages[0].elements = d.pages[0].elements.filter((el) => el !== city);
+    expect(lintTranslations(d, { requireTranslations: true })).toEqual([]);
   });
 
   it('notes added and removed languages and changed wording when comparing versions', () => {

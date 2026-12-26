@@ -635,8 +635,17 @@ export interface UiFbProblem {
   message: string;
 }
 
+/** How strict `lintDefinition` and `lintTranslations` are. */
+export interface UiFbLintOptions {
+  /**
+   * Missing translations become errors instead of warnings, for apps that must publish every text in every
+   * supported language. Off by default, so the shared fixtures (and the server twins) see warnings.
+   */
+  requireTranslations?: boolean;
+}
+
 /** Everything wrong with a definition, worded for the person building the form. */
-export function lintDefinition(def: UiFormDefinition): UiFbProblem[] {
+export function lintDefinition(def: UiFormDefinition, options: UiFbLintOptions = {}): UiFbProblem[] {
   const out: UiFbProblem[] = [];
   const idx = indexDefinition(def);
   const dl = fbDefaultLocale(def);
@@ -700,7 +709,7 @@ export function lintDefinition(def: UiFormDefinition): UiFbProblem[] {
   for (const loop of findCycles(def)) {
     out.push({ severity: 'error', targetId: loop[0], message: `These depend on each other in a loop: ${loop.map((id) => `“${name(id)}”`).join(' → ')} → “${name(loop[0])}”.` });
   }
-  out.push(...lintTranslations(def));
+  out.push(...lintTranslations(def, options));
   return out;
 }
 
@@ -719,8 +728,12 @@ function elementTexts(el: UiFbElement | UiFbPage): TextSlot[] {
   return slots;
 }
 
-/** Texts written in the default language but not yet in another supported one. One warning per element and language. */
-export function lintTranslations(def: UiFormDefinition): UiFbProblem[] {
+/**
+ * Texts written in the default language but not yet in another supported one. One problem per element and language:
+ * a warning, or with `requireTranslations` an error that blocks publishing. Both keep the
+ * "(code) translation for:" wording the builder uses to jump to the missing language.
+ */
+export function lintTranslations(def: UiFormDefinition, options: UiFbLintOptions = {}): UiFbProblem[] {
   const locales = fbLocales(def);
   if (locales.length < 2) return [];
   const dl = locales[0].code;
@@ -731,7 +744,10 @@ export function lintTranslations(def: UiFormDefinition): UiFbProblem[] {
         .filter(([, t]) => fbText(t, dl, dl).trim() && !fbTextIn(t, l.code, dl).trim())
         .map(([what]) => what);
       if (missing.length) {
-        out.push({ severity: 'warning', targetId, message: `“${label}” has no ${l.label} (${l.code}) translation for: ${missing.join(', ')}.` });
+        const message = `“${label}” has no ${l.label} (${l.code}) translation for: ${missing.join(', ')}.`;
+        out.push(options.requireTranslations
+          ? { severity: 'error', targetId, message: `${message} Every text needs all of the form’s languages before it can be published.` }
+          : { severity: 'warning', targetId, message });
       }
     }
   };
@@ -747,6 +763,23 @@ export function lintTranslations(def: UiFormDefinition): UiFbProblem[] {
     if (slots.some(([, t]) => t != null)) check(el.id, elementName(el, def, dl), slots);
   }
   return out;
+}
+
+/**
+ * A rough guess of how long a person takes over one element, in seconds, for the one-question
+ * "About n min left" line. Deliberately simple: 20 s for a short answer or a choice, 60 s for long
+ * text or a file, 10 s to read a paragraph, nothing for headings, dividers, hidden and calculated
+ * fields. A section counts its questions (a repeating one, its minimum number of entries, at least one).
+ */
+export function fbAnswerSeconds(el: UiFbElement): number {
+  if (el.archived) return 0;
+  if (el.kind === 'static') return el.type === 'paragraph' ? 10 : 0;
+  if (el.kind === 'group') {
+    const one = el.elements.reduce((sum, child) => sum + fbAnswerSeconds(child), 0);
+    return el.repeat ? one * Math.max(1, el.repeat.min ?? 1) : one;
+  }
+  if (el.type === 'hidden' || el.type === 'calculated') return 0;
+  return el.type === 'textarea' || el.type === 'file' ? 60 : 20;
 }
 
 /**

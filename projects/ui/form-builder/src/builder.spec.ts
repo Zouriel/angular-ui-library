@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FbBuilderStore } from './builder-store';
 import { FbCanvas } from './builder-canvas';
 import { FbDnd } from './builder-dnd';
-import { createDefinition, createField, createGroup, indexDefinition } from './definition';
+import { createDefinition, createField, createGroup, fbAnswerSeconds, indexDefinition } from './definition';
 import { UiFormBuilder } from './form-builder';
 import { UiFormRenderer, type UiFbProgress } from './form-renderer';
 import type { UiFbElement, UiFbField, UiFbGroup, UiFormDefinition, UiFormSubmission } from './schema';
@@ -152,7 +152,7 @@ describe('FbBuilderStore', () => {
 
 @Component({
   imports: [UiFormRenderer],
-  template: `<ui-form-renderer [definition]="def()" [values]="values()" [mode]="mode()" [locale]="locale()" [presentation]="presentation()" (presentationChange)="presentation.set($event)" (submitted)="got.push($event)" (progressChange)="progress.push($event)" />`,
+  template: `<ui-form-renderer [definition]="def()" [values]="values()" [mode]="mode()" [locale]="locale()" [presentation]="presentation()" [showTimeLeft]="showTimeLeft()" (presentationChange)="presentation.set($event)" (submitted)="got.push($event)" (progressChange)="progress.push($event)" />`,
 })
 class RendererHost {
   progress: UiFbProgress[] = [];
@@ -161,6 +161,7 @@ class RendererHost {
   mode = signal<'create' | 'edit' | 'view' | null>(null);
   locale = signal<string | null>(null);
   presentation = signal<'page' | 'one-question'>('page');
+  showTimeLeft = signal(true);
   got: UiFormSubmission[] = [];
 }
 
@@ -297,6 +298,64 @@ describe('UiFormRenderer', () => {
     expect(host.progress.length).toBe(count);
   });
 
+  it('estimates the time left in one-question mode from the questions still to answer, rounded up to minutes', async () => {
+    // Four short answers: 80 s, then 60 s, then 40 s.
+    const { fx, el, host } = await renderForm(form([f('a', 'text'), f('b', 'text'), f('c', 'text'), f('d', 'text')]));
+    const time = () => el.querySelector('.ui-fr-step .ui-fr-time')?.textContent?.replace('·', '').trim() ?? null;
+    host.presentation.set('one-question');
+    fx.detectChanges();
+    expect(el.querySelector('.ui-fr-step')!.textContent).toContain('Question 1 of 4');
+    expect(time()).toBe('About 2 min left');
+    (el.querySelector('button[type=submit]') as HTMLButtonElement).click();
+    await fx.whenStable();
+    fx.detectChanges();
+    expect(time()).toBe('About 1 min left');
+    (el.querySelector('button[type=submit]') as HTMLButtonElement).click();
+    await fx.whenStable();
+    fx.detectChanges();
+    expect(time()).toBe('Less than a minute left');
+    // Long answers weigh more: three long texts are three minutes.
+    host.def.set(form([f('x', 'textarea'), f('y', 'textarea'), f('z', 'textarea')]));
+    fx.detectChanges();
+    await fx.whenStable();
+    fx.detectChanges();
+    expect(time()).toBe('About 3 min left');
+  });
+
+  it('words the time left in Dhivehi, and can be turned off or hidden with the progress line', async () => {
+    const { fx, el, host } = await renderForm(form([f('a', 'textarea'), f('b', 'text')], { supportedLocales: [{ code: 'en' }, { code: 'dv' }] }));
+    host.presentation.set('one-question');
+    host.locale.set('dv');
+    fx.detectChanges();
+    expect(el.querySelector('.ui-fr-time')!.textContent).toContain('ގާތްގަނޑަކަށް 2 މިނިޓު ބާކީ');
+    host.showTimeLeft.set(false);
+    fx.detectChanges();
+    expect(el.querySelector('.ui-fr-time')).toBeNull();
+    expect(el.querySelector('.ui-fr-step')).not.toBeNull();
+    const hidden = await renderForm(form([f('a', 'text')], { settings: { showProgress: false } }));
+    hidden.host.presentation.set('one-question');
+    hidden.fx.detectChanges();
+    expect(hidden.el.querySelector('.ui-fr-time')).toBeNull();
+    const page = await renderForm(form([f('a', 'text')]));
+    expect(page.el.querySelector('.ui-fr-time')).toBeNull();
+  });
+
+  it('guesses seconds per element: short 20, long text and files 60, paragraphs 10, sections add up', () => {
+    expect(fbAnswerSeconds(f('a', 'text'))).toBe(20);
+    expect(fbAnswerSeconds(f('a', 'radio'))).toBe(20);
+    expect(fbAnswerSeconds(f('a', 'textarea'))).toBe(60);
+    expect(fbAnswerSeconds(f('a', 'file'))).toBe(60);
+    expect(fbAnswerSeconds(f('a', 'hidden'))).toBe(0);
+    expect(fbAnswerSeconds(f('a', 'calculated'))).toBe(0);
+    expect(fbAnswerSeconds(f('a', 'text', { archived: true }))).toBe(0);
+    expect(fbAnswerSeconds({ kind: 'static', id: 's', type: 'paragraph', text: 'Hi' })).toBe(10);
+    expect(fbAnswerSeconds({ kind: 'static', id: 's', type: 'heading', text: 'Hi' })).toBe(0);
+    const section: UiFbGroup = { kind: 'group', id: 'g', elements: [f('a', 'text'), f('b', 'textarea')] };
+    expect(fbAnswerSeconds(section)).toBe(80);
+    expect(fbAnswerSeconds({ ...section, key: 'g', repeat: { min: 3 } })).toBe(240);
+    expect(fbAnswerSeconds({ ...section, key: 'g', repeat: {} })).toBe(80);
+  });
+
   it('offers read-aloud in English and hides it for Dhivehi', async () => {
     const { fx, el, host } = await renderForm(form([f('a', 'text')], { supportedLocales: [{ code: 'en' }, { code: 'dv' }] }));
     host.presentation.set('one-question');
@@ -424,6 +483,37 @@ describe('UiFormRenderer', () => {
 class BuilderHost {
   def = signal<UiFormDefinition>(form([f('a', 'text', { label: 'First' }), f('b', 'text', { label: 'Second' })]));
 }
+
+@Component({
+  imports: [UiFormBuilder],
+  template: `<div style="width: 1300px; height: 800px"><ui-form-builder [(definition)]="def" [requireTranslations]="require()" /></div>`,
+})
+class TranslatedBuilderHost {
+  require = signal(false);
+  def = signal<UiFormDefinition>(form([f('a', 'text', { label: { en: 'Name', dv: 'ނަން' } }), f('b', 'text', { label: 'Email' })], {
+    schemaVersion: 2, title: { en: 'Event registration', dv: 'އިވެންޓަށް ރަޖިސްޓަރީވުން' }, defaultLocale: 'en', supportedLocales: [{ code: 'en' }, { code: 'dv' }],
+  }));
+}
+
+describe('UiFormBuilder requireTranslations', () => {
+  it('lists a missing translation as a warning by default, and as an error that blocks publishing when required', async () => {
+    const fx = TestBed.createComponent(TranslatedBuilderHost);
+    fx.detectChanges();
+    await fx.whenStable();
+    fx.detectChanges();
+    const el = fx.nativeElement as HTMLElement;
+    const builder = fx.debugElement.query((d) => d.componentInstance instanceof UiFormBuilder).componentInstance as UiFormBuilder;
+    const translation = () => builder.problems().filter((p) => p.message.includes('translation'));
+    expect(translation().map((p) => [p.severity, p.targetId])).toEqual([['warning', 'b']]);
+    expect(el.querySelector('.issues')).toBeNull();
+    fx.componentInstance.require.set(true);
+    fx.detectChanges();
+    expect(translation().map((p) => [p.severity, p.targetId])).toEqual([['error', 'b']]);
+    expect(builder.problems().filter((p) => p.severity === 'error')).toHaveLength(1);
+    expect(el.querySelector('.issues')!.textContent).toContain('1');
+    expect(el.querySelector('.card.field.problem, .item.problem')).not.toBeNull();
+  });
+});
 
 describe('UiFormBuilder', () => {
   async function render() {

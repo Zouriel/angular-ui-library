@@ -12,6 +12,7 @@ import {
   fbCreateRevision,
   fbLocales,
   fbLocaleDir,
+  lintDefinition,
   provideUiFormHttpSources,
   provideUiFormOptionSources,
   UiFormGlobalSettingsEditor,
@@ -111,7 +112,7 @@ const STUDENT_ID: UiFbValidatorDef = {
   (presentationChange)=&quot;presentation.set($event)&quot; [showSaveAndExit]=&quot;true&quot;
   (saveAndExit)=&quot;saveDraft()&quot; />">
           <div class="bar">
-            <span class="plain">One question at a time validates before moving on, skips hidden questions, and ends with a review.</span>
+            <span class="plain">One question at a time validates before moving on, skips hidden questions, and ends with a review. Next to “Question n of m” it estimates the time left from the questions still to answer (turn it off with [showTimeLeft]="false").</span>
           </div>
           <div class="frame">
             <ui-form-renderer [definition]="form" [presentation]="presentationDemo()" [showSaveAndExit]="true"
@@ -199,6 +200,17 @@ engine.destroy();" />
             <ui-form-renderer [definition]="form" [locale]="lang()" />
           </div>
         </doc-demo>
+        <doc-demo code="<ui-form-builder [(definition)]=&quot;form&quot; [requireTranslations]=&quot;true&quot; />
+// or without the builder:
+lintDefinition(form, { requireTranslations: true })">
+          <div class="bar">
+            <ui-switch [ngModel]="requireDemo()" (ngModelChange)="requireDemo.set($event)">Require every text in every language</ui-switch>
+          </div>
+          <p class="plain">An event registration form in English and Dhivehi with two texts not yet translated. By default they are warnings; required, they are errors, so a host that publishes only when problems() has no errors waits until they are translated.</p>
+          <ul class="plain" aria-label="Translation problems">
+            @for (p of translationProblems(); track $index) { <li><strong>{{ p.severity }}</strong>: {{ p.message }}</li> }
+          </ul>
+        </doc-demo>
       </doc-section>
 
       <doc-section name="JSON format" selector="UiFormDefinition" summary="What the builder saves and the renderer reads. Every element has an id that never changes; fields also have a key, the name their answer is saved under. Rules refer to ids, never labels or keys, so renaming never breaks them. A renamed key is remembered in keyHistory so answers saved under the old name still load." [shapes]="definitionShape">
@@ -246,6 +258,17 @@ export class FormBuilderPage {
   protected form: UiFormDefinition = structuredClone(SAMPLE_FORM);
   protected readonly answers = SAMPLE_ANSWERS;
   protected readonly presentationDemo = signal<'page' | 'one-question'>('one-question');
+  protected readonly requireDemo = signal(true);
+  private readonly translationDemo: UiFormDefinition = {
+    schemaVersion: 2, id: 'event-registration', title: { en: 'Event registration', dv: 'އިވެންޓަށް ރަޖިސްޓަރީވުން' },
+    defaultLocale: 'en', supportedLocales: [{ code: 'en' }, { code: 'dv' }],
+    pages: [{ id: 'p1', elements: [
+      { kind: 'field', id: 'name', type: 'text', key: 'name', label: { en: 'Your name', dv: 'ތިބާގެ ނަން' } },
+      { kind: 'field', id: 'sessions', type: 'checkboxes', key: 'sessions', label: 'Sessions to attend', options: [{ id: 'm', value: 'morning', label: { en: 'Morning', dv: 'ހެނދުނު' } }, { id: 'a', value: 'afternoon', label: 'Afternoon' }] },
+    ] }],
+  };
+  protected readonly translationProblems = computed(() =>
+    lintDefinition(this.translationDemo, { requireTranslations: this.requireDemo() }).filter((p) => p.message.includes('translation')));
   protected readonly published = signal<UiFormDefinition | null>(null);
   protected readonly answered = signal(false);
   protected readonly publishNote = signal('');
@@ -331,6 +354,7 @@ update(id: string, s: UiFormSubmission) {
     { name: 'optionSources', type: 'readonly UiFbOptionSourceDef[]', default: '[]', desc: 'Extra searchable lists for Options → Data source, on top of provideUiFormOptionSources.' },
     { name: 'globalSettings', type: 'UiFormGlobalSettings | null', default: 'null', desc: 'App-wide settings from ui-form-global-settings; their lists become data sources.' },
     { name: 'showTitle', type: 'boolean', default: 'true', desc: 'Show the form title in the top bar. Turn off when your own header already names the form.' },
+    { name: 'requireTranslations', type: 'boolean', default: 'false', desc: 'A text written in the default language but missing in another of the form’s languages becomes an error (listed under Logic, counted in the top bar, the question marked) instead of a warning, so problems() blocks publishing until every text has every language.' },
     { name: 'revisionStore', type: 'UiFbRevisionStore | null', default: 'null', desc: 'Where earlier published versions are kept. With one, a History button opens the list: see what each version changed and roll one back, which loads it as a new draft (one undo step; nothing goes live until you publish). Save each version with fbCreateRevision(definition, previous) when you publish. UiFbMemoryRevisionStore is a ready-made in-memory one.' },
     { name: 'restored', type: 'UiFormDefinition', default: '—', desc: 'A past version was loaded as the draft. It is already in `definition`.' },
     { name: 'Languages (top bar)', type: 'UI', default: '—', desc: 'Add or remove languages (Dhivehi is offered, or type any code), choose the default language and each language’s direction. With more than one language a switcher picks the language being edited; text in other languages shows the default text beneath its box. Stored in `defaultLocale` and `supportedLocales`.' },
@@ -349,6 +373,7 @@ update(id: string, s: UiFormSubmission) {
     { name: 'serverErrors', type: 'Record<string, string | string[]> | null', default: 'null', desc: "Errors from the server by data path ('full_name', 'address.city', 'dependants[1].name'; a 422's errors with any request prefix removed), 0.87.0. Shown on their fields like the form's own and listed in the summary (which takes focus); a field's message goes away when its answer changes and blocks submitting until then. Paths matching no field are listed first in the summary. Give a new object per response." },
     { name: 'mode', type: "'create' | 'edit' | 'view' | null", default: 'edit with values, else create', desc: 'Edit labels the button “Save changes” and lists changes. View shows every page at once as text and never validates.' },
     { name: 'presentation', type: "'page' | 'one-question'", default: "'page'", desc: 'Choose the existing all-on-one-page flow or one visible question at a time. One-question mode has progress, validates before Next, skips hidden questions and ends with a review.' },
+    { name: 'showTimeLeft', type: 'boolean', default: 'true', desc: 'One-question mode: adds “About n min left” (or “Less than a minute left”) after “Question n of m”, from the current and later questions (fbAnswerSeconds: 20 s a short answer or choice, 60 s long text or a file, 10 s a paragraph), rounded up to minutes. Hidden with the progress line when settings.showProgress is false.' },
     { name: 'validators', type: 'readonly UiFbValidatorDef[]', default: '[]', desc: 'Extra app checks, on top of provideUiFormValidators.' },
     { name: 'optionSources', type: 'readonly UiFbOptionSourceDef[]', default: '[]', desc: 'Extra lists, on top of provideUiFormOptionSources. Use the same ones the builder had.' },
     { name: 'globalSettings', type: 'UiFormGlobalSettings | null', default: 'null', desc: 'Makes the lists from ui-form-global-settings searchable.' },
@@ -457,6 +482,7 @@ interface UiFbSourcePage { items: UiFbSourceItem[]; hasMore?: boolean; total?: n
   protected readonly stringsApi: ApiRow[] = [
     { name: 'submit / saveChanges / next / back', type: 'string', default: 'Submit / Save changes / Continue / Back', desc: 'Buttons. Dhivehi: ހުށަހަޅާ / ބަދަލުތައް ރައްކާކުރޭ / ކުރިއަށް / ފަހަތަށް. A settings.submitLabel, nextLabel or backLabel in the form wins.' },
     { name: 'stepOf', type: 'string', default: 'Step {n} of {total}', desc: 'The progress line; the page title follows after a colon.' },
+    { name: 'questionOf / timeLeftMinutes / timeLeftUnderMinute', type: 'string', default: 'Question {n} of {total} / About {n} min left / Less than a minute left', desc: 'One-question progress and its time estimate ({n} is whole minutes, rounded up). Dhivehi: ގާތްގަނޑަކަށް {n} މިނިޓު ބާކީ / އެއް މިނިޓަށްވުރެ މަދު ވަގުތު ބާކީ.' },
     { name: 'problemOne / problemMany / errorLabel', type: 'string', default: 'There is a problem / There are {n} problems / Error:', desc: 'The error summary heading and the word read out before a field’s error.' },
     { name: 'yes / no / empty / notAnswered / optional / calculatedHint', type: 'string', default: 'Yes / No / Empty / Not answered / (optional) / Worked out as you answer', desc: 'Answers shown as text, the change list, view mode and the optional marker.' },
     { name: 'entryTitle / addAnother / nothingAdded / noneAdded / remove / moveUp / moveDown / entryAdded / entryRemoved / entryRemovedAnnounce / entryRestored / undo', type: 'string', default: 'Entry {n}, Add another, …', desc: 'Repeating sections. {n} is the entry number and {name} the entry’s title.' },
@@ -585,7 +611,9 @@ interface UiFormSubmission {
     ] },
     { title: 'Reading and checking definitions', rows: [
       { name: 'migrateDefinition(raw)', type: 'UiFormDefinition', default: '—', desc: 'Use on every stored form: fills in ids, a first page and settings, and sets the current schemaVersion.' },
-      { name: 'lintDefinition(def)', type: 'UiFbProblem[]', default: '—', desc: 'What the builder lists under Logic: missing, invalid or duplicate keys, choices without options, repeating sections without a key, rules pointing at deleted questions, backward jumps and loops (errors), plus warnings.' },
+      { name: 'lintDefinition(def, options?)', type: 'UiFbProblem[]', default: '—', desc: 'What the builder lists under Logic: missing, invalid or duplicate keys, choices without options, repeating sections without a key, rules pointing at deleted questions, backward jumps and loops (errors), plus warnings. options is UiFbLintOptions: { requireTranslations: true } makes missing translations errors.' },
+      { name: 'lintTranslations(def, options?)', type: 'UiFbProblem[]', default: '—', desc: 'Only the missing-translation problems, one per element and language: warnings, or errors with { requireTranslations: true }.' },
+      { name: 'fbAnswerSeconds(el)', type: 'number', default: '—', desc: 'The rough seconds one element takes to answer, behind the one-question time estimate: 20 short answer or choice, 60 long text or file, 10 paragraph, 0 heading, divider, hidden or calculated; a section adds up its questions (a repeating one times its minimum entries, at least one).' },
       { name: 'diffDefinitions(before, after)', type: 'UiFbDiff', default: '—', desc: 'What changed between two versions, with summary lines for a confirmation screen.' },
       { name: 'indexDefinition(def)', type: 'UiFbIndex', default: '—', desc: 'Map from id to UiFbIndexEntry: its page, parent, enclosing groups and repeat, data scope and order.' },
       { name: 'allElements(def) / allFields(def) / elementName(el, def?) / subtreeIds(def, id)', type: 'various', default: '—', desc: 'Walk the form; name an element the way the builder does.' },
