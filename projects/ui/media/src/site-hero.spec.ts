@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -72,6 +74,17 @@ describe('ui-site-hero', () => {
     const css = stylesOf();
     expect(css).toContain('.shade { position: absolute; inset: 0; z-index: -1; background: var(--ui-scrim-hero);');
     expect(css).toContain('padding-block: calc(var(--ui-navbar-height) + var(--ui-space-8))');
+  });
+
+  it('section size: an even scrim behind its centred title, defined by every theme', () => {
+    expect(stylesOf()).toMatch(/\[data-size=.?section.?\][^{]*\.shade[^{]*\{ background: var\(--ui-scrim-section, var\(--ui-scrim-hero\)\); \}/);
+    for (const file of ['tokens.css', 'theme-atoll.css', 'theme-addu-hub.css']) {
+      const css = readFileSync(resolve(process.cwd(), 'projects/ui/styles', file), 'utf8');
+      const stops = [...css.match(/--ui-scrim-section: ([^;]+);/)![1].matchAll(/, (0\.\d+)\) \d+%/g)].map((m) => Number(m[1]));
+      // Never lighter than 0.5 (white display text 3:1 over a white photo), 0.6 by the middle (the lede, 4.5:1).
+      expect(Math.min(...stops)).toBeGreaterThanOrEqual(0.5);
+      expect(stops.slice(1).every((alpha) => alpha >= 0.6)).toBe(true);
+    }
   });
 
   it('overlap: sets the overlap room (44px, 64px from 48rem) and adds it to the bottom padding', () => {

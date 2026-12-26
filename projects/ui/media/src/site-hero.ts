@@ -137,6 +137,8 @@ let heroSeq = 0;
 
     /* Section hero: shorter; centred on wide screens. */
     :host([data-size="section"]) .hero { min-height: 250px; }
+    /* Its title sits mid-photo, where the home scrim is lightest; the section scrim keeps it readable on a bright picture. */
+    :host([data-size="section"]) .shade { background: var(--ui-scrim-section, var(--ui-scrim-hero)); }
     :host([data-size="section"]) .inner { padding-block-end: calc(var(--ui-space-8) + var(--ui-site-hero-overlap)); }
     @media (min-width: 64rem) {
       :host([data-size="section"]) .hero { min-height: 430px; justify-content: center; text-align: center; }
