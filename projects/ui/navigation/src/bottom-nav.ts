@@ -56,8 +56,9 @@ export interface UiBottomNavItem {
 const RADIUS = 20;
 const FILLET = 14;
 const GAP = 18;
-/** The widest the neck gets, and how far the card stays from the sides of the window. */
+/** The widest the neck gets, the least shoulder the card has beside it, and how far the card stays from the sides of the window. */
 const NECK = 60;
+const SHOULDER = 16;
 const MARGIN = 12;
 /** Length of the fade under reduced motion, in seconds. */
 const FADE = 0.14;
@@ -489,9 +490,14 @@ export class UiBottomNav {
     const cardLeft = Math.max(MARGIN, Math.min(mid - cardWidth / 2, view - MARGIN - cardWidth)) - b.left;
     const neck = Math.min(NECK, t.width);
     const x = mid - b.left;
+    let neckLeft = Math.max(x - neck / 2, cardLeft, 0);
+    let neckRight = Math.min(x + neck / 2, cardLeft + cardWidth, b.width);
+    // Too little shoulder to round (the first and last buttons): the card's side runs straight down into the bar.
+    if (neckLeft - cardLeft < SHOULDER && cardLeft >= 0) neckLeft = cardLeft;
+    if (cardLeft + cardWidth - neckRight < SHOULDER && cardLeft + cardWidth <= b.width) neckRight = cardLeft + cardWidth;
     this.box = {
       width: b.width, height: b.height, radius: parseFloat(style.borderTopLeftRadius) || 0,
-      neckLeft: Math.max(x - neck / 2, cardLeft, 0), neckRight: Math.min(x + neck / 2, cardLeft + cardWidth, b.width),
+      neckLeft, neckRight,
       cardLeft, cardWidth, cardHeight,
     };
     menu.style.left = `${cardLeft}px`;
