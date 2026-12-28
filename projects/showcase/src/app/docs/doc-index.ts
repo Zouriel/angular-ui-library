@@ -317,6 +317,7 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
     { name: 'Video player', anchor: 'video-player' },
     { name: 'Text and code viewers', anchor: 'text-and-code-viewers' },
     { name: 'PDF viewer', anchor: 'pdf-viewer' },
+    { name: 'HTVS viewer', anchor: 'htvs-viewer' },
     { name: 'File explorer', anchor: 'file-explorer' },
   ],
   'qr': [

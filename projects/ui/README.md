@@ -121,6 +121,7 @@ tokens and everything else is derived (see `styles/COLOR-SYSTEM.md`).
 | `command-palette` | command palette |
 | `window` | floating windows, window manager, draggable, resizable |
 | `file-viewer`, `pdf-viewer` | image/video/audio/text/code viewers, lightbox, explorer, lazy PDF |
+| `htvs-viewer` | `ui-htvs-viewer`: shows a hypertext visual story (a finished, scroll-driven page) from its address or HTML, sealed off from the app around it, with loading, failed and full screen states and messages both ways |
 | `qr` | `uiQrMatrix` encoder, `ui-qr-code` SVG generator, `ui-qr-scanner` camera/manual scanner |
 | `form-builder` | form builder, form renderer, global form settings, option sources ([guide](form-builder/README.md)) |
 | `fx` | reveal, cursor, marquee, drift row, grain, glyph field, split text, magnetic, intro loader, scroll progress, section label; sea backdrops (wave footer, ocean hero, coral and palm decor, sunrise, sea surface, tide); liquid backdrop; backdrop slideshow (`ui-backdrop-slideshow`: full-screen photos that pan right to left on phones and crossfade without a blank frame, with a theme scrim) |

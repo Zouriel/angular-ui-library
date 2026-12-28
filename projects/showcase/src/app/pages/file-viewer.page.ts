@@ -15,6 +15,8 @@ import {
 } from '@zouriel/ui/file-viewer';
 import { UiButton, UiSegmented, type UiSegmentedOption } from '@zouriel/ui/button';
 import { UiPdfViewer } from '@zouriel/ui/pdf-viewer';
+import { UiHtvsViewer } from '@zouriel/ui/htvs-viewer';
+import { UiDeviceFrame } from '@zouriel/ui/media';
 import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
 import Download04Icon from '@hugeicons/core-free-icons/Download04Icon';
@@ -83,7 +85,7 @@ const ITEM = "interface UiMediaItem {\n  src: string;            // full-size im
 
 @Component({
   selector: 'page-file-viewer',
-  imports: [UiText, UiButton, UiSegmented, UiFileViewer, UiImageViewer, UiFileExplorer, UiMediaLightbox, UiAudioPlayer, UiVideoPlayer, UiTextViewer, UiCodeViewer, UiPdfViewer, DocPage, DocSection, DocDemo],
+  imports: [UiHtvsViewer, UiDeviceFrame, UiText, UiButton, UiSegmented, UiFileViewer, UiImageViewer, UiFileExplorer, UiMediaLightbox, UiAudioPlayer, UiVideoPlayer, UiTextViewer, UiCodeViewer, UiPdfViewer, DocPage, DocSection, DocDemo],
   template: `
     <doc-page eyebrow="Flagship" title="File viewer"
       lead="A viewer for any file: a dispatcher works out the file's type and hands it to the matching renderer. Each renderer can also be used on its own, inline or inside a ui-window. The PDF viewer is a separate entry point that loads pdfjs-dist only when it is used.">
@@ -201,6 +203,21 @@ const ITEM = "interface UiMediaItem {\n  src: string;            // full-size im
         </doc-demo>
       </doc-section>
 
+      <doc-section name="HTVS viewer" selector="ui-htvs-viewer" [api]="htvsApi" [outputs]="htvsOut"
+        summary="Its own entry point, @zouriel/ui/htvs-viewer. Shows an HTVS (hypertext visual story): a finished, scroll-driven page such as an invitation or an illustrated story, from its address or its HTML. The page is sealed off: it runs its own scripts, but in a sandbox without an origin, so it can't read this site's cookies, storage or sign-in, reach into the page around it or navigate it, and a link in it opens (in a new tab) only with links. It fills the space its parent gives, so give the parent a height; for a phone preview put it in a ui-device-frame. The two sides can talk: the page with parent.postMessage, the app with tell(). HTML given with html runs under this site's Content-Security-Policy; a page from an address brings its own.">
+        <doc-demo lang="ts + html" code="import { UiHtvsViewer } from '@zouriel/ui/htvs-viewer';
+
+<ui-device-frame [height]=&quot;700&quot;>
+  <ui-htvs-viewer title=&quot;The boat that waited&quot; src=&quot;/stories/boat/&quot; fullscreen (message)=&quot;heard($event)&quot; />
+</ui-device-frame>">
+          <div class="story"><ui-device-frame [height]="700"><ui-htvs-viewer title="The boat that waited" src="demo/htvs-story.html" fullscreen (message)="heard($event)" /></ui-device-frame></div>
+          <ui-text variant="caption">Scroll the story: {{ read() }}% read, as the page itself says.</ui-text>
+        </doc-demo>
+        <doc-demo title="A page that isn't there" code="<ui-htvs-viewer title=&quot;Gone&quot; src=&quot;ftp://example.com/&quot; />">
+          <div class="vh"><ui-htvs-viewer title="A page that can't be opened" src="ftp://example.com/" /></div>
+        </doc-demo>
+      </doc-section>
+
       <doc-section name="File explorer" selector="ui-file-explorer" [api]="fxApi" [outputs]="fxOut" [shapes]="NODE"
         summary="Folder browser: a breadcrumb path above a list of the current folder, folders first and then files, each sorted by name, with an icon per type. Clicking a folder goes into it; clicking a file emits open with its node, ready to pass to ui-file-viewer. Click a breadcrumb to go back up.">
         <doc-demo code="<ui-file-explorer [root]=&quot;tree&quot; (open)=&quot;file = $event&quot; />">
@@ -212,6 +229,7 @@ const ITEM = "interface UiMediaItem {\n  src: string;            // full-size im
   `,
   styles: `
     .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-space-3); width: 100%; }
+    .story { width: 100%; height: 560px; }
     .vh { height: 240px; border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); overflow: hidden; min-width: 0; width: 100%; }
     .vh.tall { height: 300px; }
     .vh.pdf { height: 420px; }
@@ -278,6 +296,27 @@ export class FileViewerPage {
     { name: 'hasNext', type: 'boolean', default: 'false', desc: 'A next item exists.' },
     { name: 'fill', type: 'boolean', default: 'false', desc: 'Take all the space the parent gives, with the picture fitted and the controls floating over the bottom. See Full-page document viewer.' },
   ];
+  protected readonly read = signal(0);
+  protected readonly htvsApi: ApiRow[] = [
+    { name: 'src', type: 'string | null', default: 'null', desc: 'The page\'s address: http(s), one on this site, or a blob. Anything else shows the failed state.' },
+    { name: 'html', type: 'string | null', default: 'null', desc: 'The page\'s whole HTML, instead of an address; it wins when both are given.' },
+    { name: 'title', type: 'string', default: 'required', desc: 'What the page is, for screen readers.' },
+    { name: 'links', type: 'boolean', default: 'false', desc: 'Let what the reader taps in the page open in a new tab.' },
+    { name: 'interactive', type: 'boolean', default: 'true', desc: 'False makes it a picture of the page: no scrolling, tapping or keyboard.' },
+    { name: 'fullscreen', type: 'boolean', default: 'false', desc: 'Show the full screen button. Where there is no Fullscreen API (iPhones) the viewer covers the window.' },
+    { name: 'timeout', type: 'number', default: '20000', desc: 'How long a page may take, in ms, before it counts as failed; 0 waits for ever.' },
+    { name: 'state', type: 'Signal<UiHtvsState>', default: "'loading'", desc: "'loading', 'ready' or 'failed', from a template reference." },
+    { name: 'reload() / tell(data)', type: 'method', default: '—', desc: 'Load the page again; hand it a message (its message listeners hear it).' },
+    { name: '[htvs-loading]', type: 'slot', default: 'a spinner', desc: 'Shown while the page arrives.' },
+  ];
+  protected readonly htvsOut: ApiRow[] = [
+    { name: 'loaded / failed', type: 'void', default: '', desc: 'The page is on screen / didn\'t arrive in time or has an address that can\'t be opened. A browser doesn\'t say when a server answers with an error page, so that counts as loaded.' },
+    { name: 'message', type: 'unknown', default: '', desc: 'What the page said. Only its own frame is heard; treat it as text from a stranger.' },
+  ];
+  protected heard(said: unknown): void {
+    const p = (said as { progress?: unknown } | null)?.progress;
+    if (typeof p === 'number') this.read.set(Math.round(p));
+  }
   protected readonly fillApi: ApiRow[] = [
     { name: 'fill', type: 'boolean', default: 'false', desc: 'On ui-image-viewer and ui-pdf-viewer. The parent must give a height (a flex: 1 child with min-height: 0, or height: 100dvh).' },
     { name: '--ui-image-viewer-min-height / --ui-pdf-viewer-min-height', type: 'CSS length', default: '60svh', desc: 'Without fill: the height the viewer takes in a parent that gives none (it stays within a parent that does).' },

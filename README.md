@@ -261,6 +261,9 @@ keyboard support, CDK focus handling). About 140 components and directives acros
   zoom, points are edited in place, and a drag no longer restyles or lays out the page. `ui-scrubber` has `fit` and `thumbnails`,
   `ui-sequencer` pictures, folding groups and quiet rows, `ui-choice-grid` `tileRatio` and `dragType`, `ui-device-frame`
   `cornerRadius`. `ui-search-input` opens its list when suggestions arrive after a submitted search.
+- **HTVS viewer** (0.147.0): `@zouriel/ui/htvs-viewer` shows a hypertext visual story (a finished, scroll-driven page such as
+  an invitation) from its address or HTML. The page runs in a sandbox without an origin, so it can't read the site's cookies,
+  storage or sign-in. Loading, failed and full screen states; messages both ways with `(message)` and `tell()`.
 - **Scroll story** (0.131.0): `ui-scroll-story` scrolls words past a visual that stays put (a phone on a
   product page) and reports the position between them, so the visual can change as the reader moves on.
   `ui-device-frame` keeps its shadow when the phone fills its space (it was cut off at the edge).

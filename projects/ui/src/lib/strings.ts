@@ -151,6 +151,12 @@ export interface UiStrings {
   playbackSpeed: string;
   /** Video fullscreen button. */
   fullscreen: string;
+  /** Leave full screen (HTVS viewer). */
+  exitFullscreen: string;
+  /** HTVS viewer: load the page again. */
+  tryAgain: string;
+  /** HTVS viewer: the page didn't arrive. */
+  htvsFailed: string;
   /** Video player name (Flutter). */
   video: string;
   /** Media lightbox thumbnail strip. */
@@ -615,6 +621,9 @@ export const defaultUiStrings: UiStrings = {
   volume: 'Volume',
   playbackSpeed: 'Playback speed',
   fullscreen: 'Fullscreen',
+  exitFullscreen: 'Exit full screen',
+  tryAgain: 'Try again',
+  htvsFailed: "This page didn't open.",
   video: 'Video',
   mediaSet: 'Everything in this set',
   path: 'Path',
@@ -924,6 +933,9 @@ export const uiStringsDv: UiStrings = {
   volume: 'އަޑު',
   playbackSpeed: 'ޕްލޭ ކުރާ މިންވަރު',
   fullscreen: 'ފުލް ސްކްރީން',
+  exitFullscreen: 'ފުލް ސްކްރީން ނިއްމާ',
+  tryAgain: 'އަލުން މަސައްކަތްކުރޭ',
+  htvsFailed: 'މި ޞަފްޙާއެއް ނުހުޅުވުނު.',
   video: 'ވީޑިއޯ',
   mediaSet: 'މި ސެޓްގައި ހުރިހާ އެއްޗެއް',
   path: 'މަގު',
