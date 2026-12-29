@@ -95,7 +95,9 @@ import { UiSkeleton } from '@zouriel/ui/skeleton';
       font-size: var(--ui-font-size-sm); color: var(--ui-color-text-secondary); text-decoration: none; border-radius: var(--ui-radius-xs); }
     a.creator:hover .name { text-decoration: underline; color: var(--ui-color-text); }
     a.creator:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }
-    @media (pointer: coarse) { a.creator { min-height: var(--ui-size-touch); } }
+    a.creator { min-height: 24px; }
+    /* A 44px target without 44px of air around the line. */
+    @media (pointer: coarse) { a.creator { min-height: var(--ui-size-touch); margin-block: calc(-1 * var(--ui-space-2)); position: relative; } }
     .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .meta { font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); overflow-wrap: anywhere; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -50,7 +50,7 @@ let shelfIds = 0;
     h2 { margin: 0; font-family: var(--ui-font-display); font-size: var(--ui-font-size-h3); font-weight: var(--ui-font-weight-heading, 600);
       line-height: var(--ui-line-height-heading, 1.25); letter-spacing: var(--ui-tracking-tight); color: var(--ui-heading-color, currentColor); overflow-wrap: anywhere; }
     p { margin: var(--ui-space-1) 0 0; font-size: var(--ui-font-size-sm); color: var(--ui-color-text-muted); }
-    .all { flex: none; display: inline-flex; align-items: center; font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-link-color);
+    .all { flex: none; display: inline-flex; align-items: center; min-height: 24px; font-size: var(--ui-font-size-sm); font-weight: 600; color: var(--ui-link-color);
       text-decoration: none; border-radius: var(--ui-radius-xs); }
     .all:hover { text-decoration: underline; color: var(--ui-link-color-hover); }
     .all:focus-visible { outline: none; box-shadow: var(--ui-focus-ring); }

@@ -69,6 +69,7 @@ Form controls implement `ControlValueAccessor` (template-driven, reactive and Si
 - `addu-hub` and its dark island `addu-hub-ink`, both in `theme-addu-hub.css`: the Council main site (white canvas, grey bands, corners 8/10/14, 48px controls, uppercase navigation; the same Figtree/Lexend and MV Faseyha/MV Waheed faces). It also sets the page tokens (`--ui-page-max-width`, `--ui-page-gutter`, `--ui-section-pad-block`) used by `ui-container size="page"`, the navigation tokens, `--ui-brand-stripe` and the photo scrims (`--ui-scrim-hero|start|bottom`);
 - `atoll` and `atoll-dark`, both in `theme-atoll.css`: a calm civic theme (white canvas, mist bands, Harbour Navy actions and headings, Forest Green links and current item, lagoon accent, four-colour feather stripe; pill buttons, 12px fields, 20px cards, 32px panels; navy-tinted shadows; 3px navy focus ring with a 2px white gap; Lexend Medium / Figtree with phone and desktop type scales, MV Waheed / MV Faseyha in Dhivehi). `atoll-dark` is the same design for navy sections, as a page theme or a `ui-theme-provider` island. Every design token is also exposed by its own name as `--ui-atoll-*` (colours, colour roles in both modes, space, radii, sizes, the 24 text styles, effects, grids).
 - `--ui-link-color` / `--ui-link-color-hover` (read by `ui-link`) and `--ui-heading-color` (read by `ui-text` headings): component tokens that default to the primary colour and to the inherited colour (`currentColor`); a theme sets them to give links and headings their own colour.
+- `artsies` and `artsies-dark`, both in `theme-artsies.css` (0.149.0): violet and pink on pale lavender or deep aubergine, for a place for stories and art; Figtree body, Unbounded 600 headings (bundled, OFL), pill buttons, 18px cards, solid surfaces;
 - the liquid themes `rugged`, `glacier`, `oxblood`, `graphite`, `cocoa`, `violet` and `harbour` (a navy with its own info blue), each with a `-dark` night twin, in `theme-liquid.css`: glass surfaces (`provideUiConfig({ glass: true })`) over `ui-liquid-backdrop` from `@zouriel/ui/fx`.
 
 `toggle()` flips `dark` / `light` and every built-in `x` / `x-dark` pair.
@@ -110,9 +111,10 @@ tokens and everything else is derived (see `styles/COLOR-SYSTEM.md`).
 | `chart` | `ui-bar-chart`: columns or grouped bars over categories, with a tooltip, keyboard support and a table for screen readers (see below) |
 | `filter` | `ui-filter` (one Filter button that opens a panel of sections: a bottom sheet on phones, a popover wider), `ui-filter-chips` (the filters that are on, removable, with Clear all) and the parts `ui-filter-button`, `ui-filter-panel`, `ui-filter-footer` (see below) |
 | `feedback`, `progress` | empty state, result, loading overlay; progress bar, progress circle, meter |
+| `card` (0.149.0) | also `ui-cover-card` (an upright cover with words under it) and `ui-cover-grid` |
 | `link` | link, kbd, inline code, blockquote |
-| `data` | tree, tree table, timeline, description list, code block |
-| `layout` | grid, stack, container, spacer, splitter, sidebar layout, sidebar account, panel section, scroll area, aspect ratio, resize handle |
+| `data` | tree, tree table, timeline, description list, code block, `ui-comment-thread` (see below) |
+| `layout` | grid, stack, container, spacer, splitter, sidebar layout, sidebar account, panel section, scroll area, aspect ratio, resize handle, `ui-shelf` (see below) |
 | `media` | carousel, gallery, image picker, device frame |
 | `sortable` | `ui-section-list` (rows put in order by a drag handle or the arrow keys, with hide, edit and remove buttons; locked rows keep their place) and `ui-reorder-grid` (square photo tiles: hold and drag with a finger, tap for your own menu, a cover star, an optional x) |
 | `toolbar` | `ui-floating-toolbar` (the selection's actions, beside the frame or the object), `ui-tool-rail` (an editor's tools, icon and name) |
@@ -128,6 +130,32 @@ tokens and everything else is derived (see `styles/COLOR-SYSTEM.md`).
 | `model` | `ui-model-viewer`: a glTF / GLB 3D model, centred, fitted, softly lit on a transparent canvas, turning slowly (stops under reduced motion); `fixed` makes it a decorative window layer. three.js loaded on first use (install `three`; `UI_MODEL_THREE` to provide another loader) |
 | `behaviors` | swipe, intersect, infinite scroll, virtual list, copy to clipboard, ripple, resize observer, slide transition (views and routes) |
 | `theme` | `UiThemeService`, `ui-theme-provider`, `ui-theme-swatch` (a small picture of a theme from its colours, for a theme picker) |
+
+## Covers, shelves and comments (0.149.0)
+
+```html
+<ui-shelf heading="Trending" href="/trending" linkLabel="See all" [itemWidth]="168">
+  <ui-cover-card title="The Tide Keeper" [src]="cover" href="/s/tide-keeper" creator="Mira Sol" creatorHref="/u/mira"
+    [meta]="['12 chapters', '3.4K reads']" badge="New" [progress]="40" [colors]="['#3a1d8f', '#ff4f8b']">
+    <ui-icon-button cover-action label="Save">…</ui-icon-button>
+  </ui-cover-card>
+</ui-shelf>
+
+<ui-cover-grid [min]="160" [gap]="4">…ui-cover-card…</ui-cover-grid>
+
+<ui-comment-thread #thread [comments]="comments" [canWrite]="signedIn" [me]="me" [busy]="saving"
+  (post)="save($event).then(() => thread.clear())" (like)="like($event)" (action)="run($event)">
+  <p thread-signed-out>Sign in to join in.</p>
+</ui-comment-thread>
+```
+
+- `ui-cover-card` (`@zouriel/ui/card`): the cover and title are one link, the creator a second, `[cover-action]`
+  never opens the card. `activate` fires when there is no `href`. `ratio` 2/3, `badgeTone` `media`.
+- `ui-cover-grid`: columns of at least `min` px (160), never fewer than two; `gap` is a space step (4).
+- `ui-shelf` (`@zouriel/ui/layout`): every projected element is an item `itemWidth` px wide; arrows show only
+  with a mouse and only where there is somewhere to go.
+- `ui-comment-thread` (`@zouriel/ui/data`, types `UiComment`, `UiCommentAction`, `UiCommentPost`): plain text,
+  one level of replies; `post` is `{ text, replyTo }`; call `clear()` once the words are saved.
 
 ## Point picker (`ui-point-picker`, 0.148.0)
 
