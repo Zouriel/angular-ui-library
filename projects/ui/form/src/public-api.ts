@@ -10,6 +10,7 @@ export * from './number-input';
 export * from './password-input';
 export * from './search-input';
 export * from './slider';
+export * from './point-picker';
 export * from './checkbox-group';
 export * from './rating';
 export * from './otp-input';

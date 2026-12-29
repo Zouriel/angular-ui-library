@@ -281,7 +281,7 @@ function collect() {
   const related = (a, b) => a.contains(b) || b.contains(a);
   // Grouped controls are meant to touch: button groups, segmented rows, toolbars, input adornments,
   // and the timeline/canvas editors whose lanes, bars and handles abut by design.
-  const grouped = (el) => !!el.closest('ui-button-group, ui-segmented, ui-split-button, [role=toolbar], [role=tablist], [role=radiogroup], ui-pagination, table, [role=grid], ui-calendar, .ui-cal, pre, ui-input, ui-select, ui-autocomplete, ui-chip-input, ui-number-input, ui-date-picker, ui-time-picker, ui-sequencer, ui-scrubber, ui-transform-box, ui-path-editor, ui-anchor-picker');
+  const grouped = (el) => !!el.closest('ui-button-group, ui-segmented, ui-split-button, [role=toolbar], [role=tablist], [role=radiogroup], ui-pagination, table, [role=grid], ui-calendar, .ui-cal, pre, ui-input, ui-select, ui-autocomplete, ui-chip-input, ui-number-input, ui-date-picker, ui-time-picker, ui-sequencer, ui-scrubber, ui-transform-box, ui-path-editor, ui-anchor-picker, ui-point-picker');
   /** A label or hint that belongs to this control sits close to it on purpose. */
   const ownLabel = (ctrl, t) => {
     if (t.el.closest('label') && (t.el.closest('label').contains(ctrl) || t.el.closest('label').htmlFor === ctrl.id)) return true;
@@ -336,7 +336,7 @@ function collect() {
     if (!painted(s) || isControl(box) || box.closest(CONTROL) || decorative(box)) continue;
     const r = box.getBoundingClientRect();
     if (r.height <= 40 || r.width <= 64 || box === main) continue; // pills, chips, badges, dots
-    if (box.matches('table, thead, tbody, tr, td, th, ui-table, [role=grid], [role=row], [role=gridcell], ul[role=listbox], ui-divider, hr, ui-progress, ui-slider, ui-skeleton, img, video, canvas, iframe') || box.closest('table, [role=grid], ui-sequencer, ui-scrubber, ui-anchor-picker')) continue;
+    if (box.matches('table, thead, tbody, tr, td, th, ui-table, [role=grid], [role=row], [role=gridcell], ul[role=listbox], ui-divider, hr, ui-progress, ui-slider, ui-skeleton, img, video, canvas, iframe') || box.closest('table, [role=grid], ui-sequencer, ui-scrubber, ui-anchor-picker, ui-point-picker')) continue;
     const bl = parseFloat(s.borderLeftWidth), bt = parseFloat(s.borderTopWidth), br = parseFloat(s.borderRightWidth), bb = parseFloat(s.borderBottomWidth);
     const inner = { left: r.left + bl, top: r.top + bt, right: r.right - br, bottom: r.bottom - bb };
     let worst = null;

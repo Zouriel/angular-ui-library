@@ -94,7 +94,7 @@ tokens and everything else is derived (see `styles/COLOR-SYSTEM.md`).
 | `hold-button` | press-and-hold to confirm, with a confirm-dialog fallback |
 | `map` | OpenStreetMap (or any raster tiles, light and dark) map with markers, a pin, route lines, fit-to-points, a "searching" pulse, view insets for full-screen map pages, a "my location" button and the "you are here" dot (Leaflet, loaded on first use; install `leaflet` ~1.9.4) |
 | `google-sign-in` | Sign in with Google: `ui-google-sign-in` (Google Identity Services' button, emits the ID token), `ui-google-button` (the drawn, branded button), `ui-apple-button` (Sign in with Apple, drawn to Apple's HIG) and `UiGoogleAuthorization` (an access token for more scopes); see below |
-| `form` | input and textarea (with leading/trailing slots and `dir`), number (scrubbable) + number label, password, search, select, checkbox(es), radio, switch, slider, rating, OTP, chip/token input, colour, file upload, choice grid, handle field (`ui-handle-field`, an @handle with a live availability check), anchor picker, editable text, time, phone (`ui-phone-input`, E.164 in and out, searchable country list), form field |
+| `form` | input and textarea (with leading/trailing slots and `dir`), number (scrubbable) + number label, password, search, select, checkbox(es), radio, switch, slider, rating, OTP, chip/token input, colour, file upload, choice grid, handle field (`ui-handle-field`, an @handle with a live availability check), anchor picker, point picker (`ui-point-picker`), editable text, time, phone (`ui-phone-input`, E.164 in and out, searchable country list), form field |
 | `messenger` | `ui-messenger-button` (WhatsApp, Viber or Telegram in its brand colour with its official logo, an optional tick badge; `size="sm"` a 28px small icon button with a 44px tap area), `ui-messenger-switch` (a swipeable "Send next on …" channel switch), `ui-messenger-logo` and `ui-contact-channels` (a person's email and number rows in aligned columns, with messenger buttons under the number; `layout="compact"` for a phone card: one line per contact, the state right after the value, the buttons at the end of the number line) |
 | `combobox` | combobox, multi-select |
 | `datepicker` | date picker, date range picker, calendar |
@@ -128,6 +128,26 @@ tokens and everything else is derived (see `styles/COLOR-SYSTEM.md`).
 | `model` | `ui-model-viewer`: a glTF / GLB 3D model, centred, fitted, softly lit on a transparent canvas, turning slowly (stops under reduced motion); `fixed` makes it a decorative window layer. three.js loaded on first use (install `three`; `UI_MODEL_THREE` to provide another loader) |
 | `behaviors` | swipe, intersect, infinite scroll, virtual list, copy to clipboard, ripple, resize observer, slide transition (views and routes) |
 | `theme` | `UiThemeService`, `ui-theme-provider`, `ui-theme-swatch` (a small picture of a theme from its colours, for a theme picker) |
+
+## Point picker (`ui-point-picker`, 0.148.0)
+
+Places points on a picture: round handles to drag, or tap the picture to move the active one there.
+
+```ts
+import { UiPointPicker, type UiPickerPoint } from '@zouriel/ui/form';
+
+points = signal<UiPickerPoint[]>([{ id: 'a', x: 0.2, y: 0.5, label: 'Start' }]);   // x, y: 0 to 1
+active = signal<string | null>('a');
+```
+
+```html
+<ui-point-picker src="room.jpg" alt="Floor plan" [ratio]="16 / 9" [maxHeight]="360" path
+  [(points)]="points" [(active)]="active" (committed)="saveUndoStep($event)" />
+```
+
+`pointsChange` fires while dragging; `committed` once when a drag, tap or key press that moved a point
+ends. Arrow keys move a focused handle by 0.01 (0.05 with Shift). A drag from a handle never scrolls the
+page; a swipe on the picture does. A handle shows `icon`, or its number.
 
 ## Sign in with Google (`@zouriel/ui/google-sign-in`)
 
@@ -945,7 +965,7 @@ wordings, the sidebar's `sidebarToggle` / `sidebarClose` / `sidebarLabel`, and (
 `dragToReorder`, `adding`, `today`, `notSet`, `chooseMonth`, `chooseYear`, `opensCalendar`, `opensTimePicker`,
 `hours`, `minutes`, `seconds`, `cut`, `copy`, `paste`, `delete`, `lookUp`, `searchWeb`, `share`, `scanText`,
 `fieldRequired`, `thisField`, `sheetSmaller`, `sheetLarger`, `navigationOpen`, `currentStep`, `upcoming`, `openImage`,
-`image`, `meter`, `chosenFiles`, `slider`, `selectionCount`, `clearSelection`, `cancelSelection`, `taskCount`,
+`image`, `meter`, `chosenFiles`, `slider`, `pointPosition`, `selectionCount`, `clearSelection`, `cancelSelection`, `taskCount`,
 `taskStopping`. A few are used by only one library (the doc comment on each key says which);
 both define all of them. `{n}`, `{total}`, `{label}`, `{start}`, `{end}` are filled in
 (`uiFormatString(template, params)`).

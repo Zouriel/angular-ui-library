@@ -9,13 +9,14 @@ import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
 import Tree06Icon from '@hugeicons/core-free-icons/Tree06Icon';
 import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
 import Alert02Icon from '@hugeicons/core-free-icons/Alert02Icon';
+import Home01Icon from '@hugeicons/core-free-icons/Home01Icon';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   UiFormField, UiInput, UiTextarea, UiCheckbox, UiSwitch, UiRadioGroup, UiSelect,
   UiNumberInput, UiPasswordInput, UiSearchInput, type UiSearchSuggestion, UiSlider, UiCheckboxGroup, UiRating, UiOtpInput,
-  UiChipInput, UiEditableText, UiColorPicker, UiFileUpload, UiTimePicker, UiChoiceGrid, UiAnchorPicker, UiTokenInput, UiPhoneInput, UiHandleField,
+  UiChipInput, UiEditableText, UiColorPicker, UiFileUpload, UiTimePicker, UiChoiceGrid, UiAnchorPicker, UiPointPicker, UiTokenInput, UiPhoneInput, UiHandleField,
   UiDocumentChecklist, UiSignaturePad, UiErrorSummary,
-  type UiErrorSummaryItem, type UiChoice, type UiHandleCheck, type UiAnchor, type UiTokenRun, type UiDocumentItem, type UiDocumentUploadEvent, type UiSignatureValue,
+  type UiErrorSummaryItem, type UiChoice, type UiHandleCheck, type UiAnchor, type UiPickerPoint, type UiTokenRun, type UiDocumentItem, type UiDocumentUploadEvent, type UiSignatureValue,
 } from '@zouriel/ui/form';
 import { UiButton, UiIconButton } from '@zouriel/ui/button';
 import { UiCombobox, UiMultiSelect } from '@zouriel/ui/combobox';
@@ -75,7 +76,7 @@ const SLOT_ITEM = `interface UiSlot {
     ReactiveFormsModule, FormsModule, UiDateTimePicker, UiButton, UiIconButton, HugeiconsIconComponent, UiTokenInput,
     UiFormField, UiInput, UiTextarea, UiCheckbox, UiSwitch, UiRadioGroup, UiSelect,
     UiNumberInput, UiPasswordInput, UiSearchInput, UiSlider, UiCheckboxGroup, UiRating, UiOtpInput,
-    UiChipInput, UiEditableText, UiColorPicker, UiFileUpload, UiTimePicker, UiChoiceGrid, UiAnchorPicker, UiPhoneInput, UiHandleField,
+    UiChipInput, UiEditableText, UiColorPicker, UiFileUpload, UiTimePicker, UiChoiceGrid, UiAnchorPicker, UiPointPicker, UiPhoneInput, UiHandleField,
     UiDocumentChecklist, UiSlotPicker, UiSignaturePad, UiErrorSummary,
     UiCombobox, UiMultiSelect, UiDatePicker, UiCalendar, UiDateRangePicker,
     DocPage, DocSection, DocDemo,
@@ -311,6 +312,23 @@ phone = new FormControl<string | null>('+9607771234');
         summary="Themed native range input (arrow keys, Page Up/Down, Home/End). Value type: number; a null value shows min. The filled part of the track follows the value.">
         <doc-demo code="<ui-slider formControlName=&quot;volume&quot; [min]=&quot;0&quot; [max]=&quot;100&quot; [step]=&quot;1&quot; />">
           <ui-slider formControlName="volume" />
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Point picker" selector="ui-point-picker" [api]="pointApi" [outputs]="pointOut"
+        shapes="interface UiPickerPoint { id: string; x: number; y: number; label: string; icon?: IconSvgObject }   // x, y: fractions of the picture"
+        summary="Places points on a picture. Drag a handle, or tap the picture to move the active one there; a focused handle moves with the arrow keys (0.01, with Shift 0.05). A handle shows its icon, or its number. A drag from a handle never scrolls the page on a phone, while a swipe on the picture still does. Screen readers get each handle's label and where it is.">
+        <doc-demo lang="ts + html" code="<ui-point-picker src=&quot;room.jpg&quot; alt=&quot;Floor plan&quot; [ratio]=&quot;16 / 9&quot; [maxHeight]=&quot;360&quot; path
+  [(points)]=&quot;points&quot; [(active)]=&quot;active&quot; (committed)=&quot;saveUndoStep($event)&quot; />">
+          <div class="stack">
+            <ui-point-picker src="demo/sunset.jpg" alt="Sunset over the sea" [ratio]="16 / 9" [maxHeight]="360" [path]="pointPath()"
+              [disabled]="pointsOff()" [(points)]="pickPoints" [(active)]="pickActive" (committed)="pickCommits.set(pickCommits() + 1)" />
+            <div class="row">
+              <ui-switch [ngModel]="pointPath()" (ngModelChange)="pointPath.set($event)" [ngModelOptions]="{ standalone: true }">Join the points</ui-switch>
+              <ui-switch [ngModel]="pointsOff()" (ngModelChange)="pointsOff.set($event)" [ngModelOptions]="{ standalone: true }">Disabled</ui-switch>
+            </div>
+            <span class="muted">{{ pickSummary() }} · moves finished: {{ pickCommits() }}</span>
+          </div>
         </doc-demo>
       </doc-section>
 
@@ -849,6 +867,29 @@ checkHandle = (handle: string) => firstValueFrom(this.http.get<UiHandleCheck>('/
     { name: 'step', type: 'number', default: '1', desc: 'Increment.' },
     { name: 'label', type: 'string', default: "'Slider'", desc: 'aria-label.' },
     { name: 'showValue', type: 'boolean', default: 'true', desc: 'Show numeric value.' },
+  ];
+  protected readonly pickPoints = signal<UiPickerPoint[]>([
+    { id: 'start', x: 0.2, y: 0.7, label: 'Start', icon: Home01Icon },
+    { id: 'middle', x: 0.5, y: 0.4, label: 'Middle' },
+    { id: 'end', x: 0.8, y: 0.6, label: 'End' },
+  ]);
+  protected readonly pickActive = signal<string | null>('middle');
+  protected readonly pointPath = signal(true);
+  protected readonly pointsOff = signal(false);
+  protected readonly pickCommits = signal(0);
+  protected readonly pickSummary = computed(() => this.pickPoints().map((p) => `${p.label} ${Math.round(p.x * 100)}, ${Math.round(p.y * 100)}`).join(' · '));
+  protected readonly pointApi: ApiRow[] = [
+    { name: 'src', type: 'string', default: '— (required)', desc: 'The picture.' },
+    { name: 'alt', type: 'string', default: "''", desc: 'Its text alternative.' },
+    { name: 'ratio', type: 'number', default: "the picture's own", desc: 'Width / height of the frame; the picture covers it. 4/3 until the picture loads.' },
+    { name: 'maxHeight', type: 'number', default: '—', desc: 'Most height in px; the frame narrows to keep its ratio.' },
+    { name: 'points', type: 'UiPickerPoint[] (model)', default: '[]', desc: 'Two-way; pointsChange fires while dragging.' },
+    { name: 'active', type: 'string | null (model)', default: 'null', desc: 'The point a tap on the picture moves. Tapping or moving a handle makes it active.' },
+    { name: 'disabled', type: 'boolean', default: 'false', desc: 'No dragging, tapping or keys; a swipe scrolls from anywhere.' },
+    { name: 'path', type: 'boolean', default: 'false', desc: 'A thin line joining the points in order.' },
+  ];
+  protected readonly pointOut: ApiRow[] = [
+    { name: 'committed', type: 'UiPickerPoint[]', default: '—', desc: 'Once when a drag, tap or key press that moved a point ends: one undo step.' },
   ];
   protected readonly ratingApi: ApiRow[] = [
     { name: 'max', type: 'number', default: '5', desc: 'Number of stars.' },

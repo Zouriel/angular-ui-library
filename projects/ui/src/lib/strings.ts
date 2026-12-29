@@ -407,6 +407,8 @@ export interface UiStrings {
   chosenFiles: string;
   /** Slider default name. */
   slider: string;
+  /** Point picker (0.148.0): where a handle is (`{x}`, `{y}` in percent). */
+  pointPosition: string;
   /** Selection bar (0.51.0): how many are selected (`{n}`). */
   selectionCount: string;
   /** Selection bar: the toggle that unselects everything (it reads Select all until all are selected). */
@@ -750,6 +752,7 @@ export const defaultUiStrings: UiStrings = {
   meter: 'Meter',
   chosenFiles: 'Chosen files',
   slider: 'Slider',
+  pointPosition: '{x}% across, {y}% down',
   selectionCount: '{n} selected',
   clearSelection: 'Clear',
   cancelSelection: 'Cancel selection',
@@ -1062,6 +1065,7 @@ export const uiStringsDv: UiStrings = {
   meter: 'މީޓަރު',
   chosenFiles: 'ހޮވި ފައިލްތައް',
   slider: 'ސްލައިޑަރު',
+  pointPosition: 'ހުރަހަށް {x}%، ތިރިއަށް {y}%',
   selectionCount: '{n} ހޮވިފައި',
   clearSelection: 'ހޮވުން ފޮހެލާ',
   cancelSelection: 'ހޮވުން ހުއްޓާލާ',

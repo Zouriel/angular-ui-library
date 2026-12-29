@@ -91,6 +91,7 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
     { name: 'Error summary', anchor: 'error-summary' },
     { name: 'Checkbox group', anchor: 'checkbox-group' },
     { name: 'Slider', anchor: 'slider' },
+    { name: 'Point picker', anchor: 'point-picker' },
     { name: 'Rating', anchor: 'rating' },
     { name: 'OTP input', anchor: 'otp-input' },
     { name: 'Chip input', anchor: 'chip-input' },
