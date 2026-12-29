@@ -22,7 +22,8 @@ keyboard support, CDK focus handling). About 140 components and directives acros
   this mode; its tint, border, rim and sheen remain.
 
 - **Tokens-only styling**: every component reads CSS custom properties, so a theme is a
-  set of token overrides. Ships **21 current themes**:
+  set of token overrides. Ships **23 current themes**:
+  - **Artsies** and **Artsies Dark** (0.149.0): violet and pink for stories and art, Unbounded headings;
   - **Navy**: Navy Dark and Navy Light (`dark` / `light`), the defaults: Midnight Navy, Powder Blue and Sunflower;
   - **Dark Orange**: a cinematic theme with web fonts and FX;
   - **Maldives** and **Maldives Dark**: a calm sea theme (Poppins) by day and by night, with its own sea backdrops;
@@ -464,6 +465,7 @@ this.theme.toggle();           // glacier <-> glacier-dark, dark <-> light
 | Cinematic | `darkOrange`: ink/ember palette, display + mono fonts, glow | `theme-dark-orange.css` |
 | Sea | `maldives`: Ocean Deep, Lagoon, Coral, Sand and Mist, Poppins; `maldives-dark`: the same sea at night (deep ocean canvas, Foam ink, Lagoon primary, Coral accent). A day/night toggle switches between the two names | `theme-maldives.css` |
 | Addu Tourism Branding | `addu-tourism-branding`: Addu City Digital Hub light theme (Mist canvas, Ink text, Blue primary, Lime accent; Figtree & Lexend; `data-portal` overrides); `addu-tourism-branding-ink`: dark surface island for `ui-theme-provider` | `theme-addu-tourism-branding.css` |
+| Artsies | `artsies`: pale lavender canvas, ink #24124f, a violet primary, pink accent; `artsies-dark`: deep aubergine with a lifted violet. Figtree body, Unbounded 600 headings, pill buttons, 18px cards (0.149.0) | `theme-artsies.css` |
 | Liquid | `rugged` / `rugged-dark` (Desert Sand, Olive Drab, Signal Yellow), `glacier` / `glacier-dark` (Ice White, Glacier Blue, Signal Red), `oxblood` / `oxblood-dark` (Bone, Charcoal, Oxblood), `graphite` / `graphite-dark` (Light Grey, Slate, Safety Orange), `cocoa` / `cocoa-dark` (Cream, Cocoa, Raspberry), `violet` / `violet-dark` (Mist, Ink, Electric Violet), `harbour` / `harbour-dark` (Mist, Navy, Crest Gold; navy primary and its own info blue). Glass surfaces (`provideUiConfig({ glass: true })`) over `ui-liquid-backdrop` | `theme-liquid.css` |
 
 **Legacy themes** still work exactly as before, but new work should use a current theme:
