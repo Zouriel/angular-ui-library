@@ -125,6 +125,15 @@
   --ui-gradient-brand: linear-gradient(90deg, #7a3cff 0%, #c2185b 100%);
   --ui-gradient-brand-contrast: #ffffff;
   --ui-gradient-hero: linear-gradient(160deg, #faf8ff 0%, #efeaff 60%, #ffe6ef 100%);
+  --ui-gradient-frost: linear-gradient(135deg, #cdbcff 0%, #efeaff 100%);
+  --ui-gradient-snow: linear-gradient(135deg, #faf8ff 0%, #efeaff 100%);
+  /* ui-liquid-backdrop: violet and pink pooling on the lavender. */
+  --ui-liquid-main: #faf8ff;
+  --ui-liquid-second: #d9ccff;
+  --ui-liquid-accent: #ff4f8b;
+  --ui-liquid-ink: #24124f;
+  --ui-liquid-second-strength: 55%;
+  --ui-liquid-accent-strength: 16%;
   --ui-gradient-highlight: linear-gradient(180deg, rgba(122, 60, 255, 0.14) 0%, rgba(122, 60, 255, 0) 100%);
   --ui-glow-amber: 0 8px 24px rgba(122, 60, 255, 0.24);
   /* The brand's three colours, as decoration only. */
@@ -232,6 +241,14 @@
   --ui-gradient-brand: linear-gradient(90deg, #ab8bff 0%, #ff6fa0 100%);
   --ui-gradient-brand-contrast: #170c2e;
   --ui-gradient-hero: linear-gradient(160deg, #170c2e 0%, #27184a 60%, #3a1a4a 100%);
+  --ui-gradient-frost: linear-gradient(135deg, #27184a 0%, #4a3390 100%);
+  --ui-gradient-snow: linear-gradient(135deg, #170c2e 0%, #1f123d 100%);
+  --ui-liquid-main: #170c2e;
+  --ui-liquid-second: #7a3cff;
+  --ui-liquid-accent: #ff6fa0;
+  --ui-liquid-ink: #f1ecff;
+  --ui-liquid-second-strength: 16%;
+  --ui-liquid-accent-strength: 10%;
   --ui-gradient-highlight: linear-gradient(180deg, rgba(171, 139, 255, 0.18) 0%, rgba(171, 139, 255, 0) 100%);
   --ui-glow-amber: 0 0 24px rgba(171, 139, 255, 0.28);
   --ui-brand-stripe: linear-gradient(90deg, #ab8bff 0%, #ff6fa0 62%, #ffb21c 100%);
