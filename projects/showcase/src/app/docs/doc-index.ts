@@ -50,6 +50,7 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
     { name: 'Sidebar account', anchor: 'sidebar-account' },
     { name: 'Swipe screens', anchor: 'swipe-screens' },
     { name: 'Scroll story', anchor: 'scroll-story' },
+    { name: 'Shelf', anchor: 'shelf' },
     { name: 'Divider', anchor: 'divider' },
   ],
   'buttons': [
@@ -196,6 +197,8 @@ export const DOC_SECTIONS: Record<string, readonly { name: string; anchor: strin
     { name: 'Chat widget', anchor: 'chat-widget' },
     { name: 'Timeline', anchor: 'timeline' },
     { name: 'Code block', anchor: 'code-block' },
+    { name: 'Cover cards', anchor: 'cover-cards' },
+    { name: 'Comment thread', anchor: 'comment-thread' },
   ],
   'charts': [
     { name: 'Bar chart', anchor: 'bar-chart' },

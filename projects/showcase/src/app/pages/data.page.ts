@@ -49,6 +49,9 @@ import {
 } from '@zouriel/ui/data';
 import { UiChatBubble } from '@zouriel/ui/chat-bubble';
 import { UiChatActions, UiChatComposer, UiChatPanel, UiChatSource, UiChatTyping, UiChatWidget, type UiChatAction, type UiChatLauncher } from '@zouriel/ui/chat-widget';
+import FavouriteIcon from '@hugeicons/core-free-icons/FavouriteIcon';
+import { UiCoverCard, UiCoverGrid } from '@zouriel/ui/card';
+import { UiCommentThread, type UiComment } from '@zouriel/ui/data';
 import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 
 interface Row extends Record<string, unknown> { name: string; role: string; score: number | null; email: string | null; }
@@ -56,7 +59,7 @@ const STATUS = "'neutral' | 'primary' | 'success' | 'warning' | 'danger'";
 
 @Component({
   selector: 'page-data',
-  imports: [HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiFigureBand, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard,
+  imports: [UiCoverCard, UiCoverGrid, UiCommentThread, HugeiconsIconComponent, UiButton, UiIconTile, UiTaskCard, UiTaskGrid, UiFigure, UiFigureRow, UiFigureBand, UiPhotoCard, UiPhotoGrid, UiHelpBand, UiLeaderBlock, UiProjectCard, UiGoalList, UiGoal, UiNewsCard,
     UiText, UiLtr, UiDatePipe, UiTable, UiCell, UiContactChannels, UiMessengerButton, UiList, UiListItem, UiLinkRow, UiLinkRows, UiMetaLine, UiDeadlineList, UiDeadlineRow, UiTopicFilter, UiFacts, UiThemeProvider, UiDateTile, UiContactList, UiPersonCard, UiStepCards, UiStepCard, UiAccordion, UiAccordionItem, UiAccordionLinks, UiBadge, UiChip, UiAvatar, UiAvatarGroup, UiStoreBadge,
     UiCard, UiCardActions, UiStatCard, UiFeatureCard, UiGlassBackdrop, UiInput, UiSegmented, UiDescriptionList, UiTimeline, UiCodeBlock, UiTree, UiTreeNodeEnd, UiTreeTable, UiIconButton, UiChatBubble, UiChatPanel, UiChatWidget, UiChatComposer, UiChatTyping, UiChatActions, UiChatSource, DocPage, DocSection, DocDemo,
   ],
@@ -1140,6 +1143,34 @@ events: UiTimelineItem[] = [
           <ui-code-block language="ts" [code]="sample" />
         </doc-demo>
       </doc-section>
+
+      <doc-section name="Cover cards" anchor="cover-cards" selector="ui-cover-card · ui-cover-grid" [api]="coverApi" [outputs]="coverOut"
+        summary="An upright cover with words under it (0.149.0): a story, a book, a print. The cover and title are one link and the creator a second; a [cover-action] button sits on the cover and never opens the card. The title stops at two lines. With no picture, or one that fails, the cover is a gradient of its colors. ui-cover-grid lays them out in columns of at least min pixels, and always two on a phone.">
+        <doc-demo lang="html" [code]="COVER_CODE">
+          <ui-cover-grid>
+            @for (s of stories; track s.title) {
+              <ui-cover-card [title]="s.title" [src]="s.src" [alt]="s.alt" href="data#cover-cards" [creator]="s.creator" creatorHref="data#cover-cards"
+                [meta]="s.meta" [badge]="s.badge" [progress]="s.progress" [colors]="s.colors">
+                <ui-icon-button cover-action variant="secondary" size="sm" [label]="(saved().has(s.title) ? 'Unsave ' : 'Save ') + s.title" (click)="toggleSaved(s.title)">
+                  <hugeicons-icon [icon]="saveIcon" [size]="16" [strokeWidth]="saved().has(s.title) ? 2.6 : 1.8" />
+                </ui-icon-button>
+              </ui-cover-card>
+            }
+            <ui-cover-card title="Loading" loading />
+          </ui-cover-grid>
+        </doc-demo>
+      </doc-section>
+
+      <doc-section name="Comment thread" anchor="comment-thread" selector="ui-comment-thread" [api]="commentApi" [outputs]="commentOut" [shapes]="commentShapes"
+        summary="Comments with one level of replies and a box to write one (0.149.0). Text is plain text with line breaks kept; times arrive formatted. The app saves on (post) and then calls clear(), so nothing typed is lost when saving fails. With canWrite false the box and Reply give way to the [thread-signed-out] slot. Ctrl or Cmd + Enter posts.">
+        <doc-demo lang="html" [code]="COMMENT_CODE">
+          <div class="block-host"><ui-button variant="outline" size="sm" (click)="signedIn.set(!signedIn())">{{ signedIn() ? 'Show signed out' : 'Show signed in' }}</ui-button></div>
+          <ui-comment-thread #thread [comments]="comments()" [canWrite]="signedIn()" [me]="{ name: 'Sam Rivers' }" [hasMore]="true"
+            (post)="addComment($event); thread.clear()" (like)="likeComment($event)">
+            <p thread-signed-out class="note">Sign in to join in.</p>
+          </ui-comment-thread>
+        </doc-demo>
+      </doc-section>
     </doc-page>
   `,
   styles: `
@@ -1182,6 +1213,76 @@ events: UiTimelineItem[] = [
   `,
 })
 export class DataPage {
+  protected readonly saveIcon = FavouriteIcon;
+  protected readonly saved = signal(new Set<string>());
+  protected toggleSaved(title: string): void {
+    this.saved.update((s) => { const next = new Set(s); if (!next.delete(title)) next.add(title); return next; });
+  }
+  protected readonly stories = [
+    { title: 'The Tide Keeper', src: 'demo/sunset.jpg', alt: 'A sunset over water', creator: 'Mira Sol', meta: ['12 chapters', '3.4K reads'], badge: 'New', progress: 40, colors: ['#3a1d8f', '#ff4f8b'] },
+    { title: 'A very long title about a lighthouse, a ferry and everything that happened between them', src: null, alt: '', creator: 'Ana Reyes', meta: ['1 chapter'], badge: null, progress: null, colors: ['#24124f', '#7a3cff'] },
+    { title: 'Paper Moon', src: null, alt: '', creator: null, meta: [], badge: 'Finished', progress: 100, colors: ['#ff4f8b', '#ffb21c'] },
+  ];
+  protected readonly COVER_CODE = `<ui-cover-grid [min]="160">
+  <ui-cover-card title="The Tide Keeper" [src]="cover" href="/s/tide-keeper" creator="Mira Sol" creatorHref="/u/mira"
+    [meta]="['12 chapters', '3.4K reads']" badge="New" [progress]="40" [colors]="['#3a1d8f', '#ff4f8b']">
+    <ui-icon-button cover-action label="Save">…</ui-icon-button>
+  </ui-cover-card>
+</ui-cover-grid>`;
+  protected readonly coverApi: ApiRow[] = [
+    { name: 'title', type: 'string (required)', default: '—', desc: 'Stops at two lines.' },
+    { name: 'src / alt', type: 'string | null / string', default: "null / ''", desc: 'The cover picture.' },
+    { name: 'href / target', type: 'string | null', default: 'null', desc: 'Makes the cover and title one link; internal links go through UI_LINK_NAVIGATOR.' },
+    { name: 'ratio', type: 'number', default: '2/3', desc: 'Width over height of the cover.' },
+    { name: 'creator / creatorHref / creatorAvatar', type: 'string | null', default: 'null', desc: 'The second line, with a link of its own.' },
+    { name: 'meta', type: 'string[]', default: '[]', desc: 'Short facts, joined by a dot.' },
+    { name: 'badge / badgeTone', type: 'string | null / UiBadgeTone', default: "null / 'media'", desc: 'A word on the cover.' },
+    { name: 'progress', type: 'number | null', default: 'null', desc: '0 to 100: a thin bar at the foot of the cover.' },
+    { name: 'colors', type: 'string[] | null', default: 'null', desc: 'The gradient when there is no picture.' },
+    { name: 'loading', type: 'boolean', default: 'false', desc: 'A skeleton.' },
+    { name: 'ui-cover-grid: min / gap', type: 'number / space step', default: '160 / 4', desc: 'Narrowest column in pixels (never fewer than two columns) and the gap.' },
+  ];
+  protected readonly coverOut: ApiRow[] = [{ name: 'activate', type: 'void', default: '—', desc: 'Without an href, the card was pressed.' }];
+
+  protected readonly signedIn = signal(true);
+  protected readonly comments = signal<UiComment[]>([
+    { id: 'c1', author: 'Mira Sol', badge: 'Author', text: 'Thank you for reading.\nThe next chapter is out on Friday.', time: '2h', likes: 12,
+      replies: [{ id: 'r1', author: 'Ana Reyes', text: 'Cannot wait!', time: '1h', likes: 2, liked: true }], moreReplies: 3 },
+    { id: 'c2', author: 'Tom Baker', text: 'The ferry scene was my favourite.', time: '5h', mine: true, actions: [{ id: 'edit', label: 'Edit' }, { id: 'delete', label: 'Delete', danger: true }] },
+  ]);
+  private posted = 0;
+  protected addComment(p: { text: string; replyTo: string | null }): void {
+    const comment: UiComment = { id: `new-${++this.posted}`, author: 'Sam Rivers', text: p.text, time: 'now', mine: true };
+    this.comments.update((list) => p.replyTo === null ? [comment, ...list] : list.map((c) => c.id === p.replyTo ? { ...c, replies: [...(c.replies ?? []), comment] } : c));
+  }
+  protected likeComment(id: string): void {
+    const flip = (c: UiComment): UiComment => c.id === id ? { ...c, liked: !c.liked, likes: (c.likes ?? 0) + (c.liked ? -1 : 1) } : { ...c, replies: c.replies?.map(flip) };
+    this.comments.update((list) => list.map(flip));
+  }
+  protected readonly COMMENT_CODE = `<ui-comment-thread #thread [comments]="comments" [canWrite]="signedIn" [me]="me" [busy]="saving" [hasMore]="more"
+  (post)="save($event).then(() => thread.clear())" (like)="like($event)" (action)="run($event)" (more)="next()" (moreReplies)="open($event)">
+  <p thread-signed-out>Sign in to join in.</p>
+</ui-comment-thread>`;
+  protected readonly commentShapes = `interface UiComment {
+  id: string; author: string; authorHref?: string; avatar?: string; text: string; time: string;
+  likes?: number; liked?: boolean; mine?: boolean; badge?: string;
+  actions?: { id: string; label: string; danger?: boolean }[];
+  replies?: UiComment[]; moreReplies?: number;
+}`;
+  protected readonly commentApi: ApiRow[] = [
+    { name: 'comments', type: 'UiComment[]', default: '[]', desc: 'Top-level comments, each with one level of replies.' },
+    { name: 'canWrite', type: 'boolean', default: 'true', desc: 'False swaps the box for [thread-signed-out] and hides Reply.' },
+    { name: 'me', type: '{ name, avatar? } | null', default: 'null', desc: 'The avatar beside the box.' },
+    { name: 'maxLength', type: 'number', default: '1000', desc: 'A count shows from 80%.' },
+    { name: 'placeholder / emptyText', type: 'string | null', default: 'null', desc: 'Replace the default words.' },
+    { name: 'busy / loading / hasMore', type: 'boolean', default: 'false', desc: 'Posting; loading comments; more to load.' },
+  ];
+  protected readonly commentOut: ApiRow[] = [
+    { name: 'post', type: '{ text, replyTo: string | null }', default: '—', desc: 'Call clear() once it is saved.' },
+    { name: 'like', type: 'string', default: '—', desc: 'The comment id.' },
+    { name: 'action', type: '{ id, action }', default: '—', desc: 'A menu choice.' },
+    { name: 'more / moreReplies', type: 'void / string', default: '—', desc: 'Load more comments, or a comment’s replies.' },
+  ];
   protected readonly bell = Notification01Icon;
   protected readonly icons = { money: Money03Icon, users: UserGroupIcon, doctor: StethoscopeIcon, ambulance: AmbulanceIcon, medicine: Medicine01Icon, calendar: Calendar03Icon };
   protected readonly fcLayout = signal<UiFeatureLayout>('vertical');

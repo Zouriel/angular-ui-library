@@ -58,6 +58,10 @@ const atollBlocks = blocks(readFileSync(join(here, 'theme-atoll.css'), 'utf8').r
 themes.atoll = { ...defaults, ...pickFrom(atollBlocks, (s) => s === '[data-theme="atoll"]') };
 themes['atoll-dark'] = { ...defaults, ...pickFrom(atollBlocks, (s) => s === '[data-theme="atoll-dark"]') };
 
+/* The artsies pair (theme-artsies.css), each over the library defaults. */
+const artsiesBlocks = blocks(readFileSync(join(here, 'theme-artsies.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+for (const t of ['artsies', 'artsies-dark']) themes[t] = { ...defaults, ...pickFrom(artsiesBlocks, (s) => s === `[data-theme="${t}"]`) };
+
 /* ── Colour maths ─────────────────────────────────────────────────────── */
 function parseColor(v) {
   v = v.trim().toLowerCase();

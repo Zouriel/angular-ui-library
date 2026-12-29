@@ -237,6 +237,8 @@ export class App {
     { value: 'violet-dark', label: 'Violet Dark' },
     { value: 'harbour', label: 'Harbour' },
     { value: 'harbour-dark', label: 'Harbour Dark' },
+    { value: 'artsies', label: 'Artsies' },
+    { value: 'artsies-dark', label: 'Artsies Dark' },
     // Legacy themes last, behind a divider (ui-select has no option groups): still supported, not for new work.
     { value: '', label: '── Legacy ──', disabled: true },
     ...UI_LEGACY_THEMES.map((t) => ({ value: t, label: `${LEGACY_LABELS[t]} (legacy)` })),

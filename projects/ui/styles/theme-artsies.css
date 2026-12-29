@@ -1,0 +1,299 @@
+/*
+ * UI Library — "artsies" theme: a catalogue of stories and art. Violet on a very pale lavender white,
+ * deep violet ink, a pink accent and a warm amber used only as decoration or on dark ink.
+ * "artsies-dark" is the same design on a deep aubergine (not black).
+ *
+ * Soft and generous: cards 18px, fields 14px, pill buttons and chips. Figtree for reading, Unbounded 600
+ * with tight tracking for headings, in modest sizes (it is a very wide face). Solid surfaces.
+ *
+ * Include AFTER tokens.css, then <html data-theme="artsies"> (or "artsies-dark");
+ * UiThemeService.toggle() switches between the two.
+ *
+ * Contrast (WCAG 2.x), checked by contrast-check.mjs: ink 15:1 and help text 7:1 on the page, white on
+ * the violet 5.3:1, dark ink on the lifted violet 6.9:1. White text never sits on the pink #ff4f8b or on amber.
+ */
+
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./fonts/addu-tourism-branding/figtree-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./fonts/addu-tourism-branding/figtree-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("./fonts/artsies/unbounded-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("./fonts/artsies/unbounded-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+[data-theme="artsies"] {
+  --ui-font-default: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-font-display: "Unbounded", "Figtree", system-ui, sans-serif;
+  --ui-font-weight-heading: 600;
+  --ui-line-height-heading: 1.25;
+  --ui-tracking-tight: -0.02em;
+  --ui-tracking-tighter: -0.035em;
+  /* Unbounded is very wide: modest heading sizes, so long words fit a 320px screen. */
+  --ui-font-size-h1: 1.75rem;
+  --ui-font-size-h2: 1.375rem;
+  --ui-font-size-h3: 1.125rem;
+  --ui-font-size-display-xl: 2.25rem;
+  --ui-font-size-display-lg: 2rem;
+  --ui-font-size-title: 1.375rem;
+  --ui-font-size-stat: 2rem;
+  --ui-radius: 12px;
+  --ui-radius-lg: 18px;
+  --ui-radius-xl: 24px;
+  --ui-field-radius: 14px;
+  --ui-button-radius: var(--ui-radius-pill);
+  color-scheme: light;
+  /* Glass is not part of the design; these keep it readable where an app turns it on. */
+  --ui-glass-sheet-floor: 0.87;
+  --ui-glass-sheet-ceiling: 1;
+  --ui-glass-clear-floor: 0.46;
+  --ui-glass-clear-ceiling: 1;
+  --ui-glass-card-floor: 0.92;
+  --ui-glass-card-ceiling: 1.0;
+  
+  --ui-color-bg: #faf8ff;
+  --ui-color-surface: #ffffff;
+  --ui-color-surface-raised: #ffffff;
+  --ui-color-surface-subtle: #f3efff;
+  --ui-color-surface-hover: #f1ecff;
+  --ui-color-elevated-hover: #f4f0ff;
+  --ui-color-text: #24124f;
+  --ui-color-text-secondary: #43326f;
+  --ui-color-text-muted: #5b4f80;
+  --ui-color-text-disabled: #a49bc0;
+  --ui-skeleton-base: #ebe5fb;
+  --ui-skeleton-highlight: #f5f2fe;
+  --ui-color-border: #e4dcf7;
+  --ui-color-border-subtle: #efeaff;
+  --ui-color-border-strong: #7d72a0;
+  
+  --ui-color-primary: #7a3cff;
+  --ui-color-primary-hover: #682ce8;
+  --ui-color-primary-active: #5a21cc;
+  --ui-color-primary-contrast: #ffffff;
+  --ui-color-secondary: #efeaff;
+  --ui-color-secondary-hover: #e3dbff;
+  --ui-color-secondary-contrast: #24124f;
+  --ui-color-accent: #ff4f8b;
+  --ui-color-accent-contrast: #24124f;
+  --ui-color-accent-subtle: #ffe6ef;
+  --ui-color-accent-strong: #c2185b;
+  --ui-color-info: #2b55c4;
+  --ui-color-info-contrast: #ffffff;
+  --ui-color-success: #1c6b45;
+  --ui-color-success-contrast: #ffffff;
+  --ui-color-warning: #855300;
+  --ui-color-warning-contrast: #ffffff;
+  --ui-color-danger: #b3232f;
+  --ui-color-danger-hover: #951b27;
+  --ui-color-danger-contrast: #ffffff;
+  --ui-color-selected: rgba(122, 60, 255, 0.11);
+  --ui-color-track: #e4dcf7;
+  --ui-color-overlay: rgba(36, 18, 79, 0.45);
+  --ui-color-icon: #5b4f80;
+  --ui-switch-track: #7d72a0;
+  
+  --ui-rating-fill: #c77d00;
+  --ui-cursor-color: #24124f;
+  --ui-section-label-bracket: #ff4f8b;
+  --ui-scroll-progress-track: rgba(36, 18, 79, 0.08);
+  
+  --ui-gradient-brand: linear-gradient(90deg, #7a3cff 0%, #c2185b 100%);
+  --ui-gradient-brand-contrast: #ffffff;
+  --ui-gradient-hero: linear-gradient(160deg, #faf8ff 0%, #efeaff 60%, #ffe6ef 100%);
+  --ui-gradient-highlight: linear-gradient(180deg, rgba(122, 60, 255, 0.14) 0%, rgba(122, 60, 255, 0) 100%);
+  --ui-glow-amber: 0 8px 24px rgba(122, 60, 255, 0.24);
+  /* The brand's three colours, as decoration only. */
+  --ui-brand-stripe: linear-gradient(90deg, #7a3cff 0%, #ff4f8b 62%, #ffb21c 100%);
+  
+  --ui-glass-bg: rgba(255, 255, 255, 0.9);
+  --ui-glass-border: rgba(36, 18, 79, 0.1);
+  --ui-shadow-1: 0 1px 2px rgba(36, 18, 79, 0.06);
+  --ui-shadow-2: 0 10px 28px rgba(36, 18, 79, 0.13);
+  --ui-shadow-3: 0 22px 56px rgba(36, 18, 79, 0.2);
+  
+  --ui-map-route-primary: #6a2ce8;
+  --ui-map-route-success: #1c6b45;
+  --ui-map-route-danger: #b3232f;
+  
+  /* Chart series (ui-bar-chart): 1 is the primary, the rest reference steps. */
+  --ui-chart-1: #7a3cff;
+  --ui-chart-2: #1baf7a;
+  --ui-chart-3: #eda100;
+  --ui-chart-4: #e87ba4;
+  --ui-chart-5: #2a78d6;
+  --ui-chart-6: #d95926;
+}
+
+[data-theme="artsies"] ::selection {
+  background: rgba(122, 60, 255, 0.22);
+  color: #24124f;
+}
+
+[data-theme="artsies-dark"] {
+  --ui-font-default: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-font-display: "Unbounded", "Figtree", system-ui, sans-serif;
+  --ui-font-weight-heading: 600;
+  --ui-line-height-heading: 1.25;
+  --ui-tracking-tight: -0.02em;
+  --ui-tracking-tighter: -0.035em;
+  /* Unbounded is very wide: modest heading sizes, so long words fit a 320px screen. */
+  --ui-font-size-h1: 1.75rem;
+  --ui-font-size-h2: 1.375rem;
+  --ui-font-size-h3: 1.125rem;
+  --ui-font-size-display-xl: 2.25rem;
+  --ui-font-size-display-lg: 2rem;
+  --ui-font-size-title: 1.375rem;
+  --ui-font-size-stat: 2rem;
+  --ui-radius: 12px;
+  --ui-radius-lg: 18px;
+  --ui-radius-xl: 24px;
+  --ui-field-radius: 14px;
+  --ui-button-radius: var(--ui-radius-pill);
+  color-scheme: dark;
+  --ui-glass-sheet-floor: 0;
+  --ui-glass-sheet-ceiling: 0.3;
+  --ui-glass-clear-floor: 0;
+  --ui-glass-clear-ceiling: 0.85;
+  --ui-glass-card-floor: 0.0;
+  --ui-glass-card-ceiling: 0.23;
+  
+  --ui-color-bg: #170c2e;
+  --ui-color-surface: #1f123d;
+  --ui-color-surface-raised: #27184a;
+  --ui-color-surface-subtle: #211441;
+  --ui-color-surface-hover: #2e1e55;
+  --ui-color-elevated-hover: #35245f;
+  --ui-color-text: #f1ecff;
+  --ui-color-text-secondary: #d4cbf2;
+  --ui-color-text-muted: #b3a8da;
+  --ui-color-text-disabled: #6f6394;
+  --ui-skeleton-base: #362660;
+  --ui-skeleton-highlight: #402e6e;
+  --ui-color-border: #3d2c66;
+  --ui-color-border-subtle: #2f2055;
+  --ui-color-border-strong: #8c79bd;
+  
+  --ui-color-primary: #ab8bff;
+  --ui-color-primary-hover: #bba0ff;
+  --ui-color-primary-active: #c9b3ff;
+  --ui-color-primary-contrast: #170c2e;
+  --ui-color-secondary: #33225c;
+  --ui-color-secondary-hover: #3e2b6c;
+  --ui-color-secondary-contrast: #f1ecff;
+  --ui-color-accent: #ff6fa0;
+  --ui-color-accent-contrast: #170c2e;
+  --ui-color-accent-subtle: rgba(255, 111, 160, 0.18);
+  --ui-color-accent-strong: #ff8db5;
+  --ui-color-info: #93b2ff;
+  --ui-color-info-contrast: #170c2e;
+  --ui-color-success: #73d6a4;
+  --ui-color-success-contrast: #170c2e;
+  --ui-color-warning: #ffb21c;
+  --ui-color-warning-contrast: #24124f;
+  --ui-color-danger: #ff8f94;
+  --ui-color-danger-hover: #ffa6aa;
+  --ui-color-danger-contrast: #170c2e;
+  --ui-color-selected: rgba(171, 139, 255, 0.18);
+  --ui-color-track: #3d2c66;
+  --ui-color-overlay: rgba(8, 3, 20, 0.66);
+  --ui-color-icon: #b3a8da;
+  --ui-switch-track: #8c79bd;
+  
+  --ui-rating-fill: #ffb21c;
+  --ui-cursor-color: #f1ecff;
+  --ui-section-label-bracket: #ff6fa0;
+  --ui-scroll-progress-track: rgba(241, 236, 255, 0.1);
+  
+  --ui-gradient-brand: linear-gradient(90deg, #ab8bff 0%, #ff6fa0 100%);
+  --ui-gradient-brand-contrast: #170c2e;
+  --ui-gradient-hero: linear-gradient(160deg, #170c2e 0%, #27184a 60%, #3a1a4a 100%);
+  --ui-gradient-highlight: linear-gradient(180deg, rgba(171, 139, 255, 0.18) 0%, rgba(171, 139, 255, 0) 100%);
+  --ui-glow-amber: 0 0 24px rgba(171, 139, 255, 0.28);
+  --ui-brand-stripe: linear-gradient(90deg, #ab8bff 0%, #ff6fa0 62%, #ffb21c 100%);
+  
+  --ui-glass-bg: rgba(31, 18, 61, 0.86);
+  --ui-glass-border: rgba(241, 236, 255, 0.12);
+  --ui-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --ui-shadow-2: 0 10px 28px rgba(0, 0, 0, 0.44);
+  --ui-shadow-3: 0 22px 56px rgba(0, 0, 0, 0.56);
+  
+  --ui-map-route-primary: #c1a8ff;
+  --ui-map-route-success: #73d6a4;
+  --ui-map-route-danger: #ff8f94;
+  
+  /* Chart series. */
+  --ui-chart-1: #9a78f5;
+  --ui-chart-2: #c98500;
+  --ui-chart-3: #d55181;
+  --ui-chart-4: #3987e5;
+  --ui-chart-5: #199e70;
+  --ui-chart-6: #63b5cf;
+}
+
+[data-theme="artsies-dark"] ::selection {
+  background: rgba(171, 139, 255, 0.34);
+  color: #ffffff;
+}
+
+/* The theme's own type scale at the larger text sizes (tokens.css scales the rest). */
+[data-theme="artsies"][data-text-size="large"] {
+  --ui-font-size-h1: calc(1.75rem * 1.15);
+  --ui-font-size-h2: calc(1.375rem * 1.15);
+  --ui-font-size-h3: calc(1.125rem * 1.15);
+  --ui-font-size-display-xl: calc(2.25rem * 1.15);
+  --ui-font-size-display-lg: calc(2rem * 1.15);
+  --ui-font-size-title: calc(1.375rem * 1.15);
+  --ui-font-size-stat: calc(2rem * 1.15);
+}
+[data-theme="artsies-dark"][data-text-size="large"] {
+  --ui-font-size-h1: calc(1.75rem * 1.15);
+  --ui-font-size-h2: calc(1.375rem * 1.15);
+  --ui-font-size-h3: calc(1.125rem * 1.15);
+  --ui-font-size-display-xl: calc(2.25rem * 1.15);
+  --ui-font-size-display-lg: calc(2rem * 1.15);
+  --ui-font-size-title: calc(1.375rem * 1.15);
+  --ui-font-size-stat: calc(2rem * 1.15);
+}
+[data-theme="artsies"][data-text-size="larger"] {
+  --ui-font-size-h1: calc(1.75rem * 1.3);
+  --ui-font-size-h2: calc(1.375rem * 1.3);
+  --ui-font-size-h3: calc(1.125rem * 1.3);
+  --ui-font-size-display-xl: calc(2.25rem * 1.3);
+  --ui-font-size-display-lg: calc(2rem * 1.3);
+  --ui-font-size-title: calc(1.375rem * 1.3);
+  --ui-font-size-stat: calc(2rem * 1.3);
+}
+[data-theme="artsies-dark"][data-text-size="larger"] {
+  --ui-font-size-h1: calc(1.75rem * 1.3);
+  --ui-font-size-h2: calc(1.375rem * 1.3);
+  --ui-font-size-h3: calc(1.125rem * 1.3);
+  --ui-font-size-display-xl: calc(2.25rem * 1.3);
+  --ui-font-size-display-lg: calc(2rem * 1.3);
+  --ui-font-size-title: calc(1.375rem * 1.3);
+  --ui-font-size-stat: calc(2rem * 1.3);
+}

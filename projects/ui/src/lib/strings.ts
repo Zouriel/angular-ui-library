@@ -538,6 +538,23 @@ export interface UiStrings {
   rtLinkNewTab: string;
   rtImageAlt: string;
   rtCharCount: string;
+  /** Cover card: what its progress bar says to screen readers (`{n}` is 0-100). */
+  coverProgress: string;
+  /** Shelf: the heading's link when it has no linkLabel, and its two arrow buttons. */
+  shelfSeeAll: string;
+  shelfBack: string;
+  shelfForward: string;
+  /** Comment thread: the list's name, the boxes, their buttons (`{name}` is the author, `{n}` a count). */
+  comments: string;
+  commentPlaceholder: string;
+  commentReplyTo: string;
+  commentPost: string;
+  commentReply: string;
+  commentLike: string;
+  commentActions: string;
+  commentMoreReplies: string;
+  commentLoadMore: string;
+  commentNone: string;
 }
 
 export const defaultUiStrings: UiStrings = {
@@ -846,6 +863,20 @@ export const defaultUiStrings: UiStrings = {
   rtLinkNewTab: 'Open in new tab',
   rtImageAlt: 'Alt text',
   rtCharCount: '{count} / {max}',
+  coverProgress: '{n}% done',
+  shelfSeeAll: 'See all',
+  shelfBack: 'Scroll back',
+  shelfForward: 'Scroll forward',
+  comments: 'Comments',
+  commentPlaceholder: 'Add a comment',
+  commentReplyTo: 'Reply to {name}',
+  commentPost: 'Post',
+  commentReply: 'Reply',
+  commentLike: 'Like the comment by {name} ({n})',
+  commentActions: 'Actions for the comment by {name}',
+  commentMoreReplies: 'Show {n} more replies',
+  commentLoadMore: 'Load more comments',
+  commentNone: 'No comments yet',
 };
 
 /**
@@ -1160,6 +1191,20 @@ export const uiStringsDv: UiStrings = {
   rtLinkNewTab: 'އައު ޓެބެއްގައި ހުޅުވާ',
   rtImageAlt: 'ފޮޓޯގެ ތަފްޞީލު',
   rtCharCount: '{max} ގެ ތެރެއިން {count} އަކުރު',
+  coverProgress: '{n}% ނިމިފައި',
+  shelfSeeAll: 'ހުރިހާ އެއްޗެއް ބަލާ',
+  shelfBack: 'ފަހަތަށް',
+  shelfForward: 'ކުރިއަށް',
+  comments: 'ކޮމެންޓްތައް',
+  commentPlaceholder: 'ކޮމެންޓެއް ލިޔުއްވާ',
+  commentReplyTo: '{name} އަށް ޖަވާބު',
+  commentPost: 'ފޮނުވާ',
+  commentReply: 'ޖަވާބު',
+  commentLike: '{name} ގެ ކޮމެންޓް ލައިކް ކުރޭ ({n})',
+  commentActions: '{name} ގެ ކޮމެންޓަށް ކުރެވޭ ކަންތައް',
+  commentMoreReplies: 'އިތުރު {n} ޖަވާބު ދައްކާ',
+  commentLoadMore: 'އިތުރު ކޮމެންޓް ދައްކާ',
+  commentNone: 'އަދި ކޮމެންޓެއް ނެތް',
 };
 
 /** Fills `{name}` placeholders in a built-in word: `uiFormatString(strings.remove, { label: 'Tea' })`. Unknown

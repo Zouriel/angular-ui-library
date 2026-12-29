@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, Directive, TemplateRef, computed, contentChild, inject, input, output, signal, viewChildren } from '@angular/core';
+import { uiPosterFallback } from '@zouriel/ui';
 import { UiDragItem, UiDragService, UiDropTarget } from '@zouriel/ui/drag';
 import { UiScrim } from './scrim';
 
@@ -84,13 +85,8 @@ export class UiPosterAction {
   }
 }
 
-/** The gradient a poster without a picture shows. Shared with ui-poster-view so both agree. */
-export function uiPosterFallback(colors?: string[] | null): string {
-  const c = (colors ?? []).filter(Boolean);
-  if (c.length >= 2) return `linear-gradient(160deg, ${c.join(', ')})`;
-  if (c.length === 1) return `linear-gradient(160deg, ${c[0]}, color-mix(in srgb, ${c[0]} 55%, var(--ui-color-bg)))`;
-  return 'linear-gradient(160deg, color-mix(in srgb, var(--ui-color-primary) 70%, var(--ui-color-bg)), color-mix(in srgb, var(--ui-color-accent) 60%, var(--ui-color-bg)))';
-}
+/** The gradient a poster without a picture shows (lives in `@zouriel/ui`; exported here too, as before). */
+export { uiPosterFallback };
 
 /**
  * `ui-poster-grid`: a grid of same-shape picture tiles (`ratio`, width / height): 2 columns on a phone,

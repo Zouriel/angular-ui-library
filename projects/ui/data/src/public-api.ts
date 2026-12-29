@@ -8,3 +8,4 @@ export * from './facts';
 export * from '@zouriel/ui/chat-bubble';
 export * from './date-tile';
 export * from './contact-list';
+export * from './comment-thread';

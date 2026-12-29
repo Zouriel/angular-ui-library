@@ -9,9 +9,13 @@ import { UiText } from '@zouriel/ui/text';
 import { UiBadge } from '@zouriel/ui/badge';
 import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
 
+import { UiShelf } from '@zouriel/ui/layout';
+import { UiCoverCard } from '@zouriel/ui/card';
+
 @Component({
   selector: 'page-layout',
   imports: [
+    UiShelf, UiCoverCard,
     UiGrid, UiStack, UiSpacer, UiAspectRatio, UiScrollArea, UiSplitter, UiDivider, UiBadge, UiPanelSection, UiButton, UiSegmented, UiSideNav, UiSidebarLayout, UiSidebarAccount, UiMenu, UiFloatingPanel, UiSwipeScreens, UiSwipeScreen, UiScrollStory, UiStoryStep, UiText, UiMap,
     DocPage, DocSection, DocDemo,
   ],
@@ -267,6 +271,17 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
         </doc-demo>
       </doc-section>
 
+      <doc-section name="Shelf" selector="ui-shelf" [api]="shelfApi"
+        summary="A titled row that scrolls sideways (0.149.0), for covers or any cards. Each projected element is one item, itemWidth wide. Touch scrolls it; with a mouse, arrows appear only where there is somewhere to go. It never widens the page.">
+        <doc-demo lang="html" [code]="SHELF_CODE">
+          <ui-shelf heading="Trending this week" description="What people are reading" href="layout#shelf">
+            @for (s of shelfItems; track s.title) {
+              <ui-cover-card [title]="s.title" [creator]="s.creator" [meta]="[s.meta]" [colors]="s.colors" href="layout#shelf" />
+            }
+          </ui-shelf>
+        </doc-demo>
+      </doc-section>
+
       <doc-section name="Divider" selector="ui-divider" [api]="dividerApi"
         summary="Horizontal or vertical separator (role=separator), optionally with a centered label (horizontal only). A vertical divider stretches to the height of its row.">
         <doc-demo code="<ui-divider />
@@ -329,6 +344,21 @@ import { DocPage, DocSection, DocDemo, type ApiRow } from '../docs/docs-ui';
   `,
 })
 export class LayoutPage {
+  protected readonly shelfItems = ['The Tide Keeper', 'Paper Moon', 'North of the Reef', 'Small Hours', 'The Glass Orchard', 'Ferry at Dawn', 'Lantern Street', 'Salt and Ink'].map((title, i) => ({
+    title, creator: ['Mira Sol', 'Ana Reyes', 'Tom Baker'][i % 3], meta: `${i + 3} chapters`,
+    colors: [['#3a1d8f', '#ff4f8b'], ['#24124f', '#7a3cff'], ['#ff4f8b', '#ffb21c'], ['#155e75', '#7a3cff']][i % 4],
+  }));
+  protected readonly SHELF_CODE = `<ui-shelf heading="Trending this week" description="What people are reading" href="/trending" linkLabel="See all">
+  <ui-cover-card title="The Tide Keeper" href="/s/tide-keeper" />
+  …
+</ui-shelf>`;
+  protected readonly shelfApi: ApiRow[] = [
+    { name: 'heading', type: 'string (required)', default: '—', desc: 'The row\u2019s h2, and its name to screen readers.' },
+    { name: 'description', type: 'string | null', default: 'null', desc: 'A line under it.' },
+    { name: 'href / linkLabel', type: 'string | null', default: "null / 'See all'", desc: 'The link at the end of the heading.' },
+    { name: 'itemWidth', type: 'number', default: '168', desc: 'Pixels per item.' },
+    { name: 'label', type: 'string | null', default: 'null', desc: 'Names the scrolling row, if the heading is not enough.' },
+  ];
   protected readonly SWIPE_CODE = `<ui-swipe-screens [(index)]="screen">
   <ui-swipe-screen label="Chat"> <app-chat (openMap)="screen.set(1)" /> </ui-swipe-screen>
   <!-- The map keeps its drags; a drag from its leading edge swipes back. -->

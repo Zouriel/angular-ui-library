@@ -150,7 +150,7 @@ this.theme.theme();    // current theme (signal)"></doc-demo>
       </doc-section>
 
       <doc-section name="Themes" selector="data-theme"
-        summary="Twenty-seven current themes. dark and light are the Navy colour system in tokens.css (also navy-dark and navy): Midnight Navy, Powder Blue and Sunflower. darkOrange (theme-dark-orange.css) also changes the fonts; maldives and maldives-dark (theme-maldives.css) set Poppins and have their own sea backdrops. addu-tourism-branding (theme-addu-tourism-branding.css) is the Addu City Digital Hub light theme with portal overrides via data-portal, and addu-tourism-branding-ink is its dark surface island for ui-theme-provider. addu-hub (theme-addu-hub.css) is the Council main site's theme (white canvas, grey bands, 8/10/14 corners, 48px controls, uppercase navigation, the same fonts) with the addu-hub-ink island for its footer. The fourteen liquid themes in theme-liquid.css (rugged, glacier, oxblood, graphite, cocoa, violet and harbour, each with a -dark night twin) are made for glass surfaces over ui-liquid-backdrop; harbour (Mist, Navy, Crest Gold) is a navy for public services, with its own info blue so every status colour differs. The legacy themes below still work unchanged but are not for new work. Each tile is a ui-theme-provider island; Use sets it for the whole page.">
+        summary="Twenty-nine current themes. dark and light are the Navy colour system in tokens.css (also navy-dark and navy): Midnight Navy, Powder Blue and Sunflower. darkOrange (theme-dark-orange.css) also changes the fonts; maldives and maldives-dark (theme-maldives.css) set Poppins and have their own sea backdrops. addu-tourism-branding (theme-addu-tourism-branding.css) is the Addu City Digital Hub light theme with portal overrides via data-portal, and addu-tourism-branding-ink is its dark surface island for ui-theme-provider. addu-hub (theme-addu-hub.css) is the Council main site's theme (white canvas, grey bands, 8/10/14 corners, 48px controls, uppercase navigation, the same fonts) with the addu-hub-ink island for its footer. The fourteen liquid themes in theme-liquid.css (rugged, glacier, oxblood, graphite, cocoa, violet and harbour, each with a -dark night twin) are made for glass surfaces over ui-liquid-backdrop; harbour (Mist, Navy, Crest Gold) is a navy for public services, with its own info blue so every status colour differs. artsies and artsies-dark (theme-artsies.css, 0.149.0) are for a place for stories and art: violet and pink on lavender or aubergine, wide Unbounded headings, pill buttons. The legacy themes below still work unchanged but are not for new work. Each tile is a ui-theme-provider island; Use sets it for the whole page.">
         <div class="themes">
           @for (t of themes; track t.name) {
             <ui-theme-provider [theme]="t.name" class="ui-surface tile">
@@ -425,6 +425,8 @@ previews: Record<string, UiThemeSwatchColors> = {
     { name: 'violet-dark', file: 'theme-liquid.css' },
     { name: 'harbour', file: 'theme-liquid.css' },
     { name: 'harbour-dark', file: 'theme-liquid.css' },
+    { name: 'artsies', file: 'theme-artsies.css' },
+    { name: 'artsies-dark', file: 'theme-artsies.css' },
   ];
   protected readonly legacyThemes = [
     { name: 'winterDark', file: 'tokens.css (alias of navy-dark)' },
@@ -446,6 +448,7 @@ previews: Record<string, UiThemeSwatchColors> = {
   | 'dark' | 'light' | 'navy' | 'navy-dark' | 'darkOrange' | 'maldives' | 'maldives-dark' | 'addu-tourism-branding' | 'addu-tourism-branding-ink' | 'addu-hub' | 'addu-hub-ink' | 'atoll' | 'atoll-dark'
   | 'rugged' | 'rugged-dark' | 'glacier' | 'glacier-dark' | 'oxblood' | 'oxblood-dark'
   | 'graphite' | 'graphite-dark' | 'cocoa' | 'cocoa-dark' | 'violet' | 'violet-dark' | 'harbour' | 'harbour-dark'
+  | 'artsies' | 'artsies-dark'
   // legacy (@deprecated): the Winter aliases and the palette skins
   | 'winterDark' | 'winterLight'
   | 'lightOrange' | 'lightPink' | 'darkPink' | 'goldBlack' | 'goldRed'

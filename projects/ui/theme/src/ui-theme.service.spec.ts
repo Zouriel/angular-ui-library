@@ -30,7 +30,7 @@ describe('UiThemeService', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('glacier');
   });
 
-  for (const day of ['navy', 'maldives', 'rugged', 'glacier', 'oxblood', 'graphite', 'cocoa', 'violet', 'harbour']) {
+  for (const day of ['navy', 'maldives', 'rugged', 'glacier', 'oxblood', 'graphite', 'cocoa', 'violet', 'harbour', 'artsies']) {
     it(`toggles ${day} <-> ${day}-dark`, () => {
       service.set(day);
       service.toggle();
@@ -68,7 +68,7 @@ describe('theme roster', () => {
     const legacy = [...UI_LEGACY_THEMES];
     expect(current.filter((t) => (legacy as string[]).includes(t))).toEqual([]);
     expect([...current, ...legacy].sort()).toEqual(stylesheetThemes());
-    expect(current.length + legacy.length).toBe(39);
+    expect(current.length + legacy.length).toBe(41);
   });
 
   it('names exactly the old palette skins and the Winter aliases as legacy', () => {

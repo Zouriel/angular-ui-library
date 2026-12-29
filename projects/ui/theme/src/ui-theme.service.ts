@@ -36,6 +36,9 @@ import { Injectable, effect, inject, signal } from '@angular/core';
  *   `graphite-dark` (Light Grey, Slate, Safety Orange), `cocoa` / `cocoa-dark` (Cream, Cocoa,
  *   Raspberry), `violet` / `violet-dark` (Mist, Ink, Electric Violet) and `harbour` /
  *   `harbour-dark` (Mist, Navy, Crest Gold: navy primary, distinct semantic colours with its own info blue).
+ * - `artsies` / `artsies-dark`, a day/night pair for a catalogue of stories and art (violet ink on pale
+ *   lavender, pink accent; deep aubergine at night; Figtree and Unbounded; soft corners, pill buttons), in
+ *   `@zouriel/ui/styles/theme-artsies.css`.
  *
  * Legacy themes (still supported, but new work should use a current theme; see
  * {@link UI_LEGACY_THEMES} and {@link isLegacyTheme}):
@@ -78,6 +81,8 @@ export type UiTheme =
   | 'violet-dark'
   | 'harbour'
   | 'harbour-dark'
+  | 'artsies'
+  | 'artsies-dark'
   /** @deprecated The retired Winter name: an alias of `navy-dark` (use `dark` or `navy-dark`). */
   | 'winterDark'
   /** @deprecated The retired Winter name: an alias of `navy` (use `light` or `navy`). */
@@ -133,6 +138,8 @@ export const UI_CURRENT_THEMES = [
   'violet-dark',
   'harbour',
   'harbour-dark',
+  'artsies',
+  'artsies-dark',
 ] as const;
 
 /**
@@ -166,7 +173,7 @@ export function isLegacyTheme(name: string): name is UiLegacyTheme {
 }
 
 /** Built-in themes that come as a day/night pair named `x` and `x-dark`. */
-const UI_DAY_NIGHT_PAIRS: readonly string[] = ['navy', 'maldives', 'rugged', 'glacier', 'oxblood', 'graphite', 'cocoa', 'violet', 'harbour'];
+const UI_DAY_NIGHT_PAIRS: readonly string[] = ['navy', 'maldives', 'rugged', 'glacier', 'oxblood', 'graphite', 'cocoa', 'violet', 'harbour', 'artsies'];
 
 /**
  * Global theme controller. Drives `data-theme` on the document root so the
@@ -196,7 +203,7 @@ export class UiThemeService {
 
   /**
    * Flips day and night: `dark` <-> `light`, a built-in `x` / `x-dark` pair (`navy`, `maldives`,
-   * `rugged`, `glacier`, `oxblood`, `graphite`, `cocoa`, `violet`, `harbour`) to its other half, and the
+   * `rugged`, `glacier`, `oxblood`, `graphite`, `cocoa`, `violet`, `harbour`, `artsies`) to its other half, and the
    * deprecated `winterDark` <-> `winterLight`; from any other theme it goes to `dark`.
    */
   toggle(): void {

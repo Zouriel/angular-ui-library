@@ -190,6 +190,7 @@ type UiStatus = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';`;
     { title: 'Addu Hub', file: 'theme-addu-hub.css', themes: ['addu-hub', 'addu-hub-ink'] },
     { title: 'Atoll', file: 'theme-atoll.css', themes: ['atoll', 'atoll-dark'] },
     { title: 'Liquid', file: 'theme-liquid.css', themes: ['rugged', 'rugged-dark', 'glacier', 'glacier-dark', 'oxblood', 'oxblood-dark', 'graphite', 'graphite-dark', 'cocoa', 'cocoa-dark', 'violet', 'violet-dark', 'harbour', 'harbour-dark'] },
+    { title: 'Artsies', file: 'theme-artsies.css', themes: ['artsies', 'artsies-dark'] },
     { title: 'Legacy: palettes', file: 'theme-palettes.css (still supported, not for new work)', themes: ['lightOrange', 'lightPink', 'lightTeal', 'lightPurple', 'lightPurpleGold', 'darkPink', 'darkTeal', 'darkPurple', 'goldBlack', 'goldRed'] },
     { title: 'Legacy: Winter names', file: 'tokens.css (aliases of navy-dark and navy)', themes: ['winterDark', 'winterLight'] },
   ];

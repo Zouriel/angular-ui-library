@@ -18,3 +18,4 @@ export * from './news-card';
 export * from './photo-list';
 export * from './person-card';
 export * from './step-card';
+export * from './cover-card';
