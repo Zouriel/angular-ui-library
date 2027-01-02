@@ -483,7 +483,7 @@ merge(e: UiPosterDrop) { /* e.dragged, e.target, e.draggedIndex, e.targetIndex *
   protected readonly coverApi: ApiRow[] = [
     { name: 'src', type: 'string | null', default: 'null', desc: 'Decorative cover URL; missing or broken uses the page surface.' },
     { name: 'minHeight', type: 'number | null', default: '272 / 320 wide', desc: 'Minimum height in px; null uses the responsive default.' },
-    { name: 'fadeBottom · scrimTop · scrimStart', type: 'boolean', default: 'true', desc: 'Bottom-to-page fade and subtle contrast layers.' },
+    { name: 'fadeBottom · scrimTop · scrimStart', type: 'boolean', default: 'true', desc: 'Bottom-to-page fade, and shades that keep the light text readable on any picture, a white one too.' },
     { name: 'coverMenu', type: 'readonly UiMenuItem[]', default: '[]', desc: 'Non-empty makes the cover an accessible menu trigger.' },
     { name: 'coverActionLabel', type: 'string', default: "'Change cover image'", desc: 'Accessible name of the editable cover.' },
     { name: 'position / repositionable', type: 'UiRepositionPosition / boolean', default: 'center / false', desc: 'Saved focal point and in-place editing state.' },

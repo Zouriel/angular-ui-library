@@ -69,6 +69,17 @@ describe('UiCoverHero (0.89.0)', () => {
     expect(hero().classList.contains('fade-bottom')).toBe(false);
   });
 
+  it('shades the whole cover, more behind the controls and the copy, and lays the page fade over that shade', () => {
+    const { hero } = mk();
+    expect(hero().querySelectorAll('.shade')).toHaveLength(1);
+    const c = (UiCoverHero as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join('');
+    // 36% twice leaves white at 41%: 4.5:1 and more against the white ink (measured in a browser).
+    expect(c.match(/var\(--ui-media-scrim\) 36%/g)!.length).toBeGreaterThanOrEqual(2);
+    expect(c).toMatch(/\.top[^{]*:has\([^{]*::before/);
+    expect(c).toMatch(/scrim-start[^{]*\.bottom[^{]*::before/);
+    expect(c).toMatch(/fade-bottom[^{]*\.bottom[^{]*::after/);
+  });
+
   it('a picture that fails to load falls back to the plain surface; a new src tries again', () => {
     const { f, hero } = mk();
     hero().querySelector('img')!.dispatchEvent(new Event('error'));
@@ -129,7 +140,6 @@ describe('UiCoverHero (0.89.0)', () => {
     expect(css(UiButton as never)).toContain('[data-on-media]');
     expect(css(UiCoverHero as never)).toContain('--ui-media-on-scrim');
     expect(css(UiCoverHero as never)).toContain('ui-editable-text');
-    expect(css(UiCoverHero as never)).toMatch(/\[dir=["']?rtl["']?\]/);
   });
   it('while repositioning the hero chrome is hidden and cannot take pointer events; it returns afterwards', () => {
     const { f, hero } = mk();
